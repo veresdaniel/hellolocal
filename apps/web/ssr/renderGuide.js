@@ -110,7 +110,9 @@ export function renderGuideDocument(indexHtml, guide, origin, payload) {
   const head = `
     <meta name="robots" content="${robots}" />
     ${alternates}
-    <link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefault)}" />`;
+    <link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefault)}" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/source-sans-3-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/source-sans-3-latin-ext.woff2" crossorigin />`;
   const payloadJson = JSON.stringify(guide).replace(/</g, "\\u003c");
   return html
     .replace("</head>", `${head}</head>`)

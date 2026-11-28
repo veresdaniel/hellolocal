@@ -46,7 +46,15 @@ export function PlatformGuidePage() {
     if (!isPublicSsrPending()) return;
     let cancelled = false;
     const disarm = armPublicSsrRevealFallback(8000);
-    void Promise.all([whenPublicStylesReady(), document.fonts?.ready]).then(() => {
+    const fontsReady = (async () => {
+      if (!document.fonts?.load) return;
+      await Promise.all([
+        document.fonts.load('700 48px "Source Sans 3"', "Műhely"),
+        document.fonts.load('400 18px "Source Sans 3"', "őű"),
+      ]);
+      await document.fonts.ready;
+    })();
+    void Promise.all([whenPublicStylesReady(), fontsReady]).then(() => {
       if (cancelled) return;
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
