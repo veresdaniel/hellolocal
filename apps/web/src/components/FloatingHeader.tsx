@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { buildUrl, platformLandingHref } from "../app/urls";
 import { isOverviewPathSegment, legalSegment, mapViewSegment, pathnameHasLegal, townEntityPath, townSlugFromPath } from "../app/entityPaths";
+import { isGuidePathSegment } from "../app/guidePaths";
 import { useRouteCtx } from "../app/useRouteCtx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePlatformSettingsContextOptional } from "../context/PlatformSettingsContext";
@@ -74,6 +75,10 @@ export function FloatingHeader({
     location.pathname === "/" ||
     location.pathname.split("/").some((part) => isOverviewPathSegment(part)) ||
     (isLangLanding && onPlatform);
+  const onGuide = location.pathname.split("/").some((part) => isGuidePathSegment(part));
+  const brandHref = onGuide
+    ? platformLandingHref(lang)
+    : buildUrl({ lang, siteKey: siteKey || undefined, path: "" });
   const scrollToDemo = () => {
     setIsMobileMenuOpen(false);
     window.requestAnimationFrame(() => {
@@ -364,7 +369,7 @@ export function FloatingHeader({
           >
             {(brandBadgeIcon && !logoError) || !crumbs ? (
               <Link
-                to={buildUrl({ lang, siteKey: siteKey || undefined, path: "" })}
+                to={brandHref}
                 aria-label={
                   crumbs
                     ? platformSettings?.site.name ||

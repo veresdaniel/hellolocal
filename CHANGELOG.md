@@ -36,6 +36,9 @@ in prose as used in the product.
 
 ### Changed
 
+- Platform guide pages: the HelloLocal logo returns to the platform landing
+  (`/{lang}`), and the page stays hidden until CSS is ready so the article
+  does not paint unstyled.
 - Admin role menus open above the page footer. Near the bottom of the table they
   open upward instead of sliding under the footer.
 - List filter chips sit on the card with no extra white frame. The platform

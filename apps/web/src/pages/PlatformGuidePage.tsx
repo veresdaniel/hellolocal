@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FloatingHeader } from "../components/FloatingHeader";
@@ -7,6 +7,12 @@ import { LandingHtml } from "../components/LandingHtml";
 import { useSeo } from "../seo/useSeo";
 import { getPlatformGuide, type PlatformGuidePublic } from "../api/platformGuides";
 import { guideCanonical } from "../app/guideCanonical";
+import {
+  armPublicSsrRevealFallback,
+  isPublicSsrPending,
+  revealPublicSpa,
+  whenPublicStylesReady,
+} from "../lib/publicSsrHold";
 import { isLang, type Lang } from "../app/config";
 import "../styles/overview.css";
 
@@ -35,6 +41,22 @@ export function PlatformGuidePage() {
     initialData: ssrGuide,
     staleTime: 60_000,
   });
+
+  useLayoutEffect(() => {
+    if (!isPublicSsrPending()) return;
+    let cancelled = false;
+    const disarm = armPublicSsrRevealFallback(8000);
+    void whenPublicStylesReady().then(() => {
+      if (cancelled) return;
+      requestAnimationFrame(() => {
+        if (!cancelled) revealPublicSpa();
+      });
+    });
+    return () => {
+      cancelled = true;
+      disarm();
+    };
+  }, []);
 
   const canonical = data ? guideCanonical(origin, lang, data.slug) : undefined;
   const image =

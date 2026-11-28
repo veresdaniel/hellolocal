@@ -10,7 +10,7 @@ const PENDING_CLASS = "hl-spa-pending";
 function hasSsrBody(root: HTMLElement): boolean {
   return Boolean(
     root.querySelector(
-      ".hl-ssr, .hl-ssr-explore, main.hl-ssr, article.hl-ssr, .hl-ssr-discover, .overview--ssr, main.overview:not(.guide)"
+      ".hl-ssr, .hl-ssr-explore, main.hl-ssr, article.hl-ssr, .hl-ssr-discover, .overview--ssr, main.overview"
     )
   );
 }
@@ -43,7 +43,7 @@ export function isOverviewSsrBoot(): boolean {
   if (typeof document === "undefined") return false;
   return Boolean(
     document.querySelector(
-      "#hl-ssr-hold .overview--ssr, #hl-ssr-hold main.overview:not(.guide), #root > .overview--ssr, #root > main.overview:not(.guide)"
+      "#hl-ssr-hold .overview--ssr, #hl-ssr-hold main.overview, #root > .overview--ssr, #root > main.overview"
     )
   );
 }
