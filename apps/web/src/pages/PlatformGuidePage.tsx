@@ -46,10 +46,12 @@ export function PlatformGuidePage() {
     if (!isPublicSsrPending()) return;
     let cancelled = false;
     const disarm = armPublicSsrRevealFallback(8000);
-    void whenPublicStylesReady().then(() => {
+    void Promise.all([whenPublicStylesReady(), document.fonts?.ready]).then(() => {
       if (cancelled) return;
       requestAnimationFrame(() => {
-        if (!cancelled) revealPublicSpa();
+        requestAnimationFrame(() => {
+          if (!cancelled) revealPublicSpa();
+        });
       });
     });
     return () => {

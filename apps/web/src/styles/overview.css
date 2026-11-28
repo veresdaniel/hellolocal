@@ -1099,23 +1099,13 @@
   max-width: 1120px;
   margin: 0 auto;
   padding: 32px 0 72px;
-  container-type: inline-size;
 }
 
 .overview.guide h1 {
-  max-width: none;
-  font-size: min(48px, 4.2cqi);
+  max-width: 16em;
+  font-size: clamp(32px, 4vw, 48px);
   line-height: 1.12;
-  text-wrap: nowrap;
-  white-space: nowrap;
-}
-
-@container (max-width: 520px) {
-  .overview.guide h1 {
-    font-size: clamp(26px, 8cqi, 32px);
-    text-wrap: wrap;
-    white-space: normal;
-  }
+  text-wrap: balance;
 }
 
 .guide__figure,
@@ -1134,6 +1124,9 @@
 .guide__figure img {
   display: block;
   width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: rgba(242, 244, 251, 0.08);
   border-radius: 18px;
 }
 

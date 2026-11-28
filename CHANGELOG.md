@@ -36,6 +36,9 @@ in prose as used in the product.
 
 ### Changed
 
+- Platform guide pages: the title no longer snaps from one line to a wrapped
+  size, and the photo keeps its space so the article does not jump while the
+  image and fonts load.
 - Platform guide pages: the HelloLocal logo returns to the platform landing
   (`/{lang}`), and the page stays hidden until CSS is ready so the article
   does not paint unstyled.
