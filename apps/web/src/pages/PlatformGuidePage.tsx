@@ -1,23 +1,39 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { Footer } from "../ui/layout/Footer";
 import { LandingHtml } from "../components/LandingHtml";
 import { useSeo } from "../seo/useSeo";
-import { getPlatformGuide } from "../api/platformGuides";
+import { getPlatformGuide, type PlatformGuidePublic } from "../api/platformGuides";
 import { guideCanonical } from "../app/guideCanonical";
 import { isLang, type Lang } from "../app/config";
 import "../styles/overview.css";
+
+function readGuideSsr(slug: string, lang: string): PlatformGuidePublic | undefined {
+  if (typeof document === "undefined") return undefined;
+  const node = document.getElementById("hl-guide-ssr");
+  if (!node?.textContent) return undefined;
+  try {
+    const data = JSON.parse(node.textContent) as PlatformGuidePublic;
+    if (data?.slug !== slug || data?.lang !== lang) return undefined;
+    return data;
+  } catch {
+    return undefined;
+  }
+}
 
 export function PlatformGuidePage() {
   const { lang: langParam, slug = "" } = useParams<{ lang: string; slug: string }>();
   const lang: Lang = isLang(langParam) ? langParam : "hu";
   const origin = typeof window === "undefined" ? "https://hellolocal.hu" : window.location.origin;
+  const [ssrGuide] = useState(() => readGuideSsr(slug, lang));
   const { data, isLoading, isError } = useQuery({
     queryKey: ["platform-guide", lang, slug],
     queryFn: () => getPlatformGuide(slug, lang),
     enabled: Boolean(slug),
+    initialData: ssrGuide,
+    staleTime: 60_000,
   });
 
   const canonical = data ? guideCanonical(origin, lang, data.slug) : undefined;
