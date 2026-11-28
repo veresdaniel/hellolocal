@@ -90,11 +90,11 @@ export function renderGuideDocument(indexHtml, guide, origin, payload) {
     : "";
   const body = `
     <main class="overview guide">
-      <article>
-        <p><a href="/${lang}">HelloLocal</a></p>
+      <article class="guide__article">
+        <p class="guide__back"><a href="/${lang}">HelloLocal</a></p>
         <h1>${escapeHtml(guide.title || "")}</h1>
         ${figure}
-        <div>${sanitizeRichHtml(guide.body || "")}</div>
+        <div class="guide__body">${sanitizeRichHtml(guide.body || "")}</div>
       </article>
     </main>`;
   let html = applySocialMeta(indexHtml, {
@@ -112,7 +112,14 @@ export function renderGuideDocument(indexHtml, guide, origin, payload) {
     ${alternates}
     <link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefault)}" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/source-sans-3-latin.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/source-sans-3-latin-ext.woff2" crossorigin />`;
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/source-sans-3-latin-ext.woff2" crossorigin />
+    <style>
+      main.overview.guide{padding:128px clamp(16px,4vw,28px) 96px;box-sizing:border-box}
+      .guide__article{max-width:1120px;margin:0 auto}
+      .guide__figure,.guide__body{max-width:46rem}
+      .guide__figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+      .overview.guide h1{max-width:16em}
+    </style>`;
   const payloadJson = JSON.stringify(guide).replace(/</g, "\\u003c");
   return html
     .replace("</head>", `${head}</head>`)
