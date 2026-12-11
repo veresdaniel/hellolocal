@@ -312,9 +312,6 @@ export function CollectionDetailPage() {
         {/* Items grid */}
         {collection.items.length > 0 && (
           <div>
-            <h2 className="hl-page-title" style={{ fontSize: "1.5em", fontWeight: 600, marginBottom: 24 }}>
-              {t("public.collections.items")}
-            </h2>
             <div
               style={{
                 display: "grid",
