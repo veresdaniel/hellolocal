@@ -3,7 +3,15 @@
  * overlays, and filter-aware marker cards. Used by explore and detail pages.
  */
 // src/components/MapComponent.tsx
-import { useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo } from "react";
+import {
+  useState,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Map as ReactMapGl, Marker, Source, Layer } from "react-map-gl/maplibre";
 import type { MapRef } from "react-map-gl/maplibre";
@@ -698,9 +706,18 @@ export function MapComponent({
   const isDraggingRef = useRef(false);
   const prevLatRef = useRef<number | null>(latitude);
   const prevLngRef = useRef<number | null>(longitude);
-  // Disables map pan while the pin moves — otherwise both pan and the marker
-  // move together and fine placement feels too fast / jumpy.
+  // Disables map pan while the pin moves.
   const [pinDragging, setPinDragging] = useState(false);
+  // Live pin while precision-dragging (MapLibre native drag is 1:1 and too coarse).
+  const [dragPosition, setDragPosition] = useState<{ lat: number; lng: number } | null>(null);
+  const pinDragRef = useRef<{
+    startX: number;
+    startY: number;
+    startLat: number;
+    startLng: number;
+    fine: boolean;
+  } | null>(null);
+  const pinDragRafRef = useRef<number | null>(null);
 
   // Track zoom separately to allow smooth transitions
   const prevZoomRef = useRef<number | null>(defaultZoom);
@@ -771,7 +788,7 @@ export function MapComponent({
       if (pinnedMarkerId) setPinnedMarkerId(null);
       if (hoveredMarkerId) setHoveredMarkerId(null);
 
-      if (!interactive || !onLocationChange) return;
+      if (!interactive || !onLocationChange || isDraggingRef.current) return;
       const { lng, lat } = event.lngLat;
       setViewState((prev) => ({
         ...prev,
@@ -783,16 +800,21 @@ export function MapComponent({
     [interactive, onLocationChange, selectedMarkerId, pinnedMarkerId, hoveredMarkerId]
   );
 
-  const handleDragStart = useCallback(() => {
-    isDraggingRef.current = true;
-    setPinDragging(true);
-  }, []);
+  // Native Marker.draggable is 1:1 with the pointer — even zoomed in that feels too fast
+  // for placing a pin. Custom drag scales pointer deltas (~0.28, Shift ≈ 0.1).
+  const PIN_DRAG_SENSITIVITY = 0.28;
+  const PIN_DRAG_FINE_SENSITIVITY = 0.1;
 
-  const handleDragEnd = useCallback(
-    (event: { lngLat: { lng: number; lat: number } }) => {
-      const { lng, lat } = event.lngLat;
+  const endPinDrag = useCallback(
+    (lat: number, lng: number) => {
+      if (pinDragRafRef.current != null) {
+        cancelAnimationFrame(pinDragRafRef.current);
+        pinDragRafRef.current = null;
+      }
+      pinDragRef.current = null;
       isDraggingRef.current = false;
       setPinDragging(false);
+      setDragPosition(null);
       setViewState((prev) => ({
         ...prev,
         longitude: lng,
@@ -805,8 +827,87 @@ export function MapComponent({
     [onLocationChange]
   );
 
-  const currentLat = latitude != null ? latitude : viewState.latitude;
-  const currentLng = longitude != null ? longitude : viewState.longitude;
+  const handlePinPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (!interactive || !onLocationChange) return;
+      event.preventDefault();
+      event.stopPropagation();
+      suppressNextMapClick();
+
+      const startLat = latitude != null ? latitude : viewState.latitude;
+      const startLng = longitude != null ? longitude : viewState.longitude;
+      pinDragRef.current = {
+        startX: event.clientX,
+        startY: event.clientY,
+        startLat,
+        startLng,
+        fine: event.shiftKey,
+      };
+      isDraggingRef.current = true;
+      setPinDragging(true);
+      setDragPosition({ lat: startLat, lng: startLng });
+
+      const target = event.currentTarget;
+      target.setPointerCapture(event.pointerId);
+
+      const onMove = (moveEvent: PointerEvent) => {
+        const drag = pinDragRef.current;
+        const map = getMap();
+        if (!drag || !map) return;
+        drag.fine = moveEvent.shiftKey;
+        const sensitivity = drag.fine ? PIN_DRAG_FINE_SENSITIVITY : PIN_DRAG_SENSITIVITY;
+        const dx = (moveEvent.clientX - drag.startX) * sensitivity;
+        const dy = (moveEvent.clientY - drag.startY) * sensitivity;
+        const origin = map.project([drag.startLng, drag.startLat]);
+        const next = map.unproject([origin.x + dx, origin.y + dy]);
+        const lat = next.lat;
+        const lng = next.lng;
+        if (pinDragRafRef.current != null) cancelAnimationFrame(pinDragRafRef.current);
+        pinDragRafRef.current = requestAnimationFrame(() => {
+          setDragPosition({ lat, lng });
+        });
+      };
+
+      const onUp = (upEvent: PointerEvent) => {
+        target.releasePointerCapture(upEvent.pointerId);
+        target.removeEventListener("pointermove", onMove);
+        target.removeEventListener("pointerup", onUp);
+        target.removeEventListener("pointercancel", onUp);
+        const drag = pinDragRef.current;
+        const map = getMap();
+        if (!drag || !map) {
+          isDraggingRef.current = false;
+          setPinDragging(false);
+          setDragPosition(null);
+          return;
+        }
+        const sensitivity = upEvent.shiftKey || drag.fine ? PIN_DRAG_FINE_SENSITIVITY : PIN_DRAG_SENSITIVITY;
+        const dx = (upEvent.clientX - drag.startX) * sensitivity;
+        const dy = (upEvent.clientY - drag.startY) * sensitivity;
+        const origin = map.project([drag.startLng, drag.startLat]);
+        const next = map.unproject([origin.x + dx, origin.y + dy]);
+        endPinDrag(next.lat, next.lng);
+      };
+
+      target.addEventListener("pointermove", onMove);
+      target.addEventListener("pointerup", onUp);
+      target.addEventListener("pointercancel", onUp);
+    },
+    [
+      interactive,
+      onLocationChange,
+      latitude,
+      longitude,
+      viewState.latitude,
+      viewState.longitude,
+      getMap,
+      suppressNextMapClick,
+      endPinDrag,
+    ]
+  );
+
+  const currentLat = dragPosition?.lat ?? (latitude != null ? latitude : viewState.latitude);
+  const currentLng = dragPosition?.lng ?? (longitude != null ? longitude : viewState.longitude);
 
   const fitMapToRoute = useCallback((coordinates: number[][]) => {
     const map = getMap();
@@ -1563,29 +1664,27 @@ export function MapComponent({
             </Marker>
           )}
 
-        {/* Main marker (editable location) */}
+        {/* Main marker (editable location) — custom damped drag for fine placement */}
         {currentLat && currentLng && onLocationChange && (
-          <Marker
-            longitude={currentLng}
-            latitude={currentLat}
-            anchor="center"
-            draggable={interactive}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-          >
+          <Marker longitude={currentLng} latitude={currentLat} anchor="center">
             <div
+              onPointerDown={handlePinPointerDown}
               style={{
                 width: 28,
                 height: 28,
                 borderRadius: "50% 50% 50% 0",
                 background: "#1b1730",
                 border: "3px solid white",
-                boxShadow: "0 4px 12px rgba(0, 123, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2)",
-                cursor: interactive && !!onLocationChange ? "move" : "default",
+                boxShadow: pinDragging
+                  ? "0 6px 16px rgba(0, 123, 255, 0.55), 0 2px 4px rgba(0, 0, 0, 0.25)"
+                  : "0 4px 12px rgba(0, 123, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2)",
+                cursor: interactive ? (pinDragging ? "grabbing" : "grab") : "default",
                 transform: "rotate(-45deg)",
-                // No CSS transition while dragging — it fights MapLibre and feels jumpy.
+                touchAction: "none",
+                userSelect: "none",
                 transition: pinDragging ? "none" : "box-shadow 0.2s ease",
               }}
+              title={t("admin.clickOrDragMarker")}
             >
               {/* Inner dot */}
               <div
