@@ -377,6 +377,13 @@ function groupSameSpot<T extends { id: string; lat: number; lng: number; kind?: 
   });
 }
 
+/** Screen-pixel damping for admin pin drag. Closer zoom → smaller steps; Shift ≈ 35%. */
+function pinDragSensitivity(zoom: number, fine: boolean): number {
+  // ~0.14 at z12, ~0.08 at z15, ~0.045 at z18 (clamped).
+  const base = Math.min(0.14, Math.max(0.04, 0.14 * Math.pow(0.82, Math.max(0, zoom - 12))));
+  return fine ? base * 0.35 : base;
+}
+
 /**
  * Interactive MapLibre map centered on `latitude`/`longitude`.
  * @param markers - Place pins with optional card image and click handlers
@@ -800,11 +807,8 @@ export function MapComponent({
     [interactive, onLocationChange, selectedMarkerId, pinnedMarkerId, hoveredMarkerId]
   );
 
-  // Native Marker.draggable is 1:1 with the pointer — even zoomed in that feels too fast
-  // for placing a pin. Custom drag scales pointer deltas (~0.28, Shift ≈ 0.1).
-  const PIN_DRAG_SENSITIVITY = 0.28;
-  const PIN_DRAG_FINE_SENSITIVITY = 0.1;
-
+  // Native Marker.draggable is 1:1 with the pointer — too fast for placing a pin.
+  // Screen deltas are heavily damped; closer zoom → smaller steps. Shift = finer.
   const endPinDrag = useCallback(
     (lat: number, lng: number) => {
       if (pinDragRafRef.current != null) {
@@ -855,7 +859,7 @@ export function MapComponent({
         const map = getMap();
         if (!drag || !map) return;
         drag.fine = moveEvent.shiftKey;
-        const sensitivity = drag.fine ? PIN_DRAG_FINE_SENSITIVITY : PIN_DRAG_SENSITIVITY;
+        const sensitivity = pinDragSensitivity(map.getZoom(), drag.fine);
         const dx = (moveEvent.clientX - drag.startX) * sensitivity;
         const dy = (moveEvent.clientY - drag.startY) * sensitivity;
         const origin = map.project([drag.startLng, drag.startLat]);
@@ -881,7 +885,7 @@ export function MapComponent({
           setDragPosition(null);
           return;
         }
-        const sensitivity = upEvent.shiftKey || drag.fine ? PIN_DRAG_FINE_SENSITIVITY : PIN_DRAG_SENSITIVITY;
+        const sensitivity = pinDragSensitivity(map.getZoom(), upEvent.shiftKey || drag.fine);
         const dx = (upEvent.clientX - drag.startX) * sensitivity;
         const dy = (upEvent.clientY - drag.startY) * sensitivity;
         const origin = map.project([drag.startLng, drag.startLat]);
