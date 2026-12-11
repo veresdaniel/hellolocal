@@ -346,7 +346,7 @@ export function Footer({
           <div className="hl-footer__grid">
             {(siteName || brandBadgeIcon) && (
               <div className="hl-footer__brand">
-                <h3>
+                <p className="hl-footer__name">
                   {brandBadgeIcon && !logoError && (
                     <img
                       src={brandBadgeIcon}
@@ -364,7 +364,7 @@ export function Footer({
                     />
                   )}
                   {siteName && <span>{siteName}</span>}
-                </h3>
+                </p>
                 <p>{t("public.footer.tagline") || "Fedezd fel a helyi kincseket"}</p>
               </div>
             )}

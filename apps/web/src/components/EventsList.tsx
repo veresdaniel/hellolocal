@@ -428,7 +428,7 @@ export function EventsList({ lang }: EventsListProps) {
           borderRadius: isOpen ? 0 : `${isMobile ? 12 : 16}px`,
         }}
       >
-        <h3
+        <h2
           style={{
             margin: 0,
             color: "white",
@@ -445,7 +445,7 @@ export function EventsList({ lang }: EventsListProps) {
           <span style={{ display: "flex", alignItems: "center", lineHeight: 1 }}>
             {t("public.events")}
           </span>
-        </h3>
+        </h2>
         <div
           style={{
             background: "rgba(255, 255, 255, 0.2)",

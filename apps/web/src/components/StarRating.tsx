@@ -130,7 +130,7 @@ export function StarRating({
               onMouseEnter={() => handleStarHover(star)}
               style={{
                 fontSize: style.fontSize,
-                color: isFilled || isHovered ? "#fbbf24" : "#d1d5db",
+                color: isFilled || isHovered ? "#b45309" : "#4b5563",
                 cursor: interactive && !saving ? "pointer" : "default",
                 transition: "all 0.2s",
                 userSelect: "none",
@@ -156,7 +156,7 @@ export function StarRating({
         <span
           style={{
             fontSize: size === "sm" ? "12px" : size === "md" ? "14px" : "16px",
-            color: "#6b7280",
+            color: "#374151",
             marginLeft: "4px",
           }}
         >
@@ -167,7 +167,7 @@ export function StarRating({
         <span
           style={{
             fontSize: size === "sm" ? "12px" : size === "md" ? "14px" : "16px",
-            color: "#6b7280",
+            color: "#374151",
             marginLeft: "4px",
           }}
         >
@@ -178,7 +178,7 @@ export function StarRating({
         <span
           style={{
             fontSize: "12px",
-            color: "#6b7280",
+            color: "#374151",
             marginLeft: "4px",
           }}
         >

@@ -165,8 +165,8 @@
   margin-top: 4px;
   font-size: 14px;
   font-weight: 650;
-  color: var(--hl-accent, #c45c26);
-  text-decoration: none;
+  color: var(--hl-ink, #1b1730);
+  text-decoration: underline;
 }
 
 .hl-content-card .hl-event__login:hover {

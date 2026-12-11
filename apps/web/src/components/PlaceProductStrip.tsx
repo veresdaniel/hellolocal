@@ -29,7 +29,7 @@ export function PlaceProductStrip({
 
   return (
     <section className="catalog-strip">
-      <h3>{t("public.catalog.title")}</h3>
+      <h2>{t("public.catalog.title")}</h2>
       <div className="catalog-strip__grid">
         {data.items.map((product) => (
           <ProductCard

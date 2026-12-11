@@ -182,7 +182,7 @@
   align-items: start;
 }
 
-.hl-footer__brand h3 {
+.hl-footer__brand .hl-footer__name {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -201,7 +201,7 @@
   display: block;
 }
 
-.hl-footer__brand p {
+.hl-footer__brand > p:not(.hl-footer__name) {
   margin: 0;
   max-width: 36ch;
   font-size: 15px;

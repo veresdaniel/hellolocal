@@ -1072,7 +1072,8 @@ export function PlaceDetailPage() {
                       marginTop: 6,
                       fontSize: 14,
                       fontWeight: 600,
-                      color: "var(--hl-accent, #6d28d9)",
+                      color: "var(--hl-ink, #1b1730)",
+                      textDecoration: "underline",
                     }}
                   >
                     {t("public.visitorAuth.loginToRate")}
@@ -1254,7 +1255,7 @@ export function PlaceDetailPage() {
                           color: var(--hl-accent) !important;
                         }
                       `}</style>
-                      <h3
+                      <h2
                         style={{
                           fontSize: "clamp(18px, 3vw, 24px)",
                           fontWeight: 600,
@@ -1266,7 +1267,7 @@ export function PlaceDetailPage() {
                         }}
                       >
                         {t("public.contact")}
-                      </h3>
+                      </h2>
                       <div
                         style={{
                           display: "flex",
@@ -1699,7 +1700,7 @@ export function PlaceDetailPage() {
                       boxSizing: "border-box",
                     }}
                   >
-                    <h3
+                    <h2
                       style={{
                         fontSize: 16,
                         fontWeight: 600,
@@ -1716,7 +1717,7 @@ export function PlaceDetailPage() {
                         🕐
                       </span>
                       {t("public.openingHours")}
-                    </h3>
+                    </h2>
                     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       {place.openingHours.map((oh, index) => {
                         const dayName = t(`common.dayOfWeek.${oh.dayOfWeek}`);
@@ -1887,7 +1888,7 @@ export function PlaceDetailPage() {
                         position: "relative",
                       }}
                     >
-                      <h3
+                      <h2
                         style={{
                           fontSize: "clamp(20px, 5vw, 24px)",
                           fontWeight: 600,
@@ -1898,7 +1899,7 @@ export function PlaceDetailPage() {
                         }}
                       >
                         {t("public.placeDetail.floorplans")}
-                      </h3>
+                      </h2>
                       {/* Premium circle icon */}
                       <div
                         style={{
@@ -2131,7 +2132,7 @@ export function PlaceDetailPage() {
                     position: "relative",
                   }}
                 >
-                  <h3
+                  <h2
                     style={{
                       fontSize: "clamp(20px, 5vw, 24px)",
                       fontWeight: 600,
@@ -2142,7 +2143,7 @@ export function PlaceDetailPage() {
                     }}
                   >
                     {t("public.placeDetail.floorplans")}
-                  </h3>
+                  </h2>
                   {/* Premium circle icon */}
                   <div
                     style={{
@@ -2374,7 +2375,7 @@ export function PlaceDetailPage() {
                 border: "1px solid rgba(102, 126, 234, 0.1)",
               }}
             >
-              <h3
+              <h2
                 style={{
                   fontSize: "clamp(20px, 5vw, 24px)",
                   fontWeight: 600,
@@ -2389,7 +2390,7 @@ export function PlaceDetailPage() {
               >
                 <span style={{ fontSize: 24 }}>💰</span>
                 {t("public.placeDetail.priceList")}
-              </h3>
+              </h2>
               <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
                 {priceList.blocks.map((block, blockIndex) => (
                   <div
@@ -2518,7 +2519,7 @@ export function PlaceDetailPage() {
                 margin: "0 16px 32px",
               }}
             >
-              <h3 style={{ marginTop: 0, color: "#1b1730" }}>{t("public.services")}</h3>
+              <h2 style={{ marginTop: 0, color: "#1b1730" }}>{t("public.services")}</h2>
               <div style={{ display: "grid", gap: 10 }}>
                 {place.services.map((service) => {
                   const label = service.category ? `${service.name} · ${service.category}` : service.name;
@@ -2558,7 +2559,7 @@ export function PlaceDetailPage() {
                 border: "1px solid rgba(102, 126, 234, 0.1)",
               }}
             >
-              <h3
+              <h2
                 style={{
                   fontSize: 20,
                   fontWeight: 600,
@@ -2573,7 +2574,7 @@ export function PlaceDetailPage() {
               >
                 <span style={{ fontSize: 22 }}>♿</span>
                 {t("public.accessibility")}
-              </h3>
+              </h2>
               <style>{`
                 .accessibility-content {
                   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
