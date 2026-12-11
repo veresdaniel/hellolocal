@@ -675,7 +675,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         category: place.category,
         categoryColor: place.categoryColor,
         kind: place.categoryKind === "service" ? "service" : "place",
-        summary: firstSentences(place.shortDescription || place.description, 1),
+        summary: firstSentences(place.shortDescription || place.description, 2),
         mapImage: place.mapImage ?? null,
         cardImage: place.cardImage ?? null,
         heroImage: place.heroImage ?? null,
@@ -714,7 +714,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
               name: event.name,
               category: event.category,
               kind: "event" as const,
-              summary: firstSentences(event.shortDescription || event.description, 1),
+              summary: firstSentences(event.shortDescription || event.description, 2),
               when: formatDate(event.startDate, lang, {
                 month: "short",
                 day: "numeric",

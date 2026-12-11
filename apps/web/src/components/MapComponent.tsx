@@ -466,6 +466,22 @@ export function MapComponent({
     suppressMapClickUntilRef.current = Date.now() + ms;
   }, []);
 
+  // MapLibre also emits a map click for HTML markers. Capture it before React
+  // so that click cannot clear the pin we just selected.
+  useEffect(() => {
+    const root = mapRootRef.current;
+    if (!root) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".maplibregl-marker, .hl-map-sheet, .hl-map-marker-card")) {
+        suppressMapClickUntilRef.current = Date.now() + 800;
+      }
+    };
+    root.addEventListener("pointerdown", onPointerDown, true);
+    return () => root.removeEventListener("pointerdown", onPointerDown, true);
+  }, []);
+
   const cancelHoverClose = useCallback(() => {
     if (hoverCloseTimerRef.current !== null) {
       window.clearTimeout(hoverCloseTimerRef.current);
@@ -792,9 +808,21 @@ export function MapComponent({
   }, [defaultZoom]);
 
   const handleMapClick = useCallback(
-    (event: { lngLat: { lng: number; lat: number } }) => {
+    (event: {
+      lngLat: { lng: number; lat: number };
+      originalEvent?: { target?: EventTarget | null; composedPath?: () => EventTarget[] };
+    }) => {
       // Clicks on marker HTML / Navigáció bubble as map clicks in MapLibre — ignore those.
       if (Date.now() < suppressMapClickUntilRef.current) {
+        return;
+      }
+      const fromMarker = (node: EventTarget | null | undefined) =>
+        node instanceof Element &&
+        !!node.closest(".maplibregl-marker, .hl-map-sheet, .hl-map-marker-card");
+      if (
+        fromMarker(event.originalEvent?.target) ||
+        event.originalEvent?.composedPath?.().some((node) => fromMarker(node))
+      ) {
         return;
       }
 
@@ -802,6 +830,7 @@ export function MapComponent({
       // location off, or the destination leaves the map.
       if (selectedMarkerId) {
         setSelectedMarkerId(null);
+        setSpotlightHidden(false);
       }
       if (pinnedMarkerId) setPinnedMarkerId(null);
       if (hoveredMarkerId) setHoveredMarkerId(null);
@@ -1184,6 +1213,7 @@ export function MapComponent({
 
       if (selectedMarkerId === marker.id) {
         setSelectedMarkerId(null);
+        setSpotlightHidden(false);
         return;
       }
 
@@ -1833,8 +1863,10 @@ export function MapComponent({
             className="hl-map-sheet__close"
             aria-label={t("common.close")}
             onClick={() => {
-              if (sheet.marker) setSelectedMarkerId(null);
-              else setSpotlightHidden(true);
+              if (sheet.marker) {
+                setSelectedMarkerId(null);
+                setSpotlightHidden(false);
+              } else setSpotlightHidden(true);
             }}
           >
             ×
