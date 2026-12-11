@@ -250,11 +250,25 @@ export class AdminCollectionService {
       if (existing) {
         throw new BadRequestException(`Collection with slug "${dto.slug}" already exists`);
       }
+      const formerHit = await this.prisma.collection.findFirst({
+        where: { formerSlugs: { has: dto.slug }, NOT: { id } },
+      });
+      if (formerHit) {
+        throw new BadRequestException(`Collection with slug "${dto.slug}" already exists`);
+      }
     }
 
     // Update main fields
     const updateData: Prisma.CollectionUpdateInput = {};
-    if (dto.slug !== undefined) updateData.slug = dto.slug;
+    if (dto.slug !== undefined && dto.slug !== collection.slug) {
+      const nextFormer = Array.from(
+        new Set([...(collection.formerSlugs || []), collection.slug].filter((s) => s && s !== dto.slug))
+      );
+      updateData.slug = dto.slug;
+      updateData.formerSlugs = nextFormer;
+    } else if (dto.slug !== undefined) {
+      updateData.slug = dto.slug;
+    }
     if (dto.domain !== undefined) {
       updateData.domain = await assertHostnameAvailable(this.prisma, dto.domain, {
         kind: "collection",

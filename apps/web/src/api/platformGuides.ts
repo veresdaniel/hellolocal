@@ -17,6 +17,8 @@ export type PlatformGuidePublic = PlatformGuideSummary & {
   /** Per-language public URL slugs for hreflang / language switch. */
   slugsByLang?: Record<string, string>;
   canonicalSlug?: string;
+  /** True when the requested slug should redirect to `slug`. */
+  needsRedirect?: boolean;
 };
 
 export type PlatformGuideTranslation = {

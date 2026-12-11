@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
 import { resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
@@ -31,6 +31,7 @@ export function CollectionDetailPage() {
   const { t, i18n } = useTranslation();
   const params = useParams<{ lang?: string; slug?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { lang: routeLang, siteKey: routeSiteKey } = useRouteCtx();
 
   // Determine language
@@ -119,6 +120,24 @@ export function CollectionDetailPage() {
       localStorage.setItem("i18nextLng", lang);
     }
   }, [lang, i18n]);
+
+  // Admin slug rename → always the latest collection slug.
+  useEffect(() => {
+    if (isDomainBased || !collection?.needsRedirect || !collection.slug) return;
+    if (slug && slug === collection.slug) return;
+    navigate(`/${lang}/collections/${collection.slug}${location.search}${location.hash}`, {
+      replace: true,
+    });
+  }, [
+    collection?.needsRedirect,
+    collection?.slug,
+    isDomainBased,
+    lang,
+    location.hash,
+    location.search,
+    navigate,
+    slug,
+  ]);
 
   const languages = usePublishedLanguages();
 

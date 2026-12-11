@@ -193,8 +193,14 @@ export class PlatformGuidesService implements OnModuleInit {
         },
         include: { translations: true },
       }));
+    const byFormer =
+      byAnySlug ||
+      (await this.prisma.platformGuide.findFirst({
+        where: { isPublished: true, formerSlugs: { has: slug } },
+        include: { translations: true },
+      }));
 
-    const guide = byAnySlug;
+    const guide = byFormer;
     if (!guide) throw new NotFoundException();
     const translation = pickTranslation(guide.translations, lang);
     if (!translation) throw new NotFoundException();
@@ -203,6 +209,7 @@ export class PlatformGuidesService implements OnModuleInit {
     return {
       slug: publicSlug,
       canonicalSlug: guide.slug,
+      needsRedirect: slug !== publicSlug,
       lang,
       title: translation.title,
       body: translation.body,
@@ -257,16 +264,39 @@ export class PlatformGuidesService implements OnModuleInit {
       isPublished: input.isPublished,
     };
     let canonical = current.slug;
+    const retired: string[] = [];
     if (input.slug !== undefined) {
       const slug = cleanText(input.slug, 80);
       if (!SLUG_RE.test(slug)) {
         throw new BadRequestException("A slug kisbetű, szám és kötőjel lehet.");
       }
-      data.slug = slug;
+      if (slug !== current.slug) {
+        retired.push(current.slug);
+        data.slug = slug;
+      }
       canonical = slug;
     }
-    if (input.translations) {
-      const rows = normalizeTranslations(input.translations, canonical);
+    const rows = input.translations
+      ? normalizeTranslations(input.translations, canonical)
+      : null;
+    if (rows) {
+      for (const row of rows) {
+        const prev = current.translations.find((t) => t.lang === row.lang);
+        if (prev?.slug && row.slug && prev.slug !== row.slug) {
+          retired.push(prev.slug);
+        }
+      }
+    }
+    if (retired.length) {
+      data.formerSlugs = Array.from(
+        new Set(
+          [...(current.formerSlugs || []), ...retired].filter(
+            (value) => value && value !== canonical
+          )
+        )
+      );
+    }
+    if (rows) {
       await this.prisma.$transaction([
         this.prisma.platformGuide.update({ where: { id }, data }),
         ...rows.map((row) =>

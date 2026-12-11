@@ -76,6 +76,7 @@ export class PlatformSettingsService {
 
     let siteId: string;
     let resolvedSiteKey: string;
+    let siteKeyRedirected = false;
 
     // 1) Site feloldás siteKey alapján (nyelvesített) vagy default site
     if (!siteKey) {
@@ -104,9 +105,7 @@ export class PlatformSettingsService {
       siteId = defaultSite.id;
       resolvedSiteKey = defaultSite.slug;
     } else {
-      // Multi-site mode: lookup SiteKey
-      // Note: Since unique constraint is now [siteId, lang, slug], we use findFirst
-      // and prioritize isPrimary=true entries
+      // Multi-site mode: lookup SiteKey (follow redirectToId / non-primary → latest)
       const sk = await this.prisma.siteKey.findFirst({
         where: {
           lang,
@@ -114,10 +113,17 @@ export class PlatformSettingsService {
           isActive: true,
         },
         orderBy: [
-          { isPrimary: "desc" }, // Primary keys first
-          { createdAt: "asc" }, // Then by creation date (oldest first)
+          { isPrimary: "desc" },
+          { createdAt: "asc" },
         ],
-        select: { siteId: true, slug: true, isActive: true },
+        select: {
+          siteId: true,
+          slug: true,
+          isActive: true,
+          isPrimary: true,
+          redirectToId: true,
+          redirectTo: { select: { slug: true, isActive: true, siteId: true } },
+        },
       });
       if (!sk || !sk.isActive) {
         // Fallback: try to find site by internal slug
@@ -128,9 +134,22 @@ export class PlatformSettingsService {
         if (!site) throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_SITE);
         siteId = site.id;
         resolvedSiteKey = site.slug;
+      } else if (sk.redirectToId && sk.redirectTo?.isActive) {
+        siteId = sk.redirectTo.siteId;
+        resolvedSiteKey = sk.redirectTo.slug;
+        siteKeyRedirected = sk.redirectTo.slug !== siteKey;
+      } else if (!sk.isPrimary) {
+        const primary = await this.prisma.siteKey.findFirst({
+          where: { siteId: sk.siteId, lang, isPrimary: true, isActive: true },
+          select: { slug: true },
+        });
+        siteId = sk.siteId;
+        resolvedSiteKey = primary?.slug || sk.slug;
+        siteKeyRedirected = Boolean(primary && primary.slug !== siteKey);
       } else {
         siteId = sk.siteId;
         resolvedSiteKey = sk.slug;
+        siteKeyRedirected = sk.slug !== siteKey;
       }
     }
 
@@ -366,6 +385,7 @@ export class PlatformSettingsService {
       lang,
       languages: published,
       siteKey: resolvedSiteKey,
+      siteKeyRedirected,
       site: {
         id: site.id,
         name: t?.name ?? "(missing translation)",

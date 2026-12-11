@@ -182,6 +182,25 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     );
   }
 
+  // Admin-renamed region slug → always the latest SiteKey in the path.
+  if (
+    platform?.siteKeyRedirected &&
+    platform.siteKey &&
+    siteKeyParam &&
+    platform.siteKey !== siteKeyParam &&
+    !isCollectionsRoute &&
+    !viewOnTownHost &&
+    !townOnRegionHost &&
+    !regionMap
+  ) {
+    const parts = location.pathname.split("/");
+    // /:lang/:siteKey/...
+    if (parts.length >= 3 && parts[2] === siteKeyParam) {
+      parts[2] = platform.siteKey;
+      return <Navigate to={`${parts.join("/")}${location.search}${location.hash}`} replace />;
+    }
+  }
+
   // Hiba esetén (pl. rossz siteKey): 404 → NotFoundPage, egyéb → 500 state.
   // isError boolean; a HTTP státusz a query error objektumon van.
   if (isError || !platform) {

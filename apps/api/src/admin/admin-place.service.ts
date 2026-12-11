@@ -182,7 +182,7 @@ export class AdminPlaceService {
     const translationByLang = new Map(translations.map((t) => [t.lang, t]));
 
     for (const lang of languagesToCreate) {
-      // Check if slug already exists for this place and language
+      // Prefer the current primary slug so renames chain onto the latest.
       const existingSlug = await this.prisma.slug.findFirst({
         where: {
           siteId,
@@ -190,6 +190,7 @@ export class AdminPlaceService {
           entityType: SlugEntityType.place,
           entityId: placeId,
         },
+        orderBy: [{ isPrimary: "desc" }, { updatedAt: "desc" }],
       });
 
       // Use translation name if available for this language, otherwise use Hungarian name as fallback
