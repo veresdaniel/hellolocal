@@ -254,18 +254,34 @@
   box-shadow: 0 8px 18px rgba(27, 23, 48, 0.14);
   margin-bottom: 8px;
   text-align: center;
-  overflow: visible;
 }
 
-.hl-map-marker-card--chip::after {
-  content: "";
+.hl-map-pin-label {
   position: absolute;
-  left: var(--hl-label-tail, 50%);
-  bottom: -5px;
+  bottom: 100%;
+  left: 50%;
   transform: translateX(-50%);
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 6px solid var(--hl-card-cream, #fffdf9);
+  margin-bottom: 2px;
+  max-width: 148px;
+  font-family: "Source Sans 3", Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: #1b1730;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 3px #fff,
+    0 1px 0 #fff,
+    0 -1px 0 #fff,
+    1px 0 0 #fff,
+    -1px 0 0 #fff;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .hl-map-marker-card--enhanced {

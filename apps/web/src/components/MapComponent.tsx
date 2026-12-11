@@ -259,68 +259,39 @@ const getZoomLevel = (zoom: number): ZoomLevel => {
 };
 
 /**
- * Keep each name chip above its own pin. Slide it only while the pin stays
- * under the chip. If that still overlaps, hide the chip instead of parking
- * it somewhere else on the map. A selected pin always keeps its chip.
+ * Plain names, centered above their pins. Names that would cover each other
+ * stay hidden together until the zoom gives that whole group enough room.
+ * A pin far from the group still shows. A selected pin always keeps its name.
  */
 function layoutPinLabels(
   pins: Array<{ id: string; x: number; y: number; w: number; h: number; selected: boolean }>
 ): Map<string, { x: number; y: number; hidden: boolean }> {
-  const placed: Array<{ l: number; t: number; r: number; b: number }> = [];
-  const layouts = new Map<string, { x: number; y: number; hidden: boolean }>();
   const pinHeight = 36;
-  const gap = 6;
-  const ordered = [...pins].sort(
-    (a, b) => Number(b.selected) - Number(a.selected) || a.y - b.y || a.x - b.x
-  );
-  for (const pin of ordered) {
-    const baseLeft = pin.x - pin.w / 2;
-    const baseTop = pin.y - pinHeight - gap - pin.h;
-    const maxDx = Math.max(0, pin.w / 2 - 28);
-    const rise = -(pin.h + gap);
-    const shifts: Array<[number, number]> = [[0, 0]];
-    for (let dx = 24; dx <= maxDx; dx += 24) {
-      shifts.push([-dx, 0], [dx, 0]);
+  const gap = 4;
+  const boxes = pins.map((pin) => {
+    const left = pin.x - pin.w / 2;
+    const top = pin.y - pinHeight - gap - pin.h;
+    return {
+      pin,
+      l: left - gap,
+      t: top - gap,
+      r: left + pin.w + gap,
+      b: top + pin.h + gap,
+    };
+  });
+  const overlaps = (a: (typeof boxes)[number], b: (typeof boxes)[number]) =>
+    a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+  const crowded = new Set<string>();
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      if (!overlaps(boxes[i], boxes[j])) continue;
+      if (!boxes[i].pin.selected) crowded.add(boxes[i].pin.id);
+      if (!boxes[j].pin.selected) crowded.add(boxes[j].pin.id);
     }
-    shifts.push([0, rise]);
-    for (let dx = 24; dx <= maxDx; dx += 24) {
-      shifts.push([-dx, rise], [dx, rise]);
-    }
-    let chosen: [number, number] | null = null;
-    for (const [sx, sy] of shifts) {
-      const box = {
-        l: baseLeft + sx - gap,
-        t: baseTop + sy - gap,
-        r: baseLeft + sx + pin.w + gap,
-        b: baseTop + sy + pin.h + gap,
-      };
-      const hits = placed.some(
-        (other) => box.l < other.r && box.r > other.l && box.t < other.b && box.b > other.t
-      );
-      if (!hits) {
-        chosen = [sx, sy];
-        placed.push({
-          l: baseLeft + sx,
-          t: baseTop + sy,
-          r: baseLeft + sx + pin.w,
-          b: baseTop + sy + pin.h,
-        });
-        break;
-      }
-    }
-    if (!chosen) {
-      layouts.set(pin.id, { x: 0, y: 0, hidden: !pin.selected });
-      if (pin.selected) {
-        placed.push({
-          l: baseLeft,
-          t: baseTop,
-          r: baseLeft + pin.w,
-          b: baseTop + pin.h,
-        });
-      }
-      continue;
-    }
-    layouts.set(pin.id, { x: chosen[0], y: chosen[1], hidden: false });
+  }
+  const layouts = new Map<string, { x: number; y: number; hidden: boolean }>();
+  for (const pin of pins) {
+    layouts.set(pin.id, { x: 0, y: 0, hidden: crowded.has(pin.id) });
   }
   return layouts;
 }
@@ -1277,8 +1248,8 @@ export function MapComponent({
       } catch {
         continue;
       }
-      const width = Math.min(220, Math.max(96, marker.name.length * 7.2 + 28));
-      const height = group.members.length === 1 && marker.category ? 54 : 36;
+      const width = Math.min(148, Math.max(48, marker.name.length * 6.6 + 4));
+      const height = 16;
       pins.push({
         id: marker.id,
         x: point.x,
@@ -1931,8 +1902,8 @@ export function MapComponent({
                 />
 
                 {showLabel && !labelLayouts.get(marker.id)?.hidden && (
-                  <div
-                    className="hl-map-marker-card hl-map-marker-card--chip"
+                  <span
+                    className="hl-map-pin-label"
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       suppressNextMapClick();
@@ -1942,26 +1913,9 @@ export function MapComponent({
                       suppressNextMapClick();
                       handleMarkerClick(marker, e as any);
                     }}
-                    style={{
-                      pointerEvents: "auto",
-                      cursor: "pointer",
-                      ["--hl-label-tail" as string]: `calc(50% - ${labelLayouts.get(marker.id)?.x ?? 0}px)`,
-                      ...((labelLayouts.get(marker.id)?.x || labelLayouts.get(marker.id)?.y)
-                        ? {
-                            transform: `translate(calc(-50% + ${labelLayouts.get(marker.id)!.x}px), ${labelLayouts.get(marker.id)!.y}px)`,
-                          }
-                        : null),
-                    }}
                   >
-                    <div className="hl-map-marker-card__body">
-                      {marker.name && (
-                        <span className="hl-map-marker-card__title">{marker.name}</span>
-                      )}
-                      {members.length === 1 && marker.category && (
-                        <span className="hl-map-marker-card__category">{marker.category}</span>
-                      )}
-                    </div>
-                  </div>
+                    {marker.name}
+                  </span>
                 )}
               </div>
             </Marker>
