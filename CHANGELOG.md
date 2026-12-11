@@ -115,6 +115,8 @@ in prose as used in the product.
 
 ### Fixed
 
+- Subscriptions dashboard: Mentés failures show the API error text instead of
+  only „Frissítés sikertelen”, and invalid validity dates are rejected cleanly.
 - Creating a town under a Basic region no longer fails with a false “region
   package does not allow own domain” error when no custom domain was set.
   `String(null)` was treated as the host `"null"`.

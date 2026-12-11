@@ -664,7 +664,15 @@ export class AdminSubscriptionService {
 
       // Handle validUntil: if explicitly set, use it; otherwise handle based on status/plan changes
       if (dto.validUntil !== undefined) {
-        updateData.validUntil = dto.validUntil ? new Date(dto.validUntil) : null;
+        if (!dto.validUntil) {
+          updateData.validUntil = null;
+        } else {
+          const parsed = new Date(dto.validUntil);
+          if (Number.isNaN(parsed.getTime())) {
+            throw new BadRequestException("Érvénytelen dátum az érvényességnél.");
+          }
+          updateData.validUntil = parsed;
+        }
       } else if (dto.plan !== undefined && dto.plan !== oldSubscription.plan) {
         // If plan changed and validUntil not set, set to first day of next month
         updateData.validUntil = this.getFirstDayOfNextMonth();

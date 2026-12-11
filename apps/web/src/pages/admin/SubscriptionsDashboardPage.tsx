@@ -255,14 +255,29 @@ export function SubscriptionsDashboardPage() {
     });
   };
 
+  const toastUpdateError = (err: unknown) => {
+    const detail = err instanceof Error && err.message.trim() ? err.message.trim() : null;
+    showToast(detail || t("admin.errors.updateFailed"), "error");
+  };
+
   const handleSave = async (item: SubscriptionListItem) => {
     try {
-      await updateSubscription(item.scope, item.id, editData);
+      const payload: UpdateSubscriptionDto = {
+        ...editData,
+        // Date input yields yyyy-mm-dd; never send Invalid Date to the API.
+        validUntil:
+          editData.validUntil === undefined
+            ? undefined
+            : editData.validUntil && !Number.isNaN(new Date(editData.validUntil).getTime())
+              ? editData.validUntil
+              : null,
+      };
+      await updateSubscription(item.scope, item.id, payload);
       showToast(t("admin.subscriptions.updated"), "success");
       setIsEditing(null);
       loadData();
     } catch (err) {
-      showToast(t("admin.errors.updateFailed"), "error");
+      toastUpdateError(err);
     }
   };
 
@@ -272,7 +287,7 @@ export function SubscriptionsDashboardPage() {
       showToast(t("admin.subscriptions.extended"), "success");
       loadData();
     } catch (err) {
-      showToast(t("admin.errors.updateFailed"), "error");
+      toastUpdateError(err);
     }
   };
 
@@ -282,7 +297,7 @@ export function SubscriptionsDashboardPage() {
       showToast(t("admin.subscriptions.suspended"), "success");
       loadData();
     } catch (err) {
-      showToast(t("admin.errors.updateFailed"), "error");
+      toastUpdateError(err);
     }
   };
 
@@ -1303,11 +1318,13 @@ export function SubscriptionsDashboardPage() {
                             </select>
                             <input
                               type="date"
-                              value={
-                                editData.validUntil
-                                  ? new Date(editData.validUntil).toISOString().split("T")[0]
-                                  : ""
-                              }
+                              value={(() => {
+                                if (!editData.validUntil) return "";
+                                const d = new Date(editData.validUntil);
+                                return Number.isNaN(d.getTime())
+                                  ? ""
+                                  : d.toISOString().split("T")[0];
+                              })()}
                               onChange={(e) =>
                                 setEditData({
                                   ...editData,
