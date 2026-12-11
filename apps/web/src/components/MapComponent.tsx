@@ -378,12 +378,14 @@ function groupSameSpot<T extends { id: string; lat: number; lng: number; kind?: 
   });
 }
 
-/** Screen-pixel damping for admin pin drag. Closer zoom → smaller steps; Shift ≈ 35%. */
+/** Screen-pixel damping for admin pin drag. Closer zoom → smaller steps; Shift is finer. */
 function pinDragSensitivity(zoom: number, fine: boolean): number {
-  // Falls off quickly with zoom: ~0.12 at z12, ~0.02 at z15, ~0.004 at z18.
+  // Screen fraction of the pointer. The floor stays high enough that a long
+  // drag still moves the pin when the map is zoomed far in (the old 0.003
+  // floor was a fraction of a pixel, so the marker looked stuck).
   const steps = Math.max(0, zoom - 12);
-  const base = Math.min(0.12, Math.max(0.003, 0.12 * Math.pow(0.55, steps)));
-  return fine ? base * 0.3 : base;
+  const base = Math.min(0.14, Math.max(0.08, 0.14 * Math.pow(0.9, steps)));
+  return fine ? base * 0.45 : base;
 }
 
 /**
@@ -853,10 +855,11 @@ export function MapComponent({
       setPinDragging(true);
       setDragPosition({ lat: startLat, lng: startLng });
 
-      const target = event.currentTarget;
-      target.setPointerCapture(event.pointerId);
-
+      const pointerId = event.pointerId;
+      // Window listeners: MapLibre recreates the marker node when its lat/lng
+      // updates, which drops pointer capture on the pin itself.
       const onMove = (moveEvent: PointerEvent) => {
+        if (moveEvent.pointerId !== pointerId) return;
         const drag = pinDragRef.current;
         const map = getMap();
         if (!drag || !map) return;
@@ -874,10 +877,10 @@ export function MapComponent({
       };
 
       const onUp = (upEvent: PointerEvent) => {
-        target.releasePointerCapture(upEvent.pointerId);
-        target.removeEventListener("pointermove", onMove);
-        target.removeEventListener("pointerup", onUp);
-        target.removeEventListener("pointercancel", onUp);
+        if (upEvent.pointerId !== pointerId) return;
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
         const drag = pinDragRef.current;
         const map = getMap();
         if (!drag || !map) {
@@ -894,9 +897,9 @@ export function MapComponent({
         endPinDrag(next.lat, next.lng);
       };
 
-      target.addEventListener("pointermove", onMove);
-      target.addEventListener("pointerup", onUp);
-      target.addEventListener("pointercancel", onUp);
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
     },
     [
       interactive,
