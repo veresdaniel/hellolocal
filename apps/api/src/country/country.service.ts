@@ -18,6 +18,7 @@ import {
   freeTrialValidUntil,
   parseFreeTrialDays,
 } from "../common/free-trial";
+import { formatPersonName } from "../common/person-name";
 
 export type CountryDomainInput = {
   domain: string;
@@ -592,7 +593,6 @@ export class CountryService {
         select: { id: true },
       });
     }
-    const placeName = `${firstName} ${lastName}`.trim() || "Hely";
     await this.entitlementsService.assertCustomerPlaceAllowance(userId);
     const trialSetting = await this.prisma.appSetting.findUnique({
       where: { key: FREE_TRIAL_DAYS_KEY },
@@ -608,7 +608,10 @@ export class CountryService {
         plan: "free",
         isActive: false,
         translations: {
-          create: ["hu", "en", "de"].map((lang) => ({ lang, name: placeName })),
+          create: ["hu", "en", "de"].map((lang) => ({
+            lang,
+            name: formatPersonName({ firstName, lastName }, lang) || "Hely",
+          })),
         },
         memberships: {
           create: { userId, role: PlaceRole.owner },

@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { Prisma, UserRole } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
+import { formatPersonName } from "../common/person-name";
 
 export interface EventLogFilterDto {
   siteId?: string;
@@ -306,7 +307,7 @@ export class AdminEventLogService {
       log.id,
       log.createdAt.toISOString(),
       log.site.slug,
-      `${log.user.firstName} ${log.user.lastName}`,
+      formatPersonName(log.user, "hu"),
       log.user.email,
       log.action,
       log.entityType ?? "",

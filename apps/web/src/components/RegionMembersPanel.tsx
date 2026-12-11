@@ -14,6 +14,7 @@ import {
 import { AdminDataTable } from "./AdminDataTable";
 import { AdminRoleSelect } from "./AdminRoleSelect";
 import { AdminAutocomplete } from "./AdminAutocomplete";
+import { formatPersonName } from "../utils/personName";
 
 type MembershipRole = "siteadmin" | "editor" | "viewer";
 
@@ -22,7 +23,7 @@ type RegionMembersPanelProps = {
 };
 
 export function RegionMembersPanel({ siteId }: RegionMembersPanelProps) {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const [memberships, setMemberships] = useState<SiteMembership[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -177,7 +178,7 @@ export function RegionMembersPanel({ siteId }: RegionMembersPanelProps) {
             disabled={!!editingId}
             options={users.map((user) => ({
               value: user.id,
-              label: `${user.firstName} ${user.lastName} (${user.email})`,
+              label: `${formatPersonName(user, i18n.language)} (${user.email})`,
             }))}
             clearOptionLabel={t("admin.selectUser")}
             placeholder={t("admin.selectUser")}
@@ -234,11 +235,11 @@ export function RegionMembersPanel({ siteId }: RegionMembersPanelProps) {
                 label: t("admin.user"),
                 getText: (membership) =>
                   membership.user
-                    ? `${membership.user.firstName} ${membership.user.lastName} ${membership.user.email}`
+                    ? `${formatPersonName(membership.user, i18n.language)} ${membership.user.email}`
                     : membership.userId,
                 render: (membership) =>
                   membership.user
-                    ? `${membership.user.firstName} ${membership.user.lastName} (${membership.user.email})`
+                    ? `${formatPersonName(membership.user, i18n.language)} (${membership.user.email})`
                     : membership.userId,
               },
               {

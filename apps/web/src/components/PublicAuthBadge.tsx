@@ -4,6 +4,7 @@ import { AuthContext } from "../contexts/AuthContext";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {  DEFAULT_LANG, type Lang, isLang} from "../app/config";
+import { formatPersonName } from "../utils/personName";
 
 
 export function PublicAuthBadge() {
@@ -254,7 +255,7 @@ export function PublicAuthBadge() {
             whiteSpace: "nowrap",
           }}
         >
-          {user.firstName} {user.lastName}
+          {formatPersonName(user, lang)}
         </span>
         <span
           style={{

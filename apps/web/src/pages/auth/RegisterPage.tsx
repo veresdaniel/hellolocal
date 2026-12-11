@@ -14,6 +14,7 @@ import { safeInternalPath } from "../../utils/safeInternalPath";
 import { getSignupDeviceHash } from "../../utils/signupDeviceHash";
 import { FreeTrialCardVerify } from "../../components/FreeTrialCardVerify";
 import { getFreeTrialCardStatus } from "../../api/signupAbuse.api";
+import { personNameFieldOrder } from "../../utils/personName";
 
 export function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -461,87 +462,48 @@ export function RegisterPage() {
             autoComplete="new-password"
           />
 
-          <div>
-            <label
-              style={{
-                display: "block",
-                marginBottom: 8,
-                color: "#1b1730",
-                fontWeight: 600,
-                fontSize: "clamp(13px, 3vw, 14px)",
-              }}
-            >
-              {t("admin.firstName")}
-            </label>
-            <input
-              type="text"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              required
-              style={{
-                width: "100%",
-                padding: "clamp(10px, 2.5vw, 12px) clamp(12px, 3vw, 16px)",
-                fontSize: 16,
-                border: "2px solid #e0e7ff",
-                borderRadius: 8,
-                outline: "none",
-                transition: "all 0.3s ease",
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                boxSizing: "border-box",
-              }}
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = "#1b1730";
-                e.currentTarget.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)";
-              }}
-              onBlur={(e) => {
-                e.currentTarget.style.borderColor = "#e0e7ff";
-                e.currentTarget.style.boxShadow = "none";
-              }}
-            />
-          </div>
-
-          <div>
-            <label
-              style={{
-                display: "block",
-                marginBottom: 8,
-                color: "#1b1730",
-                fontWeight: 600,
-                fontSize: "clamp(13px, 3vw, 14px)",
-              }}
-            >
-              {t("admin.lastName")}
-            </label>
-            <input
-              type="text"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              required
-              style={{
-                width: "100%",
-                padding: "clamp(10px, 2.5vw, 12px) clamp(12px, 3vw, 16px)",
-                fontSize: 16,
-                border: "2px solid #e0e7ff",
-                borderRadius: 8,
-                outline: "none",
-                transition: "all 0.3s ease",
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                boxSizing: "border-box",
-              }}
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = "#1b1730";
-                e.currentTarget.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)";
-              }}
-              onBlur={(e) => {
-                e.currentTarget.style.borderColor = "#e0e7ff";
-                e.currentTarget.style.boxShadow = "none";
-              }}
-            />
-          </div>
+          {personNameFieldOrder(lang).map((field) => (
+            <div key={field}>
+              <label
+                style={{
+                  display: "block",
+                  marginBottom: 8,
+                  color: "#1b1730",
+                  fontWeight: 600,
+                  fontSize: "clamp(13px, 3vw, 14px)",
+                }}
+              >
+                {t(field === "firstName" ? "admin.firstName" : "admin.lastName")}
+              </label>
+              <input
+                type="text"
+                name={field}
+                value={formData[field]}
+                onChange={handleChange}
+                required
+                style={{
+                  width: "100%",
+                  padding: "clamp(10px, 2.5vw, 12px) clamp(12px, 3vw, 16px)",
+                  fontSize: 16,
+                  border: "2px solid #e0e7ff",
+                  borderRadius: 8,
+                  outline: "none",
+                  transition: "all 0.3s ease",
+                  fontFamily:
+                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                  boxSizing: "border-box",
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = "#1b1730";
+                  e.currentTarget.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = "#e0e7ff";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+              />
+            </div>
+          ))}
 
           {!visitor && <div>
             <label

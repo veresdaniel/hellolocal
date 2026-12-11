@@ -34,9 +34,10 @@ import { UserScopeAssign } from "../../components/UserScopeAssign";
 import { useIsMobileAdmin, ADMIN_RESPONSIVE_2COL } from "../wizard/useIsMobileAdmin";
 import { PasswordField } from "../../components/PasswordField";
 import { passwordProblem } from "../../auth/passwordStrength";
+import { formatPersonName, personNameFieldOrder } from "../../utils/personName";
 
 export function UsersPage() {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const location = useLocation();
   const { lang } = useParams<{ lang: string }>();
   const authContext = useContext(AuthContext);
@@ -490,80 +491,45 @@ export function UsersPage() {
           <div
             style={{ display: "grid", gridTemplateColumns: ADMIN_RESPONSIVE_2COL, gap: 16, marginBottom: 16, width: "100%", minWidth: 0 }}
           >
-            <div>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: 4,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                }}
-              >
-                {t("admin.firstName")} *
-              </label>
-              <input
-                type="text"
-                value={formData.firstName}
-                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                style={{
-                  width: "100%",
-                  padding: 8,
-                  fontSize: 16,
-                  border: formErrors.firstName ? "1px solid #dc3545" : "1px solid #ddd",
-                  borderRadius: 4,
-                }}
-              />
-              {formErrors.firstName && (
-                <div
+            {personNameFieldOrder(lang || i18n.language).map((field) => (
+              <div key={field}>
+                <label
                   style={{
-                    color: "#dc3545",
-                    fontSize: "clamp(13px, 3vw, 15px)",
-                    marginTop: 4,
+                    display: "block",
+                    marginBottom: 4,
                     fontFamily:
                       "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                   }}
                 >
-                  {formErrors.firstName}
-                </div>
-              )}
-            </div>
-            <div>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: 4,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                }}
-              >
-                {t("admin.lastName")} *
-              </label>
-              <input
-                type="text"
-                value={formData.lastName}
-                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                style={{
-                  width: "100%",
-                  padding: 8,
-                  fontSize: 16,
-                  border: formErrors.lastName ? "1px solid #dc3545" : "1px solid #ddd",
-                  borderRadius: 4,
-                }}
-              />
-              {formErrors.lastName && (
-                <div
+                  {t(field === "firstName" ? "admin.firstName" : "admin.lastName")} *
+                </label>
+                <input
+                  type="text"
+                  value={formData[field]}
+                  onChange={(e) => setFormData({ ...formData, [field]: e.target.value })}
                   style={{
-                    color: "#dc3545",
-                    fontSize: "clamp(13px, 3vw, 15px)",
-                    marginTop: 4,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    width: "100%",
+                    padding: 8,
+                    fontSize: 16,
+                    border: formErrors[field] ? "1px solid #dc3545" : "1px solid #ddd",
+                    borderRadius: 4,
                   }}
-                >
-                  {formErrors.lastName}
-                </div>
-              )}
-            </div>
+                />
+                {formErrors[field] && (
+                  <div
+                    style={{
+                      color: "#dc3545",
+                      fontSize: "clamp(13px, 3vw, 15px)",
+                      marginTop: 4,
+                      fontFamily:
+                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    }}
+                  >
+                    {formErrors[field]}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
 
           <div style={{ marginBottom: 16 }}>
@@ -802,7 +768,7 @@ export function UsersPage() {
             return (
               user.username.toLowerCase().includes(lowerQuery) ||
               user.email.toLowerCase().includes(lowerQuery) ||
-              `${user.firstName} ${user.lastName}`.toLowerCase().includes(lowerQuery) ||
+              `${formatPersonName(user, i18n.language)} ${user.firstName} ${user.lastName}`.toLowerCase().includes(lowerQuery) ||
               user.role.toLowerCase().includes(lowerQuery)
             );
           }}
@@ -821,7 +787,7 @@ export function UsersPage() {
             {
               key: "name",
               label: t("common.name"),
-              render: (user) => `${user.firstName} ${user.lastName}`,
+              render: (user) => formatPersonName(user, i18n.language),
             },
             {
               key: "role",
@@ -915,7 +881,7 @@ export function UsersPage() {
               ),
             },
           ]}
-          cardTitle={(user) => `${user.firstName} ${user.lastName}`}
+          cardTitle={(user) => formatPersonName(user, i18n.language)}
           cardSubtitle={(user) => user.username}
           cardFields={[
             {

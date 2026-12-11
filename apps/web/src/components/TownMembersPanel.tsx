@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AdminDataTable } from "./AdminDataTable";
 import { AdminAutocomplete } from "./AdminAutocomplete";
 import {
+import { formatPersonName } from "../utils/personName";
   createAccessGrant,
   deleteAccessGrant,
   getTownMembers,
@@ -16,7 +17,7 @@ type Member = {
 };
 
 export function TownMembersPanel({ townId }: { townId: string }) {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const [members, setMembers] = useState<Member[]>([]);
   const [users, setUsers] = useState<Member["user"][]>([]);
   const [userId, setUserId] = useState("");
@@ -43,7 +44,7 @@ export function TownMembersPanel({ townId }: { townId: string }) {
             value={userId}
             options={users.map((user) => ({
               value: user.id,
-              label: `${user.firstName} ${user.lastName} (${user.email})`,
+              label: `${formatPersonName(user, i18n.language)} (${user.email})`,
             }))}
             clearOptionLabel={t("admin.access.user")}
             placeholder={t("admin.access.user")}
@@ -73,8 +74,8 @@ export function TownMembersPanel({ townId }: { townId: string }) {
           {
             key: "name",
             label: t("common.name"),
-            getText: (row) => `${row.user.firstName} ${row.user.lastName}`,
-            render: (row) => `${row.user.firstName} ${row.user.lastName}`,
+            getText: (row) => formatPersonName(row.user, i18n.language),
+            render: (row) => formatPersonName(row.user, i18n.language),
           },
           {
             key: "email",

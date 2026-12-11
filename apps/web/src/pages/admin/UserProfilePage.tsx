@@ -18,9 +18,10 @@ import { passwordProblem } from "../../auth/passwordStrength";
 import { ROLE_SUPERADMIN, ROLE_ADMIN, ROLE_EDITOR } from "../../types/enums";
 import { useAuthStore } from "../../stores/authStore";
 import { USER_KEY } from "../../constants/authStorage";
+import { personNameFieldOrder } from "../../utils/personName";
 
 export function UserProfilePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   usePageTitle("admin.profile.title");
   const setAuthUser = useAuthStore((s) => s.setUser);
   const [user, setUser] = useState<User | null>(null);
@@ -400,79 +401,44 @@ export function UserProfilePage() {
                   />
                 </div>
 
-                <div style={{ marginBottom: 16 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 8,
-                      color: "#4b5563",
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      fontWeight: 600,
-                    }}
-                  >
-                    {t("admin.fields.firstName")}
-                  </label>
-                  <input
-                    type="text"
-                    name="firstName"
-                    value={formData.firstName}
-                    onChange={handleChange}
-                    required
-                    style={{
-                      width: "100%",
-                      padding: "clamp(10px, 2vw, 12px)",
-                      fontSize: "clamp(15px, 3.5vw, 16px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      border: "2px solid var(--admin-primary-border)",
-                      borderRadius: 8,
-                      transition: "all 0.2s ease",
-                      outline: "none",
-                      boxSizing: "border-box",
-                    }}
-                    onFocus={(e) => (e.target.style.borderColor = "var(--admin-primary)")}
-                    onBlur={(e) => (e.target.style.borderColor = "var(--admin-primary-border)")}
-                  />
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 8,
-                      color: "#4b5563",
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      fontWeight: 600,
-                    }}
-                  >
-                    {t("admin.fields.lastName")}
-                  </label>
-                  <input
-                    type="text"
-                    name="lastName"
-                    value={formData.lastName}
-                    onChange={handleChange}
-                    required
-                    style={{
-                      width: "100%",
-                      padding: "clamp(10px, 2vw, 12px)",
-                      fontSize: "clamp(15px, 3.5vw, 16px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      border: "2px solid var(--admin-primary-border)",
-                      borderRadius: 8,
-                      transition: "all 0.2s ease",
-                      outline: "none",
-                      boxSizing: "border-box",
-                    }}
-                    onFocus={(e) => (e.target.style.borderColor = "var(--admin-primary)")}
-                    onBlur={(e) => (e.target.style.borderColor = "var(--admin-primary-border)")}
-                  />
-                </div>
+                {personNameFieldOrder(i18n.language).map((field) => (
+                  <div key={field} style={{ marginBottom: 16 }}>
+                    <label
+                      style={{
+                        display: "block",
+                        marginBottom: 8,
+                        color: "#4b5563",
+                        fontSize: "clamp(14px, 3.5vw, 16px)",
+                        fontFamily:
+                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {t(field === "firstName" ? "admin.fields.firstName" : "admin.fields.lastName")}
+                    </label>
+                    <input
+                      type="text"
+                      name={field}
+                      value={formData[field]}
+                      onChange={handleChange}
+                      required
+                      style={{
+                        width: "100%",
+                        padding: "clamp(10px, 2vw, 12px)",
+                        fontSize: "clamp(15px, 3.5vw, 16px)",
+                        fontFamily:
+                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                        border: "2px solid var(--admin-primary-border)",
+                        borderRadius: 8,
+                        transition: "all 0.2s ease",
+                        outline: "none",
+                        boxSizing: "border-box",
+                      }}
+                      onFocus={(e) => (e.target.style.borderColor = "var(--admin-primary)")}
+                      onBlur={(e) => (e.target.style.borderColor = "var(--admin-primary-border)")}
+                    />
+                  </div>
+                ))}
 
                 <div style={{ marginBottom: 20 }}>
                   <label

@@ -1,6 +1,7 @@
 // src/admin/event-log.helper.ts
 import { AdminEventLogService } from "../event-log/admin-eventlog.service";
 import { Lang } from "../common/language-code";
+import { formatPersonName } from "../common/person-name";
 
 /**
  * Helper function to log admin actions with detailed descriptions
@@ -99,7 +100,7 @@ export function generateCreateDescription(
     if (additionalInfo.username) userParts.push(additionalInfo.username);
     if (additionalInfo.email) userParts.push(`(${additionalInfo.email})`);
     if (additionalInfo.firstName || additionalInfo.lastName) {
-      userParts.push(`${additionalInfo.firstName || ""} ${additionalInfo.lastName || ""}`.trim());
+      userParts.push(formatPersonName(additionalInfo, "hu"));
     }
     name = userParts.length > 0 ? userParts.join(" ") : "Unknown";
   } else {
@@ -168,7 +169,7 @@ export function generateUpdateDescription(
     if (userData.username) userParts.push(userData.username);
     if (userData.email) userParts.push(`(${userData.email})`);
     if (userData.firstName || userData.lastName) {
-      userParts.push(`${userData.firstName || ""} ${userData.lastName || ""}`.trim());
+      userParts.push(formatPersonName(userData, "hu"));
     }
     name = userParts.length > 0 ? userParts.join(" ") : "Unknown";
   } else {
@@ -272,7 +273,7 @@ export function generateDeleteDescription(
     if (additionalInfo.username) userParts.push(additionalInfo.username);
     if (additionalInfo.email) userParts.push(`(${additionalInfo.email})`);
     if (additionalInfo.firstName || additionalInfo.lastName) {
-      userParts.push(`${additionalInfo.firstName || ""} ${additionalInfo.lastName || ""}`.trim());
+      userParts.push(formatPersonName(additionalInfo, "hu"));
     }
     name = userParts.length > 0 ? userParts.join(" ") : "Unknown";
   } else {

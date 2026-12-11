@@ -3,9 +3,10 @@ import { useState, useContext, useRef, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../contexts/AuthContext";
+import { formatPersonName } from "../utils/personName";
 
 export function UserInfoDropdown() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { lang } = useParams<{ lang: string }>();
   const authContext = useContext(AuthContext);
   const user = authContext?.user ?? null;
@@ -62,7 +63,7 @@ export function UserInfoDropdown() {
           fontSize: "inherit",
         }}
       >
-        {user.firstName} {user.lastName} ({user.role})
+        {formatPersonName(user, lang || i18n.language)} ({user.role})
       </button>
       {isOpen && (
         <div

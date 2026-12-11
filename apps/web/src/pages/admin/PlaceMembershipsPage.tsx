@@ -27,9 +27,10 @@ import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { useAdminHierarchyFilters } from "../../hooks/useAdminHierarchyFilters";
 import { isSuperadmin as checkIsSuperadmin } from "../../utils/roleHelpers";
 import type { Place } from "../../types/place";
+import { formatPersonName } from "../../utils/personName";
 
 export function PlaceMembershipsPage() {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const authContext = useContext(AuthContext);
   const currentUser = authContext?.user ?? null;
   const { selectedSiteId } = useAdminSite();
@@ -228,7 +229,7 @@ export function PlaceMembershipsPage() {
     if (placeIdSet && !placeIdSet.has(membership.placeId)) return false;
     const placeName = membership.place?.translations?.[0]?.name || "";
     const userName = membership.user
-      ? `${membership.user.firstName} ${membership.user.lastName}`
+      ? formatPersonName(membership.user, i18n.language)
       : "";
     const userEmail = membership.user?.email || "";
     return (
@@ -250,7 +251,7 @@ export function PlaceMembershipsPage() {
       label: t("admin.user"),
       render: (membership) =>
         membership.user
-          ? `${membership.user.firstName} ${membership.user.lastName} (${membership.user.email})`
+          ? `${formatPersonName(membership.user, i18n.language)} (${membership.user.email})`
           : membership.userId,
     },
     {
@@ -285,7 +286,7 @@ export function PlaceMembershipsPage() {
 
   const cardFields: CardField<PlaceMembership>[] = [
     { key: "place", render: (m) => m.place?.translations?.[0]?.name || m.placeId },
-    { key: "user", render: (m) => (m.user ? `${m.user.firstName} ${m.user.lastName}` : m.userId) },
+    { key: "user", render: (m) => (m.user ? formatPersonName(m.user, i18n.language) : m.userId) },
     {
       key: "role",
       render: (m) => {
@@ -407,7 +408,7 @@ export function PlaceMembershipsPage() {
               value={formData.userId}
               options={users.map((user) => ({
                 value: user.id,
-                label: `${user.firstName} ${user.lastName} (${user.email})`,
+                label: `${formatPersonName(user, i18n.language)} (${user.email})`,
               }))}
               placeholder={t("admin.selectUser")}
               clearOptionLabel={t("admin.selectUser")}
@@ -489,7 +490,7 @@ export function PlaceMembershipsPage() {
               const lowerQuery = query.toLowerCase();
               const placeName = membership.place?.translations?.[0]?.name || "";
               const userName = membership.user
-                ? `${membership.user.firstName} ${membership.user.lastName}`
+                ? formatPersonName(membership.user, i18n.language)
                 : "";
               const userEmail = membership.user?.email || "";
               return (
@@ -501,7 +502,7 @@ export function PlaceMembershipsPage() {
             }}
             columns={columns}
             cardTitle={(membership) =>
-              `${membership.place?.translations?.[0]?.name || membership.placeId} - ${membership.user ? `${membership.user.firstName} ${membership.user.lastName}` : membership.userId}`
+              `${membership.place?.translations?.[0]?.name || membership.placeId} - ${membership.user ? formatPersonName(membership.user, i18n.language) : membership.userId}`
             }
             cardFields={cardFields}
             onEdit={startEdit}

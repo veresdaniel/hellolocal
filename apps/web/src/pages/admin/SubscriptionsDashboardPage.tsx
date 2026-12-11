@@ -42,12 +42,13 @@ import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { useToast } from "../../contexts/ToastContext";
 import { ADMIN_RESPONSIVE_2COL } from "../wizard/useIsMobileAdmin";
+import { formatPersonName } from "../../utils/personName";
 
 type Scope = "site" | "place" | "all";
 type StatusFilter = "all" | "ACTIVE" | "EXPIRING" | "EXPIRED" | "SUSPENDED";
 
 export function SubscriptionsDashboardPage() {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const navigate = useNavigate();
   const { lang } = useParams<{ lang?: string }>();
   const { showToast } = useToast();
@@ -2348,7 +2349,7 @@ export function SubscriptionsDashboardPage() {
                       >
                         <div>
                           <div style={{ fontWeight: 500, color: "#333" }}>
-                            {log.user.firstName} {log.user.lastName}
+                            {formatPersonName(log.user, i18n.language)}
                           </div>
                           <div style={{ fontSize: 12, color: "#666" }}>{log.user.email}</div>
                         </div>

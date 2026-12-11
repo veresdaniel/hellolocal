@@ -4,6 +4,7 @@ import { AdminDataTable } from "./AdminDataTable";
 import { AdminRoleSelect } from "./AdminRoleSelect";
 import { AdminAutocomplete } from "./AdminAutocomplete";
 import {
+import { formatPersonName } from "../utils/personName";
   createAccessGrant,
   deleteAccessGrant,
   getAccessGrants,
@@ -18,7 +19,7 @@ import {
 type Target = { id: string; name: string };
 
 export function UserAccessPanel() {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const [grants, setGrants] = useState<AccessGrant[]>([]);
   const [users, setUsers] = useState<Array<{ id: string; firstName: string; lastName: string; email: string }>>([]);
   const [regions, setRegions] = useState<Target[]>([]);
@@ -113,7 +114,7 @@ export function UserAccessPanel() {
           value={userId}
           options={users.map((user) => ({
             value: user.id,
-            label: `${user.firstName} ${user.lastName} (${user.email})`,
+            label: `${formatPersonName(user, i18n.language)} (${user.email})`,
           }))}
           clearOptionLabel={t("admin.access.user")}
           placeholder={t("admin.access.user")}
@@ -162,8 +163,8 @@ export function UserAccessPanel() {
           {
             key: "user",
             label: t("admin.access.user"),
-            getText: (row) => `${row.user.firstName} ${row.user.lastName} ${row.user.email}`,
-            render: (row) => `${row.user.firstName} ${row.user.lastName}`,
+            getText: (row) => `${formatPersonName(row.user, i18n.language)} ${row.user.email}`,
+            render: (row) => formatPersonName(row.user, i18n.language),
           },
           {
             key: "kind",

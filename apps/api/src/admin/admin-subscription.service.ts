@@ -8,6 +8,7 @@ import {
   reactivatePlaceAfterPaidAccess,
   subscriptionPlanToPlacePlan,
 } from "../common/reactivate-place-owner";
+import { formatPersonName } from "../common/person-name";
 
 export interface SubscriptionListItem {
   scope: "site" | "place";
@@ -160,7 +161,7 @@ export class AdminSubscriptionService {
             status: sub.status,
             validUntil: sub.validUntil?.toISOString() || null,
             owner: {
-              name: admin ? `${admin.firstName} ${admin.lastName}` : "N/A",
+              name: admin ? formatPersonName(admin, "hu") || "N/A" : "N/A",
               email: admin?.email || "",
               phone: null,
             },
@@ -277,7 +278,7 @@ export class AdminSubscriptionService {
             status: sub.status,
             validUntil: sub.validUntil?.toISOString() || null,
             owner: {
-              name: owner ? `${owner.firstName} ${owner.lastName}` : "N/A",
+              name: owner ? formatPersonName(owner, "hu") || "N/A" : "N/A",
               email: owner?.email || "",
               phone: translation.phone || null,
             },

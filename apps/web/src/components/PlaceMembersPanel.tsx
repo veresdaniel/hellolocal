@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AdminDataTable } from "./AdminDataTable";
 import { AdminRoleSelect } from "./AdminRoleSelect";
 import {
+import { formatPersonName } from "../utils/personName";
   deletePlaceMembership,
   getPlaceMemberships,
   invitePlaceMember,
@@ -19,7 +20,7 @@ export function PlaceMembersPanel({
   placeId: string;
   canManage: boolean;
 }) {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const [members, setMembers] = useState<PlaceMembership[]>([]);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<PlaceRole>("editor");
@@ -104,9 +105,9 @@ export function PlaceMembersPanel({
             key: "user",
             label: t("admin.user"),
             getText: (row) =>
-              row.user ? `${row.user.firstName} ${row.user.lastName} ${row.user.email}` : row.userId,
+              row.user ? `${formatPersonName(row.user, i18n.language)} ${row.user.email}` : row.userId,
             render: (row) =>
-              row.user ? `${row.user.firstName} ${row.user.lastName} (${row.user.email})` : row.userId,
+              row.user ? `${formatPersonName(row.user, i18n.language)} (${row.user.email})` : row.userId,
           },
           {
             key: "role",

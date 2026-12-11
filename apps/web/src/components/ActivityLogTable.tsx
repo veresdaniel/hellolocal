@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { getEventLogs, type EventLog } from "../api/admin.api";
 import { AdminDataTable } from "./AdminDataTable";
 import { AdminPageHeader } from "./AdminPageHeader";
+import { formatPersonName } from "../utils/personName";
 
 export function ActivityLogTable({ mode }: { mode: "scope" | "global" }) {
   const { t, i18n } = useTranslation();
@@ -65,9 +66,9 @@ export function ActivityLogTable({ mode }: { mode: "scope" | "global" }) {
             key: "user",
             label: t("admin.user"),
             getText: (row) =>
-              row.user ? `${row.user.firstName} ${row.user.lastName} ${row.user.email}` : row.userId,
+              row.user ? `${formatPersonName(row.user, i18n.language)} ${row.user.email}` : row.userId,
             render: (row) =>
-              row.user ? `${row.user.firstName} ${row.user.lastName}` : row.userId,
+              row.user ? formatPersonName(row.user, i18n.language) : row.userId,
           },
           {
             key: "action",
