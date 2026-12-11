@@ -63,7 +63,7 @@ export function useResolvedSlugRedirect({ lang, siteKey, slug }: Args) {
       !location.pathname.includes(`/${q.data.canonical.townSlug}/`);
     if (!q.data.needsRedirect && !townMissing) return;
 
-    navigate(target, { replace: true });
+    navigate(target, { replace: true, state: location.state });
   }, [q.data, canonicalPath, navigate, location.pathname, location.search, location.hash]);
 
   return q;

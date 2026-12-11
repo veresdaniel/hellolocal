@@ -146,6 +146,21 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
         ? t("public.services", { defaultValue: "Szolgáltatások" })
         : "";
   const named = (title: string) => ({ title, crumbs: null as ViewCrumb[] | null });
+  const fromCollection = (
+    location.state as { collection?: { slug?: string; title?: string } } | null
+  )?.collection;
+  const fromCollectionTrail = (pageName: string) => {
+    const slug = fromCollection?.slug || "";
+    const label = fromCollection?.title || "";
+    if (!pageName || !slug || !label) return null;
+    return {
+      title: pageName,
+      crumbs: [
+        { label, to: `/${lang}/${slug}` },
+        { label: pageName },
+      ],
+    };
+  };
 
   /**
    * Region → optional town → current page.
@@ -186,6 +201,8 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
 
   if (effectiveEventSlug) {
     if (resolvedType === "event" && event.data?.name) {
+      const back = fromCollectionTrail(event.data.name);
+      if (back) return back;
       return trail(event.data.name, {
         townSlug: detailTownSlug || undefined,
         townLabel: detailTownName || undefined,
@@ -199,6 +216,8 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
 
   if (effectivePlaceSlug) {
     if (resolvedType === "place" && place.data?.name) {
+      const back = fromCollectionTrail(place.data.name);
+      if (back) return back;
       return trail(place.data.name, {
         townSlug: detailTownSlug || undefined,
         townLabel: detailTownName || undefined,

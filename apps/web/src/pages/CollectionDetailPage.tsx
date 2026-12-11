@@ -417,7 +417,13 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
                     {card}
                   </a>
                 ) : (
-                  <Link key={item.id} to={siteUrl} className="list-card-wrap" style={{ textDecoration: "none", color: "inherit" }}>
+                  <Link
+                    key={item.id}
+                    to={siteUrl}
+                    state={{ collection: { slug: collection.slug, title: collection.title } }}
+                    className="list-card-wrap"
+                    style={{ textDecoration: "none", color: "inherit" }}
+                  >
                     {card}
                   </Link>
                 );
