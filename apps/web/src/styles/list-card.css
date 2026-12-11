@@ -168,6 +168,14 @@
   max-width: 48%;
 }
 
+.list-card__cat--town {
+  padding-left: 9px;
+}
+
+.list-card__cat--town::before {
+  display: none;
+}
+
 /* Fill media edge-to-edge (incl. ImageWithSkeleton wrapper + nested img). */
 .list-card__media-fill,
 .list-card__media > img,
