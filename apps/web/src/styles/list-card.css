@@ -225,8 +225,9 @@
 
 .list-card__title {
   margin: 0;
-  /* Two lines reserved so a longer title does not change the card height. */
-  min-height: 2.5em;
+  /* Hug the text. A second line still clamps, but a one-line title does not
+     leave a blank band above the description. */
+  min-height: 0;
   height: auto;
   max-height: 2.6em;
   font-family: var(--font-heading);
@@ -260,7 +261,7 @@
   min-height: 2.9em;
   height: auto;
   max-height: 3.1em;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   overflow: hidden;
   font-family: var(--font-body);
   font-size: clamp(16px, 0.95vw, 18px);
