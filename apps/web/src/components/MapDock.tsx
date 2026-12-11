@@ -221,6 +221,12 @@ export function MapDock(
     select: (rows: Place[]) => rows.filter((place) => (place.categoryKind ?? "place") !== "service"),
   });
 
+  useEffect(() => {
+    if (panel === "places" && !placesLoading && places.length === 0) setPanel(null);
+    if (panel === "events" && !isLoading && events.length === 0) setPanel(null);
+    if (panel === "services" && !servicesLoading && services.length === 0) setPanel(null);
+  }, [panel, placesLoading, places.length, isLoading, events.length, servicesLoading, services.length]);
+
   const open = (next: Exclude<Panel, null>) => {
     if (suppressClick.current) {
       suppressClick.current = false;
@@ -374,33 +380,39 @@ export function MapDock(
         onPointerDown={onPointerDown}
       >
         <span className="map-dock__grip" aria-hidden="true" />
-        <button
-          type="button"
-          className="map-dock__tab"
-          aria-pressed={panel === "places"}
-          onClick={() => open("places")}
-        >
-          <span className="map-dock__tab-label">{t("public.placesTab")}</span>
-          {places.length > 0 && <span className="map-dock__count">{places.length}</span>}
-        </button>
-        <button
-          type="button"
-          className="map-dock__tab"
-          aria-pressed={panel === "events"}
-          onClick={() => open("events")}
-        >
-          <span className="map-dock__tab-label">{t("public.events")}</span>
-          {events.length > 0 && <span className="map-dock__count">{events.length}</span>}
-        </button>
-        <button
-          type="button"
-          className="map-dock__tab"
-          aria-pressed={panel === "services"}
-          onClick={() => open("services")}
-        >
-          <span className="map-dock__tab-label">{t("public.servicesTab")}</span>
-          {services.length > 0 && <span className="map-dock__count">{services.length}</span>}
-        </button>
+        {!placesLoading && places.length > 0 && (
+          <button
+            type="button"
+            className="map-dock__tab"
+            aria-pressed={panel === "places"}
+            onClick={() => open("places")}
+          >
+            <span className="map-dock__tab-label">{t("public.placesTab")}</span>
+            <span className="map-dock__count">{places.length}</span>
+          </button>
+        )}
+        {!isLoading && events.length > 0 && (
+          <button
+            type="button"
+            className="map-dock__tab"
+            aria-pressed={panel === "events"}
+            onClick={() => open("events")}
+          >
+            <span className="map-dock__tab-label">{t("public.events")}</span>
+            <span className="map-dock__count">{events.length}</span>
+          </button>
+        )}
+        {!servicesLoading && services.length > 0 && (
+          <button
+            type="button"
+            className="map-dock__tab"
+            aria-pressed={panel === "services"}
+            onClick={() => open("services")}
+          >
+            <span className="map-dock__tab-label">{t("public.servicesTab")}</span>
+            <span className="map-dock__count">{services.length}</span>
+          </button>
+        )}
         <button
           type="button"
           className="map-dock__tab"
