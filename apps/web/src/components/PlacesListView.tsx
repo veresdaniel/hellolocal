@@ -714,6 +714,18 @@ export function PlacesListView({
           width: 340px;
           max-width: 100%;
         }
+        .places-discover__search-wrap .hl-search__input,
+        .places-discover__filters .map-filters-inline--toolbar .map-dock__chip {
+          height: 48px;
+          min-height: 48px;
+          box-sizing: border-box;
+        }
+        .places-discover__filters .map-filters-inline--toolbar .map-dock__chip {
+          display: inline-flex;
+          align-items: center;
+          padding-top: 0;
+          padding-bottom: 0;
+        }
         .places-discover__filters {
           display: contents;
         }
@@ -736,8 +748,7 @@ export function PlacesListView({
           font-family: "Source Sans 3", Inter, system-ui, sans-serif;
           font-size: 13px;
           font-weight: 650;
-          min-height: 32px;
-          padding: 4px 10px;
+          padding: 0 14px;
           border-radius: 8px;
           color: var(--hl-ink, #1b1730);
         }
