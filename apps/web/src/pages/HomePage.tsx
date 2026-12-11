@@ -31,8 +31,9 @@ import {
   mapViewSegment,
   placeEntityPath,
   townEntityPath,
+  townSlugFromPath,
 } from "../app/entityPaths";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { NotFoundPage } from "./NotFoundPage";
 import { HAS_MULTIPLE_SITES, type Lang} from "../app/config";
 import { BREAKPOINTS } from "../utils/viewport";
@@ -66,15 +67,23 @@ const MapComponent = lazy(() =>
 /** Map chrome stays classic even when the site preset is atelier. */
 const CLASSIC_MAP_THEME_STYLE = publicThemeCssVars({ presetId: "classic" });
 
-export function HomePage() {
+/** Optional `townSlugFromRoute` when a parent dispatcher already resolved the town segment. */
+export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } = {}) {
   const { t } = useTranslation();
   const { lang, siteKey } = useRouteCtx();
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     townSlug: townSlugParam,
+    placeSlug,
     exploreView,
     siteKey: siteKeyParam,
-  } = useParams<{ townSlug?: string; exploreView?: string; siteKey?: string }>();
+  } = useParams<{
+    townSlug?: string;
+    placeSlug?: string;
+    exploreView?: string;
+    siteKey?: string;
+  }>();
   const hostScope = useHostScope();
   const [searchParams] = useSearchParams();
   // Region domain: /:lang/:town. Platform: /:lang/:region/:town. A town domain has no slug.
@@ -85,14 +94,30 @@ export function HomePage() {
     siteKeyParam !== hostScope.siteSlug &&
     !isReservedPublicSegment(siteKeyParam);
   const onTownHost = hostScope.status === "ready" && hostScope.kind === "town";
-  const viewWord = onRegionHost ? townSlugParam : onTownHost ? siteKeyParam : exploreView;
-  const pathTown = onRegionHost
+  // `/:town/:placeOrMap` uses `placeSlug`; legacy explore routes used `exploreView`.
+  const viewWord = onRegionHost
+    ? placeSlug || townSlugParam
+    : onTownHost
+      ? siteKeyParam
+      : placeSlug || exploreView;
+  const pathTownFromParams = onRegionHost
     ? siteKeyParam
     : onTownHost
       ? hostScope.entitySlug
       : townSlugParam && !isExploreViewSegment(townSlugParam)
         ? townSlugParam
         : undefined;
+  // Pathname fallback keeps town list scope if route params are missing under a dispatcher.
+  const pathTownFromUrl = townSlugFromPath(
+    location.pathname,
+    hostScope.status === "ready" ? hostScope : undefined
+  );
+  const pathTown =
+    (townSlugFromRoute && !isExploreViewSegment(townSlugFromRoute)
+      ? townSlugFromRoute
+      : undefined) ||
+    pathTownFromParams ||
+    (pathTownFromUrl && pathTownFromUrl !== siteKey ? pathTownFromUrl : undefined);
   const townSlug =
     pathTown ||
     (hostScope.status === "ready" && hostScope.kind === "town" ? hostScope.entitySlug : undefined) ||
@@ -104,7 +129,7 @@ export function HomePage() {
     !pathTown &&
     (hostScope.status === "ready" && hostScope.kind === "site"
       ? siteKeyParam === mapWord
-      : !onTownHost && townSlugParam === mapWord && !exploreView);
+      : !onTownHost && townSlugParam === mapWord && !placeSlug && !exploreView);
   const viewIsMap =
     regionMap ||
     (onTownHost && siteKeyParam === mapWord) ||

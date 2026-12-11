@@ -1334,7 +1334,11 @@ export function PlacesPage() {
                     latitude={formData.lat ? parseFloat(formData.lat) : null}
                     longitude={formData.lng ? parseFloat(formData.lng) : null}
                     onLocationChange={(lat, lng) => {
-                      setFormData({ ...formData, lat: lat.toString(), lng: lng.toString() });
+                      setFormData((prev) => ({
+                        ...prev,
+                        lat: lat.toString(),
+                        lng: lng.toString(),
+                      }));
                     }}
                     height={500}
                     interactive={true}

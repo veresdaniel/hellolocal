@@ -492,7 +492,7 @@
   "coordinates": "Coordinates",
   "latitude": "Latitude",
   "longitude": "Longitude",
-  "clickOrDragMarker": "Click or drag marker to set location",
+  "clickOrDragMarker": "Click or drag the marker — Shift+drag for finer control",
   "userInformation": "User Information",
   "role": "Role",
   "noSites": "No regions available",

@@ -587,7 +587,7 @@
   "coordinates": "Koordináták",
   "latitude": "Szélesség",
   "longitude": "Hosszúság",
-  "clickOrDragMarker": "Kattints vagy húzd a marker-t a helyszín beállításához",
+  "clickOrDragMarker": "Kattints vagy húzd a markert — Shift + húzás: finomabb állítás",
   "userInformation": "Felhasználói információk",
   "role": "Szerepkör",
   "noSites": "Nincs elérhető régió",
