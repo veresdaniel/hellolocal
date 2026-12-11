@@ -1677,6 +1677,9 @@
     "aiAssistantSaved": "AI Assistant preference saved."
   },
   "parentCategory": "Parent Category",
+  "categoryScope": "Scope",
+  "categoryScopeGlobal": "All regions (global)",
+  "categoryScopeHint": "Global: available in every region. Region: only in that region.",
   "categoryKindService": "Local service category",
   "placeTown": "Town",
   "parentPlace": "Parent place",

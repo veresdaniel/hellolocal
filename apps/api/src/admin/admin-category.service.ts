@@ -1,10 +1,12 @@
 import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
 export interface CreateCategoryDto {
-  siteId: string;
+  /** null / omitted after normalize = global category */
+  siteId?: string | null;
   parentId?: string | null;
   translations: Array<{
     lang: Lang;
@@ -18,6 +20,7 @@ export interface CreateCategoryDto {
 }
 
 export interface UpdateCategoryDto {
+  siteId?: string | null;
   parentId?: string | null;
   translations?: Array<{
     lang: Lang;
@@ -30,25 +33,58 @@ export interface UpdateCategoryDto {
   kind?: "place" | "service";
 }
 
+/** List filter: global-only, one region, or (legacy) region + globals for public use. */
+export type CategoryScopeFilter = "global" | string;
+
 @Injectable()
 export class AdminCategoryService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(siteId: string, page?: number, limit?: number) {
-    // Default pagination values
+  /** Categories usable in a region: that site's rows plus globals. */
+  static visibleInSite(siteId: string): Prisma.CategoryWhereInput {
+    return { OR: [{ siteId }, { siteId: null }] };
+  }
+
+  private scopeWhere(
+    scope: CategoryScopeFilter | undefined,
+    includeGlobal = false
+  ): Prisma.CategoryWhereInput {
+    if (!scope || scope === "global") {
+      return { siteId: null };
+    }
+    // Place/event pickers pass siteId only: region rows + globals.
+    if (includeGlobal) {
+      return { OR: [{ siteId: scope }, { siteId: null }] };
+    }
+    return { siteId: scope };
+  }
+
+  private sameScope(siteId: string | null | undefined, parentSiteId: string | null | undefined) {
+    return (siteId ?? null) === (parentSiteId ?? null);
+  }
+
+  async findAll(
+    scope: CategoryScopeFilter | undefined,
+    page?: number,
+    limit?: number,
+    options?: { includeGlobal?: boolean }
+  ) {
     const pageNum = page ? parseInt(String(page)) : 1;
     const limitNum = limit ? parseInt(String(limit)) : 10;
+    const where = this.scopeWhere(scope, Boolean(options?.includeGlobal));
 
-    const where = { siteId };
-
-    // Get total count
     const total = await this.prisma.category.count({ where });
-
-    // Get paginated results
     const categories = await this.prisma.category.findMany({
       where,
       include: {
         translations: true,
+        site: {
+          select: {
+            id: true,
+            slug: true,
+            translations: { select: { lang: true, name: true } },
+          },
+        },
         parent: {
           include: {
             translations: true,
@@ -56,7 +92,7 @@ export class AdminCategoryService {
         },
       },
       orderBy: [
-        { parentId: "asc" }, // Root categories first (null values)
+        { parentId: "asc" },
         { order: "asc" },
         { createdAt: "asc" },
       ],
@@ -64,7 +100,6 @@ export class AdminCategoryService {
       take: limitNum,
     });
 
-    // Always return paginated response
     return {
       categories,
       pagination: {
@@ -76,11 +111,21 @@ export class AdminCategoryService {
     };
   }
 
-  async findOne(id: string, siteId: string) {
+  async findOne(id: string, expectedSiteId?: string | null) {
     const category = await this.prisma.category.findFirst({
-      where: { id, siteId },
+      where: {
+        id,
+        ...(expectedSiteId !== undefined ? { siteId: expectedSiteId } : {}),
+      },
       include: {
         translations: true,
+        site: {
+          select: {
+            id: true,
+            slug: true,
+            translations: { select: { lang: true, name: true } },
+          },
+        },
         parent: {
           include: {
             translations: true,
@@ -103,22 +148,33 @@ export class AdminCategoryService {
   }
 
   async create(dto: CreateCategoryDto) {
-    // Validate parent if provided
+    const siteId = dto.siteId && String(dto.siteId).trim() ? dto.siteId.trim() : null;
+
+    if (siteId) {
+      const site = await this.prisma.site.findUnique({ where: { id: siteId }, select: { id: true } });
+      if (!site) {
+        throw new BadRequestException(ERROR_MESSAGES.NOT_FOUND_SITE ?? "Site not found");
+      }
+    }
+
     if (dto.parentId) {
       const parent = await this.prisma.category.findFirst({
-        where: { id: dto.parentId, siteId: dto.siteId },
+        where: { id: dto.parentId },
+        select: { id: true, siteId: true },
       });
       if (!parent) {
         throw new BadRequestException(ERROR_MESSAGES.NOT_FOUND_PARENT_CATEGORY);
       }
-      // Prevent circular reference: check if parent is not a child of this category
-      // (This check is not needed for create, but we validate parent exists)
+      if (!this.sameScope(siteId, parent.siteId)) {
+        throw new BadRequestException(
+          "A szülő kategória hatóköre meg kell egyezzen (globális vagy ugyanaz a régió)."
+        );
+      }
     }
 
-    // Get max order for the parent level (or root if no parent)
     const maxOrder = await this.prisma.category.findFirst({
       where: {
-        siteId: dto.siteId,
+        siteId,
         parentId: dto.parentId || null,
       },
       orderBy: { order: "desc" },
@@ -129,7 +185,7 @@ export class AdminCategoryService {
 
     return this.prisma.category.create({
       data: {
-        siteId: dto.siteId,
+        siteId,
         parentId: dto.parentId || null,
         isActive: dto.isActive ?? true,
         color: dto.color ?? null,
@@ -145,6 +201,13 @@ export class AdminCategoryService {
       },
       include: {
         translations: true,
+        site: {
+          select: {
+            id: true,
+            slug: true,
+            translations: { select: { lang: true, name: true } },
+          },
+        },
         parent: {
           include: {
             translations: true,
@@ -154,41 +217,77 @@ export class AdminCategoryService {
     });
   }
 
-  async update(id: string, siteId: string, dto: UpdateCategoryDto) {
-    const category = await this.findOne(id, siteId);
+  async update(id: string, dto: UpdateCategoryDto) {
+    const existing = await this.findOne(id);
+    const nextSiteId =
+      dto.siteId !== undefined
+        ? dto.siteId && String(dto.siteId).trim()
+          ? dto.siteId.trim()
+          : null
+        : existing.siteId;
 
-    // Prevent setting self as parent (circular reference)
+    if (dto.siteId !== undefined && nextSiteId) {
+      const site = await this.prisma.site.findUnique({
+        where: { id: nextSiteId },
+        select: { id: true },
+      });
+      if (!site) {
+        throw new BadRequestException(ERROR_MESSAGES.NOT_FOUND_SITE ?? "Site not found");
+      }
+    }
+
     if (dto.parentId === id) {
       throw new BadRequestException("Category cannot be its own parent");
     }
 
-    // Validate parent if provided
-    if (dto.parentId !== undefined) {
-      if (dto.parentId) {
-        const parent = await this.prisma.category.findFirst({
-          where: { id: dto.parentId, siteId },
+    const nextParentId = dto.parentId !== undefined ? dto.parentId || null : existing.parentId;
+
+    if (nextParentId) {
+      const parent = await this.prisma.category.findFirst({
+        where: { id: nextParentId },
+        select: { id: true, siteId: true, parentId: true },
+      });
+      if (!parent) {
+        throw new BadRequestException(ERROR_MESSAGES.NOT_FOUND_PARENT_CATEGORY);
+      }
+      if (!this.sameScope(nextSiteId, parent.siteId)) {
+        throw new BadRequestException(
+          "A szülő kategória hatóköre meg kell egyezzen (globális vagy ugyanaz a régió)."
+        );
+      }
+      let currentParentId = parent.parentId;
+      while (currentParentId) {
+        if (currentParentId === id) {
+          throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST_CATEGORY_CIRCULAR_REFERENCE);
+        }
+        const currentParent = await this.prisma.category.findFirst({
+          where: { id: currentParentId },
+          select: { parentId: true },
         });
-        if (!parent) {
-          throw new BadRequestException(ERROR_MESSAGES.NOT_FOUND_PARENT_CATEGORY);
-        }
-        // Prevent circular reference: check if parent is a descendant of this category
-        let currentParentId = parent.parentId;
-        while (currentParentId) {
-          if (currentParentId === id) {
-            throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST_CATEGORY_CIRCULAR_REFERENCE);
-          }
-          const currentParent = await this.prisma.category.findFirst({
-            where: { id: currentParentId, siteId },
-            select: { parentId: true },
-          });
-          currentParentId = currentParent?.parentId || null;
-        }
+        currentParentId = currentParent?.parentId || null;
       }
     }
 
-    const updateData: any = {};
+    if (dto.siteId !== undefined && nextSiteId !== existing.siteId && existing.children?.length) {
+      // children relation only loaded when findOne includes it — re-check
+      const childCount = await this.prisma.category.count({ where: { parentId: id } });
+      if (childCount > 0) {
+        throw new BadRequestException(
+          "Hatókör nem változtatható, amíg van gyermek kategória. Előbb mozgasd vagy töröld a gyermekeket."
+        );
+      }
+    }
+
+    const updateData: Prisma.CategoryUpdateInput = {};
+    if (dto.siteId !== undefined) {
+      updateData.site = nextSiteId
+        ? { connect: { id: nextSiteId } }
+        : { disconnect: true };
+    }
     if (dto.parentId !== undefined) {
-      updateData.parentId = dto.parentId || null;
+      updateData.parent = nextParentId
+        ? { connect: { id: nextParentId } }
+        : { disconnect: true };
     }
     if (dto.isActive !== undefined) {
       updateData.isActive = dto.isActive;
@@ -231,13 +330,12 @@ export class AdminCategoryService {
       }
     }
 
-    return this.findOne(id, siteId);
+    return this.findOne(id);
   }
 
-  async remove(id: string, siteId: string) {
-    const category = await this.findOne(id, siteId);
+  async remove(id: string) {
+    await this.findOne(id);
 
-    // Check if category is used by any places
     const placesCount = await this.prisma.place.count({
       where: { categoryId: id },
     });
@@ -256,10 +354,10 @@ export class AdminCategoryService {
   }
 
   async reorder(
-    siteId: string,
+    scope: CategoryScopeFilter,
     updates: Array<{ id: string; parentId: string | null; order: number }>
   ) {
-    // Validate all categories belong to the tenant
+    const siteId = scope === "global" ? null : scope;
     const categoryIds = updates.map((u) => u.id);
     const categories = await this.prisma.category.findMany({
       where: { id: { in: categoryIds }, siteId },
@@ -267,10 +365,9 @@ export class AdminCategoryService {
     });
 
     if (categories.length !== categoryIds.length) {
-      throw new BadRequestException("Some categories not found or don't belong to site");
+      throw new BadRequestException("Some categories not found or don't belong to this scope");
     }
 
-    // Validate parent categories
     const parentIds = updates.filter((u) => u.parentId).map((u) => u.parentId!);
     if (parentIds.length > 0) {
       const parents = await this.prisma.category.findMany({
@@ -284,10 +381,8 @@ export class AdminCategoryService {
       }
     }
 
-    // Prevent circular references
     for (const update of updates) {
       if (update.parentId) {
-        // Check if parent is in the updates and would create a cycle
         const parentUpdate = updates.find((u) => u.id === update.parentId);
         if (parentUpdate && parentUpdate.parentId === update.id) {
           throw new BadRequestException("Circular reference detected");
@@ -295,7 +390,6 @@ export class AdminCategoryService {
       }
     }
 
-    // Update all categories in a transaction
     try {
       await this.prisma.$transaction(
         updates.map((update) =>
@@ -309,11 +403,9 @@ export class AdminCategoryService {
         )
       );
     } catch (error: any) {
-      // Handle Prisma errors
       if (error.code === "P2025") {
         throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST_CATEGORIES_NOT_FOUND_UPDATE);
       }
-      // Re-throw other errors
       throw error;
     }
 

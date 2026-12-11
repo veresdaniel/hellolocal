@@ -160,54 +160,73 @@ export class AdminController {
 
   @Get("/categories")
   async getCategories(
-    @CurrentUser() user: { id: string; siteIds: string[] },
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] },
     @Query("siteId") siteIdParam?: string,
+    @Query("scope") scopeParam?: string,
     @Query("page") page?: string,
     @Query("limit") limit?: string
   ) {
-    const siteId = await this.rbacService.defaultContentSiteId(user.id, siteIdParam, user.siteIds);
+    const exclusive = scopeParam != null && String(scopeParam).trim() !== "";
+    const scope = await this.resolveCategoryScope(user, scopeParam, siteIdParam);
     const pageNum = page ? parseInt(page, 10) : undefined;
     const limitNum = limit ? parseInt(limit, 10) : undefined;
-    return this.categoryService.findAll(siteId, pageNum, limitNum);
+    // Admin Categories page sends scope=… (exclusive). Place forms send only siteId → include globals.
+    return this.categoryService.findAll(scope, pageNum, limitNum, {
+      includeGlobal: !exclusive && scope !== "global",
+    });
   }
 
   @Get("/categories/:id")
-  async getCategory(@Param("id") id: string, @CurrentUser() user: { id: string }) {
+  async getCategory(
+    @Param("id") id: string,
+    @CurrentUser() user: { id: string; role: UserRole }
+  ) {
     const category = await this.prisma.category.findUnique({
       where: { id },
       select: { siteId: true },
     });
     if (!category) throw new NotFoundException("Category not found");
-    await this.rbacService.assertReadableSite(user.id, category.siteId);
-    return this.categoryService.findOne(id, category.siteId);
+    if (category.siteId) {
+      await this.rbacService.assertReadableSite(user.id, category.siteId);
+    } else if (user.role !== UserRole.superadmin) {
+      throw new ForbiddenException("Only a superadmin can manage global categories");
+    }
+    return this.categoryService.findOne(id);
   }
 
   @Post("/categories")
   @Roles(UserRole.superadmin)
   async createCategory(
-    @Body() dto: CreateCategoryDto,
-    @CurrentUser() user: { id: string; siteIds: string[] }
+    @Body() dto: CreateCategoryDto & { tenantId?: string },
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
   ) {
-    // Use siteId from user if not provided
-    if (!dto.siteId) {
-      dto.siteId = await this.rbacService.defaultContentSiteId(user.id, undefined, user.siteIds);
+    // Legacy clients sent tenantId; prefer siteId. Explicit null/"" = global.
+    if (dto.siteId === undefined && dto.tenantId !== undefined) {
+      dto.siteId = dto.tenantId;
+    }
+    if (dto.siteId !== undefined && dto.siteId !== null && !String(dto.siteId).trim()) {
+      dto.siteId = null;
+    }
+    if (dto.siteId) {
+      await this.rbacService.assertReadableSite(user.id, dto.siteId);
     }
     const result = await this.categoryService.create(dto);
 
-    // Log the action with detailed description
     const description = generateCreateDescription("category", result.translations, {
       isActive: result.isActive,
     });
-    await this.eventLogService
-      .create({
-        siteId: dto.siteId,
-        userId: user.id,
-        action: "create",
-        entityType: "category",
-        entityId: result.id,
-        description,
-      })
-      .catch((err) => console.error("Failed to log create category:", err));
+    if (result.siteId) {
+      await this.eventLogService
+        .create({
+          siteId: result.siteId,
+          userId: user.id,
+          action: "create",
+          entityType: "category",
+          entityId: result.id,
+          description,
+        })
+        .catch((err) => console.error("Failed to log create category:", err));
+    }
 
     return result;
   }
@@ -216,16 +235,25 @@ export class AdminController {
   @Roles(UserRole.superadmin)
   async updateCategory(
     @Param("id") id: string,
-    @Body() dto: UpdateCategoryDto,
-    @Query("siteId") siteIdParam: string | undefined,
-    @CurrentUser() user: { id: string; siteIds: string[] }
+    @Body() dto: UpdateCategoryDto & { tenantId?: string },
+    @Query("siteId") _siteIdParam: string | undefined,
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
   ) {
-    const siteId = await this.rbacService.defaultContentSiteId(user.id, siteIdParam, user.siteIds);
-    // Get old data for comparison
-    const oldCategory = await this.categoryService.findOne(id, siteId);
-    const result = await this.categoryService.update(id, siteId, dto);
+    if (dto.siteId === undefined && dto.tenantId !== undefined) {
+      dto.siteId = dto.tenantId;
+    }
+    if (dto.siteId !== undefined && dto.siteId !== null && !String(dto.siteId).trim()) {
+      dto.siteId = null;
+    }
+    if (dto.siteId) {
+      await this.rbacService.assertReadableSite(user.id, dto.siteId);
+    }
+    const oldCategory = await this.categoryService.findOne(id);
+    if (oldCategory.siteId) {
+      await this.rbacService.assertReadableSite(user.id, oldCategory.siteId);
+    }
+    const result = await this.categoryService.update(id, dto);
 
-    // Log the action with detailed description
     const description = generateUpdateDescription(
       "category",
       result.translations,
@@ -242,16 +270,19 @@ export class AdminController {
         order: result.order,
       }
     );
-    await this.eventLogService
-      .create({
-        siteId,
-        userId: user.id,
-        action: "update",
-        entityType: "category",
-        entityId: id,
-        description,
-      })
-      .catch((err) => console.error("Failed to log update category:", err));
+    const logSiteId = result.siteId || oldCategory.siteId;
+    if (logSiteId) {
+      await this.eventLogService
+        .create({
+          siteId: logSiteId,
+          userId: user.id,
+          action: "update",
+          entityType: "category",
+          entityId: id,
+          description,
+        })
+        .catch((err) => console.error("Failed to log update category:", err));
+    }
 
     return result;
   }
@@ -260,26 +291,28 @@ export class AdminController {
   @Roles(UserRole.superadmin)
   async deleteCategory(
     @Param("id") id: string,
-    @Query("siteId") siteIdParam: string | undefined,
-    @CurrentUser() user: { id: string; siteIds: string[] }
+    @Query("siteId") _siteIdParam: string | undefined,
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
   ) {
-    const siteId = await this.rbacService.defaultContentSiteId(user.id, siteIdParam, user.siteIds);
-    // Get category data before deletion for logging
-    const category = await this.categoryService.findOne(id, siteId);
-    const result = await this.categoryService.remove(id, siteId);
+    const category = await this.categoryService.findOne(id);
+    if (category.siteId) {
+      await this.rbacService.assertReadableSite(user.id, category.siteId);
+    }
+    const result = await this.categoryService.remove(id);
 
-    // Log the action with detailed description
     const description = generateDeleteDescription("category", category.translations);
-    await this.eventLogService
-      .create({
-        siteId,
-        userId: user.id,
-        action: "delete",
-        entityType: "category",
-        entityId: id,
-        description,
-      })
-      .catch((err) => console.error("Failed to log delete category:", err));
+    if (category.siteId) {
+      await this.eventLogService
+        .create({
+          siteId: category.siteId,
+          userId: user.id,
+          action: "delete",
+          entityType: "category",
+          entityId: id,
+          description,
+        })
+        .catch((err) => console.error("Failed to log delete category:", err));
+    }
 
     return result;
   }
@@ -289,13 +322,14 @@ export class AdminController {
   async reorderCategories(
     @Body()
     body: {
-      siteId: string;
+      siteId?: string | null;
+      scope?: string;
       updates: Array<{ id: string; parentId: string | null; order: number }>;
     },
-    @CurrentUser() user: { id: string; siteIds: string[] }
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
   ) {
-    const siteId = await this.rbacService.defaultContentSiteId(user.id, body.siteId, user.siteIds);
-    return this.categoryService.reorder(siteId, body.updates);
+    const scope = await this.resolveCategoryScope(user, body.scope, body.siteId ?? undefined);
+    return this.categoryService.reorder(scope, body.updates);
   }
 
   // ==================== Tags ====================
@@ -3587,5 +3621,22 @@ export class AdminController {
       .catch((err) => console.error("Failed to log delete floorplan pin:", err));
 
     return result;
+  }
+
+  /**
+   * Category list/reorder scope: "global" or a region id the actor can read.
+   * Legacy clients only sent siteId — treat that as region scope.
+   */
+  private async resolveCategoryScope(
+    user: { id: string; role: UserRole; siteIds: string[] },
+    scopeParam?: string | null,
+    siteIdParam?: string | null
+  ): Promise<"global" | string> {
+    const raw = (scopeParam ?? siteIdParam ?? "").trim();
+    if (!raw || raw === "global") {
+      return "global";
+    }
+    await this.rbacService.assertReadableSite(user.id, raw);
+    return raw;
   }
 }

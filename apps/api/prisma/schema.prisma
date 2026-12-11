@@ -413,7 +413,8 @@ model TownTranslation {
 
 model Category {
   id       String  @id @default(cuid())
-  siteId   String
+  // null = global (available to every region); otherwise region-scoped
+  siteId   String?
   parentId String? // Parent category for hierarchy
   kind     CategoryKind @default(place)
   isActive Boolean @default(true)
@@ -423,7 +424,7 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  site            Site                  @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  site            Site?                 @relation(fields: [siteId], references: [id], onDelete: Cascade)
   parent          Category?             @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
   children        Category[]            @relation("CategoryHierarchy")
   translations    CategoryTranslation[]
