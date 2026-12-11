@@ -550,6 +550,8 @@ export interface CollectionView {
   title: string;
   description?: string | null;
   heroImage?: string | null;
+  /** Region, town, or the saved generic footer label. */
+  scopeLabel?: string | null;
   seo: {
     title: string;
     description?: string | null;

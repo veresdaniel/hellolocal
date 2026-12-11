@@ -616,6 +616,14 @@ export function invalidateUnderConstructionToken() {
   return apiPost<UnderConstructionAdminStatus>(`${UC_ADMIN_CLIENT_PATH}/invalidate-token`, {});
 }
 
+export function getCollectionFooterFallback() {
+  return apiGet<{ hu: string; en: string; de: string }>("/admin/app-settings/collection-footer");
+}
+
+export function setCollectionFooterFallback(value: { hu: string; en: string; de: string }) {
+  return apiPut<{ hu: string; en: string; de: string }>("/admin/app-settings/collection-footer", value);
+}
+
 export function getDefaultLanguage() {
   return apiGet<{ defaultLanguage: Lang}>("/admin/app-settings/default-language");
 }

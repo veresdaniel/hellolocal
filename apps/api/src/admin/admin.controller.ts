@@ -1917,6 +1917,19 @@ export class AdminController {
   // ==================== App Settings ====================
 
   // Specific routes must come before parameterized routes
+  @Get("/app-settings/collection-footer")
+  @Roles(UserRole.superadmin)
+  async getCollectionFooterFallback() {
+    return this.appSettingsService.getCollectionFooterFallback();
+  }
+
+  @Put("/app-settings/collection-footer")
+  @Roles(UserRole.superadmin)
+  async setCollectionFooterFallback(@Body() dto: { hu?: string; en?: string; de?: string }) {
+    await this.appSettingsService.setCollectionFooterFallback(dto || {});
+    return this.appSettingsService.getCollectionFooterFallback();
+  }
+
   @Get("/app-settings/default-language")
   @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor, UserRole.viewer)
   async getDefaultLanguage() {

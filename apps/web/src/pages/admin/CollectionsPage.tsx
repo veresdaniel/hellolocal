@@ -4,7 +4,14 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../contexts/AuthContext";
-import { getCollections, deleteCollection, type Collection } from "../../api/admin.api";
+import {
+  getCollections,
+  deleteCollection,
+  getCollectionFooterFallback,
+  setCollectionFooterFallback,
+  type Collection,
+} from "../../api/admin.api";
+import { useToast } from "../../contexts/ToastContext";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import {
   AdminResponsiveTable,
@@ -30,6 +37,15 @@ export function CollectionsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const { showToast } = useToast();
+  const [footerText, setFooterText] = useState({ hu: "", en: "", de: "" });
+  const [savingFooter, setSavingFooter] = useState(false);
+
+  useEffect(() => {
+    getCollectionFooterFallback()
+      .then((value) => setFooterText(value))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     loadCollections();
@@ -231,6 +247,52 @@ export function CollectionsPage() {
         showNewButton={true}
         isCreatingOrEditing={false}
       />
+
+      <form
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setSavingFooter(true);
+          try {
+            const saved = await setCollectionFooterFallback(footerText);
+            setFooterText(saved);
+            showToast(t("admin.collections.footerSaved"), "success");
+          } catch (err) {
+            showToast(
+              err instanceof Error ? err.message : t("admin.collections.footerSaveFailed"),
+              "error"
+            );
+          } finally {
+            setSavingFooter(false);
+          }
+        }}
+        style={{
+          display: "grid",
+          gap: 12,
+          marginBottom: 24,
+          maxWidth: 720,
+        }}
+      >
+        <div>
+          <strong>{t("admin.collections.footerTitle")}</strong>
+          <p style={{ margin: "6px 0 0", color: "#4b5563" }}>{t("admin.collections.footerHint")}</p>
+        </div>
+        {(["hu", "en", "de"] as const).map((lang) => (
+          <label key={lang} style={{ display: "grid", gap: 4 }}>
+            <span>{lang.toUpperCase()}</span>
+            <input
+              type="text"
+              value={footerText[lang]}
+              placeholder={t(`admin.collections.footerFallback.${lang}`)}
+              onChange={(event) =>
+                setFooterText((current) => ({ ...current, [lang]: event.target.value }))
+              }
+            />
+          </label>
+        ))}
+        <button type="submit" className="admin-btn admin-btn--primary" disabled={savingFooter} style={{ justifySelf: "start" }}>
+          {t("common.save")}
+        </button>
+      </form>
 
       {error && (
         <div

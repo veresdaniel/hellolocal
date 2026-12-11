@@ -9,6 +9,7 @@ import { legalSegment } from "../../app/entityPaths";
 import { buildUrl, platformLandingHref } from "../../app/urls";
 import { usePlatformSettingsContextOptional } from "../../context/PlatformSettingsContext";
 import { openCookieConsentSettings } from "../../lib/cookieConsent";
+import { useFooterBrand } from "./footerBrand";
 
 export function Footer({
   lang,
@@ -41,8 +42,11 @@ export function Footer({
   const contextPlatformSettings = usePlatformSettingsContextOptional();
   const platformSettings = platform || contextPlatformSettings;
 
-  const siteName = platformSettings?.site?.name;
-  const brandBadgeIcon = platformSettings?.placeholders?.avatar;
+  const footerBrand = useFooterBrand();
+  const siteName =
+    footerBrand.label !== null ? footerBrand.label || "" : platformSettings?.site?.name;
+  const brandBadgeIcon =
+    footerBrand.label !== null ? undefined : platformSettings?.placeholders?.avatar;
   const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
@@ -406,7 +410,10 @@ export function Footer({
             </nav>
 
             <div className="hl-footer__bar">
-              <span>© {currentYear} {siteName || t("common.siteName", { defaultValue: "" })}</span>
+              <span>
+                © {currentYear}
+                {siteName ? ` ${siteName}` : ""}
+              </span>
               <span>{t("public.footer.rights") || "Minden jog fenntartva."}</span>
             </div>
           </div>

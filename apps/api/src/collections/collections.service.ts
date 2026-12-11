@@ -3,6 +3,29 @@ import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { langOrDefault } from "../common/lang";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
+import {
+  COLLECTION_FOOTER_KEY,
+  footerFallbackText,
+  parseFooterFallback,
+} from "./collection-footer-fallback";
+
+function translatedName(
+  rows: Array<{ lang: string; name: string }> | undefined,
+  lang: string
+): string | null {
+  if (!rows?.length) return null;
+  return rows.find((row) => row.lang === lang)?.name || rows.find((row) => row.lang === "hu")?.name || null;
+}
+
+function collectionScopeLabel(
+  items: Array<{ regionName: string | null; townName: string | null }>
+): string | null {
+  const regions = [...new Set(items.map((item) => item.regionName).filter(Boolean))];
+  const towns = [...new Set(items.map((item) => item.townName).filter(Boolean))];
+  if (regions.length === 1 && towns.length === 1) return `${regions[0]}, ${towns[0]}`;
+  if (regions.length === 1) return regions[0]!;
+  return null;
+}
 
 function gallerySrc(images: unknown): string | null {
   if (!Array.isArray(images)) return null;
@@ -50,7 +73,13 @@ export class CollectionsService {
               cardImage: true,
               mapImage: true,
               translations: { select: { lang: true, name: true, shortDescription: true } },
-              site: { select: { slug: true } },
+              site: {
+                select: {
+                  slug: true,
+                  translations: { select: { lang: true, name: true } },
+                },
+              },
+              town: { select: { translations: { select: { lang: true, name: true } } } },
               galleries: {
                 where: { isActive: true },
                 orderBy: { updatedAt: "desc" as const },
@@ -66,8 +95,21 @@ export class CollectionsService {
               isActive: true,
               heroImage: true,
               translations: { select: { lang: true, title: true, shortDescription: true } },
-              site: { select: { slug: true } },
-              place: { select: { heroImage: true, cardImage: true, mapImage: true, townId: true } },
+              site: {
+                select: {
+                  slug: true,
+                  translations: { select: { lang: true, name: true } },
+                },
+              },
+              place: {
+                select: {
+                  heroImage: true,
+                  cardImage: true,
+                  mapImage: true,
+                  townId: true,
+                  town: { select: { translations: { select: { lang: true, name: true } } } },
+                },
+              },
             },
           },
           translations: true,
@@ -119,6 +161,13 @@ export class CollectionsService {
    * @param args.slug - Public collection slug
    * @returns Title, SEO, hero, and ordered items with display title/description/image
    */
+  private async genericFooterLabel(lang: string): Promise<string> {
+    const row = await this.prisma.appSetting.findUnique({
+      where: { key: COLLECTION_FOOTER_KEY },
+    });
+    return footerFallbackText(parseFooterFallback(row?.value), lang);
+  }
+
   async getCollectionView(args: { lang: string; domain?: string; slug?: string }) {
     const lang = this.normalizeLang(args.lang);
     const collection = await this.resolveCollection(args);
@@ -195,6 +244,8 @@ export class CollectionsService {
           kind: place ? "place" : "event",
           siteId: place?.siteId || event?.siteId || "",
           siteSlug: place?.site.slug || event?.site.slug || "",
+          regionName: translatedName(place?.site.translations || event?.site.translations, lang),
+          townName: translatedName(place?.town.translations || event?.place.town.translations, lang),
           contentSlug: slugFor(entityId),
           townSlug: townId ? slugFor(townId) : null,
           order: item.order,
@@ -228,6 +279,8 @@ export class CollectionsService {
         keywords: collectionTranslation.seoKeywords ?? [],
       },
       items,
+      scopeLabel:
+        collectionScopeLabel(items) || (await this.genericFooterLabel(lang)),
     };
   }
 }

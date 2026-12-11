@@ -4,6 +4,7 @@
  */
 // src/pages/CollectionDetailPage.tsx
 import { useEffect, useMemo } from "react";
+import { useFooterBrand } from "../ui/layout/footerBrand";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -81,6 +82,7 @@ export function CollectionDetailPage() {
   // Get slug from URL
   const slug = params.slug;
 
+  const { setLabel: setFooterBrand } = useFooterBrand();
   const hostname = typeof window !== "undefined" ? window.location.hostname : "";
   const hostScope = useHostScope();
   const isDomainBased = hostScope.status === "ready" && hostScope.kind === "collection";
@@ -139,6 +141,11 @@ export function CollectionDetailPage() {
     navigate,
     slug,
   ]);
+
+  useEffect(() => {
+    setFooterBrand(collection?.scopeLabel ?? "");
+    return () => setFooterBrand(null);
+  }, [collection?.scopeLabel, setFooterBrand]);
 
   const languages = usePublishedLanguages();
 

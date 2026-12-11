@@ -10,9 +10,10 @@ import {
 } from "../entityPaths";
 import { canonicalHostPath, useHostScope } from "../hostScope";
 import { isPlatformHost } from "../urls";
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { DEFAULT_LANG, DEFAULT_SITE_SLUG, HAS_MULTIPLE_SITES, type Lang, isLang } from "../config";
 import { Footer } from "../../ui/layout/Footer";
+import { FooterBrandContext } from "../../ui/layout/footerBrand";
 import { usePlatformSettings } from "./usePlatformSettings";
 import { PlatformSettingsProvider } from "../../context/PlatformSettingsContext";
 import { useFavicon } from "../../hooks/useFavicon";
@@ -284,6 +285,7 @@ function SiteLayoutContent({
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const [footerBrand, setFooterBrand] = useState<string | null>(null);
   // Update favicon dynamically based on site settings (now inside provider)
   useFavicon();
   useApplyPublicFonts(platform.brand?.theme);
@@ -292,6 +294,7 @@ function SiteLayoutContent({
   // Analytics: host-scoped GTM is loaded once in PlatformGaShell; consent UI is global (RootScrollLayout).
 
   return (
+    <FooterBrandContext.Provider value={{ label: footerBrand, setLabel: setFooterBrand }}>
     <div
       className="hl-public"
       data-theme={resolvePublicThemePreset(platform.siteTheme, platform.brand?.theme)}
@@ -322,5 +325,6 @@ function SiteLayoutContent({
         </div>
       )}
     </div>
+    </FooterBrandContext.Provider>
   );
 }

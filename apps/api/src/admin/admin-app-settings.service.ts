@@ -14,6 +14,7 @@ import { encryptSecret } from "../common/secret-box";
 import { CONTENT_DRAFT_API_KEY } from "./content-draft.constants";
 import { UC_ACCESS_TOKEN_KEY } from "../under-construction/under-construction.constants";
 import { SitemapService } from "../seo/sitemap.service";
+import { COLLECTION_FOOTER_KEY, parseFooterFallback } from "../collections/collection-footer-fallback";
 import {
   clearPlatformPublicHostCache,
   formatPlatformPublicHosts,
@@ -211,6 +212,29 @@ export class AdminAppSettingsService {
   /**
    * Get default language setting
    */
+  async getCollectionFooterFallback(): Promise<Record<"hu" | "en" | "de", string>> {
+    const row = await this.prisma.appSetting.findUnique({ where: { key: COLLECTION_FOOTER_KEY } });
+    const stored = parseFooterFallback(row?.value);
+    return {
+      hu: stored.hu || "",
+      en: stored.en || "",
+      de: stored.de || "",
+    };
+  }
+
+  async setCollectionFooterFallback(value: { hu?: string; en?: string; de?: string }) {
+    const payload = {
+      hu: value.hu?.trim() || "",
+      en: value.en?.trim() || "",
+      de: value.de?.trim() || "",
+    };
+    return this.upsert(COLLECTION_FOOTER_KEY, {
+      value: JSON.stringify(payload),
+      type: "json",
+      description: "Footer label for a curator list that spans more than one region",
+    });
+  }
+
   async getDefaultLanguage(): Promise<Lang> {
     const setting = await this.prisma.appSetting.findUnique({
       where: { key: "defaultLanguage" },
