@@ -209,14 +209,22 @@ export function PlaceCard({
               }}
             >
               <span>{t("public.open") || "Tovább"}</span>
-              <span
-                style={{
-                  transition: "transform 0.3s ease",
-                  display: "inline-block",
-                }}
+              <svg
+                className="card-read-more__arrow"
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+                aria-hidden="true"
               >
-                →
-              </span>
+                <path
+                  d="M4 10h11M11 5.5L15.5 10 11 14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </div>
           ) : (
             <div
