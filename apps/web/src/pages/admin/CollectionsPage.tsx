@@ -249,6 +249,7 @@ export function CollectionsPage() {
       />
 
       <form
+        className="admin-section-card"
         onSubmit={async (event) => {
           event.preventDefault();
           setSavingFooter(true);
@@ -273,8 +274,8 @@ export function CollectionsPage() {
         }}
       >
         <div>
-          <strong>{t("admin.collections.footerTitle")}</strong>
-          <p style={{ margin: "6px 0 0", color: "#4b5563" }}>{t("admin.collections.footerHint")}</p>
+          <h2 className="admin-section-card__title">{t("admin.collections.footerTitle")}</h2>
+          <p className="admin-section-card__help">{t("admin.collections.footerHint")}</p>
         </div>
         {(["hu", "en", "de"] as const).map((lang) => (
           <label key={lang} style={{ display: "grid", gap: 4 }}>
