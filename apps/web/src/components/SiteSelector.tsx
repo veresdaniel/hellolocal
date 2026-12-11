@@ -95,7 +95,7 @@ export function SiteSelector() {
     }
   };
 
-  // Get current site. A single region is already selected, so the name is enough.
+  // One region → read-only name. Several → searchable autocomplete.
   const onlySite = sites.length === 1 ? sites[0] : null;
   const currentSite = sites.find((s) => s.id === selectedSiteId) ?? onlySite;
 
@@ -113,15 +113,25 @@ export function SiteSelector() {
 
   const canClear = sites.length > 1;
   const nameStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    minHeight: "2.75rem",
+    padding: "0 0.875rem",
     fontSize: 16,
     fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     fontWeight: 600,
-    color: "#1b1730",
+    color: "var(--admin-ink, #0f172a)",
+    border: "1px solid var(--admin-border, #cbd5e1)",
+    borderRadius: 8,
+    background: "#fff",
+    boxSizing: "border-box",
   } as const;
   return (
     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
       {onlySite ? (
-        <span style={nameStyle}>{getSiteName(onlySite)}</span>
+        <span className="admin-control" style={nameStyle}>
+          {getSiteName(onlySite)}
+        </span>
       ) : (
         <AdminAutocomplete
           value={selectedSiteId || ""}
@@ -131,33 +141,30 @@ export function SiteSelector() {
           placeholder={t("admin.selectSite")}
           fullWidth={false}
           style={{ minWidth: 180 }}
-          inputStyle={{ padding: "8px 16px", fontSize: 16 }}
         />
       )}
       <button
         type="button"
+        className="admin-btn admin-btn--primary"
         onClick={openPublicPage}
         disabled={!currentSite}
         style={{
-          padding: "8px 16px",
-          fontSize: "clamp(14px, 3.5vw, 16px)",
-          fontFamily:
-            "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          borderRadius: 4,
-          border: "1px solid #7c3aed",
-          background: currentSite ? "#7c3aed" : "#ccc",
-          color: "white",
+          minHeight: "2.75rem",
+          padding: "0 0.875rem",
+          borderRadius: 8,
+          opacity: currentSite ? 1 : 0.55,
           cursor: currentSite ? "pointer" : "not-allowed",
-          display: "flex",
+          display: "inline-flex",
           alignItems: "center",
           gap: 6,
           minWidth: isSmallScreen ? "auto" : "fit-content",
-          fontWeight: 500,
         }}
         title={t("admin.openPublicPage")}
         aria-label={t("admin.openPublicPage")}
       >
-        <span style={{ fontSize: 18 }} aria-hidden="true">🌐</span>
+        <span style={{ fontSize: 18 }} aria-hidden="true">
+          🌐
+        </span>
         {!isSmallScreen && <span>{t("admin.openPublicPage")}</span>}
       </button>
     </div>

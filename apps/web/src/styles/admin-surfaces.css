@@ -1322,7 +1322,11 @@ body:has(.admin-layout) h4 {
   box-sizing: content-box;
 }
 
-.admin-form-fields-row .admin-chip-input {
+.admin-form-fields-row .admin-chip-input,
+.admin-form-fields-row input[role="combobox"],
+.admin-form-fields-row > * input[type="text"]:not(.admin-chip-input__field),
+.admin-form-fields-row > * input[type="search"]:not(.admin-chip-input__field),
+.admin-form-fields-row .admin-control {
   width: 100% !important;
   max-width: none !important;
   min-height: 2.75rem !important;
@@ -1330,14 +1334,8 @@ body:has(.admin-layout) h4 {
   box-sizing: border-box !important;
 }
 
-.admin-form-fields-row input[role="combobox"],
-.admin-form-fields-row > * input[type="text"]:not(.admin-chip-input__field),
-.admin-form-fields-row > * input[type="search"]:not(.admin-chip-input__field) {
-  width: 100% !important;
-  max-width: none !important;
-  min-height: 2.75rem !important;
-  height: 2.75rem !important;
-  box-sizing: border-box !important;
+.admin-form-fields-row .admin-chip-input {
+  height: auto !important;
 }
 
 /* Name + slug (or similar) side by side on wide screens */

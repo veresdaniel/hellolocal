@@ -1,5 +1,6 @@
 // src/components/CategoryAutocomplete.tsx
 import { useTranslation } from "react-i18next";
+import { AdminAutocomplete } from "./AdminAutocomplete";
 import { BaseAutocomplete, AutocompleteItem } from "./BaseAutocomplete";
 import { getTranslation, getHuTranslation } from "../utils/langHelpers";
 import type { Lang } from "../types/enums";
@@ -37,13 +38,9 @@ export function CategoryAutocomplete(props: CategoryAutocompleteProps) {
   const { t, i18n } = useTranslation();
   const { categories, placeholder, label, required = false, error } = props;
   const defaultPlaceholder = placeholder || t("admin.selectCategoryPlaceholder");
-
-  // Determine if multiple mode: if multiple prop is explicitly true, or if selectedCategoryIds exists
-  // Default to single select mode (multiple = false) unless explicitly set to true
   const multiple = props.multiple === true;
   const currentLang = i18n.language;
 
-  // Handle both single and multiple modes
   const selectedCategoryIds: string[] = multiple
     ? (props as CategoryAutocompletePropsMultiple).selectedCategoryIds || []
     : (props as CategoryAutocompletePropsSingle).selectedCategoryId &&
@@ -59,36 +56,42 @@ export function CategoryAutocomplete(props: CategoryAutocompleteProps) {
     return translation?.name || category.id;
   };
 
-  const handleSelect = (categoryId: string) => {
-    if (multiple) {
-      (props as CategoryAutocompletePropsMultiple).onChange([...selectedCategoryIds, categoryId]);
-    } else {
-      (props as CategoryAutocompletePropsSingle).onChange(categoryId);
-    }
-  };
+  // Single-select shares AdminAutocomplete chrome with town/parent/price fields.
+  if (!multiple) {
+    const { selectedCategoryId, onChange } = props as CategoryAutocompletePropsSingle;
+    return (
+      <AdminAutocomplete
+        label={label || t("admin.categories")}
+        required={required}
+        value={selectedCategoryId || ""}
+        options={categories.map((category) => ({
+          value: category.id,
+          label: getCategoryName(category),
+        }))}
+        placeholder={placeholder || defaultPlaceholder}
+        clearOptionLabel={required ? placeholder || defaultPlaceholder : undefined}
+        error={error}
+        onChange={onChange}
+      />
+    );
+  }
 
-  const handleRemove = (categoryId: string) => {
-    if (multiple) {
-      (props as CategoryAutocompletePropsMultiple).onChange(
-        selectedCategoryIds.filter((id) => id !== categoryId)
-      );
-    } else {
-      (props as CategoryAutocompletePropsSingle).onChange("");
-    }
-  };
+  const { onChange } = props as CategoryAutocompletePropsMultiple;
 
   return (
     <BaseAutocomplete
       items={categories}
       selectedItemIds={selectedCategoryIds}
-      onSelect={handleSelect}
-      onRemove={handleRemove}
+      onSelect={(categoryId) => onChange([...selectedCategoryIds, categoryId])}
+      onRemove={(categoryId) =>
+        onChange(selectedCategoryIds.filter((id) => id !== categoryId))
+      }
       getItemName={getCategoryName}
       placeholder={placeholder || defaultPlaceholder}
       label={label || t("admin.categories")}
       required={required}
       error={error}
-      multiple={multiple}
+      multiple
     />
   );
 }

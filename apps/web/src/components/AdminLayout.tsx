@@ -16,12 +16,7 @@ import { LanguageSelector } from "./LanguageSelector";
 import { ToastContainer } from "./Toast";
 import { VersionDisplay } from "./VersionDisplay";
 import { Link, useLocation, useParams, useNavigation, useNavigate } from "react-router-dom";
-import {
-  DEFAULT_LANG,
-  HAS_MULTIPLE_SITES,
-  type Lang,
-  isLang,
-} from "../app/config";
+import { DEFAULT_LANG, type Lang, isLang } from "../app/config";
 import { AdminPageSkeleton } from "./AdminPageSkeleton";
 import { isAdminDashboardPath } from "../utils/adminBackPath";
 import { isSuperadmin } from "../utils/roleHelpers";
@@ -402,8 +397,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             {/* Language Selector */}
             {!isMobile && <LanguageSelector />}
 
-            {/* Site / Régió selector — superadmin only; region-bound users keep assigned site via context */}
-            {!isMobile && HAS_MULTIPLE_SITES && userIsSuperadmin && <SiteSelector />}
+            {/* Régió: multi → searchable autocomplete; one → read-only name (SiteSelector). */}
+            {!isMobile && userIsSuperadmin && <SiteSelector />}
 
             {/* User Dropdown */}
             {!isMobile && <UserInfoDropdown />}
@@ -592,7 +587,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <LanguageSelector />
               </div>
 
-              {HAS_MULTIPLE_SITES && userIsSuperadmin && (
+              {userIsSuperadmin && (
                 <div
                   style={{
                     padding: "10px 14px",

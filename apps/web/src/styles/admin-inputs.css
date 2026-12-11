@@ -18,7 +18,11 @@
   width: 100%;
 }
 
-/* Admin inputs — unified height, border, radius, type color */
+/*
+ * Shared admin control chrome — one rule for plain inputs, selects, chip
+ * shells, comboboxes, and header language / region triggers.
+ */
+.admin-layout .admin-control,
 .admin-layout input[type="text"],
 .admin-layout input[type="url"],
 .admin-layout input[type="email"],
@@ -30,7 +34,9 @@
 .admin-layout input[type="datetime-local"],
 .admin-layout input[type="time"],
 .admin-layout textarea,
-.admin-layout select {
+.admin-layout select,
+.admin-layout .admin-chip-input,
+.admin-layout .hl-lang-switch__trigger {
   font-family:
     "Inter",
     system-ui,
@@ -47,6 +53,7 @@
   box-sizing: border-box !important;
 }
 
+.admin-layout .admin-control,
 .admin-layout input[type="text"],
 .admin-layout input[type="url"],
 .admin-layout input[type="email"],
@@ -56,9 +63,32 @@
 .admin-layout input[type="number"],
 .admin-layout input[type="date"],
 .admin-layout input[type="datetime-local"],
-.admin-layout input[type="time"] {
+.admin-layout input[type="time"],
+.admin-layout .admin-chip-input,
+.admin-layout .hl-lang-switch__trigger {
   min-height: 2.75rem !important;
   padding: 0.625rem 0.875rem !important;
+}
+
+.admin-layout .hl-lang-switch__trigger {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  height: 2.75rem !important;
+  padding: 0 0.875rem !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  text-shadow: none;
+}
+
+.admin-layout .hl-lang-switch__trigger:hover {
+  border-color: var(--admin-border, #cbd5e1) !important;
+  background: #ffffff !important;
+}
+
+.admin-layout .hl-lang-switch__trigger:focus-visible {
+  outline: 2px solid var(--admin-accent, #6d28d9);
+  outline-offset: 2px;
 }
 
 .admin-layout textarea {
@@ -108,18 +138,19 @@
 }
 
 /*
- * Chip / multi-select shells draw their own border. Match plain input height so
- * CategoryAutocomplete and AdminAutocomplete sit on one baseline in a row.
+ * Chip / multi-select shells: same chrome as .admin-control above. Inner text
+ * fields stay borderless so we do not get a nested “frame in a frame”.
+ * Multi-select may grow with chips — height auto, keep min-height.
  */
 .admin-layout .admin-chip-input {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  height: auto !important;
   min-height: 2.75rem !important;
-  box-sizing: border-box !important;
 }
 
-/*
- * Inner text fields stay borderless — otherwise global input rules create a
- * nested “frame in a frame”. Full-width single-select fields still fill the shell.
- */
 .admin-layout .admin-chip-input input[type="text"],
 .admin-layout .admin-chip-input input[type="search"],
 .admin-layout input.admin-chip-input__field {
@@ -127,21 +158,12 @@
   background: transparent !important;
   box-shadow: none !important;
   min-height: 0 !important;
+  height: auto !important;
   max-width: none !important;
   width: auto !important;
   flex: 1 1 8rem;
   padding: 2px 4px !important;
   border-radius: 0 !important;
-}
-
-/* Single-select empty shell: the text field is the only child — fill control height. */
-.admin-layout .admin-chip-input > input.admin-chip-input__field:only-child {
-  width: 100% !important;
-  flex: 1 1 auto;
-  align-self: stretch;
-  min-height: calc(2.75rem - 2px) !important;
-  padding: 0.625rem 0.875rem !important;
-  box-sizing: border-box !important;
 }
 
 /*

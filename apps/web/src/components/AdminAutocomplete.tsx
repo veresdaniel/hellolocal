@@ -180,7 +180,7 @@ export function AdminAutocomplete({
             choose("");
           }
         }}
-        className={error ? "admin-input--error" : undefined}
+        className={["admin-control", error ? "admin-input--error" : null].filter(Boolean).join(" ")}
         style={{
           width: "100%",
           maxWidth: "none",
