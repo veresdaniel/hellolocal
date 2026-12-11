@@ -321,12 +321,55 @@ export function CollectionDetailPage() {
         >
         {/* Title and description */}
         <div style={{ marginBottom: 32 }}>
-          <h1
-            className="hl-page-title"
-            style={{ fontSize: "clamp(2rem, 5vw, 3rem)", fontWeight: 700, marginBottom: 16 }}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 16,
+              flexWrap: "wrap",
+              marginBottom: collection.description ? 20 : 0,
+            }}
           >
-            {collection.title}
-          </h1>
+            <h1
+              className="hl-page-title"
+              style={{
+                fontSize: "clamp(2rem, 5vw, 3rem)",
+                fontWeight: 700,
+                margin: 0,
+                flex: "1 1 280px",
+                minWidth: 0,
+              }}
+            >
+              {collection.title}
+            </h1>
+            {collection.items.length > 0 && (
+              <div style={{ flex: "0 1 320px", width: "min(100%, 320px)" }}>
+                <label htmlFor="collection-item-search" className="hl-visually-hidden">
+                  {t("public.collections.search")}
+                </label>
+                <input
+                  id="collection-item-search"
+                  type="search"
+                  value={itemQuery}
+                  onChange={(event) => setItemQuery(event.target.value)}
+                  placeholder={t("public.collections.search")}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    minHeight: 44,
+                    padding: "8px 14px",
+                    fontSize: 16,
+                    border: "1px solid rgba(27, 23, 48, 0.1)",
+                    borderRadius: 8,
+                    background: "#fff",
+                    color: "var(--hl-ink-on-card, #1b1730)",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+            )}
+          </div>
           {collection.description && (
             <div
               className="hl-content-card"
@@ -342,30 +385,6 @@ export function CollectionDetailPage() {
 
         {collection.items.length > 0 && (
           <div>
-            <label htmlFor="collection-item-search" className="hl-visually-hidden">
-              {t("public.collections.search")}
-            </label>
-            <div className="places-discover__search-wrap" style={{ position: "relative", width: "min(100%, 420px)", maxWidth: "100%", marginBottom: 24 }}>
-              <input
-                id="collection-item-search"
-                type="search"
-                value={itemQuery}
-                onChange={(event) => setItemQuery(event.target.value)}
-                placeholder={t("public.collections.search")}
-                style={{
-                  display: "block",
-                  width: "100%",
-                  minHeight: 40,
-                  padding: "8px 14px",
-                  fontSize: 16,
-                  border: "1px solid rgba(27, 23, 48, 0.1)",
-                  borderRadius: 8,
-                  background: "#fff",
-                  color: "var(--hl-ink-on-card, #1b1730)",
-                  boxSizing: "border-box",
-                }}
-              />
-            </div>
             {filteredItems.length === 0 ? (
               <p className="hl-page-muted">{t("public.collections.noMatches")}</p>
             ) : null}
