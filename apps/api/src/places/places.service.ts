@@ -288,7 +288,8 @@ export class PlacesService {
       take: Math.min(Math.max(args.limit, 1), 200), // Enforce limit between 1-200
       skip: Math.max(args.offset, 0), // Ensure non-negative offset
       include: {
-        town: { select: { id: true } }, // Town slug is fetched separately
+        // Slug is loaded separately; translations feed the list-card town tag.
+        town: { select: { id: true, translations: true } },
         category: {
           include: {
             translations: true, // Get all translations for fallback
@@ -489,6 +490,9 @@ export class PlacesService {
         slug: canonicalPlaceSlug, // Public slug comes from the Slug table
         siteKey: site.canonicalSiteKey ?? null,
         townSlug: canonicalTownSlug,
+        townName: p.town?.translations
+          ? getTranslation(p.town.translations, "name")
+          : null,
         category: categoryName,
         categoryColor: categoryColor,
         categoryKind: p.category?.kind ?? "place",
