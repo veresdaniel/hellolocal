@@ -52,6 +52,7 @@ export function CollectionEditPage() {
   const id = localId || urlId;
   const isNew = !id || id === "new";
   const [collection, setCollection] = useState<Collection | null>(null);
+  const [missing, setMissing] = useState(false);
 
   // Dynamic page title based on collection name
   useEffect(() => {
@@ -236,6 +237,7 @@ export function CollectionEditPage() {
       setIsLoading(true);
     }
     try {
+      setMissing(false);
       const data = await getCollection(id);
       setCollection(data);
       // Clear pending items when collection is reloaded from server
@@ -277,7 +279,13 @@ export function CollectionEditPage() {
       });
     } catch (err) {
       console.error("loadCollection: error", err);
-      showToast(t("admin.errors.loadCollectionFailed"), "error");
+      const status = (err as { status?: number })?.status;
+      if (status === 404) {
+        setMissing(true);
+        setCollection(null);
+      } else {
+        showToast(t("admin.errors.loadCollectionFailed"), "error");
+      }
     } finally {
       if (showLoading) {
         setIsLoading(false);
@@ -605,6 +613,19 @@ export function CollectionEditPage() {
   };
 
   const isSuperadmin = currentUser?.role === "superadmin";
+
+  if (missing) {
+    return (
+      <div className="admin-page-content">
+        <AdminPageHeader
+          title={t("admin.errors.loadCollectionFailed")}
+          showNewButton={false}
+          backTo={`/${(i18n.language || "hu").split("-")[0]}/admin/collections`}
+        />
+        <p>{t("admin.errors.loadCollectionFailed")}</p>
+      </div>
+    );
+  }
 
   if (!isSuperadmin) {
     return <div style={{ padding: 24 }}>{t("admin.accessDenied")}</div>;
