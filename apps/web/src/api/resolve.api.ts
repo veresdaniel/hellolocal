@@ -10,6 +10,7 @@ export type ResolveResponse = {
     lang: Lang;
     siteKey: string;
     slug: string;
+    townSlug?: string | null;
   };
   needsRedirect: boolean;
 };

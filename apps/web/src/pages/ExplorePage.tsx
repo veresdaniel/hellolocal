@@ -146,7 +146,11 @@ export function ExplorePage() {
     heroImage: place.heroImage ?? null,
     onClick: place.slug
       ? () => {
-          const path = buildUrl({ lang, siteKey, path: placeEntityPath(lang, place.slug) });
+          const path = buildUrl({
+            lang,
+            siteKey,
+            path: placeEntityPath(lang, place.slug, place.townSlug),
+          });
           navigate(path);
         }
       : undefined, // Only allow navigation if slug exists

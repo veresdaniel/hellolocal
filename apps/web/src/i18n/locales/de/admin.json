@@ -491,7 +491,7 @@
   "coordinates": "Koordinaten",
   "latitude": "Breitengrad",
   "longitude": "Längengrad",
-  "clickOrDragMarker": "Klicken oder Marker ziehen, um den Standort festzulegen",
+  "clickOrDragMarker": "Klicken oder Marker ziehen — Shift+Ziehen für feinere Einstellung",
   "userInformation": "Benutzerinformationen",
   "role": "Rolle",
   "noSites": "Keine Regionen verfügbar",

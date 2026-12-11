@@ -453,6 +453,41 @@ async function fetchBotSchema(req) {
     const resolved = await resolveDomainHost(API_URL, host, { host, proto });
     if (resolved) route = applyHostScope(route, resolved);
   }
+  // Short place URLs share the town path shape — resolve when needed for schema.org.
+  if (route.kind === 'town' && route.slug && route.siteKey) {
+    const parts = String(req.path || '/').split('?')[0].split('/').filter(Boolean);
+    const viewSeg = parts[3];
+    const isTownView = ['lista', 'list', 'liste', 'terkep', 'map', 'karte'].includes(viewSeg);
+    if (!isTownView) {
+      try {
+        const key = encodeURIComponent(route.siteKey);
+        const resolveUrl = `${API_URL}/api/public/${route.lang}/${key}/resolve/${encodeURIComponent(route.slug)}`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1000);
+        const response = await fetch(resolveUrl, {
+          signal: controller.signal,
+          headers: {
+            Accept: 'application/json',
+            ...(host ? { 'X-Forwarded-Host': host, 'X-Forwarded-Proto': proto } : {}),
+          },
+        });
+        clearTimeout(timeoutId);
+        if (response.ok) {
+          const data = await response.json();
+          if (data?.entityType === 'place') {
+            route = {
+              kind: 'place',
+              lang: route.lang,
+              siteKey: route.siteKey,
+              slug: data.canonical?.slug || route.slug,
+            };
+          }
+        }
+      } catch {
+        /* keep town classification */
+      }
+    }
+  }
   const lang = route.lang || 'hu';
   const tenantKey = route.siteKey;
   const tenantQs = tenantKey ? `?tenantKey=${encodeURIComponent(tenantKey)}` : '';
@@ -812,6 +847,11 @@ app.get('*', async (req, res, next) => {
         resolvedHost: customDomain,
       }),
     ]);
+    // Admin-renamed slug → 301 to the latest primary path (no legacy /hely/ redirects).
+    if (meta?.redirectPath && meta.redirectPath !== barePath) {
+      const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      return res.redirect(301, `${meta.redirectPath}${qs}`);
+    }
     const contentBody = content?.html || null;
     const lcpImage = content?.lcpImage || null;
     let html = applySocialMeta(readShell(), meta);

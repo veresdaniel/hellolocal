@@ -78,9 +78,11 @@ interface PlaceCardProps {
   place: Place;
   /** Grid index — first cards are LCP candidates (eager + high priority). */
   index?: number;
+  /** Hide settlement tag when the list is already scoped to one town. */
+  showTownTag?: boolean;
 }
 
-export function PlaceCard({ place, index = 0 }: PlaceCardProps) {
+export function PlaceCard({ place, index = 0, showTownTag = true }: PlaceCardProps) {
   const { lang, siteKey } = useRouteCtx();
   const { t } = useTranslation();
   const categoryName = place.category || null;
@@ -137,9 +139,14 @@ export function PlaceCard({ place, index = 0 }: PlaceCardProps) {
             />
           </div>
         )}
-        {categoryName && (
-          <div className="list-card__cat-wrap">
-            <span className="list-card__cat">{categoryName}</span>
+        {((showTownTag && place.townName) || categoryName) && (
+          <div className="list-card__cat-row">
+            {showTownTag && place.townName ? (
+              <span className="list-card__cat">{place.townName}</span>
+            ) : (
+              <span />
+            )}
+            {categoryName ? <span className="list-card__cat">{categoryName}</span> : null}
           </div>
         )}
       </div>
@@ -257,7 +264,7 @@ export function PlaceCard({ place, index = 0 }: PlaceCardProps) {
 
   return (
     <Link
-      to={buildUrl({ lang, siteKey, path: placeEntityPath(lang, place.slug) })}
+      to={buildUrl({ lang, siteKey, path: placeEntityPath(lang, place.slug, place.townSlug) })}
       onClick={() =>
         trackGtmSelectItem({
           itemId: place.id,

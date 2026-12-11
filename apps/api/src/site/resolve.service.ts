@@ -16,6 +16,8 @@ export type ResolveResult = {
     lang: Lang;
     siteKey: string;
     slug: string;
+    /** Place only: town path segment when the place belongs to a town. */
+    townSlug?: string | null;
   };
   needsRedirect: boolean;
 };
@@ -163,6 +165,28 @@ export class ResolveService {
     // Redirect if site redirected, slug redirected, or we're redirecting from accented to normalized slug
     const needsRedirect = Boolean(site.redirected || slugRedirected || shouldRedirectToNormalized);
 
+    let townSlug: string | null = null;
+    if (slugRecord.entityType === SlugEntityType.place) {
+      const place = await this.prisma.place.findUnique({
+        where: { id: slugRecord.entityId },
+        select: { townId: true },
+      });
+      if (place?.townId) {
+        const townSlugRow = await this.prisma.slug.findFirst({
+          where: {
+            siteId: site.siteId,
+            lang: site.lang,
+            entityType: SlugEntityType.town,
+            entityId: place.townId,
+            isPrimary: true,
+            isActive: true,
+          },
+          select: { slug: true },
+        });
+        townSlug = townSlugRow?.slug ?? null;
+      }
+    }
+
     return {
       siteId: site.siteId,
       lang: site.lang,
@@ -172,6 +196,7 @@ export class ResolveService {
         lang: site.lang,
         siteKey: canonicalSiteKey,
         slug: canonicalSlug, // This is already the normalized slug if shouldRedirectToNormalized is true
+        townSlug,
       },
       needsRedirect,
     };

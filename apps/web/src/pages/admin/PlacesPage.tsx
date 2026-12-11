@@ -60,7 +60,7 @@ import { PlaceBillingSection } from "../../components/PlaceBillingSection";
 import { PlaceMembersPanel } from "../../components/PlaceMembersPanel";
 import { AdminImageField } from "../../components/AdminImageField";
 import { FloorplanEditor } from "../../components/FloorplanEditor";
-import { SlugInput } from "../../components/SlugInput";
+import { SlugInput, generateSlug } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminCollapsibleSection } from "../../components/AdminCollapsibleSection";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
@@ -1334,7 +1334,11 @@ export function PlacesPage() {
                     latitude={formData.lat ? parseFloat(formData.lat) : null}
                     longitude={formData.lng ? parseFloat(formData.lng) : null}
                     onLocationChange={(lat, lng) => {
-                      setFormData({ ...formData, lat: lat.toString(), lng: lng.toString() });
+                      setFormData((prev) => ({
+                        ...prev,
+                        lat: lat.toString(),
+                        lng: lng.toString(),
+                      }));
                     }}
                     height={500}
                     interactive={true}
@@ -1970,6 +1974,11 @@ export function PlacesPage() {
                   place.translations.find((t) => t.lang === currentLang) ||
                   place.translations.find((t) => t.lang === "hu");
                 const slug = translation?.slug || "";
+                const townName =
+                  place.town?.translations?.find((row) => row.lang === currentLang)?.name ||
+                  place.town?.translations?.find((row) => row.lang === "hu")?.name ||
+                  "";
+                const townSlug = townName ? generateSlug(townName) : null;
                 const publicUrl =
                   slug && currentSite?.slug
                     ? place.customDomain
@@ -1980,12 +1989,14 @@ export function PlacesPage() {
                           entitySlug: slug,
                           primaryDomain: currentSite.primaryDomain,
                           customDomain: place.customDomain,
+                          townSlug,
                         })
                       : buildPublicUrl({
                           lang: i18n.language || "hu",
                           siteKey: currentSite.slug,
                           entityType: "place",
                           slug,
+                          townSlug,
                         })
                     : null;
                 return publicUrl ? (
@@ -2180,6 +2191,12 @@ export function PlacesPage() {
               showToast(t("admin.errors.placeHasNoSlug"), "error");
               return;
             }
+            const viewLang = ((i18n.language || "hu").split("-")[0] || "hu") as Lang;
+            const townName =
+              place.town?.translations?.find((row) => row.lang === viewLang)?.name ||
+              place.town?.translations?.find((row) => row.lang === "hu")?.name ||
+              "";
+            const townSlug = townName ? generateSlug(townName) : null;
             const publicUrl = place.customDomain
               ? entityPublicAddress({
                   lang: i18n.language || "hu",
@@ -2188,12 +2205,14 @@ export function PlacesPage() {
                   entitySlug: slug,
                   primaryDomain: currentSite.primaryDomain,
                   customDomain: place.customDomain,
+                  townSlug,
                 })
               : buildPublicUrl({
                   lang: i18n.language || "hu",
                   siteKey: currentSite.slug,
                   entityType: "place",
                   slug,
+                  townSlug,
                 });
 
             window.open(publicUrl, "_blank");

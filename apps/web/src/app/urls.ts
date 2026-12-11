@@ -19,7 +19,7 @@ type BuildArgs = {
   lang: Lang;
   /** Public region slug (Prisma Site). Param name kept for API compatibility. */
   siteKey?: string;
-  /** Relative path under the region, e.g. `"hely/xyz"` / `"place/xyz"`. */
+  /** Relative path under the region, e.g. place slug or `"event/xyz"`. */
   path?: string;
 };
 
@@ -92,6 +92,7 @@ export function entityPublicAddress({
   entitySlug,
   primaryDomain,
   customDomain,
+  townSlug,
 }: {
   lang: string;
   siteSlug: string;
@@ -99,13 +100,15 @@ export function entityPublicAddress({
   entitySlug: string;
   primaryDomain?: string | null;
   customDomain?: string | null;
+  /** Place only: town segment before the place slug when the place belongs to a town. */
+  townSlug?: string | null;
 }): string {
   const own = hostFromDomain(customDomain);
   if (own) return `https://${own}/${lang}`;
   const path =
     entityType === "town"
       ? townEntityPath(lang, entitySlug)
-      : placeEntityPath(lang, entitySlug);
+      : placeEntityPath(lang, entitySlug, townSlug);
   return regionAddress({
     lang,
     slug: siteSlug,
@@ -137,11 +140,16 @@ export function platformLandingHref(lang: string): string {
  * Build a public path for the current host scope.
  * On a custom host, strips the redundant region/entity prefix; otherwise
  * emits `/:lang/:siteKey/...` in multi-site mode.
+ *
+ * Hostname wins over host-scope state: on a platform host we never collapse a
+ * town link to `/{lang}` (that is the marketing landing, not the town list).
  */
 export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
   const clean = path.replace(/^\//, "").replace(/\/$/, "");
   const scope = getHostScope();
-  if (scope.status === "ready" && scope.kind !== "platform") {
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const onPlatformHost = !hostname || isPlatformHost(hostname);
+  if (!onPlatformHost && scope.status === "ready" && scope.kind !== "platform") {
     if (scope.kind === "collection") {
       if (!siteKey) return `/${lang}`;
       return platformAbsolute(lang, siteKey, clean);
@@ -155,7 +163,11 @@ export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
       if (tail === slug) tail = "";
       else if (tail === `${slug}/${mapWord}`) tail = mapWord;
     }
-    if (scope.kind === "place" && tail === placeEntityPath(lang, scope.entitySlug)) tail = "";
+    // Place host: strip bare place slug or `{town}/{place}` self-link.
+    if (scope.kind === "place") {
+      const bare = placeEntityPath(lang, scope.entitySlug);
+      if (tail === bare || tail.endsWith(`/${bare}`)) tail = "";
+    }
     if (scope.kind === "event" && tail === `event/${scope.entitySlug}`) tail = "";
     return tail ? `/${lang}/${tail}` : `/${lang}`;
   }
@@ -172,30 +184,57 @@ export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
 }
 
 /**
+ * Town directory/list href. On the platform host always keeps
+ * `/{lang}/{siteKey}/{townSlug}` so crumbs never collapse to the marketing `/{lang}`.
+ * Custom region host → `/{lang}/{townSlug}`; town host for that town → `/{lang}`.
+ */
+export function townExploreHref(lang: string, siteKey: string, townSlug: string): string {
+  const town = String(townSlug || "").replace(/^\/+|\/+$/g, "");
+  const region = String(siteKey || "").replace(/^\/+|\/+$/g, "");
+  if (!town) return region ? `/${lang}/${region}` : `/${lang}`;
+
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const scope = getHostScope();
+  if (hostname && !isPlatformHost(hostname) && scope.status === "ready") {
+    if (scope.kind === "town" && scope.entitySlug === town) {
+      return `/${lang}`;
+    }
+    if (scope.kind === "site" || scope.kind === "town" || scope.kind === "place" || scope.kind === "event") {
+      return `/${lang}/${town}`;
+    }
+  }
+  if (!region) return `/${lang}/${town}`;
+  return `/${lang}/${region}/${town}`;
+}
+
+/**
  * Builds a public URL for an entity based on its type and slug.
- * Path segments are language-specific (hely/place/ort, telepules/town/gemeinde, regiok/regions/regionen).
+ * Places: `/{lang}/{siteKey}/{townSlug?}/{slug}`; events keep `/event/`.
  *
- * @returns Public URL path (e.g., "/hu/etyek-budai/hely/borostyan-pince")
+ * @returns Public URL path (e.g., "/hu/csongrad-megye/szeged/kalvin-templom")
  */
 export function buildPublicUrl({
   lang,
   siteKey,
   entityType,
   slug,
+  townSlug,
 }: {
   lang: string;
   siteKey?: string;
   entityType: "place" | "event" | "town" | "page" | "region" | "placeType";
   slug: string;
+  /** When set for places, inserted before the place slug (replaces legacy `hely`). */
+  townSlug?: string | null;
 }): string {
   const safeLang = lang as Lang;
+  if (entityType === "town") {
+    return townExploreHref(safeLang, siteKey || "", slug);
+  }
   let path: string;
   switch (entityType) {
     case "place":
-      path = placeEntityPath(safeLang, slug);
-      break;
-    case "town":
-      path = townEntityPath(safeLang, slug);
+      path = placeEntityPath(safeLang, slug, townSlug);
       break;
     case "region":
       // Region list index (slug unused); language-specific list path

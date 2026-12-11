@@ -80,8 +80,24 @@ describe("socialMeta parsePublicPath", () => {
   });
 
   it("parses place and event under a site key", () => {
+    // Legacy typed segment still parses as place.
     expect(parsePublicPath("/hu/etyek/hely/pince")).toEqual({
       kind: "place",
+      lang: "hu",
+      siteKey: "etyek",
+      slug: "pince",
+    });
+    // Town + place: település slug stands where hely used to.
+    expect(parsePublicPath("/hu/csongrad-megye/szeged/kalvin-templom")).toEqual({
+      kind: "place",
+      lang: "hu",
+      siteKey: "csongrad-megye",
+      townSlug: "szeged",
+      slug: "kalvin-templom",
+    });
+    // Bare `/{site}/{slug}` is town-shaped until SPA resolve (place without town or town).
+    expect(parsePublicPath("/hu/etyek/pince")).toEqual({
+      kind: "town",
       lang: "hu",
       siteKey: "etyek",
       slug: "pince",

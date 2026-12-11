@@ -299,11 +299,47 @@ export class RobotsService {
 
     const places = await this.prisma.place.findMany({
       where: { siteId: site.id, isActive: true, isCrawlable: wantOn },
-      select: { id: true },
+      select: { id: true, townId: true },
     });
-    for (const path of await this.slugPaths(site, SlugEntityType.place, places.map((row) => row.id), omitOwner, (lang, siteKey, slug) =>
-      this.segmentPath(lang, siteKey, "place", slug)
-    )) {
+    const townIds = [...new Set(places.map((p) => p.townId).filter(Boolean))] as string[];
+    const townSlugRows = townIds.length
+      ? await this.prisma.slug.findMany({
+          where: {
+            siteId: site.id,
+            entityType: SlugEntityType.town,
+            entityId: { in: townIds },
+            isPrimary: true,
+            isActive: true,
+            redirectToId: null,
+          },
+          select: { entityId: true, lang: true, slug: true },
+        })
+      : [];
+    const townSlugByKey = new Map(
+      townSlugRows.map((row) => [`${row.lang}:${row.entityId}`, row.slug])
+    );
+    const townIdByPlace = new Map(places.map((p) => [p.id, p.townId]));
+    const placeSlugs = await this.prisma.slug.findMany({
+      where: {
+        siteId: site.id,
+        entityType: SlugEntityType.place,
+        entityId: { in: places.map((p) => p.id) },
+        isActive: true,
+        isPrimary: true,
+        redirectToId: null,
+      },
+      select: { lang: true, slug: true, entityId: true },
+    });
+    for (const row of placeSlugs) {
+      if (!site.languages.includes(row.lang)) continue;
+      const siteKey = site.siteKeys.find((key) => key.lang === row.lang)?.slug;
+      if (!siteKey) continue;
+      const townId = townIdByPlace.get(row.entityId) ?? null;
+      const townSlug = townId ? townSlugByKey.get(`${row.lang}:${townId}`) ?? null : null;
+      const full = townSlug
+        ? `/${row.lang}/${siteKey}/${townSlug}/${row.slug}`
+        : `/${row.lang}/${siteKey}/${row.slug}`;
+      const path = omitOwner ? withoutOwnerPrefix(full, row.lang, siteKey) : full;
       if (wantOn) sink.add(path);
       else for (const rule of exactAndChildren(path)) sink.add(rule);
     }

@@ -173,6 +173,48 @@ export class SeoInjectorMiddleware implements NestMiddleware {
       const isPlaceRoute =
         !!routeType &&
         Object.values(PATH_SEGMENT_DICT).some((map) => map.place === routeType);
+      // Short place URLs: /{lang}/{siteKey}/{slug} (no hely/place/ort segment).
+      const viewSegments = new Set(["lista", "list", "liste", "terkep", "map", "karte"]);
+      let shortPlaceSlug: string | undefined;
+      if (
+        tenantKey &&
+        routeType &&
+        !slug &&
+        !isPlaceRoute &&
+        routeType !== "event" &&
+        !KNOWN_PUBLIC_ROUTES.has(routeType) &&
+        !viewSegments.has(routeType)
+      ) {
+        try {
+          const resolveUrl = `${this.apiUrl}/api/public/${lang}/${encodeURIComponent(tenantKey)}/resolve/${encodeURIComponent(routeType)}`;
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 1000);
+          const response = await fetch(resolveUrl, {
+            signal: controller.signal,
+            headers: {
+              Accept: "application/json",
+              ...(forwardHost
+                ? {
+                    "X-Forwarded-Host": forwardHost,
+                    "X-Forwarded-Proto": forwardProto,
+                  }
+                : {}),
+            },
+          });
+          clearTimeout(timeoutId);
+          if (response.ok) {
+            const data = (await response.json()) as {
+              entityType?: string;
+              canonical?: { slug?: string };
+            };
+            if (data?.entityType === "place") {
+              shortPlaceSlug = data.canonical?.slug || routeType;
+            }
+          }
+        } catch {
+          /* keep site-level SEO */
+        }
+      }
 
       // Fetch SEO metadata
       type SeoData = {
@@ -190,8 +232,9 @@ export class SeoInjectorMiddleware implements NestMiddleware {
 
       try {
         let seoUrl: string;
-        if (isPlaceRoute && slug) {
-          seoUrl = `${this.apiUrl}/api/seo/${lang}/place/${slug}${tenantKey ? `?tenantKey=${encodeURIComponent(tenantKey)}` : ""}`;
+        if ((isPlaceRoute && slug) || shortPlaceSlug) {
+          const placeSlug = shortPlaceSlug || slug;
+          seoUrl = `${this.apiUrl}/api/seo/${lang}/place/${placeSlug}${tenantKey ? `?tenantKey=${encodeURIComponent(tenantKey)}` : ""}`;
         } else if (routeType === "event" && slug) {
           seoUrl = `${this.apiUrl}/api/seo/${lang}/event/${slug}${tenantKey ? `?tenantKey=${encodeURIComponent(tenantKey)}` : ""}`;
         } else {

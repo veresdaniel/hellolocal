@@ -29,18 +29,20 @@ import {
   legalPathAliases,
   legalSegment,
   isPlacePathSegment,
+  isReservedPublicSegment,
   mapViewSegment,
   overviewPathAliases,
   placePathAliases,
-  placeSegment,
   pricingPathAliases,
   regionListPathAliases,
   type LegalPageKey,
 } from "./entityPaths";
+import { useQuery } from "@tanstack/react-query";
+import { resolveSlug } from "../api/resolve.api";
 import { guidePathAliases, isGuidePathSegment } from "./guidePaths";
 import { PathSegmentsBoot } from "../components/PathSegmentsBoot";
 import { canonicalHostPath, useHostScope } from "./hostScope";
-import { isPlatformHost } from "./urls";
+import { buildPublicUrl, isPlatformHost } from "./urls";
 import { useRouteCtx } from "./useRouteCtx";
 import { useAdminSite } from "../contexts/useAdminSite";
 
@@ -294,15 +296,13 @@ function HostEventRoute() {
   return <RedirectToSiteRoute entityType="event" />;
 }
 
-/** Town directory is `/:region/:town`. The map is `/:region/:town/terkep`. Anything else is a 404. */
-function TownExplore() {
-  const params = useParams<{
-    lang: string;
-    siteKey?: string;
-    townSlug?: string;
-    exploreView?: string;
-  }>();
-  const { lang } = useRouteCtx();
+/**
+ * Short place URLs share `/:region/:slug` with towns. Resolve the slug:
+ * place → PlaceDetailPage, town → explore, map word → region map.
+ */
+function RegionSlugDispatcher() {
+  const params = useParams<{ lang: string; siteKey?: string; townSlug?: string }>();
+  const { lang, siteKey } = useRouteCtx();
   const scope = useHostScope();
   const safeLang: Lang = isLang(params.lang) ? params.lang : lang;
   const onRegionHost =
@@ -310,13 +310,145 @@ function TownExplore() {
     scope.kind === "site" &&
     !!params.siteKey &&
     params.siteKey !== scope.siteSlug;
-  const rawTown = onRegionHost ? params.siteKey : params.townSlug;
-  const rawView = onRegionHost ? params.townSlug : params.exploreView;
-  if (!rawTown) return <NotFoundPage />;
-  // /:region/terkep is the region map, not a town named after the map word.
-  if (!onRegionHost && !rawView && rawTown === mapViewSegment(safeLang)) return <HomePage />;
-  if (rawView && rawView !== mapViewSegment(safeLang)) return <NotFoundPage />;
-  return <HomePage />;
+  const rawSlug = onRegionHost ? params.siteKey : params.townSlug;
+
+  if (!rawSlug) return <NotFoundPage />;
+  if (rawSlug === mapViewSegment(safeLang)) return <HomePage />;
+  if (isReservedPublicSegment(rawSlug)) return <NotFoundPage />;
+
+  // Region-host `/:lang/:town` stays town explore (no resolve).
+  if (onRegionHost) return <HomePage townSlugFromRoute={rawSlug} />;
+
+  return <ResolvedRegionSlug lang={safeLang} siteKey={siteKey} slug={rawSlug} />;
+}
+
+function ResolvedRegionSlug({
+  lang,
+  siteKey,
+  slug,
+}: {
+  lang: Lang;
+  siteKey: string;
+  slug: string;
+}) {
+  const location = useLocation();
+  const q = useQuery({
+    queryKey: ["resolve", lang, siteKey, slug],
+    queryFn: () => resolveSlug({ lang, siteKey, slug }),
+    enabled: Boolean(lang && siteKey && slug),
+    staleTime: 60_000,
+    retry: (count, err: { status?: number }) => {
+      if (err?.status === 404) return false;
+      return count < 2;
+    },
+  });
+
+  if (q.isLoading || q.isPending) return <PublicBootShell />;
+  if (q.isError || !q.data) return <NotFoundPage />;
+  // Admin slug rename, or place that belongs under a town → latest canonical path.
+  if (q.data.canonical) {
+    const target = buildPublicUrl({
+      lang: q.data.canonical.lang,
+      siteKey: q.data.canonical.siteKey,
+      entityType: q.data.entityType,
+      slug: q.data.canonical.slug,
+      townSlug: q.data.canonical.townSlug,
+    });
+    const townMissing =
+      q.data.entityType === "place" &&
+      !!q.data.canonical.townSlug &&
+      !location.pathname.includes(`/${q.data.canonical.townSlug}/`);
+    if (q.data.needsRedirect || townMissing) {
+      return <Navigate to={target} replace />;
+    }
+  }
+  if (q.data.entityType === "place") return <PlaceDetailPage />;
+  if (q.data.entityType === "town") {
+    return <HomePage townSlugFromRoute={q.data.canonical?.slug || slug} />;
+  }
+  return <NotFoundPage />;
+}
+
+/**
+ * `/:region/:town/:placeOrMap` — town map view, or a place under that town.
+ */
+function TownPlaceDispatcher() {
+  const params = useParams<{ lang: string; siteKey?: string; townSlug?: string; placeSlug?: string }>();
+  const { lang, siteKey } = useRouteCtx();
+  const scope = useHostScope();
+  const safeLang: Lang = isLang(params.lang) ? params.lang : lang;
+  const onRegionHost =
+    scope.status === "ready" &&
+    scope.kind === "site" &&
+    !!params.siteKey &&
+    params.siteKey !== scope.siteSlug;
+
+  // On a region custom host: /:lang/:town/:place → siteKey param is town, townSlug is place.
+  const townSlug = onRegionHost ? params.siteKey : params.townSlug;
+  const placeSlug = onRegionHost ? params.townSlug : params.placeSlug;
+
+  if (!townSlug || !placeSlug) return <NotFoundPage />;
+  // Town map: `/{town}/terkep` (list lives on bare `/{town}`).
+  if (placeSlug === mapViewSegment(safeLang)) {
+    return <HomePage townSlugFromRoute={townSlug} />;
+  }
+  if (isReservedPublicSegment(placeSlug) || isReservedPublicSegment(townSlug)) {
+    return <NotFoundPage />;
+  }
+
+  return (
+    <ResolvedTownPlace
+      lang={safeLang}
+      siteKey={onRegionHost ? scope.siteSlug : siteKey}
+      townSlug={townSlug}
+      placeSlug={placeSlug}
+    />
+  );
+}
+
+function ResolvedTownPlace({
+  lang,
+  siteKey,
+  townSlug,
+  placeSlug,
+}: {
+  lang: Lang;
+  siteKey: string;
+  townSlug: string;
+  placeSlug: string;
+}) {
+  const q = useQuery({
+    queryKey: ["resolve", lang, siteKey, placeSlug],
+    queryFn: () => resolveSlug({ lang, siteKey, slug: placeSlug }),
+    enabled: Boolean(lang && siteKey && placeSlug),
+    staleTime: 60_000,
+    retry: (count, err: { status?: number }) => {
+      if (err?.status === 404) return false;
+      return count < 2;
+    },
+  });
+
+  if (q.isLoading || q.isPending) return <PublicBootShell />;
+  if (q.isError || !q.data || q.data.entityType !== "place") return <NotFoundPage />;
+
+  const canonicalTown = q.data.canonical.townSlug || null;
+  const target = buildPublicUrl({
+    lang: q.data.canonical.lang,
+    siteKey: q.data.canonical.siteKey,
+    entityType: "place",
+    slug: q.data.canonical.slug,
+    townSlug: canonicalTown,
+  });
+  if (
+    q.data.needsRedirect ||
+    q.data.canonical.slug !== placeSlug ||
+    (canonicalTown && canonicalTown !== townSlug) ||
+    (!canonicalTown && townSlug)
+  ) {
+    return <Navigate to={target} replace />;
+  }
+
+  return <PlaceDetailPage />;
 }
 
 function HostStaticPage() {
@@ -338,8 +470,8 @@ function RedirectToSiteRoute({ entityType }: { entityType: "place" | "event" }) 
   const { lang, slug } = useParams<{ lang: string; slug: string }>();
   if (!lang || !slug) return null;
   const safeLang: Lang = isLang(lang) ? lang : "hu";
-  const segment = entityType === "place" ? placeSegment(safeLang) : "event";
-  return <Navigate to={`/${safeLang}/${DEFAULT_SITE_SLUG}/${segment}/${slug}`} replace />;
+  const tail = entityType === "place" ? slug : `event/${slug}`;
+  return <Navigate to={`/${safeLang}/${DEFAULT_SITE_SLUG}/${tail}`} replace />;
 }
 
 /** Admin alias: /admin/regions → /admin/sites (Site model kept; UI says Régió) */
@@ -376,8 +508,10 @@ const placeDetailRoutes = placePathAliases().map((segment) => ({
 }));
 
 const townExploreRoutes = [
-  { path: ":townSlug/:exploreView", element: <TownExplore /> },
-  { path: ":townSlug", element: <TownExplore /> },
+  // `/:region/:town/:place` or `/:region/:town/terkep`
+  { path: ":townSlug/:placeSlug", element: <TownPlaceDispatcher /> },
+  // Bare `/:region/:slug` is place (no town) or town — resolve at runtime.
+  { path: ":townSlug", element: <RegionSlugDispatcher /> },
 ];
 
 function LegalPath({ pageKey }: { pageKey: LegalPageKey }) {
@@ -408,7 +542,10 @@ function legalPageRoutes() {
 
 /** Guide or place under `/:lang/:segment/:slug` for any UiLanguage path word. */
 function PlatformSegmentDispatcher() {
-  const { segment = "" } = useParams<{ segment: string }>();
+  const params = useParams<{ lang?: string; segment?: string; slug?: string }>();
+  const segment = params.segment ?? "";
+  const slug = params.slug ?? "";
+  const lang: Lang = isLang(params.lang) ? params.lang : "hu";
   if (isGuidePathSegment(segment)) {
     return (
       <Suspense fallback={<PublicBootShell />}>
@@ -417,7 +554,23 @@ function PlatformSegmentDispatcher() {
     );
   }
   if (isPlacePathSegment(segment)) return <HostPlaceRoute />;
-  return <Navigate to=".." replace />;
+  // Same shape as `/:lang/:region/:town` (and `/:region/terkep`). `..` resolved to
+  // `/:lang` and sent Szeged (and every town URL) to the platform opener.
+  if (!segment || !slug || isReservedPublicSegment(segment)) {
+    return <Navigate to=".." replace />;
+  }
+  if (slug === mapViewSegment(lang)) {
+    return (
+      <SiteLayout>
+        <HomePage />
+      </SiteLayout>
+    );
+  }
+  return (
+    <SiteLayout>
+      <ResolvedRegionSlug lang={lang} siteKey={segment} slug={slug} />
+    </SiteLayout>
+  );
 }
 
 /** Legacy `/attekintes|overview|ueberblick` → language root landing. */

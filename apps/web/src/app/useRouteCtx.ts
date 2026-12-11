@@ -17,10 +17,15 @@ import { isPlatformHost } from "./urls";
  * @returns `{ lang, siteKey, langParam, siteKeyParam }` — validated lang and resolved site slug
  */
 export function useRouteCtx() {
-  const { lang: langParam, siteKey: siteKeyParam } = useParams<{
+  const { lang: langParam, siteKey: siteKeyFromRoute, segment } = useParams<{
     lang?: string;
     siteKey?: string;
+    segment?: string;
   }>();
+  // Catch-all `/:lang/:segment/:slug` has no siteKey param. Region slug lives in `segment`.
+  const siteKeyParam =
+    siteKeyFromRoute ||
+    (segment && !isReservedPublicSegment(segment) ? segment : undefined);
   const scope = useHostScope();
 
   const lang: Lang = isLang(langParam)

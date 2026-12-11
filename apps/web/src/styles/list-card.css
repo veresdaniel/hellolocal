@@ -141,6 +141,33 @@
   left: 12px;
 }
 
+.list-card__cat-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+/* Town tag left, category tag right, one row on the card media. */
+.list-card__cat-row {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.list-card__cat-row .list-card__cat {
+  pointer-events: auto;
+  max-width: 48%;
+}
+
 /* Fill media edge-to-edge (incl. ImageWithSkeleton wrapper + nested img). */
 .list-card__media-fill,
 .list-card__media > img,
@@ -187,7 +214,8 @@
 
 .list-card__title {
   margin: 0;
-  /* Desktop grid: reserve 2 lines so card rows align. Mobile: hug content. */
+  /* Reserve 2 lines so card rows align when a rating row sits under the title.
+     With that row hidden, the title hugs the text and the description follows it. */
   min-height: 2.5em;
   height: auto;
   max-height: 2.6em;
@@ -239,6 +267,18 @@
   line-height: inherit;
 }
 
+/* Hidden rating or tags must not keep a gap between the title and the description. */
+.list-card__meta:empty,
+.list-card__extra:empty,
+.list-card__copy:empty {
+  display: none;
+}
+
+.list-card__body:not(:has(.list-card__meta:not(:empty))) .list-card__title {
+  min-height: 0;
+  max-height: none;
+}
+
 .list-card__extra {
   min-height: 22px;
   margin-top: 10px;
@@ -275,13 +315,6 @@
 
   .list-card__title {
     min-height: 0;
-  }
-
-  /* No content → no reserved gap on mobile. */
-  .list-card__meta:empty,
-  .list-card__extra:empty,
-  .list-card__copy:empty {
-    display: none;
   }
 
   .list-card__copy {

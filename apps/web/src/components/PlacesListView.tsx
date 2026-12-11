@@ -5,11 +5,18 @@
  * a full-list blank void.
  */
 import { useState, useEffect, useRef, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRouteCtx } from "../app/useRouteCtx";
 import { useViewTitle } from "../app/viewTitle";
-import { getPlaces, getEvents, type Event, getPlatformSettings } from "../api/places.api";
+import {
+  getPlaces,
+  getEvents,
+  getPublicTowns,
+  type Event,
+  getPlatformSettings,
+} from "../api/places.api";
 import type { Place } from "../types/place";
 import { PlaceCard } from "../ui/place/PlaceCard";
 import { EventGridCard } from "../ui/event/EventGridCard";
@@ -24,6 +31,7 @@ import { SafeHtml } from "./SafeHtml";
 import { useFiltersStore } from "../stores/useFiltersStore";
 import { hasVisibleHtml } from "../utils/hasVisibleHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
+import { buildUrl, townExploreHref } from "../app/urls";
 
 interface PlacesListViewProps {
   onMapViewClick: () => void;
@@ -95,7 +103,16 @@ export function PlacesListView({
     isError,
     // error, // unused for now
   } = useInfiniteQuery({
-    queryKey: ["places", lang, siteKey, selectedCategories, selectedPriceBands, searchQuery, section],
+    queryKey: [
+      "places",
+      lang,
+      siteKey,
+      selectedCategories,
+      selectedPriceBands,
+      searchQuery,
+      section,
+      mapTownSlug || null,
+    ],
     queryFn: async ({ pageParam = 0 }) => {
       // Note: getPlaces now accepts arrays for OR logic filtering
       const categoryParam = selectedCategories.length > 0 ? selectedCategories : undefined;
@@ -109,7 +126,8 @@ export function PlacesListView({
         searchQuery || undefined,
         ITEMS_PER_PAGE,
         pageParam as number,
-        section === "services" ? "service" : "place"
+        section === "services" ? "service" : "place",
+        mapTownSlug || undefined
       );
 
       return {
@@ -139,6 +157,16 @@ export function PlacesListView({
     queryFn: ({ signal }) => getPlatformSettings(lang, siteKey, { signal }),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
+
+  const { data: townsPayload } = useQuery({
+    queryKey: ["publicTowns", lang, siteKey],
+    queryFn: () => getPublicTowns(lang, siteKey || "default"),
+    enabled: !!siteKey && !mapTownSlug,
+    staleTime: 5 * 60 * 1000,
+  });
+  const townPickerTowns =
+    !mapTownSlug && (townsPayload?.towns?.length || 0) > 1 ? townsPayload!.towns : [];
+  const regionListHref = buildUrl({ lang, siteKey: siteKey || undefined, path: "" });
 
   // Get user location for "within30Minutes" filter
   useEffect(() => {
@@ -481,6 +509,30 @@ export function PlacesListView({
             lang={lang}
           />
         </div>
+        {townPickerTowns.length > 0 ? (
+          <div
+            className="places-discover__towns"
+            role="navigation"
+            aria-label={t("public.region.townsHeading")}
+          >
+            <Link
+              to={regionListHref}
+              className="places-discover__town-chip is-active"
+              aria-current="page"
+            >
+              {t("public.region.allTowns") || t("public.region.townsHeading")}
+            </Link>
+            {townPickerTowns.map((town) => (
+              <Link
+                key={town.id}
+                to={townExploreHref(lang, siteKey || "", town.slug)}
+                className="places-discover__town-chip"
+              >
+                {town.name}
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -572,6 +624,38 @@ export function PlacesListView({
         }
         .places-discover__intro-copy a {
           color: var(--hl-accent, #c45c26);
+        }
+        .places-discover__towns {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-top: var(--pd-2);
+          padding-top: 2px;
+        }
+        .places-discover__town-chip {
+          display: inline-flex;
+          align-items: center;
+          min-height: 36px;
+          padding: 0 14px;
+          border-radius: 999px;
+          border: 1px solid rgba(27, 23, 48, 0.12);
+          background: rgba(255, 253, 249, 0.92);
+          color: var(--hl-ink, #1b1730);
+          font-family: var(--font-body);
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 1;
+          text-decoration: none;
+          transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .places-discover__town-chip:hover {
+          border-color: rgba(27, 23, 48, 0.22);
+          background: #fff;
+        }
+        .places-discover__town-chip.is-active {
+          border-color: rgba(27, 23, 48, 0.28);
+          background: var(--hl-ink, #1b1730);
+          color: #fffdf9;
         }
         .places-discover__intro:not(.has-image) .places-discover__intro-copy {
           max-width: 68ch;
@@ -892,7 +976,12 @@ export function PlacesListView({
                   if (item.type === "place") {
                     const place = item.data as Place;
                     return (
-                      <PlaceCard key={place.slug || place.id} place={place} index={index} />
+                      <PlaceCard
+                        key={place.slug || place.id}
+                        place={place}
+                        index={index}
+                        showTownTag={!mapTownSlug}
+                      />
                     );
                   } else {
                     const event = item.data as Event;

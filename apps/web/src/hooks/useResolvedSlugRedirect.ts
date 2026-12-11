@@ -38,24 +38,30 @@ export function useResolvedSlugRedirect({ lang, siteKey, slug }: Args) {
 
   const canonicalPath = useMemo(() => {
     if (!q.data || !q.data.canonical) return null;
-    // Use canonical siteKey and slug from the response
+    // Use canonical siteKey / slug / townSlug from the response
     return buildPublicUrl({
       lang: q.data.canonical.lang,
       siteKey: q.data.canonical.siteKey,
       entityType: q.data.entityType,
       slug: q.data.canonical.slug,
+      townSlug: q.data.canonical.townSlug,
     });
   }, [q.data]);
 
   useEffect(() => {
     if (!q.data) return;
-    if (!q.data.needsRedirect) return;
     if (!canonicalPath) return;
 
+    const current = `${location.pathname}${location.search}${location.hash}`;
     const target = `${canonicalPath}${location.search}${location.hash}`;
+    if (target === current) return;
 
-    // loop elleni védelem
-    if (target === `${location.pathname}${location.search}${location.hash}`) return;
+    // Slug/site rename, or place missing its town segment in the path.
+    const townMissing =
+      q.data.entityType === "place" &&
+      q.data.canonical.townSlug &&
+      !location.pathname.includes(`/${q.data.canonical.townSlug}/`);
+    if (!q.data.needsRedirect && !townMissing) return;
 
     navigate(target, { replace: true });
   }, [q.data, canonicalPath, navigate, location.pathname, location.search, location.hash]);
