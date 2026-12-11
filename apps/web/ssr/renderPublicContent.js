@@ -82,8 +82,10 @@ function siteBase(lang, siteKey) {
   return siteKey ? `/${lang}/${siteKey}` : `/${lang}`;
 }
 
-function placeHref(lang, siteKey, slug) {
-  return `${siteBase(lang, siteKey)}/${encodeURIComponent(slug)}`;
+function placeHref(lang, siteKey, slug, townSlug) {
+  const place = encodeURIComponent(slug);
+  const town = townSlug ? `${encodeURIComponent(townSlug)}/` : "";
+  return `${siteBase(lang, siteKey)}/${town}${place}`;
 }
 
 function eventHref(lang, siteKey, slug) {
@@ -198,7 +200,7 @@ function firstCardImage(places, platform) {
 function renderFirstListCard(lang, siteKey, places, platform) {
   const first = asList(places).find((p) => p?.slug && p?.name);
   if (!first) return { html: "", lcpImage: null };
-  const href = placeHref(lang, siteKey, first.slug);
+  const href = placeHref(lang, siteKey, first.slug, first.townSlug);
   const name = escapeHtml(plainText(first.name));
   const img = firstCardImage(places, platform);
   const imgEsc = escapeHtml(img);
@@ -235,7 +237,7 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
     .map((place) => {
       if (!place?.slug || !place?.name) return "";
       return linkItem(
-        placeHref(lang, siteKey, place.slug),
+        placeHref(lang, siteKey, place.slug, place.townSlug),
         place.name,
         place.shortDescription || place.description
       );
@@ -324,10 +326,11 @@ function renderEventBody(lang, siteKey, event, labels) {
   const when = formatWhen(event.startDate, event.endDate, lang);
   const venueName = plainText(event.placeName);
   const venueSlug = event.placeSlug;
+  const venueTownSlug = event.placeTownSlug || event.townSlug || null;
   const venueLink =
     venueName && venueSlug
       ? `<p>${escapeHtml(labels.atPlace)}: <a href="${escapeHtml(
-          placeHref(lang, site, venueSlug)
+          placeHref(lang, site, venueSlug, venueTownSlug)
         )}">${escapeHtml(venueName)}</a></p>`
       : venueName
         ? `<p>${escapeHtml(labels.atPlace)}: ${escapeHtml(venueName)}</p>`

@@ -87,7 +87,15 @@ describe("socialMeta parsePublicPath", () => {
       siteKey: "etyek",
       slug: "pince",
     });
-    // Short place URLs share the town path shape until SSR resolve.
+    // Town + place: település slug stands where hely used to.
+    expect(parsePublicPath("/hu/csongrad-megye/szeged/kalvin-templom")).toEqual({
+      kind: "place",
+      lang: "hu",
+      siteKey: "csongrad-megye",
+      townSlug: "szeged",
+      slug: "kalvin-templom",
+    });
+    // Bare `/{site}/{slug}` is town-shaped until SPA resolve (place without town or town).
     expect(parsePublicPath("/hu/etyek/pince")).toEqual({
       kind: "town",
       lang: "hu",

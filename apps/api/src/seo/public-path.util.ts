@@ -209,8 +209,14 @@ export function withoutOwnerPrefix(path: string, lang: string, siteKey: string):
   return path;
 }
 
-/** Place detail on the platform host (or under a region path prefix). Short: no hely/place/ort. */
-export function placeDetailPath(lang: string, siteKey: string, slug: string): string {
+/** Place detail on the platform host (or under a region path prefix). Town segment when present. */
+export function placeDetailPath(
+  lang: string,
+  siteKey: string,
+  slug: string,
+  townSlug?: string | null
+): string {
+  if (townSlug) return `/${lang}/${siteKey}/${townSlug}/${slug}`;
   return `/${lang}/${siteKey}/${slug}`;
 }
 

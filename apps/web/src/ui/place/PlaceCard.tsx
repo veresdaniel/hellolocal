@@ -257,7 +257,7 @@ export function PlaceCard({ place, index = 0 }: PlaceCardProps) {
 
   return (
     <Link
-      to={buildUrl({ lang, siteKey, path: placeEntityPath(lang, place.slug) })}
+      to={buildUrl({ lang, siteKey, path: placeEntityPath(lang, place.slug, place.townSlug) })}
       onClick={() =>
         trackGtmSelectItem({
           itemId: place.id,

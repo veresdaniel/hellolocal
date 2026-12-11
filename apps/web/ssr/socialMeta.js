@@ -376,6 +376,17 @@ export function parsePublicPath(pathname) {
   if (PLACE_SEGMENTS.has(route) && slug) return { kind: "place", lang, siteKey, slug };
   if (route === "event" && slug) return { kind: "event", lang, siteKey, slug };
   if (TOWN_SEGMENTS.has(route) && slug) return { kind: "town", lang, siteKey, slug };
+  // `/{lang}/{site}/{town}/{place}` — town segment replaces legacy hely/place/ort.
+  if (
+    route &&
+    slug &&
+    !RESERVED.has(route) &&
+    !VIEW_SEGMENTS.has(slug) &&
+    !PLACE_SEGMENTS.has(route) &&
+    route !== "event"
+  ) {
+    return { kind: "place", lang, siteKey, townSlug: route, slug };
+  }
   if (route && !RESERVED.has(route) && (!slug || VIEW_SEGMENTS.has(slug))) {
     return { kind: "town", lang, siteKey, slug: route };
   }

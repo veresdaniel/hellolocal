@@ -67,7 +67,13 @@ import {
 /** Route page for a single public place (lazy-loaded from the router). */
 export function PlaceDetailPage() {
   const { t } = useTranslation();
-  const params = useParams<{ lang: string; siteKey: string; slug?: string; townSlug?: string }>();
+  const params = useParams<{
+    lang: string;
+    siteKey: string;
+    slug?: string;
+    townSlug?: string;
+    placeSlug?: string;
+  }>();
   const hostScope = useHostScope();
   const lang = params.lang;
   const siteKey =
@@ -75,10 +81,11 @@ export function PlaceDetailPage() {
     (hostScope.status === "ready" && hostScope.kind !== "platform" && hostScope.kind !== "collection"
       ? hostScope.siteSlug
       : "");
-  // Short URLs use `:townSlug` on the region route; legacy `hely/:slug` still sets `slug`.
+  // `/{town}/{place}` → placeSlug; bare `/{slug}` reuses :townSlug; legacy `hely/:slug` → slug.
   const slug =
+    params.placeSlug ||
     params.slug ||
-    params.townSlug ||
+    (!params.placeSlug ? params.townSlug : undefined) ||
     (hostScope.status === "ready" && hostScope.kind === "place" ? hostScope.entitySlug : "");
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
@@ -514,7 +521,7 @@ export function PlaceDetailPage() {
     ];
     if (place.townSlug) {
       breadcrumbs.push({
-        name: place.townSlug.replace(/-/g, " "),
+        name: place.townName || place.townSlug.replace(/-/g, " "),
         url: `${origin}${buildUrl({
           lang: lang as Lang,
           siteKey,
@@ -2453,7 +2460,11 @@ export function PlaceDetailPage() {
                       to={buildUrl({
                         lang: lang as Lang,
                         siteKey,
-                        path: placeEntityPath(lang as Lang, service.slug),
+                        path: placeEntityPath(
+                          lang as Lang,
+                          service.slug,
+                          place.townSlug
+                        ),
                       })}
                       style={{ color: "var(--hl-accent, #c45c26)", fontWeight: 650, textDecoration: "none" }}
                     >

@@ -236,15 +236,10 @@ ${entries}
       case "sites":
         return this.siteUrls(scope.origin, siteIds, scope.kind === "site");
       case "places":
-        return this.entitySlugUrls(
-          scope.origin,
-          siteIds,
-          SlugEntityType.place,
-          placeDetailPath,
-          "weekly",
-          0.8,
-          { excludeOwnCustomDomain: true, omitOwner: scope.kind === "site" }
-        );
+        return this.placeSlugUrls(scope.origin, siteIds, {
+          excludeOwnCustomDomain: true,
+          omitOwner: scope.kind === "site",
+        });
       case "events":
         return this.entitySlugUrls(
           scope.origin,
@@ -389,6 +384,93 @@ ${entries}
           });
         }
       }
+    }
+    return urls;
+  }
+
+  /** Place URLs include the town slug segment when the place belongs to a town. */
+  private async placeSlugUrls(
+    origin: string,
+    siteIds: string[],
+    opts?: { excludeOwnCustomDomain?: boolean; omitOwner?: boolean }
+  ): Promise<SitemapUrl[]> {
+    if (siteIds.length === 0) return [];
+
+    const slugs = await this.prisma.slug.findMany({
+      where: {
+        entityType: SlugEntityType.place,
+        isActive: true,
+        isPrimary: true,
+        redirectToId: null,
+        siteId: { in: siteIds },
+        site: { isActive: true },
+      },
+      select: {
+        lang: true,
+        slug: true,
+        entityId: true,
+        siteId: true,
+        updatedAt: true,
+        site: {
+          select: {
+            languages: true,
+            siteKeys: {
+              where: { isActive: true, isPrimary: true, redirectToId: null },
+              select: { lang: true, slug: true },
+            },
+          },
+        },
+      },
+    });
+
+    const activeIds = await this.activeEntityIds(
+      SlugEntityType.place,
+      slugs.map((s) => s.entityId),
+      opts?.excludeOwnCustomDomain === true
+    );
+
+    const places = await this.prisma.place.findMany({
+      where: { id: { in: [...activeIds] } },
+      select: { id: true, townId: true },
+    });
+    const townIdByPlace = new Map(places.map((p) => [p.id, p.townId]));
+    const townIds = [...new Set(places.map((p) => p.townId).filter(Boolean))] as string[];
+    const townSlugRows = townIds.length
+      ? await this.prisma.slug.findMany({
+          where: {
+            entityType: SlugEntityType.town,
+            entityId: { in: townIds },
+            isPrimary: true,
+            isActive: true,
+            redirectToId: null,
+          },
+          select: { entityId: true, lang: true, slug: true, siteId: true },
+        })
+      : [];
+    const townSlugByKey = new Map(
+      townSlugRows.map((row) => [`${row.siteId}:${row.lang}:${row.entityId}`, row.slug])
+    );
+
+    const urls: SitemapUrl[] = [];
+    for (const row of slugs) {
+      if (!activeIds.has(row.entityId)) continue;
+      if (!row.site.languages.includes(row.lang)) continue;
+      const siteKey = row.site.siteKeys.find((k) => k.lang === row.lang)?.slug;
+      if (!siteKey) continue;
+      const townId = townIdByPlace.get(row.entityId) ?? null;
+      const townSlug = townId
+        ? townSlugByKey.get(`${row.siteId}:${row.lang}:${townId}`) ?? null
+        : null;
+      const path = placeDetailPath(row.lang, siteKey, row.slug, townSlug);
+      urls.push({
+        loc: absoluteUrlOnOrigin(
+          origin,
+          opts?.omitOwner ? withoutOwnerPrefix(path, row.lang, siteKey) : path
+        ),
+        lastmod: row.updatedAt.toISOString(),
+        changefreq: "weekly",
+        priority: 0.8,
+      });
     }
     return urls;
   }

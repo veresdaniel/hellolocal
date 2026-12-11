@@ -648,7 +648,7 @@ export function HomePage() {
               const path = buildUrl({
                 lang,
                 siteKey,
-                path: placeEntityPath(lang, place.slug),
+                path: placeEntityPath(lang, place.slug, place.townSlug),
               });
               navigate(path);
             }
@@ -722,7 +722,11 @@ export function HomePage() {
           onOpen: place.slug
             ? () =>
                 navigate(
-                  buildUrl({ lang, siteKey, path: placeEntityPath(lang, place.slug!) })
+                  buildUrl({
+                    lang,
+                    siteKey,
+                    path: placeEntityPath(lang, place.slug!, place.townSlug),
+                  })
                 )
             : undefined,
         };

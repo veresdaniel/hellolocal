@@ -296,31 +296,6 @@ function HostEventRoute() {
   return <RedirectToSiteRoute entityType="event" />;
 }
 
-/** Town directory is `/:region/:town`. The map is `/:region/:town/terkep`. Anything else is a 404. */
-function TownExplore() {
-  const params = useParams<{
-    lang: string;
-    siteKey?: string;
-    townSlug?: string;
-    exploreView?: string;
-  }>();
-  const { lang } = useRouteCtx();
-  const scope = useHostScope();
-  const safeLang: Lang = isLang(params.lang) ? params.lang : lang;
-  const onRegionHost =
-    scope.status === "ready" &&
-    scope.kind === "site" &&
-    !!params.siteKey &&
-    params.siteKey !== scope.siteSlug;
-  const rawTown = onRegionHost ? params.siteKey : params.townSlug;
-  const rawView = onRegionHost ? params.townSlug : params.exploreView;
-  if (!rawTown) return <NotFoundPage />;
-  // /:region/terkep is the region map, not a town named after the map word.
-  if (!onRegionHost && !rawView && rawTown === mapViewSegment(safeLang)) return <HomePage />;
-  if (rawView && rawView !== mapViewSegment(safeLang)) return <NotFoundPage />;
-  return <HomePage />;
-}
-
 /**
  * Short place URLs share `/:region/:slug` with towns. Resolve the slug:
  * place → PlaceDetailPage, town → explore, map word → region map.
@@ -356,6 +331,7 @@ function ResolvedRegionSlug({
   siteKey: string;
   slug: string;
 }) {
+  const location = useLocation();
   const q = useQuery({
     queryKey: ["resolve", lang, siteKey, slug],
     queryFn: () => resolveSlug({ lang, siteKey, slug }),
@@ -369,19 +345,106 @@ function ResolvedRegionSlug({
 
   if (q.isLoading || q.isPending) return <PublicBootShell />;
   if (q.isError || !q.data) return <NotFoundPage />;
-  // Admin slug rename → always the latest primary slug.
-  if (q.data.needsRedirect && q.data.canonical) {
+  // Admin slug rename, or place that belongs under a town → latest canonical path.
+  if (q.data.canonical) {
     const target = buildPublicUrl({
       lang: q.data.canonical.lang,
       siteKey: q.data.canonical.siteKey,
       entityType: q.data.entityType,
       slug: q.data.canonical.slug,
+      townSlug: q.data.canonical.townSlug,
     });
-    return <Navigate to={target} replace />;
+    const townMissing =
+      q.data.entityType === "place" &&
+      !!q.data.canonical.townSlug &&
+      !location.pathname.includes(`/${q.data.canonical.townSlug}/`);
+    if (q.data.needsRedirect || townMissing) {
+      return <Navigate to={target} replace />;
+    }
   }
   if (q.data.entityType === "place") return <PlaceDetailPage />;
   if (q.data.entityType === "town") return <HomePage />;
   return <NotFoundPage />;
+}
+
+/**
+ * `/:region/:town/:placeOrMap` — town map view, or a place under that town.
+ */
+function TownPlaceDispatcher() {
+  const params = useParams<{ lang: string; siteKey?: string; townSlug?: string; placeSlug?: string }>();
+  const { lang, siteKey } = useRouteCtx();
+  const scope = useHostScope();
+  const safeLang: Lang = isLang(params.lang) ? params.lang : lang;
+  const onRegionHost =
+    scope.status === "ready" &&
+    scope.kind === "site" &&
+    !!params.siteKey &&
+    params.siteKey !== scope.siteSlug;
+
+  // On a region custom host: /:lang/:town/:place → siteKey param is town, townSlug is place.
+  const townSlug = onRegionHost ? params.siteKey : params.townSlug;
+  const placeSlug = onRegionHost ? params.townSlug : params.placeSlug;
+
+  if (!townSlug || !placeSlug) return <NotFoundPage />;
+  // Town map: `/{town}/terkep` (list lives on bare `/{town}`).
+  if (placeSlug === mapViewSegment(safeLang)) return <HomePage />;
+  if (isReservedPublicSegment(placeSlug) || isReservedPublicSegment(townSlug)) {
+    return <NotFoundPage />;
+  }
+
+  return (
+    <ResolvedTownPlace
+      lang={safeLang}
+      siteKey={onRegionHost ? scope.siteSlug : siteKey}
+      townSlug={townSlug}
+      placeSlug={placeSlug}
+    />
+  );
+}
+
+function ResolvedTownPlace({
+  lang,
+  siteKey,
+  townSlug,
+  placeSlug,
+}: {
+  lang: Lang;
+  siteKey: string;
+  townSlug: string;
+  placeSlug: string;
+}) {
+  const q = useQuery({
+    queryKey: ["resolve", lang, siteKey, placeSlug],
+    queryFn: () => resolveSlug({ lang, siteKey, slug: placeSlug }),
+    enabled: Boolean(lang && siteKey && placeSlug),
+    staleTime: 60_000,
+    retry: (count, err: { status?: number }) => {
+      if (err?.status === 404) return false;
+      return count < 2;
+    },
+  });
+
+  if (q.isLoading || q.isPending) return <PublicBootShell />;
+  if (q.isError || !q.data || q.data.entityType !== "place") return <NotFoundPage />;
+
+  const canonicalTown = q.data.canonical.townSlug || null;
+  const target = buildPublicUrl({
+    lang: q.data.canonical.lang,
+    siteKey: q.data.canonical.siteKey,
+    entityType: "place",
+    slug: q.data.canonical.slug,
+    townSlug: canonicalTown,
+  });
+  if (
+    q.data.needsRedirect ||
+    q.data.canonical.slug !== placeSlug ||
+    (canonicalTown && canonicalTown !== townSlug) ||
+    (!canonicalTown && townSlug)
+  ) {
+    return <Navigate to={target} replace />;
+  }
+
+  return <PlaceDetailPage />;
 }
 
 function HostStaticPage() {
@@ -441,8 +504,9 @@ const placeDetailRoutes = placePathAliases().map((segment) => ({
 }));
 
 const townExploreRoutes = [
-  { path: ":townSlug/:exploreView", element: <TownExplore /> },
-  // Bare `/:region/:slug` is place or town — resolve at runtime.
+  // `/:region/:town/:place` or `/:region/:town/terkep`
+  { path: ":townSlug/:placeSlug", element: <TownPlaceDispatcher /> },
+  // Bare `/:region/:slug` is place (no town) or town — resolve at runtime.
   { path: ":townSlug", element: <RegionSlugDispatcher /> },
 ];
 

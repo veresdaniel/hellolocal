@@ -92,6 +92,7 @@ export function entityPublicAddress({
   entitySlug,
   primaryDomain,
   customDomain,
+  townSlug,
 }: {
   lang: string;
   siteSlug: string;
@@ -99,13 +100,15 @@ export function entityPublicAddress({
   entitySlug: string;
   primaryDomain?: string | null;
   customDomain?: string | null;
+  /** Place only: town segment before the place slug when the place belongs to a town. */
+  townSlug?: string | null;
 }): string {
   const own = hostFromDomain(customDomain);
   if (own) return `https://${own}/${lang}`;
   const path =
     entityType === "town"
       ? townEntityPath(lang, entitySlug)
-      : placeEntityPath(lang, entitySlug);
+      : placeEntityPath(lang, entitySlug, townSlug);
   return regionAddress({
     lang,
     slug: siteSlug,
@@ -173,26 +176,29 @@ export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
 
 /**
  * Builds a public URL for an entity based on its type and slug.
- * Place URLs are short (`/{lang}/{siteKey}/{slug}`); events keep `/event/`.
+ * Places: `/{lang}/{siteKey}/{townSlug?}/{slug}`; events keep `/event/`.
  *
- * @returns Public URL path (e.g., "/hu/etyek-budai/borostyan-pince")
+ * @returns Public URL path (e.g., "/hu/csongrad-megye/szeged/kalvin-templom")
  */
 export function buildPublicUrl({
   lang,
   siteKey,
   entityType,
   slug,
+  townSlug,
 }: {
   lang: string;
   siteKey?: string;
   entityType: "place" | "event" | "town" | "page" | "region" | "placeType";
   slug: string;
+  /** When set for places, inserted before the place slug (replaces legacy `hely`). */
+  townSlug?: string | null;
 }): string {
   const safeLang = lang as Lang;
   let path: string;
   switch (entityType) {
     case "place":
-      path = placeEntityPath(safeLang, slug);
+      path = placeEntityPath(safeLang, slug, townSlug);
       break;
     case "town":
       path = townEntityPath(safeLang, slug);

@@ -118,7 +118,24 @@ export class SeoController {
         platformSettings.defaultPlaceholderDetailHeroImage ||
         "";
       const keywords = translation?.seoKeywords || [];
-      const url = `${publicBase(site.lang, site.canonicalSiteKey)}/${slugResult.canonicalSlug}`;
+      let placeTownSlug: string | null = null;
+      if (place.townId) {
+        const townSlugRow = await this.prisma.slug.findFirst({
+          where: {
+            siteId: site.siteId,
+            lang: site.lang,
+            entityType: SlugEntityType.town,
+            entityId: place.townId,
+            isPrimary: true,
+            isActive: true,
+          },
+          select: { slug: true },
+        });
+        placeTownSlug = townSlugRow?.slug ?? null;
+      }
+      const url = placeTownSlug
+        ? `${publicBase(site.lang, site.canonicalSiteKey)}/${placeTownSlug}/${slugResult.canonicalSlug}`
+        : `${publicBase(site.lang, site.canonicalSiteKey)}/${slugResult.canonicalSlug}`;
 
       // Generate basic LocalBusiness schema.org data
       const schemaOrg: any = {
