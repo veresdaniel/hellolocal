@@ -140,13 +140,13 @@ export function PlaceCard({ place, index = 0, showTownTag = true }: PlaceCardPro
           </div>
         )}
         {((showTownTag && place.townName) || categoryName) && (
-          <div className="list-card__cat-wrap">
-            <div className="list-card__cat-stack">
-              {showTownTag && place.townName ? (
-                <span className="list-card__cat list-card__cat--town">{place.townName}</span>
-              ) : null}
-              {categoryName ? <span className="list-card__cat">{categoryName}</span> : null}
-            </div>
+          <div className="list-card__cat-row">
+            {showTownTag && place.townName ? (
+              <span className="list-card__cat list-card__cat--town">{place.townName}</span>
+            ) : (
+              <span />
+            )}
+            {categoryName ? <span className="list-card__cat">{categoryName}</span> : null}
           </div>
         )}
       </div>
