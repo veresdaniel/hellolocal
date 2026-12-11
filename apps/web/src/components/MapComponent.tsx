@@ -378,13 +378,12 @@ function groupSameSpot<T extends { id: string; lat: number; lng: number; kind?: 
   });
 }
 
-/** Screen-pixel damping for admin pin drag. Closer zoom → smaller steps; Shift is finer. */
+/** Screen-pixel damping for admin pin drag. Closer zoom → slightly smaller steps; Shift is finer. */
 function pinDragSensitivity(zoom: number, fine: boolean): number {
-  // Screen fraction of the pointer. The floor stays high enough that a long
-  // drag still moves the pin when the map is zoomed far in (the old 0.003
-  // floor was a fraction of a pixel, so the marker looked stuck).
+  // Fraction of the pointer. A long drag used to outlive the click-suppress
+  // window, so pointerup dropped the pin on the finger instead of the damped spot.
   const steps = Math.max(0, zoom - 12);
-  const base = Math.min(0.14, Math.max(0.08, 0.14 * Math.pow(0.9, steps)));
+  const base = Math.min(0.28, Math.max(0.18, 0.28 * Math.pow(0.94, steps)));
   return fine ? base * 0.45 : base;
 }
 
@@ -774,6 +773,18 @@ export function MapComponent({
     prevLngRef.current = longitude;
   }, [latitude, longitude, defaultZoom]);
 
+  // Drop the drag overlay once the committed coordinates have arrived as props.
+  useEffect(() => {
+    if (!dragPosition || isDraggingRef.current) return;
+    if (latitude == null || longitude == null) return;
+    if (
+      Math.abs(latitude - dragPosition.lat) < 0.00005 &&
+      Math.abs(longitude - dragPosition.lng) < 0.00005
+    ) {
+      setDragPosition(null);
+    }
+  }, [latitude, longitude, dragPosition]);
+
   // Apply zoom only when the defaultZoom prop itself changes (e.g. town zoom field).
   useEffect(() => {
     if (defaultZoom == null || prevZoomRef.current === defaultZoom) return;
@@ -822,7 +833,9 @@ export function MapComponent({
       pinDragRef.current = null;
       isDraggingRef.current = false;
       setPinDragging(false);
-      setDragPosition(null);
+      // Keep the dragged point until the form props echo it back. Clearing
+      // immediately falls through to the old latitude and the pin snaps.
+      setDragPosition({ lat, lng });
       setViewState((prev) => ({
         ...prev,
         longitude: lng,
@@ -881,6 +894,9 @@ export function MapComponent({
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
         window.removeEventListener("pointercancel", onUp);
+        // A drag longer than the pointerdown suppress window still emits a map
+        // click at the finger. That click was placing the pin there on release.
+        suppressNextMapClick(800);
         const drag = pinDragRef.current;
         const map = getMap();
         if (!drag || !map) {
