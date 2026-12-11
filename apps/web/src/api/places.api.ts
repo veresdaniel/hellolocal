@@ -158,6 +158,14 @@ export interface PublicTownsResponse {
   towns: PublicTown[];
 }
 
+export function getExploreCollections(lang: string, siteKey: string, townSlug?: string | null) {
+  const params = new URLSearchParams({ lang, site: siteKey });
+  if (townSlug) params.set("town", townSlug);
+  return apiGetPublic<Array<{ slug: string; title: string }>>(
+    `/public/collections/for-list?${params.toString()}`
+  );
+}
+
 export function getPublicTowns(lang: string, siteKey: string, searchQuery?: string) {
   const effectiveSiteKey = siteKey || "default";
   const params = new URLSearchParams();

@@ -678,8 +678,10 @@ function collectionShare(data, platformFallback = "") {
   };
 }
 
-function entityShare(data, platformFallback = "") {
-  const title = pickClip(140, data?.seo?.title, data?.name);
+function entityShare(data, platformFallback = "", nameFirst = false) {
+  const title = nameFirst
+    ? pickClip(140, data?.name, data?.seo?.title)
+    : pickClip(140, data?.seo?.title, data?.name);
   if (!title) return null;
   return {
     title,
@@ -888,17 +890,25 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
   const collection = route.kind === "place" ? "places" : "events";
   const sitePart = key || "default";
   const suffix = `${sitePart}/${collection}/${encodeURIComponent(route.slug)}`;
-  let share = entityShare(
-    await fetchPublicJson(`${base}/api/public/${route.lang}/${suffix}`, 1000, forward),
-    platformFallback
-  );
+  const entityPayload = await fetchPublicJson(`${base}/api/public/${route.lang}/${suffix}`, 1000, forward);
+  let share = entityShare(entityPayload, platformFallback, route.kind === "place");
   if (!share && route.lang !== "hu") {
     share = entityShare(
       await fetchPublicJson(`${base}/api/public/hu/${suffix}`, 1000, forward),
-      platformFallback
+      platformFallback,
+      route.kind === "place"
     );
   }
   if (!share) return null;
+  if (route.kind === "place" && entityPayload) {
+    const town = String(entityPayload.townName || "").trim();
+    const category = String(entityPayload.category || "").trim();
+    let description = String(share.description || "").trim();
+    const has = (value) => value && description.toLowerCase().includes(value.toLowerCase());
+    if (town && !has(town)) description = description ? `${description} ${town}.` : `${town}.`;
+    if (category && !has(category)) description = description ? `${description} ${category}.` : `${category}.`;
+    share = { ...share, title: clip(entityPayload.name, 140) || share.title, description: clip(description, 300) };
+  }
   const patch = {
     title: share.title,
     description: share.description,

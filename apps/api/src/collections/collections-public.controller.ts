@@ -30,6 +30,23 @@ export class CollectionsPublicController {
    * Query parameters:
    * - lang: Optional language code (hu, en, de). If not provided, uses domain default or fallback.
    */
+  /** Curator lists that include places from a region or one town. */
+  @Get("for-list")
+  async forList(
+    @Query("lang") langParam?: string,
+    @Query("site") site?: string,
+    @Query("town") town?: string
+  ) {
+    const lang = langParam ? requireLang(langParam) : langOrDefault(undefined);
+    const siteSlug = String(site || "").trim();
+    if (!siteSlug) return [];
+    return this.collectionsService.listForExplore({
+      lang,
+      siteSlug,
+      townSlug: town,
+    });
+  }
+
   @Get("by-domain/:domain")
   async getByDomain(
     @Param("domain") domain: string,

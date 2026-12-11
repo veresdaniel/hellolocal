@@ -36,6 +36,8 @@ import { ErrorState } from "../components/ErrorState";
 import { NotFoundPage } from "./NotFoundPage";
 import { sanitizeImageUrl } from "../utils/urlValidation";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
+import { SafeHtml } from "../components/SafeHtml";
+import { stripHtml } from "../seo/resolveSeoFields";
 import { HAS_MULTIPLE_SITES, type Lang} from "../app/config";
 import { Badge } from "../components/Badge";
 import { ImageWithSkeleton } from "../components/ImageWithSkeleton";
@@ -67,6 +69,26 @@ import {
 } from "../lib/publicSsrHold";
 
 /** Route page for a single public place (lazy-loaded from the router). */
+function PlaceWhereLead({ place }: { place: { name: string; townName?: string | null; category?: string | null; shortDescription?: string | null } }) {
+  const town = place.townName || "";
+  const category = place.category || "";
+  const existing = stripHtml(place.shortDescription);
+  const has = (value: string) => Boolean(value) && existing.toLowerCase().includes(value.toLowerCase());
+  const extra = [
+    town && !has(town) ? town : "",
+    category && !has(category) ? category : "",
+  ]
+    .filter(Boolean)
+    .join(". ");
+  if (!existing && !extra) return null;
+  return (
+    <div style={{ margin: "12px 0 0", fontSize: 18, lineHeight: 1.5, color: "var(--hl-muted, #3f3a4a)" }}>
+      {existing ? <SafeHtml as="span" html={place.shortDescription || ""} /> : null}
+      {extra ? <span>{existing ? " " : ""}{extra}.</span> : null}
+    </div>
+  );
+}
+
 export function PlaceDetailPage() {
   const { t } = useTranslation();
   const params = useParams<{
@@ -845,6 +867,7 @@ export function PlaceDetailPage() {
             >
               {place.name}
             </h1>
+            <PlaceWhereLead place={place} />
           </div>
 
           {/* Description comes right after the title. */}

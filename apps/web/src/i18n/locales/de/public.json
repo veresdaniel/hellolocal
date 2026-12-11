@@ -6,6 +6,8 @@
   "explore": {
     "title": "Entdecken",
     "siteTitle": "{{name}} | Sehenswürdigkeiten und Veranstaltungen",
+    "listLead": "Sehenswürdigkeiten und Veranstaltungen in {{name}}, an einem Ort, mit Karte.",
+    "collectionsLabel": "Kuratierte Listen",
     "mapTitle": "Karte von {{name}}",
     "description": "Lokale Erlebnisse: Weingut, Gastronomie, Unterkunft, Handwerk."
   },

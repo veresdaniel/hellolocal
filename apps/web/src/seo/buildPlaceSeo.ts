@@ -27,10 +27,9 @@ export function buildPlaceSeo(
     breadcrumbs?: Array<{ name: string; url: string }>;
   }
 ) {
-  const town = ctx.townName ? ` – ${ctx.townName}` : "";
+  const townName = ctx.townName || place.townName || "";
   const resolved = resolveSeoFields(
     {
-      seoTitle: base?.title,
       seoDescription: base?.description,
       seoImage: base?.image,
       name: place.name,
@@ -39,14 +38,16 @@ export function buildPlaceSeo(
       heroImage: place.heroImage,
     },
     {
-      title: `${place.name}${town}`,
-      description: `Fedezd fel: ${place.name}${town}.`,
+      title: place.name,
+      description: place.name,
     }
   );
-  const fallbackTitle = resolved.title.includes(place.name)
-    ? resolved.title
-    : `${resolved.title}${town}`;
-  const fallbackDescription = resolved.description;
+  const fallbackTitle = place.name;
+  const fallbackDescription = withTownAndKind(
+    resolved.description,
+    townName,
+    place.category || ""
+  );
   const placeImage = resolved.image;
 
   const allKeywords = [...(base?.keywords ?? []), ...(place.seo?.keywords ?? [])];
@@ -183,6 +184,16 @@ export function buildPlaceSeo(
   }
 
   return seo;
+}
+
+/** Keep the place name as the title, and name the town and the kind of place in the description. */
+function withTownAndKind(text: string, town: string, category: string): string {
+  let out = text.replace(/\s+/g, " ").trim();
+  const has = (value: string) =>
+    Boolean(value) && out.toLowerCase().includes(value.toLowerCase());
+  if (town && !has(town)) out = out ? `${out} ${town}.` : `${town}.`;
+  if (category && !has(category)) out = out ? `${out} ${category}.` : `${category}.`;
+  return out.replace(/\s+/g, " ").trim();
 }
 
 function uniq(arr: string[]) {

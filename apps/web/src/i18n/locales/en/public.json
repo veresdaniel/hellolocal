@@ -6,6 +6,8 @@
   "explore": {
     "title": "Explore",
     "siteTitle": "{{name}} | sights and events",
+    "listLead": "Sights and events in {{name}}, in one list, with a map.",
+    "collectionsLabel": "Curated lists",
     "mapTitle": "Map of {{name}}",
     "description": "Local experiences: winery, gastronomy, accommodation, crafts."
   },

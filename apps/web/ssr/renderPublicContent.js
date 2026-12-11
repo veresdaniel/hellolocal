@@ -180,6 +180,14 @@ function discoverTitle(lang, siteName) {
   return `${name} | látnivalók és programok`;
 }
 
+function listLead(lang, name) {
+  const label = plainText(name) || "";
+  if (!label) return "";
+  if (lang === "en") return `Sights and events in ${label}, in one list, with a map.`;
+  if (lang === "de") return `Sehenswürdigkeiten und Veranstaltungen in ${label}, an einem Ort, mit Karte.`;
+  return `${label} látnivalói és programjai egy helyen: helyek, események és térkép.`;
+}
+
 /** Prefer card → hero → platform placeholder → local marketing 480 (mobile LCP). */
 function firstCardImage(places, platform) {
   const first = asList(places).find((p) => p && (p.cardImage || p.heroImage || p.name));
@@ -264,7 +272,18 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
     return {
       html: `
     <main class="hl-ssr hl-ssr-explore">
-      <h1 class="places-discover__title">${escapeHtml(discoverTitle(lang, title))}</h1>
+      <h1 class="places-discover__title">${escapeHtml(discoverTitle(lang, opts.leadName || title))}</h1>
+      <p class="places-discover__intro-copy">${escapeHtml(listLead(lang, opts.leadName || title))}</p>
+      ${
+        Array.isArray(opts.collections) && opts.collections.length
+          ? `<nav class="places-discover__collections" aria-label="${escapeHtml(lang === "de" ? "Kuratierte Listen" : lang === "en" ? "Curated lists" : "Válogatott listák")}"><ul>${opts.collections
+              .map(
+                (item) =>
+                  `<li><a href="${escapeHtml(`/${lang}/${item.slug}`)}">${escapeHtml(item.title)}</a></li>`
+              )
+              .join("")}</ul></nav>`
+          : ""
+      }
       ${card.html}
       ${
         placeItems
@@ -285,8 +304,8 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
   return {
     html: `
     <main>
-      <h1>${escapeHtml(heading)}</h1>
-      ${paragraph(lead, 500)}
+      <h1>${escapeHtml(discoverTitle(lang, opts.leadName || heading))}</h1>
+      ${paragraph(listLead(lang, opts.leadName || heading) || lead, 500)}
       ${
         placeItems
           ? `<section><h2>${escapeHtml(labels.places)}</h2><ul>${placeItems}</ul></section>`
@@ -302,6 +321,17 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
   };
 }
 
+function placeLeadText(place) {
+  const name = plainText(place.name);
+  const town = plainText(place.townName);
+  const category = plainText(place.category);
+  let text = plainText(place.shortDescription || place.seo?.description || name);
+  const has = (value) => value && text.toLowerCase().includes(value.toLowerCase());
+  if (town && !has(town)) text = `${text} ${town}.`;
+  if (category && !has(category)) text = `${text} ${category}.`;
+  return text;
+}
+
 function renderPlaceBody(lang, siteKey, place, labels) {
   const name = plainText(place.name) || place.slug;
   const site = siteKey || place.siteKey || "";
@@ -314,7 +344,7 @@ function renderPlaceBody(lang, siteKey, place, labels) {
       <h1>${escapeHtml(name)}</h1>
       ${category ? `<p>${escapeHtml(labels.category)}: ${escapeHtml(category)}</p>` : ""}
       ${address ? `<p>${escapeHtml(labels.address)}: ${escapeHtml(address)}</p>` : ""}
-      ${paragraph(place.shortDescription || place.seo?.description, 300)}
+      ${paragraph(placeLeadText(place), 400)}
       ${paragraph(body, 900)}
       <p><a href="${escapeHtml(siteBase(lang, site))}">${escapeHtml(labels.more)}</a></p>
     </main>`;
@@ -493,7 +523,7 @@ export async function buildPublicContentHtml({
         route.kind === "town" && route.slug
           ? `&town=${encodeURIComponent(route.slug)}`
           : "";
-      const [platform, places, events] = await Promise.all([
+      const [platform, places, events, townsPayload, collections] = await Promise.all([
         loadPlatform(base, route.lang, route.siteKey, forward),
         fetchPublicJson(
           `${base}/api/public/${route.lang}/${key}/places?limit=40${townQuery}`,
@@ -505,6 +535,16 @@ export async function buildPublicContentHtml({
           1200,
           forward
         ),
+        route.kind === "town"
+          ? fetchPublicJson(`${base}/api/public/${route.lang}/${key}/towns`, 1200, forward)
+          : null,
+        route.kind === "town"
+          ? fetchPublicJson(
+              `${base}/api/public/collections/for-list?lang=${route.lang}&site=${key}&town=${encodeURIComponent(route.slug)}`,
+              1200,
+              forward
+            )
+          : null,
       ]);
       if (!platform?.site && !asList(places).length && !asList(events).length) return null;
       // Explore shell only on custom-host home (list), not map path segments.
@@ -515,6 +555,11 @@ export async function buildPublicContentHtml({
       const isMap =
         pathTail.includes("map") || pathTail.includes("terkep") || pathTail.includes("karte");
       const exploreShell = Boolean(forward?.host) && !isMap;
+      const townRows = Array.isArray(townsPayload?.towns) ? townsPayload.towns : [];
+      const townName =
+        route.kind === "town"
+          ? townRows.find((town) => town?.slug === route.slug)?.name || route.slug
+          : platform?.site?.name;
       const region = renderRegionBody(
         route.lang,
         route.siteKey,
@@ -523,7 +568,7 @@ export async function buildPublicContentHtml({
         route.kind === "town" ? [] : events,
         labels,
         route.kind === "town" ? route.slug : "",
-        { exploreShell }
+        { exploreShell, leadName: townName, collections: asList(collections) }
       );
       return wrap(region.html, region.lcpImage, {
         siteTheme: platform?.siteTheme ?? null,

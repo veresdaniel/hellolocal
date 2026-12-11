@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { SlugEntityType } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { langOrDefault } from "../common/lang";
@@ -294,5 +295,59 @@ export class CollectionsService {
       scopeLabel:
         collectionScopeLabel(items) || (await this.genericFooterLabel(lang)),
     };
+  }
+
+  /** Active curator lists that include a place in this region, or in one town. */
+  async listForExplore(args: { lang: Lang; siteSlug: string; townSlug?: string | null }) {
+    const lang = langOrDefault(args.lang);
+    const site = await this.prisma.site.findFirst({
+      where: { slug: args.siteSlug, isActive: true },
+      select: { id: true },
+    });
+    if (!site) return [];
+    let townId: string | undefined;
+    const townSlug = String(args.townSlug || "").trim();
+    if (townSlug) {
+      const town = await this.prisma.slug.findFirst({
+        where: {
+          siteId: site.id,
+          slug: townSlug,
+          entityType: SlugEntityType.town,
+          isActive: true,
+        },
+        select: { entityId: true },
+      });
+      if (!town) return [];
+      townId = town.entityId;
+    }
+    const rows = await this.prisma.collection.findMany({
+      where: {
+        isActive: true,
+        items: {
+          some: {
+            place: {
+              siteId: site.id,
+              isActive: true,
+              ...(townId ? { townId } : {}),
+            },
+          },
+        },
+      },
+      orderBy: [{ order: "asc" }, { slug: "asc" }],
+      take: 12,
+      select: {
+        slug: true,
+        translations: { where: { lang: { in: [lang, "hu"] } }, select: { lang: true, title: true } },
+      },
+    });
+    return rows
+      .map((row) => {
+        const title =
+          row.translations.find((item) => item.lang === lang)?.title ||
+          row.translations.find((item) => item.lang === "hu")?.title ||
+          row.slug;
+        return { slug: row.slug, title };
+      })
+      .filter((row) => row.slug && row.title);
   }
 }

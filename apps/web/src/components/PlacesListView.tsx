@@ -14,6 +14,7 @@ import { useViewTitle } from "../app/viewTitle";
 import {
   getPlaces,
   getEvents,
+  getExploreCollections,
   getPublicTowns,
   type Event,
   getPlatformSettings,
@@ -174,7 +175,7 @@ export function PlacesListView({
   const { data: townsPayload } = useQuery({
     queryKey: ["publicTowns", lang, siteKey],
     queryFn: () => getPublicTowns(lang, siteKey || "default"),
-    enabled: !!siteKey && !mapTownSlug,
+    enabled: !!siteKey,
     staleTime: 5 * 60 * 1000,
   });
   const townPickerTowns =
@@ -457,7 +458,23 @@ export function PlacesListView({
 
   const listIntroHtml = platformSettings?.site?.listIntroHtml;
   const listIntroImage = sanitizeImageUrl(platformSettings?.site?.listIntroImage);
-  const showListIntro = hasVisibleHtml(listIntroHtml);
+  const townRecord = mapTownSlug
+    ? townsPayload?.towns?.find((town) => town.slug === mapTownSlug)
+    : undefined;
+  const listName = townRecord?.name || viewTitle || platformSettings?.site?.name || "";
+  const customIntro = mapTownSlug
+    ? hasVisibleHtml(townRecord?.description) ? townRecord?.description || "" : ""
+    : hasVisibleHtml(listIntroHtml) ? listIntroHtml || "" : "";
+  const listLead = listName
+    ? t("public.explore.listLead", { name: listName })
+    : "";
+  const showListIntro = Boolean(customIntro || listLead);
+  const { data: exploreCollections = [] } = useQuery({
+    queryKey: ["exploreCollections", lang, siteKey, mapTownSlug],
+    queryFn: () => getExploreCollections(lang, siteKey || "default", mapTownSlug),
+    enabled: !!siteKey && !!mapTownSlug,
+    staleTime: 5 * 60 * 1000,
+  });
 
   // Intersection Observer for infinite scroll
   useEffect(() => {
@@ -860,6 +877,24 @@ export function PlacesListView({
             grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
+        .places-discover__collections { margin: 12px 0 0; }
+        .places-discover__collections ul {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .places-discover__collections a {
+          display: inline-block;
+          padding: 6px 12px;
+          border-radius: 999px;
+          background: var(--hl-card, #fff);
+          color: inherit;
+          text-decoration: none;
+          border: 1px solid var(--hl-line, #e5e1ea);
+        }
         @container (min-width: 1400px) {
           .places-grid {
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -918,7 +953,24 @@ export function PlacesListView({
                 </figure>
               ) : null}
               <div className="places-discover__intro-main">
-                <SafeHtml html={listIntroHtml} className="places-discover__intro-copy" />
+                {customIntro ? (
+                  <SafeHtml html={customIntro} className="places-discover__intro-copy" />
+                ) : (
+                  <p className="places-discover__intro-copy">{listLead}</p>
+                )}
+                {exploreCollections.length > 0 ? (
+                  <nav className="places-discover__collections" aria-label={t("public.explore.collectionsLabel")}>
+                    <ul>
+                      {exploreCollections.map((item) => (
+                        <li key={item.slug}>
+                          <Link to={buildUrl({ lang, path: item.slug })} state={{ collection: { slug: item.slug, title: item.title } }}>
+                            {item.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                ) : null}
                 {renderDiscoverControls(true)}
               </div>
             </section>
