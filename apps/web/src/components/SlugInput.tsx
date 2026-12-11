@@ -8,8 +8,8 @@
 import React, { useEffect, useState } from "react";
 import type { Lang } from "../types/enums";
 
-// Slug generation helper (matches backend logic)
-function generateSlug(text: string): string {
+/** Slug generation helper (matches backend logic). */
+export function generateSlug(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFD") // Decompose accented characters

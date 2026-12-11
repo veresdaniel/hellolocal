@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { appendExtraLanguages, patchLang, readLang } from "../../utils/langFields";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useState, useEffect, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AuthContext } from "../../contexts/AuthContext";
 import { useAdminSite } from "../../contexts/useAdminSite";
 import { useAdminSiteStore } from "../../stores/adminSiteStore";
@@ -26,7 +26,7 @@ import {
 } from "../../components/AdminResponsiveTable";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
-import { SlugInput } from "../../components/SlugInput";
+import { SlugInput, generateSlug } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminImageField } from "../../components/AdminImageField";
 import { findTranslation } from "../../utils/langHelpers";
@@ -36,6 +36,7 @@ import type { Lang} from "../../types/enums";
 export function SitesPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const authContext = useContext(AuthContext);
   const currentUser = authContext?.user ?? null;
   const { reloadSites, setSelectedSiteId, selectedSiteId } = useAdminSite();
@@ -82,22 +83,53 @@ export function SitesPage() {
     try {
       const data = await getBrands();
       setBrands(data);
+      if (data.length > 0) {
+        setFormData((current) =>
+          current.brandId.trim() ? current : { ...current, brandId: data[0].id }
+        );
+      }
     } catch (err) {
       console.error("Failed to load brands", err);
+      setError(err instanceof Error ? err.message : t("admin.errors.createSiteFailed"));
     }
   };
 
-  const validateForm = (): boolean => {
+  /** Fill slug from the HU name and brand from the first available option when empty. */
+  const prepareSiteFields = () => {
+    const slug = formData.slug.trim() || generateSlug(formData.nameHu);
+    const brandId = formData.brandId.trim() || brands[0]?.id || "";
+    if (slug !== formData.slug || brandId !== formData.brandId) {
+      setFormData((current) => ({
+        ...current,
+        slug: current.slug.trim() || slug,
+        brandId: current.brandId.trim() || brandId,
+      }));
+    }
+    return { slug, brandId };
+  };
+
+  const validateForm = (slug: string, brandId: string): boolean => {
     const errors: Record<string, string> = {};
-    if (!formData.slug.trim()) errors.slug = t("admin.validation.slugRequired");
-    if (!formData.brandId.trim()) errors.brandId = t("admin.validation.domainRequired");
+    if (!slug.trim()) errors.slug = t("admin.validation.slugRequired");
+    if (!brandId.trim()) errors.brandId = t("admin.validation.domainRequired");
     if (!formData.nameHu.trim()) errors.nameHu = t("admin.validation.hungarianNameRequired");
     setFormErrors(errors);
-    return Object.keys(errors).length === 0;
+    if (Object.keys(errors).length > 0) {
+      setError(Object.values(errors)[0] || t("admin.errors.createSiteFailed"));
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector<HTMLElement>(".admin-page-content [role='alert'], .admin-page-content")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return false;
+    }
+    setError(null);
+    return true;
   };
 
   const handleCreate = async () => {
-    if (!validateForm()) return;
+    const { slug, brandId } = prepareSiteFields();
+    if (!validateForm(slug, brandId)) return;
 
     try {
       const translations: Array<{
@@ -139,8 +171,8 @@ export function SitesPage() {
         "heroImage",
       ]);
       await createSite({
-        slug: formData.slug,
-        brandId: formData.brandId,
+        slug,
+        brandId,
         translations,
         isActive: formData.isActive,
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
@@ -154,7 +186,8 @@ export function SitesPage() {
   };
 
   const handleUpdate = async (id: string) => {
-    if (!validateForm()) return;
+    const { slug, brandId } = prepareSiteFields();
+    if (!validateForm(slug, brandId)) return;
 
     try {
       const translations: Array<{
@@ -196,8 +229,8 @@ export function SitesPage() {
         "heroImage",
       ]);
       await updateSite(id, {
-        slug: formData.slug,
-        brandId: formData.brandId,
+        slug,
+        brandId,
         translations,
         isActive: formData.isActive,
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
@@ -261,7 +294,7 @@ export function SitesPage() {
   const resetForm = () => {
     setFormData({
       slug: "",
-      brandId: "",
+      brandId: brands[0]?.id || "",
       nameHu: "",
       nameEn: "",
       nameDe: "",
@@ -279,7 +312,18 @@ export function SitesPage() {
       isActive: true,
     });
     setFormErrors({});
+    setError(null);
   };
+
+  useEffect(() => {
+    if (searchParams.get("new") !== "true") return;
+    setEditingId(null);
+    setIsCreating(true);
+    resetForm();
+    const next = new URLSearchParams(searchParams);
+    next.delete("new");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const isSuperadmin = currentUser?.role === "superadmin";
 
@@ -311,6 +355,7 @@ export function SitesPage() {
 
       {error && (
         <div
+          role="alert"
           style={{
             padding: "clamp(12px, 3vw, 16px)",
             marginBottom: 24,
@@ -353,7 +398,28 @@ export function SitesPage() {
           </h2>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Name and Slug first - Language-aware */}
+            <SlugInput
+              value={formData.slug}
+              onChange={(value) => setFormData({ ...formData, slug: value })}
+              sourceName={formData.nameHu}
+              lang="hu"
+              label={t("admin.slug")}
+              placeholder="csongrad-megye"
+              required
+              error={formErrors.slug}
+            />
+            <AdminAutocomplete
+              label={t("admin.domain")}
+              required
+              value={formData.brandId}
+              options={brands.map((brand) => ({ value: brand.id, label: brand.name }))}
+              placeholder={t("admin.selectDomain")}
+              clearOptionLabel={t("admin.selectDomain")}
+              error={formErrors.brandId}
+              onChange={(brandId) => setFormData({ ...formData, brandId })}
+            />
+
+            {/* Name and translated content */}
             <LanguageAwareForm>
               {(selectedLang) => (
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -553,40 +619,19 @@ export function SitesPage() {
               )}
             </LanguageAwareForm>
 
-            {/* Other fields - Domain, DNS Domain, Active - after Name, Slug, Description */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
-                gap: 16,
-              }}
-            >
-              <div>
-                <AdminAutocomplete
-                  label={t("admin.domain")}
-                  required
-                  value={formData.brandId}
-                  options={brands.map((brand) => ({ value: brand.id, label: brand.name }))}
-                  placeholder={t("admin.selectDomain")}
-                  clearOptionLabel={t("admin.selectDomain")}
-                  error={formErrors.brandId}
-                  onChange={(brandId) => setFormData({ ...formData, brandId })}
-                />
-              </div>
-              <div>
-                <DomainInput
-                  value={formData.primaryDomain}
-                  onChange={(value) => setFormData({ ...formData, primaryDomain: value })}
-                  checked={formData.primaryDomainEnabled}
-                  onCheckedChange={(checked) =>
-                    setFormData({ ...formData, primaryDomainEnabled: checked })
-                  }
-                  label={t("admin.primaryDomain")}
-                />
-                <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>
-                  {t("admin.siteEdit.domain.severalDomains")}
-                </p>
-              </div>
+            <div>
+              <DomainInput
+                value={formData.primaryDomain}
+                onChange={(value) => setFormData({ ...formData, primaryDomain: value })}
+                checked={formData.primaryDomainEnabled}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, primaryDomainEnabled: checked })
+                }
+                label={t("admin.primaryDomain")}
+              />
+              <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>
+                {t("admin.siteEdit.domain.severalDomains")}
+              </p>
             </div>
 
             {/* Active Checkbox */}
@@ -620,6 +665,27 @@ export function SitesPage() {
                 />
                 <span style={{ color: "#333", fontWeight: 500 }}>{t("common.active")}</span>
               </label>
+            </div>
+
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
+              <button
+                type="button"
+                className="admin-btn admin-btn--primary"
+                onClick={() => (editingId ? void handleUpdate(editingId) : void handleCreate())}
+              >
+                {editingId ? t("common.update") : t("common.create")}
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn--secondary"
+                onClick={() => {
+                  setIsCreating(false);
+                  setEditingId(null);
+                  resetForm();
+                }}
+              >
+                {t("common.cancel")}
+              </button>
             </div>
           </div>
         </div>

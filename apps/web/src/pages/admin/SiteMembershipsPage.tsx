@@ -69,7 +69,13 @@ export function SiteMembershipsPage() {
         }
         subtitle={t("admin.regionList.subtitle")}
         backTo={`${langPrefix}/admin`}
-        showNewButton={false}
+        showNewButton={userIsSuperadmin}
+        newButtonLabel={t("admin.forms.newSite")}
+        onNewClick={() =>
+          navigate(`${langPrefix}/admin/sites?new=true`, {
+            state: adminReturnState(location.pathname, location.search),
+          })
+        }
       />
 
       {deleteError ? (
