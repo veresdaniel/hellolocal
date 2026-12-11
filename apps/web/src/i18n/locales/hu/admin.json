@@ -1987,6 +1987,7 @@
   },
   "geocode": {
     "suggest": "Koordináta javaslat",
+    "addressPlaceholder": "Cím alapján ide teszem a pint",
     "suggested": "Javaslat: {{label}}. A szélesség és a hosszúság kézzel módosítható.",
     "missing": "Erre a névre vagy címre nincs koordináta."
   },

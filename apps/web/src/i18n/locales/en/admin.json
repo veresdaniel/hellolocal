@@ -1933,6 +1933,7 @@
   },
   "geocode": {
     "suggest": "Suggest coordinates",
+    "addressPlaceholder": "Place the pin from this address",
     "suggested": "Suggestion: {{label}}. Latitude and longitude can still be edited.",
     "missing": "No coordinates for that name or address."
   },

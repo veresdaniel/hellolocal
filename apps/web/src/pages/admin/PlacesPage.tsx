@@ -1317,6 +1317,7 @@ export function PlacesPage() {
                   {t("admin.location")} ({t("admin.coordinates")})
                 </label>
                 <CoordinateSuggestion
+                  withAddressInput
                   query={[
                     contentLanguages.map((lang) => readLang(formData, "address", lang)).find(Boolean),
                     contentLanguages.map((lang) => readLang(formData, "name", lang)).find(Boolean),

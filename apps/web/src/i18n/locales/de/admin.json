@@ -1934,6 +1934,7 @@
   },
   "geocode": {
     "suggest": "Koordinaten vorschlagen",
+    "addressPlaceholder": "Pin anhand dieser Adresse setzen",
     "suggested": "Vorschlag: {{label}}. Breite und Länge bleiben editierbar.",
     "missing": "Keine Koordinaten für diesen Namen oder diese Adresse."
   },
