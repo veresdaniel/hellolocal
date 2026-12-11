@@ -698,8 +698,9 @@ export function MapComponent({
   const isDraggingRef = useRef(false);
   const prevLatRef = useRef<number | null>(latitude);
   const prevLngRef = useRef<number | null>(longitude);
-  // Local pin while dragging — avoid parent re-renders mid-drag.
-  const [dragPosition, setDragPosition] = useState<{ lat: number; lng: number } | null>(null);
+  // Disables map pan while the pin moves — otherwise both pan and the marker
+  // move together and fine placement feels too fast / jumpy.
+  const [pinDragging, setPinDragging] = useState(false);
 
   // Track zoom separately to allow smooth transitions
   const prevZoomRef = useRef<number | null>(defaultZoom);
@@ -784,18 +785,14 @@ export function MapComponent({
 
   const handleDragStart = useCallback(() => {
     isDraggingRef.current = true;
-  }, []);
-
-  const handleDrag = useCallback((event: { lngLat: { lng: number; lat: number } }) => {
-    const { lng, lat } = event.lngLat;
-    setDragPosition({ lat, lng });
+    setPinDragging(true);
   }, []);
 
   const handleDragEnd = useCallback(
     (event: { lngLat: { lng: number; lat: number } }) => {
       const { lng, lat } = event.lngLat;
-      setDragPosition(null);
       isDraggingRef.current = false;
+      setPinDragging(false);
       setViewState((prev) => ({
         ...prev,
         longitude: lng,
@@ -808,9 +805,8 @@ export function MapComponent({
     [onLocationChange]
   );
 
-  // Prefer live drag position, then props, then viewState.
-  const currentLat = dragPosition?.lat ?? (latitude != null ? latitude : viewState.latitude);
-  const currentLng = dragPosition?.lng ?? (longitude != null ? longitude : viewState.longitude);
+  const currentLat = latitude != null ? latitude : viewState.latitude;
+  const currentLng = longitude != null ? longitude : viewState.longitude;
 
   const fitMapToRoute = useCallback((coordinates: number[][]) => {
     const map = getMap();
@@ -1418,7 +1414,7 @@ export function MapComponent({
         dragRotate={false}
         touchZoomRotate={interactive}
         touchPitch={false}
-        dragPan={interactive}
+        dragPan={interactive && !pinDragging}
         scrollZoom={interactive}
         doubleClickZoom={interactive}
         keyboard={interactive}
@@ -1572,9 +1568,9 @@ export function MapComponent({
           <Marker
             longitude={currentLng}
             latitude={currentLat}
+            anchor="center"
             draggable={interactive}
             onDragStart={handleDragStart}
-            onDrag={handleDrag}
             onDragEnd={handleDragEnd}
           >
             <div
@@ -1587,7 +1583,8 @@ export function MapComponent({
                 boxShadow: "0 4px 12px rgba(0, 123, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2)",
                 cursor: interactive && !!onLocationChange ? "move" : "default",
                 transform: "rotate(-45deg)",
-                transition: "all 0.2s ease",
+                // No CSS transition while dragging — it fights MapLibre and feels jumpy.
+                transition: pinDragging ? "none" : "box-shadow 0.2s ease",
               }}
             >
               {/* Inner dot */}
