@@ -97,6 +97,16 @@ describe("socialMeta parsePublicPath", () => {
       slug: "kalvin-templom",
     });
     // Bare `/{site}/{slug}` is town-shaped until SPA resolve (place without town or town).
+    expect(parsePublicPath("/hu/adatvedelem")).toEqual({
+      kind: "legal",
+      lang: "hu",
+      page: "privacy",
+    });
+    expect(parsePublicPath("/hu/static-pages")).toEqual({ kind: "brand", lang: "hu" });
+    expect(parsePublicPath("/hu/static-page/cmvyajyk400lbt42cjjk32awx")).toEqual({
+      kind: "brand",
+      lang: "hu",
+    });
     expect(parsePublicPath("/hu/etyek/pince")).toEqual({
       kind: "town",
       lang: "hu",

@@ -37,7 +37,7 @@ export function StaticPageCard({ staticPage, index = 0 }: StaticPageCardProps) {
   return (
     <Link
       className="story-card"
-      to={buildUrl({ lang, siteKey, path: `static-page/${staticPage.id}` })}
+      to={buildUrl({ lang, path: `static-page/${staticPage.id}` })}
     >
       {/* Always reserve media height — image may arrive with platformSettings. */}
       <div className="story-card__media">

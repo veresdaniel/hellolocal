@@ -460,11 +460,6 @@ function ResolvedTownPlace({
   return <PlaceDetailPage />;
 }
 
-function HostStaticPage() {
-  const { id } = useParams<{ id: string }>();
-  return <HostOwnedPage tail={`static-page/${id || ""}`} element={<StaticPageDetailPage />} />;
-}
-
 function HostOwnedPage({ tail, element }: { tail: string; element: ReactNode }) {
   const scope = useHostScope();
   const { lang } = useParams<{ lang: string }>();
@@ -667,11 +662,11 @@ const createPublicRoutes = () => {
               },
               {
                 path: "static-pages",
-                element: <HostOwnedPage tail="static-pages" element={<StaticPagesRouteGuard />} />,
+                element: <StaticPagesRouteGuard />,
               },
               {
                 path: "static-page/:id",
-                element: <HostStaticPage />,
+                element: <StaticPageDetailPage />,
               },
             ],
           },

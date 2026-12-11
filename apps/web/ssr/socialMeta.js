@@ -410,6 +410,9 @@ export function parsePublicPath(pathname) {
   if (OVERVIEW_SEGMENTS.has(second)) return { kind: "overview", lang };
   if (second === "pricing" || second === "tarife" || second === "preise") return { kind: "pricing", lang };
   if (LEGAL_PAGE_BY_SEGMENT[second]) return { kind: "legal", lang, page: LEGAL_PAGE_BY_SEGMENT[second] };
+  if (second === "static-pages" || (second === "static-page" && parts[2])) {
+    return { kind: "brand", lang };
+  }
   if (REGION_LIST_SEGMENTS.has(second)) return { kind: "sites", lang };
   if (second === "collections") {
     if (parts[2]) {
@@ -449,12 +452,12 @@ export function parsePublicPath(pathname) {
   ) {
     return { kind: "place", lang, siteKey, townSlug: route, slug };
   }
+  if (LEGAL_PAGE_BY_SEGMENT[route]) return { kind: "legal", lang, page: LEGAL_PAGE_BY_SEGMENT[route] };
   if (route && !RESERVED.has(route) && (!slug || VIEW_SEGMENTS.has(slug))) {
     return { kind: "town", lang, siteKey, slug: route };
   }
   if (OVERVIEW_SEGMENTS.has(route)) return { kind: "overview", lang };
   if (route === "pricing" || route === "tarife" || route === "preise") return { kind: "pricing", lang };
-  if (LEGAL_PAGE_BY_SEGMENT[route]) return { kind: "legal", lang, page: LEGAL_PAGE_BY_SEGMENT[route] };
   if (route === "products") return { kind: "products", lang, siteKey };
   if (route === "collections") {
     if (slug) return { kind: "collection", lang, siteKey, slug };
