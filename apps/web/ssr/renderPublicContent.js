@@ -322,6 +322,22 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
   };
 }
 
+/** Visible first paint, outside #root, so the SPA hide cannot delay LCP. */
+function visibleLcpHtml(title, lead, hero) {
+  const safeTitle = escapeHtml(plainText(title));
+  const safeLead = escapeHtml(clip(plainText(lead), 700));
+  const img = hero
+    ? `<img alt="${safeTitle}" width="960" height="540" loading="eager" decoding="sync" fetchpriority="high" src="${escapeHtml(hero)}" style="width:100%;max-height:52vh;object-fit:cover;display:block;background:#e7e4dc" />`
+    : "";
+  return `<div id="hl-lcp" style="box-sizing:border-box;min-height:100vh;background:#f6f4ef;color:#1b1730;font-family:'Source Sans 3',system-ui,sans-serif">
+    ${img}
+    <div style="box-sizing:border-box;max-width:1120px;margin:0 auto;padding:88px 20px 28px">
+      <h1 style="margin:0 0 16px;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-0.03em">${safeTitle}</h1>
+      ${safeLead ? `<p style="margin:0;background:#fff;border-radius:16px;padding:20px;font-size:18px;line-height:1.6">${safeLead}</p>` : ""}
+    </div>
+  </div>`;
+}
+
 function placeLeadText(place) {
   const name = plainText(place.name);
   const town = plainText(place.townName);
@@ -490,11 +506,12 @@ export async function buildPublicContentHtml({
   if (!CONTENT_KINDS.has(route.kind)) return null;
   const labels = labelsFor(route.lang);
 
-  const wrap = (html, lcpImage = null, theme = null) =>
+  const wrap = (html, lcpImage = null, theme = null, lcpHtml = null) =>
     html
       ? {
           html,
           lcpImage,
+          lcpHtml,
           kind: route.kind,
           siteTheme: theme?.siteTheme ?? null,
           brandTheme: theme?.brandTheme ?? null,
@@ -601,10 +618,19 @@ export async function buildPublicContentHtml({
                 ""
             ).trim()
           : String(entity.heroImage || "").trim();
-      return wrap(html, hero || null, {
-        siteTheme: platform?.siteTheme ?? null,
-        brandTheme: platform?.brand?.theme ?? null,
-      });
+      return wrap(
+        html,
+        hero || null,
+        {
+          siteTheme: platform?.siteTheme ?? null,
+          brandTheme: platform?.brand?.theme ?? null,
+        },
+        visibleLcpHtml(
+          entity.name || entity.slug,
+          entity.shortDescription || entity.seo?.description || "",
+          hero
+        )
+      );
     }
 
     if (route.kind === "collection" && route.slug) {
@@ -621,7 +647,9 @@ export async function buildPublicContentHtml({
         : "";
       return wrap(
         `<main class="hl-ssr hl-ssr-explore"><h1>${title}</h1>${img}</main>`,
-        hero || null
+        hero || null,
+        null,
+        visibleLcpHtml(data.title || data.slug, data.description || "", hero)
       );
     }
   } catch (error) {

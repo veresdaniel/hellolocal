@@ -328,20 +328,10 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
           className="places-list hl-public-width hl-public-pad-x"
           style={{ paddingBottom: "clamp(16px, 4vw, 24px)" }}
         >
-        {/* Title and description */}
+        {/* Title stays in #hl-lcp when the document already painted it. */}
+        {typeof document !== "undefined" && document.getElementById("hl-lcp") ? null : (
         <div style={{ marginBottom: 32 }}>
-          <div className="collection-heading">
-            <h1 className="hl-page-title collection-heading__title">{collection.title}</h1>
-            {collection.items.length > 0 && (
-              <PublicSearchField
-                id="collection-item-search"
-                className="collection-heading__search"
-                value={itemQuery}
-                onChange={setItemQuery}
-                placeholder={t("public.collections.search")}
-              />
-            )}
-          </div>
+          <h1 className="hl-page-title collection-heading__title">{collection.title}</h1>
           {collection.description && (
             <div
               className="hl-content-card"
@@ -354,6 +344,18 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
             />
           )}
         </div>
+        )}
+        {collection.items.length > 0 && (
+          <div className="collection-heading" style={{ marginBottom: 24 }}>
+            <PublicSearchField
+              id="collection-item-search"
+              className="collection-heading__search"
+              value={itemQuery}
+              onChange={setItemQuery}
+              placeholder={t("public.collections.search")}
+            />
+          </div>
+        )}
 
         {collection.items.length > 0 && (
           <div>

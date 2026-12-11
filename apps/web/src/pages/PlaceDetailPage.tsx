@@ -685,7 +685,8 @@ export function PlaceDetailPage() {
           }}
         >
           {/* Hero: aspect-ratio + priority for LCP */}
-          {(sanitizeImageUrl(place.heroImage) ||
+          {(typeof document === "undefined" || !document.getElementById("hl-lcp")) &&
+          (sanitizeImageUrl(place.heroImage) ||
             sanitizeImageUrl(platformSettings?.defaultPlaceholderDetailHeroImage)) && (
             <div
               style={{

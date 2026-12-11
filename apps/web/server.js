@@ -861,6 +861,9 @@ app.get('*', async (req, res, next) => {
       html = html.replace('</head>', `    <script type="application/ld+json">${json}</script>\n  </head>`);
     }
     html = injectRootContent(html, contentBody);
+    if (content?.lcpHtml && !html.includes('id="hl-lcp"')) {
+      html = html.replace(/<div id="root"/i, `${content.lcpHtml}<div id="root"`);
+    }
     if (customDomain) {
       html = injectHostBootstrap(html, customDomain);
       let siteTheme = content?.siteTheme ?? null;
