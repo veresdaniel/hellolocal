@@ -1248,9 +1248,8 @@ export function MapComponent({
       } catch {
         continue;
       }
-      const width = Math.min(220, Math.max(72, marker.name.length * 7.2 + 16));
-      const lines = Math.max(1, Math.ceil((marker.name.length * 7.2 + 16) / 220));
-      const height = 8 + lines * 17;
+      const width = Math.min(200, Math.max(72, marker.name.length * 7.2 + 16));
+      const height = marker.name.length * 7.2 + 16 > 200 ? 42 : 26;
       pins.push({
         id: marker.id,
         x: point.x,
