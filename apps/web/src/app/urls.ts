@@ -140,11 +140,16 @@ export function platformLandingHref(lang: string): string {
  * Build a public path for the current host scope.
  * On a custom host, strips the redundant region/entity prefix; otherwise
  * emits `/:lang/:siteKey/...` in multi-site mode.
+ *
+ * Hostname wins over host-scope state: on a platform host we never collapse a
+ * town link to `/{lang}` (that is the marketing landing, not the town list).
  */
 export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
   const clean = path.replace(/^\//, "").replace(/\/$/, "");
   const scope = getHostScope();
-  if (scope.status === "ready" && scope.kind !== "platform") {
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const onPlatformHost = !hostname || isPlatformHost(hostname);
+  if (!onPlatformHost && scope.status === "ready" && scope.kind !== "platform") {
     if (scope.kind === "collection") {
       if (!siteKey) return `/${lang}`;
       return platformAbsolute(lang, siteKey, clean);
@@ -158,7 +163,11 @@ export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
       if (tail === slug) tail = "";
       else if (tail === `${slug}/${mapWord}`) tail = mapWord;
     }
-    if (scope.kind === "place" && tail === placeEntityPath(lang, scope.entitySlug)) tail = "";
+    // Place host: strip bare place slug or `{town}/{place}` self-link.
+    if (scope.kind === "place") {
+      const bare = placeEntityPath(lang, scope.entitySlug);
+      if (tail === bare || tail.endsWith(`/${bare}`)) tail = "";
+    }
     if (scope.kind === "event" && tail === `event/${scope.entitySlug}`) tail = "";
     return tail ? `/${lang}/${tail}` : `/${lang}`;
   }

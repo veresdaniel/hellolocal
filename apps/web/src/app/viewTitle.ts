@@ -129,12 +129,21 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
 
   const regionName =
     platformSettings?.site.name || t("common.siteName", { defaultValue: "" });
-  const regionHome = buildUrl({ lang, siteKey: siteKey || undefined, path: "" });
-  const townCount = towns.data?.towns?.length || 0;
-  const regionHasList = !!towns.data?.isRegion && townCount > 1;
+  // Prefer canonical/site from the resolved entity so crumbs keep the region key.
+  const crumbSiteKey =
+    (effectivePlaceSlug && place.data?.siteKey) ||
+    (effectiveEventSlug && event.data?.siteKey) ||
+    resolved.data?.canonical.siteKey ||
+    siteKey ||
+    "";
+  const regionHome = buildUrl({ lang, siteKey: crumbSiteKey || undefined, path: "" });
   const named = (title: string) => ({ title, crumbs: null as ViewCrumb[] | null });
 
-  /** Region → optional town → current page. Region links only when it has a list page. */
+  /**
+   * Region → optional town → current page.
+   * Region step links to region home (towns index when multi-town, else explore).
+   * Town step must land on the town list, never the platform marketing `/{lang}` root.
+   */
   const trail = (
     pageName: string,
     opts?: { townSlug?: string; townLabel?: string; includeRegion?: boolean }
@@ -147,19 +156,11 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
     if (townKey && !townLabel && towns.isPending) {
       return named("");
     }
-    // Wait for towns so we know whether the region list page exists.
-    if (opts?.includeRegion !== false && regionName && towns.isPending && !towns.data) {
-      return named("");
-    }
     const crumbs: ViewCrumb[] = [];
-    const showRegion =
-      opts?.includeRegion !== false &&
-      !!regionName &&
-      (regionHasList || !townKey);
+    const showRegion = opts?.includeRegion !== false && !!regionName;
     if (showRegion) {
       crumbs.push({
         label: regionName,
-        // Multi-town régió → lista; single-entity region home is still a valid step back.
         to: regionHome,
       });
     }
@@ -168,8 +169,8 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
         label: townLabel,
         to: buildUrl({
           lang,
-          siteKey: siteKey || undefined,
-          path: townEntityPath(lang, townKey),
+          siteKey: crumbSiteKey || undefined,
+          path: townEntityPath(lang, townKey, "list"),
         }),
       });
     }
@@ -213,8 +214,8 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
   if (townSlug) {
     const town = towns.data?.towns.find((item) => item.slug === townSlug);
     if (town?.name) {
-      // Település page: region crumb only when the region has a towns list to step back to.
-      if (regionHasList && regionName) {
+      // Település page: region step-back when the region has a name.
+      if (regionName) {
         return trail(town.name, { includeRegion: true });
       }
       return named(town.name);

@@ -2595,7 +2595,7 @@ export function PlaceDetailPage() {
             <Link
               to={buildUrl({
                 lang: lang as Lang,
-                siteKey,
+                siteKey: place.siteKey || siteKey,
                 path: place.townSlug ? townEntityPath(lang as Lang, place.townSlug, "list") : "",
               })}
               className="hl-page-link"
