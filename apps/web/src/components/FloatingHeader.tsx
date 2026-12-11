@@ -104,6 +104,13 @@ export function FloatingHeader({
     location.pathname === homePath || location.pathname === `${homePath}/`;
   // List discovery: site name belongs in the page H1 ("Szeged felfedezése"), not as a left nav label.
   const isListDiscover = isOnSiteHome && !showMap && !landingMode && !isOverview && onPlatform;
+  const isCollectionPage =
+    location.pathname.includes("/collections/") ||
+    (hostScope.status === "ready" && hostScope.kind === "collection");
+  const headerBrand =
+    isListDiscover || isCollectionPage
+      ? t("common.siteName", { defaultValue: "HelloLocal" }) || "HelloLocal"
+      : "";
   /** Always land on this region's (or town's) map/list URL — never the marketing `/{lang}`. */
   const openExplore = (mode: "map" | "list") => {
     setIsMobileMenuOpen(false);
@@ -411,7 +418,10 @@ export function FloatingHeader({
                     ? platformSettings?.site.name ||
                       t("common.siteName", { defaultValue: "HelloLocal" }) ||
                       "HelloLocal"
-                    : siteName || t("common.siteName", { defaultValue: "HelloLocal" }) || "HelloLocal"
+                    : headerBrand ||
+                      siteName ||
+                      t("common.siteName", { defaultValue: "HelloLocal" }) ||
+                      "HelloLocal"
                 }
                 style={{
                   textDecoration: "none",
@@ -473,11 +483,10 @@ export function FloatingHeader({
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {isListDiscover
-                        ? t("common.siteName", { defaultValue: "HelloLocal" }) || "HelloLocal"
-                        : siteName ||
-                          t("common.siteName", { defaultValue: "HelloLocal" }) ||
-                          "HelloLocal"}
+                      {headerBrand ||
+                        siteName ||
+                        t("common.siteName", { defaultValue: "HelloLocal" }) ||
+                        "HelloLocal"}
                     </span>
                   </span>
                 )}
