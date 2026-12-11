@@ -26,7 +26,7 @@ import {
 } from "../../components/AdminResponsiveTable";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
-import { SlugInput } from "../../components/SlugInput";
+import { SlugInput, generateSlug } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminImageField } from "../../components/AdminImageField";
 import { findTranslation } from "../../utils/langHelpers";
@@ -83,15 +83,35 @@ export function SitesPage() {
     try {
       const data = await getBrands();
       setBrands(data);
+      if (data.length > 0) {
+        setFormData((current) =>
+          current.brandId.trim() ? current : { ...current, brandId: data[0].id }
+        );
+      }
     } catch (err) {
       console.error("Failed to load brands", err);
+      setError(err instanceof Error ? err.message : t("admin.errors.createSiteFailed"));
     }
   };
 
-  const validateForm = (): boolean => {
+  /** Fill slug from the HU name and brand from the first available option when empty. */
+  const prepareSiteFields = () => {
+    const slug = formData.slug.trim() || generateSlug(formData.nameHu);
+    const brandId = formData.brandId.trim() || brands[0]?.id || "";
+    if (slug !== formData.slug || brandId !== formData.brandId) {
+      setFormData((current) => ({
+        ...current,
+        slug: current.slug.trim() || slug,
+        brandId: current.brandId.trim() || brandId,
+      }));
+    }
+    return { slug, brandId };
+  };
+
+  const validateForm = (slug: string, brandId: string): boolean => {
     const errors: Record<string, string> = {};
-    if (!formData.slug.trim()) errors.slug = t("admin.validation.slugRequired");
-    if (!formData.brandId.trim()) errors.brandId = t("admin.validation.domainRequired");
+    if (!slug.trim()) errors.slug = t("admin.validation.slugRequired");
+    if (!brandId.trim()) errors.brandId = t("admin.validation.domainRequired");
     if (!formData.nameHu.trim()) errors.nameHu = t("admin.validation.hungarianNameRequired");
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) {
@@ -108,7 +128,8 @@ export function SitesPage() {
   };
 
   const handleCreate = async () => {
-    if (!validateForm()) return;
+    const { slug, brandId } = prepareSiteFields();
+    if (!validateForm(slug, brandId)) return;
 
     try {
       const translations: Array<{
@@ -150,8 +171,8 @@ export function SitesPage() {
         "heroImage",
       ]);
       await createSite({
-        slug: formData.slug,
-        brandId: formData.brandId,
+        slug,
+        brandId,
         translations,
         isActive: formData.isActive,
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
@@ -165,7 +186,8 @@ export function SitesPage() {
   };
 
   const handleUpdate = async (id: string) => {
-    if (!validateForm()) return;
+    const { slug, brandId } = prepareSiteFields();
+    if (!validateForm(slug, brandId)) return;
 
     try {
       const translations: Array<{
@@ -207,8 +229,8 @@ export function SitesPage() {
         "heroImage",
       ]);
       await updateSite(id, {
-        slug: formData.slug,
-        brandId: formData.brandId,
+        slug,
+        brandId,
         translations,
         isActive: formData.isActive,
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
@@ -272,7 +294,7 @@ export function SitesPage() {
   const resetForm = () => {
     setFormData({
       slug: "",
-      brandId: "",
+      brandId: brands[0]?.id || "",
       nameHu: "",
       nameEn: "",
       nameDe: "",
@@ -290,6 +312,7 @@ export function SitesPage() {
       isActive: true,
     });
     setFormErrors({});
+    setError(null);
   };
 
   useEffect(() => {
@@ -375,7 +398,28 @@ export function SitesPage() {
           </h2>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Name first, then slug/domain, then the rest */}
+            <SlugInput
+              value={formData.slug}
+              onChange={(value) => setFormData({ ...formData, slug: value })}
+              sourceName={formData.nameHu}
+              lang="hu"
+              label={t("admin.slug")}
+              placeholder="csongrad-megye"
+              required
+              error={formErrors.slug}
+            />
+            <AdminAutocomplete
+              label={t("admin.domain")}
+              required
+              value={formData.brandId}
+              options={brands.map((brand) => ({ value: brand.id, label: brand.name }))}
+              placeholder={t("admin.selectDomain")}
+              clearOptionLabel={t("admin.selectDomain")}
+              error={formErrors.brandId}
+              onChange={(brandId) => setFormData({ ...formData, brandId })}
+            />
+
+            {/* Name and translated content */}
             <LanguageAwareForm>
               {(selectedLang) => (
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -461,31 +505,6 @@ export function SitesPage() {
                       </div>
                     )}
                   </div>
-
-                  {selectedLang === "hu" ? (
-                    <>
-                      <SlugInput
-                        value={formData.slug}
-                        onChange={(value) => setFormData({ ...formData, slug: value })}
-                        sourceName={formData.nameHu}
-                        lang="hu"
-                        label={t("admin.slug")}
-                        placeholder="csongrad-megye"
-                        required
-                        error={formErrors.slug}
-                      />
-                      <AdminAutocomplete
-                        label={t("admin.domain")}
-                        required
-                        value={formData.brandId}
-                        options={brands.map((brand) => ({ value: brand.id, label: brand.name }))}
-                        placeholder={t("admin.selectDomain")}
-                        clearOptionLabel={t("admin.selectDomain")}
-                        error={formErrors.brandId}
-                        onChange={(brandId) => setFormData({ ...formData, brandId })}
-                      />
-                    </>
-                  ) : null}
 
                   {/* Short Description */}
                   <div>
@@ -646,6 +665,27 @@ export function SitesPage() {
                 />
                 <span style={{ color: "#333", fontWeight: 500 }}>{t("common.active")}</span>
               </label>
+            </div>
+
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
+              <button
+                type="button"
+                className="admin-btn admin-btn--primary"
+                onClick={() => (editingId ? void handleUpdate(editingId) : void handleCreate())}
+              >
+                {editingId ? t("common.update") : t("common.create")}
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn--secondary"
+                onClick={() => {
+                  setIsCreating(false);
+                  setEditingId(null);
+                  resetForm();
+                }}
+              >
+                {t("common.cancel")}
+              </button>
             </div>
           </div>
         </div>
