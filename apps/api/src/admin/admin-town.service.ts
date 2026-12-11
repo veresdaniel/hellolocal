@@ -292,6 +292,7 @@ export class AdminTownService {
       domainLang?: string | null;
       gtmContainerId?: string | null;
       metaPixelId?: string | null;
+      faviconUrl?: string | null;
     } = {};
 
     if (dto.isActive !== undefined) {
