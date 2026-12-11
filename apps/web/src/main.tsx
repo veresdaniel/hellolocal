@@ -14,8 +14,6 @@ import "./styles/public-tokens.css";
 import "./styles/public-surfaces.css";
 import "./styles/public-theme-atelier.css";
 import "./styles/fonts.css";
-/** Eager: keep landing/pricing styles in the blocking main CSS (not a lazy chunk). */
-import "./styles/overview.css";
 import "./i18n/config";
 import "./i18n/loadUiCopy";
 import { useDefaultLanguage } from "./hooks/useDefaultLanguage";
