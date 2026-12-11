@@ -47,16 +47,6 @@
   color: #1b1730;
 }
 
-.list-card .card-read-more__arrow {
-  display: block;
-  flex: none;
-  transition: transform 0.25s ease;
-}
-
-.list-card:hover .card-read-more__arrow {
-  transform: translateX(5px);
-}
-
 @keyframes list-card-in {
   from {
     opacity: 0;
@@ -235,8 +225,7 @@
 
 .list-card__title {
   margin: 0;
-  /* Reserve 2 lines so card rows align when a rating row sits under the title.
-     With that row hidden, the title hugs the text and the description follows it. */
+  /* Two lines reserved so a longer title does not change the card height. */
   min-height: 2.5em;
   height: auto;
   max-height: 2.6em;
@@ -289,18 +278,6 @@
   line-height: inherit;
 }
 
-/* Hidden rating or tags must not keep a gap between the title and the description. */
-.list-card__meta:empty,
-.list-card__extra:empty,
-.list-card__copy:empty {
-  display: none;
-}
-
-.list-card__body:not(:has(.list-card__meta:not(:empty))) .list-card__title {
-  min-height: 0;
-  max-height: none;
-}
-
 .list-card__extra {
   min-height: 22px;
   margin-top: 10px;
@@ -335,28 +312,17 @@
     padding: 14px 14px 12px;
   }
 
-  .list-card__title {
-    min-height: 0;
-  }
-
   .list-card__copy {
-    min-height: 0;
     margin-top: 8px;
   }
 
   .list-card__meta {
-    min-height: 0;
     margin-top: 6px;
   }
 
   .list-card__extra {
-    min-height: 0;
     margin-top: 8px;
     margin-bottom: 0;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    overflow: visible;
-    white-space: normal;
   }
 
   .list-card__footer {

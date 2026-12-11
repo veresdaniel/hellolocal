@@ -56,9 +56,6 @@ export function SiteCard({ site, index = 0 }: SiteCardProps) {
       }}
     >
       <style>{`
-        .site-card:hover .card-read-more span:last-child {
-          transform: translateX(6px);
-        }
         .site-card:hover .card-image {
           transform: scale(1.05);
         }
@@ -231,23 +228,14 @@ export function SiteCard({ site, index = 0 }: SiteCardProps) {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 8,
-                  color: "#c45c26",
+                  color: "#3d4150",
                   fontSize: 15,
                   fontWeight: 600,
-                  transition: "all 0.3s ease",
+                  transition: "color 0.25s ease",
                   fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
                 }}
               >
                 <span>{t("public.open")}</span>
-                <span
-                  style={{
-                    transition: "transform 0.3s ease",
-                    display: "inline-block",
-                    fontSize: 18,
-                  }}
-                >
-                  →
-                </span>
               </div>
             </div>
           </div>

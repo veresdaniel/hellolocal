@@ -54,9 +54,6 @@ export function TenantCard({ tenant, index = 0 }: TenantCardProps) {
       }}
     >
       <style>{`
-        .tenant-card:hover .card-read-more span:last-child {
-          transform: translateX(6px);
-        }
         .tenant-card:hover .card-image {
           transform: scale(1.05);
         }
@@ -229,23 +226,14 @@ export function TenantCard({ tenant, index = 0 }: TenantCardProps) {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 8,
-                  color: "#c45c26",
+                  color: "#3d4150",
                   fontSize: 15,
                   fontWeight: 600,
-                  transition: "all 0.3s ease",
+                  transition: "color 0.25s ease",
                   fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
                 }}
               >
                 <span>{t("public.open")}</span>
-                <span
-                  style={{
-                    transition: "transform 0.3s ease",
-                    display: "inline-block",
-                    fontSize: 18,
-                  }}
-                >
-                  →
-                </span>
               </div>
             </div>
           </div>

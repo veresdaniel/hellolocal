@@ -68,9 +68,9 @@ export function EventGridCard({
         <p className="list-card__copy">{event.shortDescription || "\u00a0"}</p>
         <div className="list-card__extra">{event.placeName ? `📍 ${event.placeName}` : "\u00a0"}</div>
         <div className="list-card__footer">
-          <span style={{ color: hasValidSlug ? "#c45c26" : "#8a829c" }}>
+          <span className={hasValidSlug ? "card-read-more" : undefined} style={hasValidSlug ? undefined : { color: "#8a829c" }}>
             {hasValidSlug
-              ? `${t("public.readMore")} →`
+              ? t("public.readMore")
               : t("public.placeSlugMissing") || "Részletek hamarosan..."}
           </span>
         </div>
