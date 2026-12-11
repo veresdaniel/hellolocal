@@ -441,7 +441,9 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
             undefined,
         }
       );
-  const homeTitle = homeResolved.title;
+  const listName = selectedTown?.name || platformSettings?.site?.name || siteName;
+  const listHeading = t("public.explore.siteTitle", { name: listName });
+  const homeTitle = viewIsMap ? homeResolved.title : listHeading;
   const homeDescription = homeResolved.description || t("public.home.description");
   const homeImage = homeResolved.image;
 

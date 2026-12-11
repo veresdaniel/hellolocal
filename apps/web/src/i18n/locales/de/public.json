@@ -5,7 +5,7 @@
   },
   "explore": {
     "title": "Entdecken",
-    "siteTitle": "{{name}} entdecken",
+    "siteTitle": "{{name}} | Sehenswürdigkeiten und Veranstaltungen",
     "mapTitle": "Karte von {{name}}",
     "description": "Lokale Erlebnisse: Weingut, Gastronomie, Unterkunft, Handwerk."
   },

@@ -102,7 +102,7 @@ export function FloatingHeader({
   const homePath = buildUrl({ lang, siteKey: siteKey || DEFAULT_SITE_SLUG, path: "" });
   const isOnSiteHome =
     location.pathname === homePath || location.pathname === `${homePath}/`;
-  // List discovery: site name belongs in the page H1 ("Szeged felfedezése"), not as a left nav label.
+  // List discovery: site name belongs in the page H1 ("Szeged | látnivalók és programok"), not as a left nav label.
   const isListDiscover = isOnSiteHome && !showMap && !landingMode && !isOverview && onPlatform;
   const isCollectionPage =
     location.pathname.includes("/collections/") ||

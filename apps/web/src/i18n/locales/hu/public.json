@@ -5,7 +5,7 @@
   },
   "explore": {
     "title": "Felfedezés",
-    "siteTitle": "{{name}} felfedezése",
+    "siteTitle": "{{name}} | látnivalók és programok",
     "mapTitle": "{{name}} térképe",
     "description": "Helyi élmények: borászat, gasztro, szállás, kézműves."
   },
