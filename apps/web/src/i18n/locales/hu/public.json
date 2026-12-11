@@ -39,6 +39,7 @@
     "eyebrow": "Régió",
     "lead": "Válassz települést, vagy nézd meg az egész régiót a térképen.",
     "townsHeading": "Települések",
+    "allTowns": "Összes település",
     "searchTowns": "Keresés települések között…",
     "noTowns": "Nincs találat",
     "placeCount": "{{count}} hely",

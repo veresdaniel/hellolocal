@@ -39,6 +39,7 @@
     "eyebrow": "Region",
     "lead": "Pick a settlement, or explore the whole region on the map.",
     "townsHeading": "Settlements",
+    "allTowns": "All settlements",
     "searchTowns": "Search settlements…",
     "noTowns": "No matches",
     "placeCount": "{{count}} places",

@@ -39,6 +39,7 @@
     "eyebrow": "Region",
     "lead": "Wähle einen Ort, oder sieh die ganze Region auf der Karte.",
     "townsHeading": "Orte",
+    "allTowns": "Alle Orte",
     "searchTowns": "Orte durchsuchen…",
     "noTowns": "Keine Treffer",
     "placeCount": "{{count}} Standorte",

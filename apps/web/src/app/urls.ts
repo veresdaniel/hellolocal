@@ -184,6 +184,30 @@ export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
 }
 
 /**
+ * Town directory/list href. On the platform host always keeps
+ * `/{lang}/{siteKey}/{townSlug}` so crumbs never collapse to the marketing `/{lang}`.
+ * Custom region host → `/{lang}/{townSlug}`; town host for that town → `/{lang}`.
+ */
+export function townExploreHref(lang: string, siteKey: string, townSlug: string): string {
+  const town = String(townSlug || "").replace(/^\/+|\/+$/g, "");
+  const region = String(siteKey || "").replace(/^\/+|\/+$/g, "");
+  if (!town) return region ? `/${lang}/${region}` : `/${lang}`;
+
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const scope = getHostScope();
+  if (hostname && !isPlatformHost(hostname) && scope.status === "ready") {
+    if (scope.kind === "town" && scope.entitySlug === town) {
+      return `/${lang}`;
+    }
+    if (scope.kind === "site" || scope.kind === "town" || scope.kind === "place" || scope.kind === "event") {
+      return `/${lang}/${town}`;
+    }
+  }
+  if (!region) return `/${lang}/${town}`;
+  return `/${lang}/${region}/${town}`;
+}
+
+/**
  * Builds a public URL for an entity based on its type and slug.
  * Places: `/{lang}/{siteKey}/{townSlug?}/{slug}`; events keep `/event/`.
  *
@@ -204,13 +228,13 @@ export function buildPublicUrl({
   townSlug?: string | null;
 }): string {
   const safeLang = lang as Lang;
+  if (entityType === "town") {
+    return townExploreHref(safeLang, siteKey || "", slug);
+  }
   let path: string;
   switch (entityType) {
     case "place":
       path = placeEntityPath(safeLang, slug, townSlug);
-      break;
-    case "town":
-      path = townEntityPath(safeLang, slug);
       break;
     case "region":
       // Region list index (slug unused); language-specific list path

@@ -25,9 +25,9 @@ import { createOrUpdateRating, getMyRating } from "../api/rating.api";
 import { buildPlaceSeo } from "../seo/buildPlaceSeo";
 import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
-import { buildUrl } from "../app/urls";
+import { buildUrl, townExploreHref } from "../app/urls";
 import { useHostScope } from "../app/hostScope";
-import { placeEntityPath, townEntityPath } from "../app/entityPaths";
+import { placeEntityPath } from "../app/entityPaths";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { SocialShareButtons } from "../components/SocialShareButtons";
 import { PublicPageSkeleton, PublicSkeletonBlock } from "../components/PublicSkeleton";
@@ -522,11 +522,11 @@ export function PlaceDetailPage() {
     if (place.townSlug) {
       breadcrumbs.push({
         name: place.townName || place.townSlug.replace(/-/g, " "),
-        url: `${origin}${buildUrl({
-          lang: lang as Lang,
-          siteKey,
-          path: townEntityPath(lang as Lang, place.townSlug),
-        })}`,
+        url: `${origin}${townExploreHref(
+          lang as Lang,
+          place.siteKey || siteKey || "",
+          place.townSlug
+        )}`,
       });
     }
     breadcrumbs.push({ name: place.name, url: canonical });
@@ -2593,11 +2593,19 @@ export function PlaceDetailPage() {
             }}
           >
             <Link
-              to={buildUrl({
-                lang: lang as Lang,
-                siteKey: place.siteKey || siteKey,
-                path: place.townSlug ? townEntityPath(lang as Lang, place.townSlug, "list") : "",
-              })}
+              to={
+                place.townSlug
+                  ? townExploreHref(
+                      lang as Lang,
+                      place.siteKey || siteKey || "",
+                      place.townSlug
+                    )
+                  : buildUrl({
+                      lang: lang as Lang,
+                      siteKey: place.siteKey || siteKey,
+                      path: "",
+                    })
+              }
               className="hl-page-link"
               style={{
                 display: "inline-flex",
