@@ -586,6 +586,47 @@ export function siteShare(data) {
   };
 }
 
+function placeListImages(payload) {
+  const rows = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.items)
+      ? payload.items
+      : [];
+  return rows.map((row) => row?.cardImage || row?.heroImage || row?.seo?.image || "");
+}
+
+async function fetchListCardImages(base, lang, siteKey, forward, townSlug = "") {
+  const town = townSlug ? `&town=${encodeURIComponent(townSlug)}` : "";
+  const rows = await fetchPublicJson(
+    `${base}/api/public/${encodeURIComponent(lang)}/${encodeURIComponent(siteKey)}/places?limit=12${town}`,
+    1000,
+    forward
+  );
+  return placeListImages(rows);
+}
+
+function shareImagePatch(origin, sources) {
+  const images = uniqueShareImages(sources)
+    .map((src) => absoluteShareImage(origin, src).url)
+    .filter(Boolean);
+  const unique = [];
+  const seen = new Set();
+  for (const url of images) {
+    if (seen.has(url)) continue;
+    seen.add(url);
+    unique.push(url);
+    if (unique.length >= 8) break;
+  }
+  if (!unique.length) return null;
+  const first = absoluteShareImage(origin, unique[0]);
+  return {
+    image: first.url,
+    imageWidth: first.width,
+    imageHeight: first.height,
+    images: unique,
+  };
+}
+
 function uniqueShareImages(values) {
   const out = [];
   const seen = new Set();
@@ -770,13 +811,19 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       );
     }
     if (!share) return null;
+    const cards = await fetchListCardImages(base, route.lang, route.siteKey, forward);
     const patch = {
       title: share.title,
       description: share.description,
       siteName: share.siteName,
       keywords: share.keywords,
     };
-    Object.assign(patch, imagePatch(origin, share.hero) || {});
+    Object.assign(
+      patch,
+      shareImagePatch(origin, [...cards, share.hero, platformFallback]) ||
+        imagePatch(origin, share.hero) ||
+        {}
+    );
     return patch;
   }
 
@@ -807,6 +854,14 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
         site?.description
       ) || "";
     if (!title && !description) return null;
+    const cover =
+      town?.seo?.image ||
+      town?.seoImage ||
+      town?.heroImage ||
+      site?.hero ||
+      platformFallback ||
+      "";
+    const cards = await fetchListCardImages(base, route.lang, route.siteKey, forward, route.slug);
     const patch = {
       title,
       description,
@@ -814,15 +869,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
     };
     Object.assign(
       patch,
-      imagePatch(
-        origin,
-        town?.seo?.image ||
-          town?.seoImage ||
-          town?.heroImage ||
-          site?.hero ||
-          platformFallback ||
-          ""
-      ) || {}
+      shareImagePatch(origin, [...cards, cover, platformFallback]) || imagePatch(origin, cover) || {}
     );
     return patch;
   }
