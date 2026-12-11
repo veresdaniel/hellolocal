@@ -1,6 +1,6 @@
 {
   "name": "hellolocal",
-  "version": "1.0.256-beta",
+  "version": "1.0.257-beta",
   "private": true,
   "workspaces": [
     "apps/*",

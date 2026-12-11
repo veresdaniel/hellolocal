@@ -101,7 +101,8 @@ export function SubscriptionOverviewPage() {
   };
 
   const handleEditSite = (siteId: string) => {
-    navigate(`/admin/sites/${siteId}/edit?tab=subscription`);
+    const lang = (i18n.language || "hu").split("-")[0];
+    navigate(`/${lang}/admin/sites/${siteId}/edit?tab=subscription`);
   };
 
   if (isLoading) {
