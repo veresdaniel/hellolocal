@@ -17,16 +17,13 @@ interface LanguageAwareFormProps {
 }
 
 const selectStyle: CSSProperties = {
-  padding: "8px 32px 8px 12px",
+  /* Padding/chevron come from .admin-layout select — do not crush padding-right */
   border: "1px solid #ddd",
-  borderRadius: 4,
+  borderRadius: 8,
   fontSize: 16,
-  lineHeight: 1.4,
   minWidth: "10rem",
   width: "max-content",
   maxWidth: "100%",
-  minHeight: "2.5rem",
-  background: "white",
   cursor: "pointer",
   boxSizing: "border-box",
   flexShrink: 0,

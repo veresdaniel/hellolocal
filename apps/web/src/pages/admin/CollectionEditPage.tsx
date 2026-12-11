@@ -13,6 +13,8 @@ import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { SlugInput } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
+import { CrawlableToggle } from "../../components/CrawlableToggle";
+import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminImageField } from "../../components/AdminImageField";
 import {
   getCollection,
@@ -1173,76 +1175,19 @@ function ContentTab({
           />
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            gap: 24,
-            flexWrap: "wrap",
-            padding: "16px 20px",
-            background: "var(--admin-surface-subtle, #f8fafc)",
-            borderRadius: 12,
-            border: "2px solid var(--admin-primary-border)",
-          }}
-        >
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              cursor: "pointer",
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
-          >
-            <input
-              type="checkbox"
-              checked={formData.isActive}
-              onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-              style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-            />
-            <span
-              style={{
-                fontSize: "clamp(14px, 3.5vw, 16px)",
-                fontWeight: 500,
-                color: "#374151",
-              }}
-            >
-              {t("admin.collections.active")}
-            </span>
-          </label>
-
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              cursor: "pointer",
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
-          >
-            <input
-              type="checkbox"
-              checked={formData.isCrawlable}
-              onChange={(e) => setFormData({ ...formData, isCrawlable: e.target.checked })}
-              style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-            />
-            <span
-              style={{
-                fontSize: "clamp(14px, 3.5vw, 16px)",
-                fontWeight: 500,
-                color: "#374151",
-              }}
-            >
-              {t("admin.collections.isCrawlable")}
-            </span>
-          </label>
-          <div style={{ marginTop: 6, fontSize: 12, color: "#6b7280" }}>
-            {t("admin.isCrawlableDescription")}
-          </div>
+        <div className="admin-toggle-stack">
+          <AdminActiveToggle
+            checked={formData.isActive}
+            onChange={(isActive) => setFormData({ ...formData, isActive })}
+            label={t("admin.collections.active")}
+          />
+          <CrawlableToggle
+            checked={formData.isCrawlable}
+            onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
+          />
         </div>
 
-        <div>
+        <div className="admin-field admin-field--xs">
           <label
             style={{
               display: "block",
@@ -1260,22 +1205,6 @@ function ContentTab({
             type="number"
             value={formData.order}
             onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
-            style={{
-              width: "100%",
-              padding: "10px 14px",
-              border: "1px solid #d1d5db",
-              borderRadius: 6,
-              fontSize: "clamp(14px, 3.5vw, 16px)",
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              transition: "border-color 0.2s ease",
-            }}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = "var(--admin-primary)";
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = "#d1d5db";
-            }}
           />
         </div>
       </div>

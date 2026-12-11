@@ -1586,35 +1586,28 @@ export function PlacesPage() {
               hint={t("admin.googleAnalytics.gtmClearHint")}
             />
               <CrawlableToggle
-              checked={formData.isCrawlable}
-              onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
-            />
+                checked={formData.isCrawlable}
+                onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
+              />
             </AdminCollapsibleSection>
 
             <AdminCollapsibleSection title={t("admin.formSections.domain")}>
-              <div style={{ marginBottom: 24 }}>
-              <DomainInput
-                value={formData.customDomain}
-                onChange={(value) => setFormData({ ...formData, customDomain: value })}
-                checked={formData.customDomainEnabled}
-                onCheckedChange={(checked) =>
-                  setFormData({ ...formData, customDomainEnabled: checked })
-                }
-                lang={formData.domainLang}
-                onLangChange={(domainLang) => setFormData({ ...formData, domainLang })}
-                label={t("admin.customDomain")}
-              />
-              <p
-                style={{
-                  margin: "8px 0 0",
-                  color: "#64748b",
-                  fontSize: 12,
-                  lineHeight: 1.45,
-                }}
-              >
-                {t("admin.customDomainHierarchyHint")}
-              </p>
-            </div>
+              <div className="admin-toggle-stack">
+                <DomainInput
+                  value={formData.customDomain}
+                  onChange={(value) => setFormData({ ...formData, customDomain: value })}
+                  checked={formData.customDomainEnabled}
+                  onCheckedChange={(checked) =>
+                    setFormData({ ...formData, customDomainEnabled: checked })
+                  }
+                  lang={formData.domainLang}
+                  onLangChange={(domainLang) => setFormData({ ...formData, domainLang })}
+                  label={t("admin.customDomain")}
+                />
+                <p className="admin-field__hint" style={{ marginTop: 0 }}>
+                  {t("admin.customDomainHierarchyHint")}
+                </p>
+              </div>
             </AdminCollapsibleSection>
 
             {/* Billing/Plan fields - visible to everyone, but modification disabled for editors */}

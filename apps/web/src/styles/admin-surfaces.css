@@ -732,11 +732,12 @@ body:has(.admin-layout) h4 {
   color: var(--admin-muted-strong);
 }
 
-/* Shared form field spacing */
+/* Shared form field spacing — default width = md (28rem) */
 .admin-field {
   display: block;
   margin-bottom: 16px;
   min-width: 0;
+  max-width: 28rem;
 }
 
 .admin-field__label {
@@ -746,9 +747,23 @@ body:has(.admin-layout) h4 {
   color: var(--admin-muted, #475569);
 }
 
+.admin-field__hint {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--admin-muted, #475569);
+  font-style: italic;
+}
+
+.admin-field__error {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--admin-danger, #dc2626);
+}
+
 .admin-field__control {
   width: 100%;
-  max-width: 420px;
+  max-width: 100%;
   min-height: 2.75rem;
   padding: 0.625rem 0.875rem;
   border: 1px solid var(--admin-border);
@@ -757,14 +772,6 @@ body:has(.admin-layout) h4 {
   color: var(--admin-ink);
   background: var(--admin-surface);
   box-sizing: border-box;
-}
-
-.admin-field--lg .admin-field__control,
-.admin-field--lg > input,
-.admin-field--lg > textarea,
-.admin-field--lg .ai-postfix-field {
-  max-width: 100%;
-  width: 100%;
 }
 
 .admin-field__control--textarea {
@@ -777,7 +784,7 @@ body:has(.admin-layout) h4 {
   max-width: none;
 }
 
-/* Sensible widths — short values should not span the whole form */
+/* Size tokens — children fill the sized wrapper */
 .admin-field--xs {
   max-width: 8rem;
 }
@@ -796,6 +803,26 @@ body:has(.admin-layout) h4 {
 
 .admin-field--full {
   max-width: none;
+}
+
+.admin-field > input,
+.admin-field > textarea,
+.admin-field > select,
+.admin-field .admin-field__control,
+.admin-field .ai-postfix-field,
+.admin-field .ai-postfix-field > input,
+.admin-field .ai-postfix-field > textarea {
+  width: 100%;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+.admin-field--full > input,
+.admin-field--full > textarea,
+.admin-field--full .ai-postfix-field,
+.admin-field--full .ai-postfix-field > input,
+.admin-field--full .ai-postfix-field > textarea {
+  max-width: none !important;
 }
 
 /* Name + slug (or similar) side by side on wide screens */
@@ -999,26 +1026,122 @@ body:has(.admin-layout) h4 {
 
 /* Image URL fields: long enough for CDN URLs, not full form width */
 .admin-image-field.admin-field {
-  max-width: min(100%, 36rem);
+  max-width: 36rem;
 }
 
-.admin-image-field .admin-field__control {
-  max-width: 100%;
-}
-
-/* Contact / short text rows */
+/* Contact / short text rows — equal cell widths, not full form bleed */
 .admin-contact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 20rem));
   gap: 16px;
   width: 100%;
+  max-width: 42rem;
 }
 
 .admin-contact-grid .admin-field {
   margin-bottom: 0;
+  max-width: none;
 }
 
 .admin-contact-grid input {
   width: 100%;
   max-width: 100% !important;
+}
+
+/* Shared flag toggles (Active / Crawlable / Domain enable) */
+.admin-toggle {
+  margin-bottom: 12px;
+}
+
+.admin-toggle__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  margin: 0;
+}
+
+.admin-toggle__label--disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.admin-toggle__input {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-top: 0.15rem;
+  padding: 0 !important;
+  accent-color: var(--admin-primary, #4338ca);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.admin-toggle__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-toggle__title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--admin-ink, #0f172a);
+  line-height: 1.35;
+}
+
+.admin-layout .admin-toggle__label {
+  color: inherit !important;
+  font-weight: inherit !important;
+}
+
+.admin-layout .admin-toggle__title {
+  color: var(--admin-ink, #0f172a) !important;
+  font-weight: 600 !important;
+}
+
+.admin-toggle__hint {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--admin-muted, #475569);
+  line-height: 1.4;
+}
+
+.admin-layout .admin-toggle__hint {
+  color: var(--admin-muted, #475569) !important;
+  font-weight: 500 !important;
+}
+
+.admin-toggle-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+  max-width: 36rem;
+}
+
+.admin-domain-field__lang {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.admin-domain-field__lang select {
+  max-width: 12rem;
+}
+
+/* Field rows: children may stretch within the row */
+.admin-field-row > .admin-field {
+  max-width: none;
+}
+
+.admin-field-row > .admin-field > input,
+.admin-field-row > .admin-field > textarea {
+  max-width: 100% !important;
+  width: 100%;
 }

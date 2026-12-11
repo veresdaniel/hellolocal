@@ -10,6 +10,7 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { useToast } from "../../contexts/ToastContext";
 import { getTags, createTag, updateTag, deleteTag } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
+import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { Pagination } from "../../components/Pagination";
@@ -307,39 +308,15 @@ export function TagsPage() {
             {editingId ? t("admin.forms.editTag") : t("admin.forms.newTag")}
           </h2>
 
-          {/* Active Checkbox - moved to top */}
-          <div
-            style={{
-              marginBottom: 16,
-              padding: "16px 20px",
-              background: "var(--admin-surface-subtle, #f8fafc)",
-              borderRadius: 12,
-              border: "2px solid var(--admin-primary-border)",
-            }}
-          >
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                cursor: "pointer",
-                fontSize: 15,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-              />
-              <span style={{ color: "var(--hl-ink, #1b1730)", fontWeight: 500 }}>{t("common.active")}</span>
-            </label>
-          </div>
+          <AdminActiveToggle
+            checked={formData.isActive}
+            onChange={(isActive) => setFormData({ ...formData, isActive })}
+          />
 
           <LanguageAwareForm>
             {(selectedLang) => (
               <>
-                <div style={{ marginBottom: 16 }}>
+                <div className="admin-field admin-field--md">
                   <label
                     style={{
                       display: "block",
@@ -358,18 +335,7 @@ export function TagsPage() {
                     onChange={(e) => {
                       setFormData(patchLang(formData, "name", selectedLang, e.target.value));
                     }}
-                    style={{
-                      width: "100%",
-                      padding: 8,
-                      fontSize: 16,
-                      border:
-                        readLang(formErrors, "name", selectedLang)
-                          ? "1px solid #dc3545"
-                          : "1px solid #ddd",
-                      borderRadius: 4,
-                    }}
                   />
-
                   {readLang(formErrors, "name", selectedLang) ? (
                     <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
                       {readLang(formErrors, "name", selectedLang)}

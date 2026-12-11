@@ -27,6 +27,7 @@ import {
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiAssistantPanel } from "../../components/AiAssistantPanel";
+import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { findTranslation } from "../../utils/langHelpers";
 import type { Lang} from "../../types/enums";
 
@@ -337,12 +338,9 @@ export function CategoriesPage() {
       style={{
         width: "100%",
         minWidth: "10rem",
-        minHeight: "2.5rem",
-        padding: "8px 32px 8px 12px",
         fontSize: 16,
-        lineHeight: 1.4,
         border: "1px solid #ddd",
-        borderRadius: 4,
+        borderRadius: 8,
         boxSizing: "border-box",
         fontFamily:
           "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -656,34 +654,10 @@ export function CategoriesPage() {
             </p>
           </div>
 
-          {/* Active Checkbox - moved to top */}
-          <div
-            style={{
-              marginBottom: 16,
-              padding: "16px 20px",
-              background: "var(--admin-surface-subtle, #f8fafc)",
-              borderRadius: 12,
-              border: "2px solid var(--admin-primary-border)",
-            }}
-          >
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                cursor: "pointer",
-                fontSize: 15,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-              />
-              <span style={{ color: "var(--hl-ink, #1b1730)", fontWeight: 500 }}>{t("common.active")}</span>
-            </label>
-          </div>
+          <AdminActiveToggle
+            checked={formData.isActive}
+            onChange={(isActive) => setFormData({ ...formData, isActive })}
+          />
 
           <div style={{ marginBottom: 16 }}>
             <label style={{ display: "block", marginBottom: 8, fontWeight: 600 }}>

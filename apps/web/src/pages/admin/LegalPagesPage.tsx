@@ -13,6 +13,7 @@ import {
   deleteLegalPage,
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
+import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { LoadingSpinner as LoadingSpinnerComponent } from "../../components/LoadingSpinner";
@@ -531,41 +532,16 @@ export function LegalPagesPage() {
             </div>
           )}
 
-          {/* Active Checkbox - moved to top */}
-          <div
-            style={{
-              marginBottom: 16,
-              padding: "16px 20px",
-              background: "var(--admin-surface-subtle, #f8fafc)",
-              borderRadius: 12,
-              border: "2px solid var(--admin-primary-border)",
-            }}
-          >
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                cursor: "pointer",
-                fontSize: "clamp(14px, 3.5vw, 16px)",
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-              />
-              <span style={{ color: "#333", fontWeight: 500 }}>{t("common.active")}</span>
-            </label>
+          <div className="admin-toggle-stack">
+            <AdminActiveToggle
+              checked={formData.isActive}
+              onChange={(isActive) => setFormData({ ...formData, isActive })}
+            />
+            <CrawlableToggle
+              checked={formData.isCrawlable}
+              onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
+            />
           </div>
-
-          <CrawlableToggle
-            checked={formData.isCrawlable}
-            onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
-          />
 
           <LanguageAwareForm>
             {(selectedLang) => (

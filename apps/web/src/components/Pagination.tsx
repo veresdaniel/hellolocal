@@ -63,16 +63,16 @@ export function Pagination({
         <select
           value={limit}
           onChange={(e) => onLimitChange(parseInt(e.target.value))}
+          className="admin-select"
           style={{
-            padding: "6px 10px",
             fontSize: "clamp(13px, 3vw, 15px)",
             fontFamily:
               "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
             border: "1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.16))",
-            borderRadius: 6,
+            borderRadius: 8,
             cursor: "pointer",
-            background: "var(--hl-card, #fffdf9)",
             color: "var(--hl-ink, #1b1730)",
+            minWidth: "7.5rem",
           }}
         >
           <option value={5}>5 / {t("admin.pagination.page")}</option>

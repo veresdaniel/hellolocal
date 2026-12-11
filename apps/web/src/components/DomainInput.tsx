@@ -1,11 +1,8 @@
 /**
- * Domain input component with checkbox
- * - Checkbox to enable/disable custom domain
- * - Input is disabled when checkbox is unchecked
- * - Includes placeholder with explanation
+ * Domain input with enable checkbox — shared admin field chrome.
  */
 
-import React, { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageSelectOptions } from "./LanguageSelectOptions";
 
@@ -20,7 +17,7 @@ export interface DomainInputProps {
   label?: string;
   placeholder?: string;
   error?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
   required?: boolean;
 }
 
@@ -45,38 +42,23 @@ export function DomainInput({
   const errorId = `${reactId}-domain-error`;
   const hintId = `${reactId}-domain-hint`;
   const fieldLabel = label || t("admin.domainInput.label") || "Custom domain";
-
   const defaultPlaceholder =
     t("admin.domainInput.placeholder") || "example.com (opcionális egyedi domain)";
 
   return (
-    <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-        <input
-          type="checkbox"
-          id={checkboxId}
-          checked={checked}
-          onChange={(e) => onCheckedChange(e.target.checked)}
-          style={{
-            width: 18,
-            height: 18,
-            cursor: "pointer",
-            accentColor: "#667eea",
-          }}
-        />
-        <label
-          htmlFor={checkboxId}
-          style={{
-            cursor: "pointer",
-            fontWeight: 600,
-            fontSize: "clamp(14px, 3.5vw, 16px)",
-            color: "#374151",
-            fontFamily:
-              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            userSelect: "none",
-          }}
-        >
-          {fieldLabel}
+    <div className="admin-field admin-field--lg admin-domain-field" style={style}>
+      <div className="admin-toggle" style={{ marginBottom: 8 }}>
+        <label className="admin-toggle__label" htmlFor={checkboxId}>
+          <input
+            type="checkbox"
+            id={checkboxId}
+            className="admin-toggle__input"
+            checked={checked}
+            onChange={(e) => onCheckedChange(e.target.checked)}
+          />
+          <span className="admin-toggle__text">
+            <span className="admin-toggle__title">{fieldLabel}</span>
+          </span>
         </label>
       </div>
       <label htmlFor={inputId} className="hl-visually-hidden">
@@ -85,101 +67,38 @@ export function DomainInput({
       <input
         id={inputId}
         type="text"
+        className={hasError ? "admin-input--error" : undefined}
         value={checked ? value : ""}
         onChange={(e) => onChange(e.target.value)}
         disabled={!checked}
         placeholder={checked ? placeholder || defaultPlaceholder : defaultPlaceholder}
         required={required && checked}
         aria-invalid={hasError || undefined}
-        aria-describedby={
-          hasError ? errorId : !checked ? hintId : undefined
-        }
-        style={{
-          width: "100%",
-          padding: "10px 14px",
-          border: hasError ? "1px solid #dc3545" : "1px solid #d1d5db",
-          borderRadius: 6,
-          fontSize: "clamp(14px, 3.5vw, 16px)",
-          fontFamily:
-            "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          backgroundColor: checked ? "white" : "#f3f4f6",
-          color: checked ? "#111827" : "#9ca3af",
-          cursor: checked ? "text" : "not-allowed",
-          transition: "all 0.2s ease",
-          ...style,
-        }}
-        onFocus={(e) => {
-          if (checked && !hasError) {
-            e.currentTarget.style.borderColor = "#667eea";
-          }
-        }}
-        onBlur={(e) => {
-          if (checked && !hasError) {
-            e.currentTarget.style.borderColor = "#d1d5db";
-          }
-        }}
+        aria-describedby={hasError ? errorId : !checked ? hintId : undefined}
       />
-      {checked && onLangChange && (
-        <label
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            marginTop: 8,
-            fontSize: 14,
-            color: "#374151",
-            fontFamily:
-              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          }}
-        >
-          <span style={{ fontWeight: 600 }}>{t("admin.domainInput.language")}</span>
+      {checked && onLangChange ? (
+        <label className="admin-domain-field__lang">
+          <span>{t("admin.domainInput.language")}</span>
           <select
             value={lang || "hu"}
             onChange={(e) => onLangChange(e.target.value)}
             aria-label={t("admin.domainInput.language")}
-            style={{
-              padding: "8px 12px",
-              border: "1px solid #d1d5db",
-              borderRadius: 6,
-              fontSize: 15,
-              background: "white",
-            }}
           >
             <LanguageSelectOptions variant="endonym" codes={["hu", "en", "de"]} />
           </select>
         </label>
-      )}
-      {error && (
-        <div
-          id={errorId}
-          role="alert"
-          style={{
-            color: "#dc3545",
-            fontSize: 12,
-            marginTop: 6,
-            fontFamily:
-              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          }}
-        >
+      ) : null}
+      {error ? (
+        <div id={errorId} role="alert" className="admin-field__error">
           {error}
         </div>
-      )}
-      {!error && !checked && (
-        <div
-          id={hintId}
-          style={{
-            color: "#6b7280",
-            fontSize: 12,
-            marginTop: 4,
-            fontFamily:
-              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            fontStyle: "italic",
-          }}
-        >
+      ) : null}
+      {!error && !checked ? (
+        <div id={hintId} className="admin-field__hint">
           {t("admin.domainInput.disabledHint") ||
             "Kapcsold be a checkbox-ot az egyedi domain megadásához"}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
