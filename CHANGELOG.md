@@ -119,6 +119,9 @@ in prose as used in the product.
 
 ### Fixed
 
+- Admin places: creating a place no longer returns Internal server error when
+  the form still sends legacy `tenantId`. The API maps it to `siteId` for
+  compatibility, then strips it before Prisma create.
 - Admin categories: creating a category no longer saves under a different
   region than the one on screen. The form sent `tenantId` while the API
   expected `siteId`, so the row landed on the first fallback region and the

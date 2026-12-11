@@ -543,6 +543,7 @@ export class AdminPlaceService {
   }
 
   async create(dto: CreatePlaceDto, actorUserId?: string) {
+    // Controllers may still accept legacy tenantId as a siteId alias; never pass it to Prisma.
     const {
       tagIds = [],
       translations,
@@ -553,8 +554,9 @@ export class AdminPlaceService {
       customDomain: customDomainRaw,
       domainLang: domainLangRaw,
       gtmContainerId: gtmContainerIdRaw,
+      tenantId: _tenantId,
       ...placeData
-    } = dto;
+    } = dto as CreatePlaceDto & { tenantId?: string };
     if (!dto.townId) {
       throw new BadRequestException("townId is required (places belong to a town)");
     }
