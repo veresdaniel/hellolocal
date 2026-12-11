@@ -187,12 +187,15 @@ export class AdminTownService {
     }
 
     // Custom domain needs a parent region so /api/domain and site-resolve can attach site context.
-    if (dto.customDomain !== undefined && String(dto.customDomain).trim() && !siteId) {
+    // Use ?? "" — String(null) is "null" and would falsely require domain entitlement.
+    const wantsDomain =
+      dto.customDomain !== undefined && Boolean(String(dto.customDomain ?? "").trim());
+    if (wantsDomain && !siteId) {
       throw new BadRequestException(
         "Egyedi domain csak régióhoz rendelt településhez adható meg."
       );
     }
-    if (dto.customDomain !== undefined && String(dto.customDomain).trim() && siteId) {
+    if (wantsDomain && siteId) {
       await this.assertTownDomainEntitlement(siteId);
     }
 

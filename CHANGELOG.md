@@ -115,6 +115,9 @@ in prose as used in the product.
 
 ### Fixed
 
+- Creating a town under a Basic region no longer fails with a false “region
+  package does not allow own domain” error when no custom domain was set.
+  `String(null)` was treated as the host `"null"`.
 - Region domains: the map view stays on `/:lang/terkep` (`map`, `karte`).
   The layout no longer treats that word as an unknown slug and sends the
   visitor back to the directory. Every region host, not one site.
