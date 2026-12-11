@@ -561,9 +561,16 @@ export async function fetchPublicJson(url, timeoutMs = 1000, forward = null) {
  * Site/region share fields. Empty SEO overrides cascade automatically:
  * seo* → name / shortDescription / heroImage → brand placeholder → platform defaultShareImage.
  */
-export function siteShare(data) {
+function listShareTitle(lang, name) {
+  const label = clip(name, 80);
+  if (!label) return "";
+  const pattern = text(loadCopy(lang), "explore", "siteTitle") || "{{name}}";
+  return clip(pattern.replace(/\{\{\s*name\s*\}\}/g, label), 140);
+}
+
+export function siteShare(data, lang = "hu") {
   if (!data?.site) return null;
-  const title = clip(data.seo?.defaultTitle, 140) || clip(data.site.name, 140);
+  const title = listShareTitle(lang, data.site.name) || clip(data.seo?.defaultTitle, 140) || clip(data.site.name, 140);
   const description =
     clip(data.seo?.defaultDescription, 300) ||
     clip(data.site.shortDescription, 300) ||
@@ -802,11 +809,13 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
   if (route.kind === "site") {
     if (!key) return null;
     let share = siteShare(
-      await fetchPublicJson(`${base}/api/public/${route.lang}/${key}/platform`, 1000, forward)
+      await fetchPublicJson(`${base}/api/public/${route.lang}/${key}/platform`, 1000, forward),
+      route.lang
     );
     if (!share && route.lang !== "hu") {
       share = siteShare(
-        await fetchPublicJson(`${base}/api/public/hu/${key}/platform`, 1000, forward)
+        await fetchPublicJson(`${base}/api/public/hu/${key}/platform`, 1000, forward),
+        route.lang
       );
     }
     if (!share) return null;
@@ -827,7 +836,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       fetchPublicJson(`${base}/api/public/${route.lang}/${key}/platform`, 1000, forward),
       fetchPublicJson(`${base}/api/public/${route.lang}/${key}/towns`, 1000, forward),
     ]);
-    const site = siteShare(platform);
+    const site = siteShare(platform, route.lang);
     const towns = Array.isArray(townsPayload?.towns)
       ? townsPayload.towns
       : Array.isArray(townsPayload?.items)
@@ -837,7 +846,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
           : [];
     const town = towns.find((item) => item?.slug === route.slug) || null;
     const title =
-      pickClip(140, town?.seo?.title || town?.seoTitle, town?.name) ||
+      listShareTitle(route.lang, town?.name) ||
       (site ? clip(`${route.slug} · ${site.title || site.siteName || ""}`, 140) : "");
     const description =
       pickClip(

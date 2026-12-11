@@ -5,7 +5,7 @@
   },
   "explore": {
     "title": "Explore",
-    "siteTitle": "Explore {{name}}",
+    "siteTitle": "{{name}} | sights and events",
     "mapTitle": "Map of {{name}}",
     "description": "Local experiences: winery, gastronomy, accommodation, crafts."
   },

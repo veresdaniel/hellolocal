@@ -872,7 +872,7 @@ export function PlacesListView({
             {(viewTitle || platformSettings?.siteName)
               ? t("public.explore.siteTitle", {
                   name: viewTitle || platformSettings?.siteName,
-                  defaultValue: "{{name}} felfedezése",
+                  defaultValue: "{{name}} | látnivalók és programok",
                 })
               : t("public.explore.title")}
           </h1>

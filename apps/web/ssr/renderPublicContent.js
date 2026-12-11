@@ -175,9 +175,9 @@ function renderSitesBody(lang, sites, labels) {
 function discoverTitle(lang, siteName) {
   const name = plainText(siteName) || "";
   if (!name) return lang === "de" ? "Entdecken" : lang === "en" ? "Explore" : "Felfedezés";
-  if (lang === "en") return `Explore ${name}`;
-  if (lang === "de") return `${name} entdecken`;
-  return `${name} felfedezése`;
+  if (lang === "en") return `${name} | sights and events`;
+  if (lang === "de") return `${name} | Sehenswürdigkeiten und Veranstaltungen`;
+  return `${name} | látnivalók és programok`;
 }
 
 /** Prefer card → hero → platform placeholder → local marketing 480 (mobile LCP). */
