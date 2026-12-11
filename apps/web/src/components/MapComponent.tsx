@@ -258,32 +258,35 @@ const getZoomLevel = (zoom: number): ZoomLevel => {
   return "veryFar";
 };
 
-/** Pixel nudge so close-zoom name chips do not cover each other. */
-function labelNudge(
-  pins: Array<{ id: string; x: number; y: number; w: number; h: number }>
-): Map<string, { x: number; y: number }> {
+/**
+ * Keep each name chip above its own pin. Slide it only while the pin stays
+ * under the chip. If that still overlaps, hide the chip instead of parking
+ * it somewhere else on the map. A selected pin always keeps its chip.
+ */
+function layoutPinLabels(
+  pins: Array<{ id: string; x: number; y: number; w: number; h: number; selected: boolean }>
+): Map<string, { x: number; y: number; hidden: boolean }> {
   const placed: Array<{ l: number; t: number; r: number; b: number }> = [];
-  const nudges = new Map<string, { x: number; y: number }>();
+  const layouts = new Map<string, { x: number; y: number; hidden: boolean }>();
   const pinHeight = 36;
-  const gap = 8;
-  const ordered = [...pins].sort((a, b) => a.y - b.y || a.x - b.x);
+  const gap = 6;
+  const ordered = [...pins].sort(
+    (a, b) => Number(b.selected) - Number(a.selected) || a.y - b.y || a.x - b.x
+  );
   for (const pin of ordered) {
     const baseLeft = pin.x - pin.w / 2;
     const baseTop = pin.y - pinHeight - gap - pin.h;
-    const shifts: Array<[number, number]> = [
-      [0, 0],
-      [0, -(pin.h + gap)],
-      [-(pin.w / 2 + gap), 0],
-      [pin.w / 2 + gap, 0],
-      [-(pin.w + gap), 0],
-      [pin.w + gap, 0],
-      [-(pin.w / 2 + gap), -(pin.h + gap)],
-      [pin.w / 2 + gap, -(pin.h + gap)],
-      [0, -2 * (pin.h + gap)],
-    ];
-    let dx = 0;
-    let dy = 0;
-    let parked = false;
+    const maxDx = Math.max(0, pin.w / 2 - 28);
+    const rise = -(pin.h + gap);
+    const shifts: Array<[number, number]> = [[0, 0]];
+    for (let dx = 24; dx <= maxDx; dx += 24) {
+      shifts.push([-dx, 0], [dx, 0]);
+    }
+    shifts.push([0, rise]);
+    for (let dx = 24; dx <= maxDx; dx += 24) {
+      shifts.push([-dx, rise], [dx, rise]);
+    }
+    let chosen: [number, number] | null = null;
     for (const [sx, sy] of shifts) {
       const box = {
         l: baseLeft + sx - gap,
@@ -291,34 +294,35 @@ function labelNudge(
         r: baseLeft + sx + pin.w + gap,
         b: baseTop + sy + pin.h + gap,
       };
-      const hits = placed.some((other) => box.l < other.r && box.r > other.l && box.t < other.b && box.b > other.t);
+      const hits = placed.some(
+        (other) => box.l < other.r && box.r > other.l && box.t < other.b && box.b > other.t
+      );
       if (!hits) {
-        dx = sx;
-        dy = sy;
+        chosen = [sx, sy];
         placed.push({
           l: baseLeft + sx,
           t: baseTop + sy,
           r: baseLeft + sx + pin.w,
           b: baseTop + sy + pin.h,
         });
-        parked = true;
         break;
       }
     }
-    if (!parked) {
-      const last = shifts[shifts.length - 1];
-      dx = last[0];
-      dy = last[1];
-      placed.push({
-        l: baseLeft + dx,
-        t: baseTop + dy,
-        r: baseLeft + dx + pin.w,
-        b: baseTop + dy + pin.h,
-      });
+    if (!chosen) {
+      layouts.set(pin.id, { x: 0, y: 0, hidden: !pin.selected });
+      if (pin.selected) {
+        placed.push({
+          l: baseLeft,
+          t: baseTop,
+          r: baseLeft + pin.w,
+          b: baseTop + pin.h,
+        });
+      }
+      continue;
     }
-    if (dx !== 0 || dy !== 0) nudges.set(pin.id, { x: dx, y: dy });
+    layouts.set(pin.id, { x: chosen[0], y: chosen[1], hidden: false });
   }
-  return nudges;
+  return layouts;
 }
 
 /** Pin stays small; zoom only nudges it, it does not grow into a teardrop. */
@@ -1256,11 +1260,14 @@ export function MapComponent({
     [visibleMarkers, viewState.zoom, viewState.latitude]
   );
 
-  const labelNudges = useMemo(() => {
-    if (getZoomLevel(viewState.zoom) !== "close") return new Map<string, { x: number; y: number }>();
+  const labelLayouts = useMemo(() => {
+    if (getZoomLevel(viewState.zoom) !== "close") {
+      return new Map<string, { x: number; y: number; hidden: boolean }>();
+    }
     const map = getMap();
-    if (!map) return new Map<string, { x: number; y: number }>();
-    const pins: Array<{ id: string; x: number; y: number; w: number; h: number }> = [];
+    if (!map) return new Map<string, { x: number; y: number; hidden: boolean }>();
+    const pins: Array<{ id: string; x: number; y: number; w: number; h: number; selected: boolean }> =
+      [];
     for (const group of spotGroups) {
       const marker = group.anchor;
       if (!marker.name) continue;
@@ -1272,11 +1279,19 @@ export function MapComponent({
       }
       const width = Math.min(220, Math.max(96, marker.name.length * 7.2 + 28));
       const height = group.members.length === 1 && marker.category ? 54 : 36;
-      pins.push({ id: marker.id, x: point.x, y: point.y, w: width, h: height });
+      pins.push({
+        id: marker.id,
+        x: point.x,
+        y: point.y,
+        w: width,
+        h: height,
+        selected: group.members.some((member) => member.id === selectedMarkerId),
+      });
     }
-    return labelNudge(pins);
+    return layoutPinLabels(pins);
   }, [
     spotGroups,
+    selectedMarkerId,
     viewState.zoom,
     viewState.latitude,
     viewState.longitude,
@@ -1915,7 +1930,7 @@ export function MapComponent({
                   count={members.length}
                 />
 
-                {showLabel && (
+                {showLabel && !labelLayouts.get(marker.id)?.hidden && (
                   <div
                     className="hl-map-marker-card hl-map-marker-card--chip"
                     onPointerDown={(e) => {
@@ -1930,10 +1945,10 @@ export function MapComponent({
                     style={{
                       pointerEvents: "auto",
                       cursor: "pointer",
-                      ...(labelNudges.get(marker.id)
+                      ["--hl-label-tail" as string]: `calc(50% - ${labelLayouts.get(marker.id)?.x ?? 0}px)`,
+                      ...((labelLayouts.get(marker.id)?.x || labelLayouts.get(marker.id)?.y)
                         ? {
-                            transform: `translate(calc(-50% + ${labelNudges.get(marker.id)!.x}px), ${labelNudges.get(marker.id)!.y}px)`,
-                            zIndex: 3,
+                            transform: `translate(calc(-50% + ${labelLayouts.get(marker.id)!.x}px), ${labelLayouts.get(marker.id)!.y}px)`,
                           }
                         : null),
                     }}
