@@ -766,26 +766,33 @@ export function FloatingHeader({
             <div className="hl-floating-header__lang">
               <LanguageSelector />
               <style>{`
+                /* Match Áttekintés / Térkép ghost controls — same height + border, no black frame */
                 .hl-floating-header__lang .hl-lang-switch__trigger {
                   box-sizing: border-box !important;
-                  min-height: 44px !important;
-                  height: 44px !important;
-                  padding: 0 14px 0 16px !important;
-                  border-radius: var(--hl-radius-control, 999px) !important;
-                  font-size: 15px !important;
-                  font-weight: 700 !important;
-                  letter-spacing: -0.01em !important;
+                  display: inline-flex !important;
+                  align-items: center !important;
+                  gap: 6px !important;
+                  min-height: clamp(36px, 4vw, 40px) !important;
+                  height: clamp(36px, 4vw, 40px) !important;
+                  padding: 0 16px !important;
+                  border: 1px solid var(--hl-nav-ghost-border, rgba(242, 244, 251, 0.28)) !important;
+                  border-radius: 999px !important;
+                  font-size: clamp(12px, 2.5vw, 16px) !important;
+                  font-weight: 600 !important;
+                  letter-spacing: normal !important;
+                  line-height: 1 !important;
                   color: var(--hl-nav-fg, #f2f4fb) !important;
-                  border-color: var(--hl-nav-ghost-border, rgba(242, 244, 251, 0.28)) !important;
                   background: var(--hl-nav-ghost-bg, rgba(242, 244, 251, 0.08)) !important;
                 }
                 .hl-floating-header__lang .hl-lang-switch__trigger:hover {
                   color: var(--hl-nav-fg, #f2f4fb) !important;
-                  border-color: var(--hl-nav-ghost-border, rgba(242, 244, 251, 0.28)) !important;
-                  background: var(--hl-nav-ghost-bg, rgba(242, 244, 251, 0.08)) !important;
+                  border-color: rgba(242, 244, 251, 0.42) !important;
+                  background: rgba(242, 244, 251, 0.16) !important;
                 }
                 .hl-floating-header__lang .hl-lang-switch__trigger svg {
                   margin-right: 0 !important;
+                  width: 12px;
+                  height: 12px;
                 }
               `}</style>
             </div>

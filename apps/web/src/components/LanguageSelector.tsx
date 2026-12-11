@@ -156,7 +156,7 @@ export function LanguageSelector() {
           padding: 8px 12px 8px 14px;
           font-size: clamp(14px, 3.5vw, 16px);
           border-radius: 8px;
-          border: 1px solid rgba(0, 0, 0, 0.1);
+          border: 1px solid var(--hl-lang-border, var(--admin-border, #cbd5e1));
           background: transparent;
           cursor: pointer;
           font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -164,10 +164,11 @@ export function LanguageSelector() {
           font-weight: 500;
           line-height: 1;
           box-sizing: border-box;
-          height: auto;
+          min-height: 2.75rem;
+          height: 2.75rem;
         }
         .hl-lang-switch__trigger:hover {
-          border-color: rgba(0, 0, 0, 0.1);
+          border-color: var(--hl-lang-border, var(--admin-border, #cbd5e1));
           background: transparent;
         }
         .hl-lang-switch__trigger:focus {
