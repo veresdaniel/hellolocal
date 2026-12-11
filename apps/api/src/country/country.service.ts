@@ -579,7 +579,8 @@ export class CountryService {
     });
     if (!town?.siteId) throw new BadRequestException("Town has no region");
     let category = await this.prisma.category.findFirst({
-      where: { siteId: town.siteId },
+      where: { OR: [{ siteId: town.siteId }, { siteId: null }] },
+      orderBy: { siteId: "desc" }, // prefer region-scoped over global
       select: { id: true },
     });
     if (!category) {

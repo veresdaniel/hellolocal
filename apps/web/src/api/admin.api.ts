@@ -117,9 +117,16 @@ export function disableTwoFactorForUser(id: string, password: string) {
 }
 
 // Categories
-export function getCategories(siteId?: string, page?: number, limit?: number) {
+/** List categories. Pass `scope: "global" | siteId` for exclusive admin list; `siteId` alone includes globals (place pickers). */
+export function getCategories(
+  siteId?: string,
+  page?: number,
+  limit?: number,
+  options?: { scope?: "global" | string }
+) {
   const params = new URLSearchParams();
-  if (siteId) params.append("siteId", siteId);
+  if (options?.scope) params.append("scope", options.scope);
+  else if (siteId) params.append("siteId", siteId);
   if (page !== undefined) params.append("page", String(page));
   if (limit !== undefined) params.append("limit", String(limit));
   const queryString = params.toString();
@@ -133,11 +140,31 @@ export function getCategory(id: string) {
   return apiGet<any>(`/admin/categories/${id}`);
 }
 
-export function createCategory(data: any) {
+export function createCategory(data: {
+  siteId?: string | null;
+  parentId?: string | null;
+  translations: Array<{ lang: string; name: string; description?: string | null }>;
+  isActive?: boolean;
+  color?: string | null;
+  order?: number;
+  kind?: "place" | "service";
+}) {
   return apiPost<any>("/admin/categories", data);
 }
 
-export function updateCategory(id: string, data: any, siteId?: string) {
+export function updateCategory(
+  id: string,
+  data: {
+    siteId?: string | null;
+    parentId?: string | null;
+    translations?: Array<{ lang: string; name: string; description?: string | null }>;
+    isActive?: boolean;
+    color?: string | null;
+    order?: number;
+    kind?: "place" | "service";
+  },
+  siteId?: string
+) {
   const params = siteId ? `?siteId=${siteId}` : "";
   return apiPut<any>(`/admin/categories/${id}${params}`, data);
 }
@@ -148,10 +175,14 @@ export function deleteCategory(id: string, siteId?: string) {
 }
 
 export function reorderCategories(
-  siteId: string,
+  scope: "global" | string,
   updates: Array<{ id: string; parentId: string | null; order: number }>
 ) {
-  return apiPut<{ message: string }>("/admin/categories/reorder", { siteId, updates });
+  return apiPut<{ message: string }>("/admin/categories/reorder", {
+    scope,
+    siteId: scope === "global" ? null : scope,
+    updates,
+  });
 }
 
 // Tags

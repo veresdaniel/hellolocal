@@ -542,7 +542,7 @@ export class ContentDraftService {
     const categoryId = requestedId?.trim() || placeCategoryId || "";
     if (!siteId || !categoryId) return "";
     const category = await this.prisma.category.findFirst({
-      where: { id: categoryId, siteId },
+      where: { id: categoryId, OR: [{ siteId }, { siteId: null }] },
       select: { translations: { select: { lang: true, name: true } } },
     });
     return named(category?.translations ?? [], lang);

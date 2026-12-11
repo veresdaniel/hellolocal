@@ -1678,6 +1678,9 @@
     "aiAssistantSaved": "KI-Assistent-Einstellung gespeichert."
   },
   "parentCategory": "Übergeordnete Kategorie",
+  "categoryScope": "Geltungsbereich",
+  "categoryScopeGlobal": "Alle Regionen (global)",
+  "categoryScopeHint": "Global: in jeder Region wählbar. Region: nur in dieser Region.",
   "categoryKindService": "Kategorie für lokale Dienste",
   "placeTown": "Gemeinde",
   "parentPlace": "Übergeordneter Ort",

@@ -14,6 +14,10 @@ in prose as used in the product.
 
 ### Added
 
+- Admin categories: scope control — **Összes régió (globális)** or one managed
+  region — on create/edit and as the list filter. `Category.siteId` may be
+  null for globals; public place/event filters include globals for the active
+  region.
 - Platform overview: **Térkép nézet kipróbálása** next to **Nézd meg élőben**
   (hero and closing). It opens the configured live demo on the map path
   (`/hu` → `/hu/terkep`, and `map` / `karte` for the other languages).
@@ -115,6 +119,10 @@ in prose as used in the product.
 
 ### Fixed
 
+- Admin categories: creating a category no longer saves under a different
+  region than the one on screen. The form sent `tenantId` while the API
+  expected `siteId`, so the row landed on the first fallback region and the
+  list looked empty after a successful save.
 - Subscriptions dashboard: Mentés failures show the API error text instead of
   only „Frissítés sikertelen”, and invalid validity dates are rejected cleanly.
 - Creating a town under a Basic region no longer fails with a false “region

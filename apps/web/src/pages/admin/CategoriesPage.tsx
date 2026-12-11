@@ -3,7 +3,6 @@ import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { useState, useEffect } from "react";
 import { appendExtraLanguages, mergeTranslations, patchLang, readLang } from "../../utils/langFields";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
 import { useConfirm } from "../../hooks/useConfirm";
 import { useAdminSite } from "../../contexts/useAdminSite";
@@ -33,13 +32,19 @@ import type { Lang} from "../../types/enums";
 
 interface Category {
   id: string;
-  tenantId: string;
+  siteId: string | null;
+  tenantId?: string;
   parentId: string | null;
   kind?: "place" | "service";
   isActive: boolean;
   color: string | null;
   order: number;
   parent?: Category | null;
+  site?: {
+    id: string;
+    slug: string;
+    translations?: Array<{ lang: string; name: string }>;
+  } | null;
   translations: Array<{
     id: string;
     lang: string;
@@ -48,17 +53,22 @@ interface Category {
   }>;
 }
 
+/** Exclusive list/form scope: global catalog or one region. */
+type CategoryScope = "global" | string;
+
 export function CategoriesPage() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   usePageTitle("admin.categories");
-  const { selectedSiteId, isLoading: isSiteLoading } = useAdminSite();
+  const { selectedSiteId, sites, isLoading: isSiteLoading } = useAdminSite();
   const { showToast } = useToast();
   const confirm = useConfirm();
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [searchQuery, setSearchQuery] = useState("");
+  const [scopeFilter, setScopeFilter] = useState<CategoryScope>(
+    () => selectedSiteId || "global"
+  );
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 10,
@@ -81,16 +91,25 @@ export function CategoriesPage() {
     parentId: "" as string | "",
     kind: "place" as "place" | "service",
     order: 0,
+    siteId: "" as string, // "" = global
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  const siteLabel = (siteId: string) => {
+    const site = sites.find((s) => s.id === siteId);
+    if (!site) return siteId;
+    const lang = (i18n.language || "hu").split("-")[0];
+    const name =
+      site.translations?.find((row) => row.lang === lang)?.name ||
+      site.translations?.find((row) => row.lang === "hu")?.name;
+    return name || site.slug || siteId;
+  };
+
   useEffect(() => {
+    // Prefer header region when it changes; keep global if user chose it.
     if (selectedSiteId) {
-      // Reset to first page when site changes
+      setScopeFilter((prev) => (prev === "global" ? prev : selectedSiteId));
       setPagination((prev) => ({ ...prev, page: 1 }));
-    } else {
-      // Reset loading state if no site
-      setIsLoading(false);
     }
   }, [selectedSiteId]);
 
@@ -104,25 +123,24 @@ export function CategoriesPage() {
   }, []);
 
   useEffect(() => {
-    if (selectedSiteId) {
-      loadCategories();
-    }
+    void loadCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSiteId, pagination.page, pagination.limit]);
+  }, [scopeFilter, pagination.page, pagination.limit]);
 
-  const loadCategories = async () => {
-    if (!selectedSiteId) return;
+  const loadCategories = async (scope: CategoryScope = scopeFilter, page = pagination.page) => {
     setIsLoading(true);
     try {
-      const response = await getCategories(selectedSiteId, pagination.page, pagination.limit);
-      // Backend always returns paginated response now
+      const response = await getCategories(undefined, page, pagination.limit, {
+        scope,
+      });
       if (Array.isArray(response)) {
-        // Fallback for backward compatibility (should not happen)
         setCategories(response);
-        setPagination((prev) => ({ ...prev, total: response.length, totalPages: 1 }));
+        setPagination((prev) => ({ ...prev, page, total: response.length, totalPages: 1 }));
       } else {
         setCategories(response.categories || []);
-        setPagination(response.pagination || { page: 1, limit: 50, total: 0, totalPages: 0 });
+        setPagination(
+          response.pagination || { page, limit: pagination.limit, total: 0, totalPages: 0 }
+        );
       }
     } catch (err) {
       showToast(
@@ -143,7 +161,6 @@ export function CategoriesPage() {
   };
 
   const handleCreate = async () => {
-    if (!selectedSiteId) return;
     if (!validateForm()) return;
 
     try {
@@ -165,8 +182,10 @@ export function CategoriesPage() {
         });
       }
       appendExtraLanguages(translations, formData, "name", ["description"]);
+      // siteId must be sent (not legacy tenantId) — otherwise API falls back to another region.
+      const nextScope: CategoryScope = formData.siteId.trim() || "global";
       await createCategory({
-        tenantId: selectedSiteId,
+        siteId: formData.siteId.trim() || null,
         parentId: formData.parentId || null,
         kind: formData.kind,
         translations,
@@ -176,8 +195,9 @@ export function CategoriesPage() {
       });
       setIsCreating(false);
       resetForm();
-      await loadCategories();
-      // Notify global cache manager that categories have changed
+      setScopeFilter(nextScope);
+      setPagination((prev) => ({ ...prev, page: 1 }));
+      await loadCategories(nextScope, 1);
       notifyEntityChanged("categories");
       showToast(t("admin.messages.categoryCreated"), "success");
     } catch (err) {
@@ -210,22 +230,21 @@ export function CategoriesPage() {
         });
       }
       appendExtraLanguages(translations, formData, "name", ["description"]);
-      await updateCategory(
-        id,
-        {
-          parentId: formData.parentId || null,
-          kind: formData.kind,
-          translations,
-          isActive: formData.isActive,
-          color: formData.color || null,
-          order: formData.order,
-        },
-        selectedSiteId || undefined
-      );
+      const nextScope: CategoryScope = formData.siteId.trim() || "global";
+      await updateCategory(id, {
+        siteId: formData.siteId.trim() || null,
+        parentId: formData.parentId || null,
+        kind: formData.kind,
+        translations,
+        isActive: formData.isActive,
+        color: formData.color || null,
+        order: formData.order,
+      });
       setEditingId(null);
       resetForm();
-      await loadCategories();
-      // Notify global cache manager that categories have changed
+      setScopeFilter(nextScope);
+      setPagination((prev) => ({ ...prev, page: 1 }));
+      await loadCategories(nextScope, 1);
       notifyEntityChanged("categories");
       showToast(t("admin.messages.categoryUpdated"), "success");
     } catch (err) {
@@ -281,6 +300,7 @@ export function CategoriesPage() {
       parentId: category.parentId || "",
       kind: category.kind === "service" ? "service" : "place",
       order: category.order,
+      siteId: category.siteId || "",
     });
     setFormData((current) =>
       mergeTranslations(current, category.translations, ["name", "description"])
@@ -300,17 +320,42 @@ export function CategoriesPage() {
       parentId: "",
       kind: "place",
       order: 0,
+      siteId: scopeFilter === "global" ? "" : scopeFilter,
     });
     setFormErrors({});
   };
 
+  const scopeSelect = (
+    value: string,
+    onChange: (next: string) => void,
+    id?: string
+  ) => (
+    <select
+      id={id}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      style={{
+        width: "100%",
+        padding: 8,
+        fontSize: 16,
+        border: "1px solid #ddd",
+        borderRadius: 4,
+        fontFamily:
+          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      }}
+    >
+      <option value="">{t("admin.categoryScopeGlobal")}</option>
+      {sites.map((site) => (
+        <option key={site.id} value={site.id}>
+          {siteLabel(site.id)}
+        </option>
+      ))}
+    </select>
+  );
+
   // Wait for site context to initialize
   if (isSiteLoading) {
     return null;
-  }
-
-  if (!selectedSiteId) {
-    return <div style={{ padding: 24 }}>{t("admin.table.pleaseSelectSite")}</div>;
   }
 
   return (
@@ -330,10 +375,33 @@ export function CategoriesPage() {
           setIsCreating(false);
           setEditingId(null);
           resetForm();
-          // Back button will handle navigation
         }}
         saveLabel={editingId ? t("common.update") : t("common.create")}
       />
+
+      {!isCreating && !editingId && (
+        <div style={{ marginBottom: 16, maxWidth: 420 }}>
+          <label
+            htmlFor="category-scope-filter"
+            style={{
+              display: "block",
+              marginBottom: 4,
+              fontFamily:
+                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+            }}
+          >
+            {t("admin.categoryScope")}
+          </label>
+          {scopeSelect(
+            scopeFilter === "global" ? "" : scopeFilter,
+            (next) => {
+              setScopeFilter(next.trim() ? next : "global");
+              setPagination((prev) => ({ ...prev, page: 1 }));
+            },
+            "category-scope-filter"
+          )}
+        </div>
+      )}
 
       {(isCreating || editingId) && (
         <div
@@ -358,6 +426,42 @@ export function CategoriesPage() {
           >
             {editingId ? t("admin.forms.editCategory") : t("admin.forms.newCategory")}
           </h2>
+
+          <div style={{ marginBottom: 16 }}>
+            <label
+              htmlFor="category-scope-form"
+              style={{
+                display: "block",
+                marginBottom: 4,
+                fontFamily:
+                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+              }}
+            >
+              {t("admin.categoryScope")} *
+            </label>
+            {scopeSelect(
+              formData.siteId,
+              (next) => {
+                const nextScope: CategoryScope = next.trim() ? next : "global";
+                setFormData({ ...formData, siteId: next, parentId: "" });
+                // Keep list parents aligned with the form scope.
+                setScopeFilter(nextScope);
+                setPagination((prev) => ({ ...prev, page: 1 }));
+              },
+              "category-scope-form"
+            )}
+            <p
+              style={{
+                color: "var(--hl-muted, #665d78)",
+                fontSize: 12,
+                marginTop: 4,
+                fontFamily:
+                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+              }}
+            >
+              {t("admin.categoryScopeHint")}
+            </p>
+          </div>
 
           <LanguageAwareForm>
             {(selectedLang) => (
@@ -631,6 +735,9 @@ export function CategoriesPage() {
                 ></th>
                 <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
                   {t("common.name")}
+                </th>
+                <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
+                  {t("admin.categoryScope")}
                 </th>
                 <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
                   {t("admin.parentCategory") || "Szülő"}
@@ -920,7 +1027,7 @@ export function CategoriesPage() {
                                 return;
                               }
 
-                              await reorderCategories(selectedSiteId!, updates);
+                              await reorderCategories(scopeFilter, updates);
                               await loadCategories();
                               notifyEntityChanged("categories");
                               showToast(t("admin.messages.categoriesReordered"), "success");
@@ -936,7 +1043,7 @@ export function CategoriesPage() {
                                 err instanceof Error ? err.stack : "N/A"
                               );
                               console.error("Request was:", {
-                                tenantId: selectedSiteId,
+                                scope: scopeFilter,
                                 updates: updates,
                               });
                               console.error("====================");
@@ -1009,6 +1116,11 @@ export function CategoriesPage() {
                         <span style={{ color: "var(--hl-muted, #665d78)", marginRight: 8 }}>└─</span>
                       )}
                       {translation?.name || "-"}
+                    </td>
+                    <td style={{ padding: 12 }}>
+                      {category.siteId
+                        ? siteLabel(category.siteId)
+                        : t("admin.categoryScopeGlobal")}
                     </td>
                     <td style={{ padding: 12 }}>{parentTranslation?.name || "-"}</td>
                     <td style={{ padding: 12 }}>{category.order}</td>
@@ -1085,6 +1197,14 @@ export function CategoriesPage() {
                   category.translations.find((t) => t.lang === "hu");
                 return translation?.name || "-";
               },
+            },
+            {
+              key: "scope",
+              label: t("admin.categoryScope"),
+              render: (category) =>
+                category.siteId
+                  ? siteLabel(category.siteId)
+                  : t("admin.categoryScopeGlobal"),
             },
             {
               key: "parent",

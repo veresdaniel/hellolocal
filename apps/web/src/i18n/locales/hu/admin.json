@@ -1723,6 +1723,9 @@
     "aiAssistantSaved": "AI Asszisztens beállítás mentve."
   },
   "parentCategory": "Szülő kategória",
+  "categoryScope": "Hatókör",
+  "categoryScopeGlobal": "Összes régió (globális)",
+  "categoryScopeHint": "Globális: minden régióban választható. Régió: csak abban a régióban.",
   "categoryKindService": "Helyi szolgáltatás kategória",
   "placeTown": "Település",
   "parentPlace": "Szülő hely",

@@ -77,7 +77,7 @@ export class EventsService {
       // Find category by name in translations
       const category = await this.prisma.category.findFirst({
         where: {
-          siteId: site.siteId,
+          OR: [{ siteId: site.siteId }, { siteId: null }],
           isActive: true,
           translations: {
             some: {

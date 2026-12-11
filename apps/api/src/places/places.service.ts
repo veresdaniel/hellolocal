@@ -80,7 +80,7 @@ export class PlacesService {
         // First, try exact name matches (batch query)
         const exactMatchCategories = await this.prisma.category.findMany({
           where: {
-            siteId: site.siteId,
+            OR: [{ siteId: site.siteId }, { siteId: null }],
             isActive: true,
             translations: {
               some: {
@@ -110,7 +110,7 @@ export class PlacesService {
         if (missingNames.length > 0) {
           const partialMatchCategories = await this.prisma.category.findMany({
             where: {
-              siteId: site.siteId,
+              OR: [{ siteId: site.siteId }, { siteId: null }],
               isActive: true,
               translations: {
                 some: {
