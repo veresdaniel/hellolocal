@@ -87,6 +87,11 @@
   background-image: var(--hl-bg-image);
 }
 
+.hl-public input::placeholder,
+.hl-public textarea::placeholder {
+  color: color-mix(in srgb, var(--hl-muted-on-card, #6d6578) 48%, transparent);
+}
+
 .hl-public a:not([class]) {
   color: var(--hl-mist);
 }

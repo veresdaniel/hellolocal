@@ -751,7 +751,7 @@ export function PlacesListView({
           box-sizing: border-box;
         }
         .places-discover__search::placeholder {
-          color: var(--hl-muted-on-card);
+          color: color-mix(in srgb, var(--hl-muted-on-card, #6d6578) 48%, transparent);
         }
         .places-discover__search:focus {
           outline: none;

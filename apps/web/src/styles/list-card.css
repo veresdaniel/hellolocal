@@ -18,7 +18,7 @@
 
 .collection-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
   align-items: center;
   gap: 16px 24px;
   width: 100%;
