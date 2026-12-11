@@ -82,6 +82,8 @@ export type PlatformSettingsDto = {
     weekStartsOn: number; // 0 = Sunday, 1 = Monday
     /** Platform-wide OG/share image fallback (AppSetting). */
     defaultShareImage?: string | null;
+    /** Public platform Facebook App ID. Secret is never included. */
+    fbAppId?: string | null;
     /**
      * Per-lang overview marketing images (Cloudinary URLs).
      * Slots: hero, maker, service, quiet, town, closing, share.

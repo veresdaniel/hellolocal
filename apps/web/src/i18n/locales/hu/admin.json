@@ -662,7 +662,7 @@
   },
   "fbAppSecret": {
     "label": "Facebook App Secret",
-    "hint": "Ennek a régiónak a saját Facebook-alkalmazásához. A megosztási címkébe nem kerül bele. Üresen a szerver közös FACEBOOK_APP_SECRET értéke érvényes, ha az be van állítva."
+    "hint": "Ennek a régiónak a saját Facebook-alkalmazásához. A megosztási címkébe nem kerül bele. Üresen a platform beállításokban mentett teljes pár érvényes."
   },
   "seoTitlePlaceholder": "SEO cím (ha üres, automatikus)",
   "seoDescription": "SEO leírás",
@@ -768,8 +768,8 @@
       "uploadListIntroImage": "Bevezető kép feltöltése",
       "seoHint": "Social megosztás (Facebook, WhatsApp stb.). Üres mezőnél automatikus: cím = név, leírás = rövid leírás, kép = hero (majd platform alapkép).",
       "refreshSocialPreview": "Social előnézet frissítése",
-      "refreshSocialPreviewHint": "A Facebook újra beolvassa a régió nyilvános URL-jét. Kell a régió App ID-ja és App Secretje, vagy a szerver FACEBOOK_APP_ID és FACEBOOK_APP_SECRET párja.",
-      "facebookScrapeNotConfigured": "A Facebook scrape nincs beállítva ehhez a régióhoz. Add meg az App ID-t és az App Secretet, vagy használd a Sharing Debugger Scrape Again gombját.",
+      "refreshSocialPreviewHint": "A Facebook újra beolvassa a régió nyilvános URL-jét. Kell a domain saját App ID-ja és App Secretje, vagy a platform beállításokban mentett pár.",
+      "facebookScrapeNotConfigured": "A Facebook scrape nincs beállítva ehhez a címhez. Add meg a domain App ID-ját és App Secretjét, vagy a platform párját a platformcímeknél.",
       "facebookScrapeOk": "A Facebook frissítette az előnézetet: {{url}}",
       "facebookScrapeOkGeneric": "A Facebook frissítette a social előnézetet",
       "facebookScrapeFailed": "A Facebook nem tudta frissíteni a social előnézetet"
@@ -2001,7 +2001,9 @@
     "add": "Domain hozzáadása",
     "remove": "Domain törlése",
     "save": "Platformcímek mentése",
-    "saved": "Platformcímek elmentve"
+    "saved": "Platformcímek elmentve",
+    "facebookHelp": "Egy Facebook App ID és App Secret az összes platformcímhez (hellolocal.hu, hellolocal.eu), ha a domainnek nincs saját párja. A saját domain párja ezt felülírja. Üres secret mentéskor a meglévőt hagyja meg.",
+    "facebookSecretKept": "Az App Secret el van mentve. Új értéket csak akkor írj be, ha cserélni akarod."
   },
   "liveDemo": {
     "title": "Élő demó",

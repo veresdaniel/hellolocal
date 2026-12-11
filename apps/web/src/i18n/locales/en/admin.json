@@ -578,7 +578,7 @@
   },
   "fbAppSecret": {
     "label": "Facebook App Secret",
-    "hint": "This region's own Facebook app. It is not written into the public page. Leave empty to use the server FACEBOOK_APP_SECRET when that is set."
+    "hint": "This region's own Facebook app. It is not written into the public page. Leave empty to use the complete pair saved in platform settings."
   },
   "seoTitlePlaceholder": "SEO title (leave empty for auto)",
   "seoDescription": "SEO Description",
@@ -651,7 +651,7 @@
       "uploadListIntroImage": "Upload intro image",
       "seoHint": "Social share (Facebook, WhatsApp, etc.). Empty fields cascade automatically: title = name, description = short description, image = hero (then platform default).",
       "refreshSocialPreview": "Refresh social preview",
-      "refreshSocialPreviewHint": "Asks Facebook to re-scrape this region’s public URL. Needs this region’s App ID and App Secret, or the server FACEBOOK_APP_ID and FACEBOOK_APP_SECRET pair.",
+      "refreshSocialPreviewHint": "Asks Facebook to re-scrape this region’s public URL. Needs this domain’s App ID and App Secret, or the pair saved in platform settings.",
       "facebookScrapeNotConfigured": "Facebook scrape is not configured for this region. Add the App ID and App Secret, or use Sharing Debugger → Scrape Again.",
       "facebookScrapeOk": "Facebook refreshed the preview for {{url}}",
       "facebookScrapeOkGeneric": "Facebook refreshed the social preview",
@@ -1947,7 +1947,9 @@
     "add": "Add domain",
     "remove": "Remove domain",
     "save": "Save platform addresses",
-    "saved": "Platform addresses saved"
+    "saved": "Platform addresses saved",
+    "facebookHelp": "One Facebook App ID and App Secret for every platform address (hellolocal.hu, hellolocal.eu) when that domain has no pair of its own. A domain's own pair wins. Leaving the secret empty keeps the saved one.",
+    "facebookSecretKept": "The App Secret is saved. Type a new value only when you want to replace it."
   },
   "liveDemo": {
     "title": "Live demo",

@@ -3,6 +3,7 @@ import { SkipThrottle } from "@nestjs/throttler";
 import { SlugEntityType } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { normalizeDomainHost } from "../common/domain-host";
+import { readPlatformFbAppId } from "../common/platform-facebook-app";
 import { generateSlug } from "../slug/slug.helper";
 import { devLog } from "../common/dev-log";
 
@@ -55,6 +56,10 @@ export class DomainResolveController {
       throw new NotFoundException();
     }
     devLog.debug("[domain-resolve] lookup", domain);
+    const withPlatformFb = async (row: DomainResolveResponse): Promise<DomainResolveResponse> => {
+      if (String(row.fbAppId || "").trim()) return row;
+      return { ...row, fbAppId: await readPlatformFbAppId(this.prisma) };
+    };
 
     const siteDomain = await this.prisma.siteDomain.findUnique({
       where: { domain },
@@ -70,7 +75,7 @@ export class DomainResolveController {
     });
     if (siteDomain?.isActive && siteDomain.site?.isActive) {
       devLog.debug("[domain-resolve] matched site", domain, siteDomain.site.slug);
-      return {
+      return withPlatformFb({
         kind: "site",
         slug: siteDomain.site.slug,
         defaultLang: siteDomain.defaultLang,
@@ -79,7 +84,7 @@ export class DomainResolveController {
         gtmContainerId: siteDomain.gtmContainerId || null,
         faviconUrl: siteDomain.faviconUrl || null,
         fbAppId: siteDomain.fbAppId || siteDomain.site.fbAppId || null,
-      };
+      });
     }
 
     // Legacy / partial sync: Site.primaryDomain without a SiteDomain row still resolves.
@@ -89,14 +94,14 @@ export class DomainResolveController {
     });
     if (siteByPrimary?.slug) {
       devLog.debug("[domain-resolve] matched site via primaryDomain", domain, siteByPrimary.slug);
-      return {
+      return withPlatformFb({
         kind: "site",
         slug: siteByPrimary.slug,
         defaultLang: siteByPrimary.languages?.[0] || "hu",
         domain,
         isPrimary: true,
         fbAppId: siteByPrimary.fbAppId || null,
-      };
+      });
     }
 
     const town = await this.prisma.town.findUnique({
@@ -127,7 +132,7 @@ export class DomainResolveController {
         throw new NotFoundException();
       }
       devLog.debug("[domain-resolve] matched town", domain, town.site.slug, entitySlug);
-      return {
+      return withPlatformFb({
         kind: "town",
         townId: town.id,
         slug: town.site.slug,
@@ -138,7 +143,7 @@ export class DomainResolveController {
         gtmContainerId: town.gtmContainerId || null,
         faviconUrl: town.faviconUrl || null,
         fbAppId: town.fbAppId || null,
-      };
+      });
     }
 
     const place = await this.prisma.place.findUnique({
@@ -169,7 +174,7 @@ export class DomainResolveController {
         throw new NotFoundException();
       }
       devLog.debug("[domain-resolve] matched place", domain, place.site.slug, entitySlug);
-      return {
+      return withPlatformFb({
         kind: "place",
         placeId: place.id,
         slug: place.site.slug,
@@ -180,7 +185,7 @@ export class DomainResolveController {
         gtmContainerId: place.gtmContainerId || null,
         faviconUrl: place.faviconUrl || null,
         fbAppId: place.fbAppId || null,
-      };
+      });
     }
 
     const collection = await this.prisma.collection.findUnique({
@@ -189,7 +194,7 @@ export class DomainResolveController {
     });
     if (collection?.isActive && collection.slug) {
       devLog.debug("[domain-resolve] matched collection", domain, collection.slug);
-      return {
+      return withPlatformFb({
         kind: "collection",
         slug: collection.slug,
         defaultLang: collection.domainLang || "hu",
@@ -198,7 +203,7 @@ export class DomainResolveController {
         gtmContainerId: collection.gtmContainerId || null,
         faviconUrl: collection.faviconUrl || null,
         fbAppId: collection.fbAppId || null,
-      };
+      });
     }
 
     const event = await this.prisma.event.findUnique({
@@ -228,7 +233,7 @@ export class DomainResolveController {
         devLog.warn("[domain-resolve] event missing entitySlug", domain, event.id);
         throw new NotFoundException();
       }
-      return {
+      return withPlatformFb({
         kind: "event",
         slug: event.site.slug,
         entitySlug,
@@ -238,7 +243,7 @@ export class DomainResolveController {
         gtmContainerId: event.gtmContainerId || null,
         faviconUrl: event.faviconUrl || null,
         fbAppId: event.fbAppId || null,
-      };
+      });
     }
 
     devLog.warn("[domain-resolve] no match", domain);

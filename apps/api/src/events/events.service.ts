@@ -7,7 +7,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
-import { resolveFbAppId } from "../common/fb-app-id";
+import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 import { SlugResolverService } from "../slug/slug-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { allowsCrawl } from "../seo/crawlability";
@@ -522,7 +522,8 @@ export class EventsService {
         event.place?.town?.metaPixelId,
         event.site?.metaPixelId
       ),
-      fbAppId: resolveFbAppId(
+      fbAppId: await resolvePublicFbAppId(
+        this.prisma,
         event.fbAppId,
         event.place?.fbAppId,
         event.place?.town?.fbAppId,

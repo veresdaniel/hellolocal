@@ -5,7 +5,7 @@ import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { CrawlabilityService } from "../seo/crawlability.service";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
-import { resolveFbAppId } from "../common/fb-app-id";
+import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 
 const ALLOWED_PAGES = new Set(["imprint", "terms", "privacy"] as const);
 type LegalKey = "imprint" | "terms" | "privacy";
@@ -86,7 +86,7 @@ export class LegalService {
     return {
       key,
       metaPixelId: resolveMetaPixelId(legal.metaPixelId, legal.site?.metaPixelId),
-      fbAppId: resolveFbAppId(legal.fbAppId, legal.site?.fbAppId),
+      fbAppId: await resolvePublicFbAppId(this.prisma, legal.fbAppId, legal.site?.fbAppId),
       title: t.title,
       shortDescription: t.shortDescription ?? null,
       content: t.content ?? "",

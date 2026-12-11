@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { readPlatformFacebookApp } from "../common/platform-facebook-app";
 import { frontendOrigin, asPublicLang } from "./public-path.util";
 
 type GraphCredentials = { appId: string; appSecret: string };
@@ -35,17 +36,19 @@ export class FacebookOgScrapeService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  /** True when FACEBOOK_APP_ID and FACEBOOK_APP_SECRET are both set. */
-  isConfigured(): boolean {
-    return Boolean(this.appId() && this.appSecret());
+  /** True when the platform settings hold a complete App ID and App Secret. */
+  async isConfigured(): Promise<boolean> {
+    const creds = await this.platformCredentials();
+    return Boolean(creds);
   }
 
   /** Admin UI probe — never exposes secret values. */
-  status(): { configured: boolean; appIdPresent: boolean; appSecretPresent: boolean } {
+  async status(): Promise<{ configured: boolean; appIdPresent: boolean; appSecretPresent: boolean }> {
+    const { appId, appSecret } = await readPlatformFacebookApp(this.prisma);
     return {
-      configured: this.isConfigured(),
-      appIdPresent: Boolean(this.appId()),
-      appSecretPresent: Boolean(this.appSecret()),
+      configured: Boolean(appId && appSecret),
+      appIdPresent: Boolean(appId),
+      appSecretPresent: Boolean(appSecret),
     };
   }
 
@@ -59,7 +62,7 @@ export class FacebookOgScrapeService {
     credentials?: GraphCredentials | null
   ): Promise<FacebookScrapeBatchResult> {
     const urls = this.normalizeUrls(rawUrls);
-    const creds = credentials ?? this.envCredentials();
+    const creds = credentials ?? (await this.platformCredentials());
     if (!urls.length) {
       return {
         configured: Boolean(creds),
@@ -82,7 +85,7 @@ export class FacebookOgScrapeService {
           url,
           status: "not_configured",
           message:
-            "Facebook scrape skipped: set this host's App ID and App Secret, or FACEBOOK_APP_ID and FACEBOOK_APP_SECRET on the API.",
+            "Facebook scrape skipped: set this host's App ID and App Secret, or the platform pair in platform settings.",
         });
         continue;
       }
@@ -95,7 +98,7 @@ export class FacebookOgScrapeService {
     };
   }
 
-  /** Own Facebook app on the hostname wins over the region pair and the API env. */
+  /** Own Facebook app on the hostname wins over the region pair and the platform pair. */
   private async credentialsForHost(pageUrl: string): Promise<GraphCredentials | null> {
     let host = "";
     try {
@@ -197,7 +200,7 @@ export class FacebookOgScrapeService {
       select: { fbAppId: true, fbAppSecret: true },
     });
     const urls = await this.urlsForSite(siteId);
-    const creds = this.credentialsForSite(site);
+    const creds = (await this.credentialsForSite(site)) ?? (await this.platformCredentials());
     if (!urls.length) {
       return {
         configured: Boolean(creds),
@@ -214,29 +217,17 @@ export class FacebookOgScrapeService {
     return this.scrapeUrls(urls, creds);
   }
 
-  /** Region pair wins. Otherwise the single API env pair. Never mix the two. */
-  private credentialsForSite(
+  /** Complete region pair only. Never mix a region App ID with the platform secret. */
+  private async credentialsForSite(
     site: { fbAppId?: string | null; fbAppSecret?: string | null } | null
-  ): GraphCredentials | null {
-    const appId = String(site?.fbAppId || "").trim();
-    const appSecret = String(site?.fbAppSecret || "").trim();
-    if (appId && appSecret) return { appId, appSecret };
-    return this.envCredentials();
+  ): Promise<GraphCredentials | null> {
+    return this.pair(site?.fbAppId, site?.fbAppSecret);
   }
 
-  private envCredentials(): GraphCredentials | null {
-    const appId = this.appId();
-    const appSecret = this.appSecret();
-    if (!appId || !appSecret) return null;
-    return { appId, appSecret };
-  }
-
-  private appId(): string {
-    return String(process.env.FACEBOOK_APP_ID || "").trim();
-  }
-
-  private appSecret(): string {
-    return String(process.env.FACEBOOK_APP_SECRET || "").trim();
+  /** Complete platform pair from admin settings. */
+  private async platformCredentials(): Promise<GraphCredentials | null> {
+    const { appId, appSecret } = await readPlatformFacebookApp(this.prisma);
+    return this.pair(appId, appSecret);
   }
 
   /** Dedupe, prefer https, cap at {@link MAX_URLS}. Invalid / non-http(s) entries are dropped. */

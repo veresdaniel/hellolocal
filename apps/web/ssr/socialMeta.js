@@ -934,6 +934,7 @@ async function loadPlatformShareDefaults(apiUrl, lang, forward) {
   return {
     shareImage: data.platform?.defaultShareImage || data.seo?.defaultImage || "",
     siteName: clip(data.brand?.name, 80) || "HelloLocal",
+    fbAppId: String(data.platform?.fbAppId || data.analytics?.fbAppId || "").trim(),
   };
 }
 
@@ -980,6 +981,7 @@ export async function resolvePublicShare({ pathname, apiUrl, requestOrigin, requ
     imageHeight: image.height,
     type: defaults.type || "website",
     siteName: platformDefaults?.siteName || "HelloLocal",
+    fbAppId: platformDefaults?.fbAppId || "",
     origin,
     notFound: false,
     redirectPath: route.redirectPath || null,
@@ -1002,6 +1004,7 @@ export async function resolvePublicShare({ pathname, apiUrl, requestOrigin, requ
   if (patch.siteName) meta.siteName = patch.siteName;
   if (patch.fbAppId) meta.fbAppId = patch.fbAppId;
   if (route.fbAppId) meta.fbAppId = route.fbAppId;
+  if (!meta.fbAppId && platformDefaults?.fbAppId) meta.fbAppId = platformDefaults.fbAppId;
   if (patch.type) meta.type = patch.type;
   if (Array.isArray(patch.keywords) && patch.keywords.length) meta.keywords = patch.keywords;
   if (patch.image) {

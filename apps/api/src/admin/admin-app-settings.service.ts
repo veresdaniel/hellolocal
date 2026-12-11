@@ -11,6 +11,12 @@ import {
   PLATFORM_GTM_CONTAINER_ID_KEY,
 } from "../common/gtm-container-id";
 import { encryptSecret } from "../common/secret-box";
+import { fbAppIdOrThrow, fbAppSecretOrThrow } from "../common/fb-app-id";
+import {
+  PLATFORM_FB_APP_ID_KEY,
+  PLATFORM_FB_APP_SECRET_KEY,
+  readPlatformFacebookApp,
+} from "../common/platform-facebook-app";
 import { CONTENT_DRAFT_API_KEY } from "./content-draft.constants";
 import { UC_ACCESS_TOKEN_KEY } from "../under-construction/under-construction.constants";
 import { SitemapService } from "../seo/sitemap.service";
@@ -45,9 +51,13 @@ import {
   type CurrencyByLang,
 } from "../common/currency";
 
-const SECRET_SETTING_KEYS = new Set([CONTENT_DRAFT_API_KEY, UC_ACCESS_TOKEN_KEY]);
+const SECRET_SETTING_KEYS = new Set([
+  CONTENT_DRAFT_API_KEY,
+  UC_ACCESS_TOKEN_KEY,
+  PLATFORM_FB_APP_SECRET_KEY,
+]);
 /** Secrets encrypted at rest with APP_SECRET/JWT_SECRET (AES-GCM). */
-const ENCRYPTED_AT_REST_KEYS = new Set([CONTENT_DRAFT_API_KEY]);
+const ENCRYPTED_AT_REST_KEYS = new Set([CONTENT_DRAFT_API_KEY, PLATFORM_FB_APP_SECRET_KEY]);
 
 export interface AppSettingDto {
   key: string;
@@ -80,6 +90,18 @@ export class AdminAppSettingsService {
   async upsert(key: string, dto: Omit<AppSettingDto, "key">) {
     // Ensure value is always a string (never undefined)
     let value = dto.value ?? "";
+    if (key === PLATFORM_FB_APP_ID_KEY) {
+      value = fbAppIdOrThrow(value) ?? "";
+    }
+    if (key === PLATFORM_FB_APP_SECRET_KEY) {
+      const next = fbAppSecretOrThrow(value);
+      if (!next) {
+        const existing = await this.prisma.appSetting.findUnique({ where: { key } });
+        value = existing?.value ?? "";
+      } else {
+        value = next;
+      }
+    }
     if (key === PLATFORM_GA_MEASUREMENT_ID_KEY) {
       try {
         value = normalizeGaMeasurementId(value) ?? "";
@@ -135,7 +157,9 @@ export class AdminAppSettingsService {
     const description = secret
       ? key === UC_ACCESS_TOKEN_KEY
         ? "Server-only under-construction access token"
-        : "Server-only content draft credential (encrypted at rest)"
+        : key === PLATFORM_FB_APP_SECRET_KEY
+          ? "Server-only platform Facebook App Secret (encrypted at rest)"
+          : "Server-only content draft credential (encrypted at rest)"
       : (dto.description ?? null);
     try {
       const result = await this.prisma.appSetting.upsert({
@@ -419,5 +443,41 @@ export class AdminAppSettingsService {
       description: "Per UI-language currency for platform landing plan cards (hu/en/de).",
     });
     return next;
+  }
+
+  /** Platform Facebook pair for hosts without their own complete pair. Secret stays server-side. */
+  async getPlatformFacebook(): Promise<{ appId: string; secretConfigured: boolean }> {
+    const { appId, appSecret } = await readPlatformFacebookApp(this.prisma);
+    return { appId: appId ?? "", secretConfigured: Boolean(appSecret) };
+  }
+
+  async setPlatformFacebook(input: {
+    appId?: string | null;
+    appSecret?: string | null;
+    clearSecret?: boolean;
+  }): Promise<{ appId: string; secretConfigured: boolean }> {
+    await this.upsert(PLATFORM_FB_APP_ID_KEY, {
+      value: input.appId ?? "",
+      type: "string",
+      description: "Public platform Facebook App ID",
+    });
+    if (input.clearSecret) {
+      await this.prisma.appSetting.upsert({
+        where: { key: PLATFORM_FB_APP_SECRET_KEY },
+        update: { value: "", description: "Server-only platform Facebook App Secret (encrypted at rest)" },
+        create: {
+          key: PLATFORM_FB_APP_SECRET_KEY,
+          value: "",
+          type: "string",
+          description: "Server-only platform Facebook App Secret (encrypted at rest)",
+        },
+      });
+    } else if (String(input.appSecret || "").trim()) {
+      await this.upsert(PLATFORM_FB_APP_SECRET_KEY, {
+        value: String(input.appSecret),
+        type: "string",
+      });
+    }
+    return this.getPlatformFacebook();
   }
 }
