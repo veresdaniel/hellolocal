@@ -338,12 +338,9 @@ export function CategoriesPage() {
       style={{
         width: "100%",
         minWidth: "10rem",
-        minHeight: "2.5rem",
-        padding: "8px 32px 8px 12px",
         fontSize: 16,
-        lineHeight: 1.4,
         border: "1px solid #ddd",
-        borderRadius: 4,
+        borderRadius: 8,
         boxSizing: "border-box",
         fontFamily:
           "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",

@@ -127,6 +127,8 @@ in prose as used in the product.
 - Admin forms: default text fields cap at 28rem; Active / Crawlable / Domain
   toggles share one plain chrome (no indigo “Aktív” box); DomainInput uses
   the same field system.
+- Admin `<select>` chevrons sit inset from the right edge (page size, language,
+  filters) instead of flush against the border.
 - Admin name/title fields no longer show an inline AI button; the AI Asszisztens
   dock is form-aware (categories: description only, no SEO score).
 - Category AI drafts stay generic for global categories (no region town list

@@ -56,8 +56,7 @@
 .admin-layout input[type="number"],
 .admin-layout input[type="date"],
 .admin-layout input[type="datetime-local"],
-.admin-layout input[type="time"],
-.admin-layout select {
+.admin-layout input[type="time"] {
   min-height: 2.75rem !important;
   padding: 0.625rem 0.875rem !important;
 }
@@ -140,10 +139,25 @@
   color: #ffffff;
 }
 
-/* Native selects must keep room for the value + chevron (no clipped text) */
+/*
+ * Native selects: keep the chevron off the right edge.
+ * appearance:none + SVG so padding-right is respected everywhere
+ * (Pagination, language, scope, filters, page-size, etc.).
+ */
 .admin-layout select {
   min-width: 10rem;
-  padding-right: 2rem !important;
+  min-height: 2.75rem !important;
+  padding: 0.625rem 2.75rem 0.625rem 0.875rem !important;
+  line-height: 1.4 !important;
+  box-sizing: border-box !important;
+  cursor: pointer;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-color: #ffffff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%23475569' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.85rem center !important;
+  background-size: 12px 8px !important;
 }
 
 /* Placeholder styling - lighter than entered text so empty fields stay obvious */
