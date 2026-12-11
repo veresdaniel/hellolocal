@@ -321,10 +321,7 @@ export function CollectionDetailPage() {
         >
         {/* Title and description */}
         <div style={{ marginBottom: 32 }}>
-          <div
-            className="collection-heading"
-            style={{ marginBottom: collection.description ? 20 : 0 }}
-          >
+          <div className="collection-heading">
             <h1 className="hl-page-title collection-heading__title">{collection.title}</h1>
             {collection.items.length > 0 && (
               <div className="collection-heading__search">
