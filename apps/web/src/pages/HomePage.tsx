@@ -27,6 +27,7 @@ import { Header } from "../ui/layout/Header";
 import { buildUrl } from "../app/urls";
 import {
   isExploreViewSegment,
+  isMapViewSegment,
   isReservedPublicSegment,
   mapViewSegment,
   placeEntityPath,
@@ -124,16 +125,15 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     searchParams.get("town")?.trim() ||
     undefined;
   const mapWord = mapViewSegment(lang);
-  // /:region/terkep and a region domain's /:lang/terkep. Not a town.
-  const regionMap =
-    !pathTown &&
-    (hostScope.status === "ready" && hostScope.kind === "site"
-      ? siteKeyParam === mapWord
-      : !onTownHost && townSlugParam === mapWord && !placeSlug && !exploreView);
+  const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
+  // URL tail is the source of truth: `…/szeged/terkep` must open the map even when
+  // the matched param is named `placeSlug` (not legacy `exploreView`).
   const viewIsMap =
-    regionMap ||
-    (onTownHost && siteKeyParam === mapWord) ||
-    (!!pathTown && viewWord === mapWord);
+    isMapViewSegment(pathTail) ||
+    isMapViewSegment(viewWord) ||
+    (onTownHost && siteKeyParam === mapWord);
+  // Region-level map (`/:region/terkep`) — no town segment in the path.
+  const regionMap = viewIsMap && !pathTown;
 
   // Use Zustand stores for state management with persistence
   const {
