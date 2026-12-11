@@ -10,10 +10,11 @@ import {
   fetchPublicJson,
   parsePublicPath,
   plainText,
+  refineCollectionRoute,
   resolveDomainHost,
 } from "./socialMeta.js";
 
-const CONTENT_KINDS = new Set(["site", "town", "place", "event", "sites"]);
+const CONTENT_KINDS = new Set(["site", "town", "place", "event", "sites", "collection"]);
 
 const LABELS = {
   hu: {
@@ -485,13 +486,16 @@ export async function buildPublicContentHtml({
     }
   }
 
+  route = await refineCollectionRoute(route, pathname, base, forward);
   if (!CONTENT_KINDS.has(route.kind)) return null;
   const labels = labelsFor(route.lang);
+
   const wrap = (html, lcpImage = null, theme = null) =>
     html
       ? {
           html,
           lcpImage,
+          kind: route.kind,
           siteTheme: theme?.siteTheme ?? null,
           brandTheme: theme?.brandTheme ?? null,
         }
@@ -589,10 +593,36 @@ export async function buildPublicContentHtml({
         route.kind === "place"
           ? renderPlaceBody(route.lang, siteKey, entity, labels)
           : renderEventBody(route.lang, siteKey, entity, labels);
-      return wrap(html, null, {
+      const hero =
+        route.kind === "place"
+          ? String(
+              entity.heroImage ||
+                platform?.defaultPlaceholderDetailHeroImage ||
+                ""
+            ).trim()
+          : String(entity.heroImage || "").trim();
+      return wrap(html, hero || null, {
         siteTheme: platform?.siteTheme ?? null,
         brandTheme: platform?.brand?.theme ?? null,
       });
+    }
+
+    if (route.kind === "collection" && route.slug) {
+      const data = await fetchPublicJson(
+        `${base}/api/public/collections/by-slug/${encodeURIComponent(route.slug)}?lang=${route.lang}`,
+        1200,
+        forward
+      );
+      if (!data?.title && !data?.slug) return null;
+      const hero = String(data.heroImage || "").trim();
+      const title = escapeHtml(plainText(data.title || data.slug));
+      const img = hero
+        ? `<img alt="${title}" width="960" height="540" loading="eager" decoding="sync" fetchpriority="high" src="${escapeHtml(hero)}" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block" />`
+        : "";
+      return wrap(
+        `<main class="hl-ssr hl-ssr-explore"><h1>${title}</h1>${img}</main>`,
+        hero || null
+      );
     }
   } catch (error) {
     console.error(`[SSR] Public content failed for ${pathname}: ${error.message}`);

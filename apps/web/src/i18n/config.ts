@@ -15,30 +15,20 @@ if (
 }
 
 type LocaleModule = Record<string, unknown>;
-// Public dictionaries load per language. Admin copy stays out of this graph.
+// Admin copy stays out of this graph. Public dictionaries stay synchronous so
+// the first paint does not wait on a second network round trip.
 const localeModules = import.meta.glob(
   "./locales/*/{public,common,cookieConsent,error,offline,validation,underConstruction}.json",
-) as Record<string, () => Promise<{ default: LocaleModule }>>;
+  { eager: true, import: "default" },
+) as Record<string, LocaleModule>;
 
-const loadedLangs = new Set<string>();
-
-async function loadPublicLocale(lang: string | null | undefined): Promise<void> {
-  const code = normalizeLang(lang || "") || "";
-  if (!code || loadedLangs.has(code)) return;
-  const prefix = `./locales/${code}/`;
-  const jobs = Object.entries(localeModules).filter(([path]) => path.startsWith(prefix));
-  if (!jobs.length) return;
-  const bundle: Record<string, LocaleModule> = {};
-  await Promise.all(
-    jobs.map(async ([path, load]) => {
-      const namespace = path.split("/").pop()?.replace(/\.json$/, "") || "";
-      if (!namespace) return;
-      const mod = await load();
-      bundle[namespace] = structuredClone(mod.default);
-    }),
-  );
-  i18n.addResourceBundle(code, "translation", bundle, true, true);
-  loadedLangs.add(code);
+const resources: Record<string, { translation: Record<string, LocaleModule> }> = {};
+for (const [path, data] of Object.entries(localeModules)) {
+  const match = path.match(/\.\/locales\/([^/]+)\/([^/]+)\.json$/);
+  if (!match) continue;
+  const [, lang, namespace] = match;
+  resources[lang] ??= { translation: {} };
+  resources[lang].translation[namespace] = structuredClone(data);
 }
 
 i18n
@@ -59,22 +49,12 @@ i18n
   })
   .use(initReactI18next)
   .init({
-    resources: {},
-    fallbackLng: [preferredLang(), "en", DEFAULT_LANG],
+    resources,
+    fallbackLng: ["en", DEFAULT_LANG],
     defaultNS: "translation",
     interpolation: {
       escapeValue: false, // React already escapes values
     },
   });
-
-const bootLang = preferredLang();
-export const i18nReady: Promise<void> = loadPublicLocale(bootLang).then(() => {
-  if (bootLang !== "en") void loadPublicLocale("en");
-  if (bootLang !== DEFAULT_LANG) void loadPublicLocale(DEFAULT_LANG);
-});
-
-i18n.on("languageChanged", (lng) => {
-  void loadPublicLocale(lng);
-});
 
 export default i18n;

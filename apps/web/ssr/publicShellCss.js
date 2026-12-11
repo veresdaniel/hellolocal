@@ -1,4 +1,29 @@
+import { existsSync, readdirSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 import { publicThemeInlineCss } from "./publicThemePresets.js";
+
+const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const chunkHrefCache = new Map();
+
+/** Built lazy page chunk, so Slow 4G starts it with the document instead of after the router. */
+export function resolvePageChunkHref(chunkName) {
+  if (chunkHrefCache.has(chunkName)) return chunkHrefCache.get(chunkName);
+  const assetsDir = join(webRoot, "dist", "assets");
+  let href = null;
+  if (existsSync(assetsDir)) {
+    try {
+      const match = readdirSync(assetsDir).find((file) =>
+        new RegExp(`^${chunkName}-[A-Za-z0-9_-]+\\.js$`).test(file)
+      );
+      href = match ? `/assets/${match}` : null;
+    } catch {
+      href = null;
+    }
+  }
+  chunkHrefCache.set(chunkName, href);
+  return href;
+}
 
 /**
  * First-paint styles for crawlable SSR bodies injected into `#root`
@@ -91,6 +116,13 @@ export function deferPublicSpaBoot(html) {
  */
 export function injectPublicShellHead(html, opts = {}) {
   let next = html;
+  const chunk = opts.pageChunk ? resolvePageChunkHref(opts.pageChunk) : null;
+  if (chunk && !next.includes(chunk)) {
+    const link = `<link rel="modulepreload" crossorigin href="${chunk}" />`;
+    next = next.includes("</head>")
+      ? next.replace("</head>", `    ${link}\n  </head>`)
+      : `${link}${next}`;
+  }
   const lcp = String(opts.lcpImage || "").trim();
   if (lcp && !next.includes('data-hl-explore-lcp="1"')) {
     const isMap = /map-szeged/i.test(lcp);

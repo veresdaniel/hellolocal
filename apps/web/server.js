@@ -853,6 +853,7 @@ app.get('*', async (req, res, next) => {
       return res.redirect(301, `${meta.redirectPath}${qs}`);
     }
     const contentBody = content?.html || null;
+    const pageChunk = pageChunkForKind(content?.kind || customDomain?.kind);
     const lcpImage = content?.lcpImage || null;
     let html = applySocialMeta(readShell(), meta);
     if (schema) {
@@ -883,10 +884,12 @@ app.get('*', async (req, res, next) => {
         lcpImage,
         siteTheme,
         brandTheme,
+        pageChunk,
       });
-    } else if (contentBody) {
+    } else if (contentBody || lcpImage) {
       html = injectPublicShellHead(html, {
         lcpImage,
+        pageChunk,
         siteTheme: content?.siteTheme,
         brandTheme: content?.brandTheme,
       });
@@ -917,6 +920,14 @@ app.get('*', (req, res, next) => {
   // For non-static files, serve index.html for SPA routing
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
+
+function pageChunkForKind(kind) {
+  if (kind === "place") return "PlaceDetailPage";
+  if (kind === "collection") return "CollectionDetailPage";
+  if (kind === "event") return "EventDetailPage";
+  if (kind === "site" || kind === "town") return "HomePage";
+  return null;
+}
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => {
