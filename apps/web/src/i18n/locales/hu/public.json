@@ -446,7 +446,8 @@
     "search": "Keresés címre vagy leírásra",
     "noMatches": "Nincs találat",
     "noItems": "Még nincs elem ebben a listában",
-    "highlighted": "Kiemelt"
+    "highlighted": "Kiemelt",
+    "footerFallback": "Helyi gyűjtemény"
   },
   "searchSites": "Keresés régiók között...",
   "errorLoadingSites": "Hiba a régiók betöltésekor",

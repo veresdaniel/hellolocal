@@ -446,7 +446,8 @@
     "search": "Search by title or description",
     "noMatches": "No matches",
     "noItems": "No items in this list yet",
-    "highlighted": "Highlighted"
+    "highlighted": "Highlighted",
+    "footerFallback": "Local collection"
   },
   "searchSites": "Search regions...",
   "errorLoadingSites": "Error loading regions",

@@ -13,6 +13,10 @@ import { UiTranslateService } from "./ui-translate.service";
 import { PathSegmentsService } from "./path-segments.service";
 import type { PathSegmentKey } from "./path-segment.dict";
 import { SHIPPED_UI_LANGS, shippedUiSeedCatalogs } from "./seed-catalogs";
+import {
+  COLLECTION_FOOTER_KEY,
+  parseFooterFallback,
+} from "../collections/collection-footer-fallback";
 
 function assertPlatformCopyEditor(role?: string | null) {
   if (!canEditCopy({ role }, "platform")) {
@@ -69,12 +73,29 @@ export class UiCopyService implements OnModuleInit {
       data: SHIPPED_UI_LANGS.map((code, index) => ({ code, sortOrder: index })),
       skipDuplicates: true,
     });
+    await this.importCollectionFooterSetting();
     const result = await this.applyCatalogSync(shippedUiSeedCatalogs(), "missing");
     this.logger.log(
       `UiMessage seed: languages=${SHIPPED_UI_LANGS.join(",")} inserted≈${result.inserted}`
     );
     await this.pathSegments.ensureAllLanguagesSeeded();
     return { inserted: result.inserted };
+  }
+
+  /** Keep a previously saved footer phrase when the key first appears in translations. */
+  private async importCollectionFooterSetting() {
+    const key = "public.collections.footerFallback";
+    const row = await this.prisma.appSetting.findUnique({ where: { key: COLLECTION_FOOTER_KEY } });
+    const stored = parseFooterFallback(row?.value);
+    for (const lang of ["hu", "en", "de"]) {
+      const value = stored[lang];
+      if (!value) continue;
+      const existing = await this.prisma.uiMessage.findUnique({
+        where: { lang_key: { lang, key } },
+      });
+      if (existing) continue;
+      await this.prisma.uiMessage.create({ data: { lang, key, value } });
+    }
   }
 
   private clearCache() {

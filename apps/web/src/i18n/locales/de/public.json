@@ -436,7 +436,8 @@
     "search": "Nach Titel oder Beschreibung suchen",
     "noMatches": "Keine Treffer",
     "noItems": "Noch keine Elemente in dieser Liste",
-    "highlighted": "Hervorgehoben"
+    "highlighted": "Hervorgehoben",
+    "footerFallback": "Lokale Sammlung"
   },
   "searchSites": "Regionen suchen...",
   "errorLoadingSites": "Fehler beim Laden der Regionen",

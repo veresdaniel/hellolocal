@@ -162,10 +162,18 @@ export class CollectionsService {
    * @returns Title, SEO, hero, and ordered items with display title/description/image
    */
   private async genericFooterLabel(lang: string): Promise<string> {
-    const row = await this.prisma.appSetting.findUnique({
+    const key = "public.collections.footerFallback";
+    const rows = await this.prisma.uiMessage.findMany({
+      where: { key, lang: { in: [lang, "hu"] } },
+    });
+    const exact = rows.find((row) => row.lang === lang)?.value.trim();
+    if (exact) return exact;
+    const hungarian = rows.find((row) => row.lang === "hu")?.value.trim();
+    if (hungarian) return hungarian;
+    const stored = await this.prisma.appSetting.findUnique({
       where: { key: COLLECTION_FOOTER_KEY },
     });
-    return footerFallbackText(parseFooterFallback(row?.value), lang);
+    return footerFallbackText(parseFooterFallback(stored?.value), lang);
   }
 
   async getCollectionView(args: { lang: string; domain?: string; slug?: string }) {
