@@ -67,7 +67,7 @@ import {
 /** Route page for a single public place (lazy-loaded from the router). */
 export function PlaceDetailPage() {
   const { t } = useTranslation();
-  const params = useParams<{ lang: string; siteKey: string; slug: string }>();
+  const params = useParams<{ lang: string; siteKey: string; slug?: string; townSlug?: string }>();
   const hostScope = useHostScope();
   const lang = params.lang;
   const siteKey =
@@ -75,8 +75,11 @@ export function PlaceDetailPage() {
     (hostScope.status === "ready" && hostScope.kind !== "platform" && hostScope.kind !== "collection"
       ? hostScope.siteSlug
       : "");
+  // Short URLs use `:townSlug` on the region route; legacy `hely/:slug` still sets `slug`.
   const slug =
-    params.slug || (hostScope.status === "ready" && hostScope.kind === "place" ? hostScope.entitySlug : "");
+    params.slug ||
+    params.townSlug ||
+    (hostScope.status === "ready" && hostScope.kind === "place" ? hostScope.entitySlug : "");
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();

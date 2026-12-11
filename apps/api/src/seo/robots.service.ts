@@ -301,8 +301,8 @@ export class RobotsService {
       where: { siteId: site.id, isActive: true, isCrawlable: wantOn },
       select: { id: true },
     });
-    for (const path of await this.slugPaths(site, SlugEntityType.place, places.map((row) => row.id), omitOwner, (lang, siteKey, slug) =>
-      this.segmentPath(lang, siteKey, "place", slug)
+    for (const path of await this.slugPaths(site, SlugEntityType.place, places.map((row) => row.id), omitOwner, async (lang, siteKey, slug) =>
+      `/${lang}/${siteKey}/${slug}`
     )) {
       if (wantOn) sink.add(path);
       else for (const rule of exactAndChildren(path)) sink.add(rule);

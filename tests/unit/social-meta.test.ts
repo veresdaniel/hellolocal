@@ -80,8 +80,16 @@ describe("socialMeta parsePublicPath", () => {
   });
 
   it("parses place and event under a site key", () => {
+    // Legacy typed segment still parses as place.
     expect(parsePublicPath("/hu/etyek/hely/pince")).toEqual({
       kind: "place",
+      lang: "hu",
+      siteKey: "etyek",
+      slug: "pince",
+    });
+    // Short place URLs share the town path shape until SSR resolve.
+    expect(parsePublicPath("/hu/etyek/pince")).toEqual({
+      kind: "town",
       lang: "hu",
       siteKey: "etyek",
       slug: "pince",

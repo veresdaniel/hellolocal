@@ -19,7 +19,7 @@ type BuildArgs = {
   lang: Lang;
   /** Public region slug (Prisma Site). Param name kept for API compatibility. */
   siteKey?: string;
-  /** Relative path under the region, e.g. `"hely/xyz"` / `"place/xyz"`. */
+  /** Relative path under the region, e.g. place slug or `"event/xyz"`. */
   path?: string;
 };
 
@@ -173,9 +173,9 @@ export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
 
 /**
  * Builds a public URL for an entity based on its type and slug.
- * Path segments are language-specific (hely/place/ort, telepules/town/gemeinde, regiok/regions/regionen).
+ * Place URLs are short (`/{lang}/{siteKey}/{slug}`); events keep `/event/`.
  *
- * @returns Public URL path (e.g., "/hu/etyek-budai/hely/borostyan-pince")
+ * @returns Public URL path (e.g., "/hu/etyek-budai/borostyan-pince")
  */
 export function buildPublicUrl({
   lang,

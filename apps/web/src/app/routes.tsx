@@ -29,18 +29,20 @@ import {
   legalPathAliases,
   legalSegment,
   isPlacePathSegment,
+  isReservedPublicSegment,
   mapViewSegment,
   overviewPathAliases,
   placePathAliases,
-  placeSegment,
   pricingPathAliases,
   regionListPathAliases,
   type LegalPageKey,
 } from "./entityPaths";
+import { useQuery } from "@tanstack/react-query";
+import { resolveSlug } from "../api/resolve.api";
 import { guidePathAliases, isGuidePathSegment } from "./guidePaths";
 import { PathSegmentsBoot } from "../components/PathSegmentsBoot";
 import { canonicalHostPath, useHostScope } from "./hostScope";
-import { isPlatformHost } from "./urls";
+import { buildPublicUrl, isPlatformHost } from "./urls";
 import { useRouteCtx } from "./useRouteCtx";
 import { useAdminSite } from "../contexts/useAdminSite";
 
@@ -319,6 +321,69 @@ function TownExplore() {
   return <HomePage />;
 }
 
+/**
+ * Short place URLs share `/:region/:slug` with towns. Resolve the slug:
+ * place → PlaceDetailPage, town → explore, map word → region map.
+ */
+function RegionSlugDispatcher() {
+  const params = useParams<{ lang: string; siteKey?: string; townSlug?: string }>();
+  const { lang, siteKey } = useRouteCtx();
+  const scope = useHostScope();
+  const safeLang: Lang = isLang(params.lang) ? params.lang : lang;
+  const onRegionHost =
+    scope.status === "ready" &&
+    scope.kind === "site" &&
+    !!params.siteKey &&
+    params.siteKey !== scope.siteSlug;
+  const rawSlug = onRegionHost ? params.siteKey : params.townSlug;
+
+  if (!rawSlug) return <NotFoundPage />;
+  if (rawSlug === mapViewSegment(safeLang)) return <HomePage />;
+  if (isReservedPublicSegment(rawSlug)) return <NotFoundPage />;
+
+  // Region-host `/:lang/:town` stays town explore (no resolve).
+  if (onRegionHost) return <HomePage />;
+
+  return <ResolvedRegionSlug lang={safeLang} siteKey={siteKey} slug={rawSlug} />;
+}
+
+function ResolvedRegionSlug({
+  lang,
+  siteKey,
+  slug,
+}: {
+  lang: Lang;
+  siteKey: string;
+  slug: string;
+}) {
+  const q = useQuery({
+    queryKey: ["resolve", lang, siteKey, slug],
+    queryFn: () => resolveSlug({ lang, siteKey, slug }),
+    enabled: Boolean(lang && siteKey && slug),
+    staleTime: 60_000,
+    retry: (count, err: { status?: number }) => {
+      if (err?.status === 404) return false;
+      return count < 2;
+    },
+  });
+
+  if (q.isLoading || q.isPending) return <PublicBootShell />;
+  if (q.isError || !q.data) return <NotFoundPage />;
+  // Admin slug rename → always the latest primary slug.
+  if (q.data.needsRedirect && q.data.canonical) {
+    const target = buildPublicUrl({
+      lang: q.data.canonical.lang,
+      siteKey: q.data.canonical.siteKey,
+      entityType: q.data.entityType,
+      slug: q.data.canonical.slug,
+    });
+    return <Navigate to={target} replace />;
+  }
+  if (q.data.entityType === "place") return <PlaceDetailPage />;
+  if (q.data.entityType === "town") return <HomePage />;
+  return <NotFoundPage />;
+}
+
 function HostStaticPage() {
   const { id } = useParams<{ id: string }>();
   return <HostOwnedPage tail={`static-page/${id || ""}`} element={<StaticPageDetailPage />} />;
@@ -338,8 +403,8 @@ function RedirectToSiteRoute({ entityType }: { entityType: "place" | "event" }) 
   const { lang, slug } = useParams<{ lang: string; slug: string }>();
   if (!lang || !slug) return null;
   const safeLang: Lang = isLang(lang) ? lang : "hu";
-  const segment = entityType === "place" ? placeSegment(safeLang) : "event";
-  return <Navigate to={`/${safeLang}/${DEFAULT_SITE_SLUG}/${segment}/${slug}`} replace />;
+  const tail = entityType === "place" ? slug : `event/${slug}`;
+  return <Navigate to={`/${safeLang}/${DEFAULT_SITE_SLUG}/${tail}`} replace />;
 }
 
 /** Admin alias: /admin/regions → /admin/sites (Site model kept; UI says Régió) */
@@ -377,7 +442,8 @@ const placeDetailRoutes = placePathAliases().map((segment) => ({
 
 const townExploreRoutes = [
   { path: ":townSlug/:exploreView", element: <TownExplore /> },
-  { path: ":townSlug", element: <TownExplore /> },
+  // Bare `/:region/:slug` is place or town — resolve at runtime.
+  { path: ":townSlug", element: <RegionSlugDispatcher /> },
 ];
 
 function LegalPath({ pageKey }: { pageKey: LegalPageKey }) {

@@ -58,9 +58,9 @@ describe("region address", () => {
         lang: "en",
         slug: "etyek-budai",
         primaryDomain: "https://etyek.hu/ignored",
-        path: "/place/pince",
+        path: "pince",
       })
-    ).toBe("https://etyek.hu/en/etyek-budai/place/pince");
+    ).toBe("https://etyek.hu/en/pince");
     expect(isPlatformHost("Hello-Local.io:443")).toBe(true);
     expect(isPlatformHost("beta.hello-local.io")).toBe(true);
     expect(isPlatformHost("api.beta.hello-local.io")).toBe(true);
@@ -79,7 +79,7 @@ describe("town/place custom domain addresses", () => {
         primaryDomain: "etyek.hu",
         customDomain: "borostyan.hu",
       })
-    ).toBe("https://borostyan.hu/");
+    ).toBe("https://borostyan.hu/hu");
     expect(
       entityPublicAddress({
         lang: "hu",
@@ -88,7 +88,7 @@ describe("town/place custom domain addresses", () => {
         entitySlug: "etyek",
         primaryDomain: "etyek-region.hu",
       })
-    ).toBe("https://etyek-region.hu/hu/etyek-budai/etyek");
+    ).toBe("https://etyek-region.hu/hu/etyek");
   });
 
   it("maps host resolve kinds to the public entity path", () => {

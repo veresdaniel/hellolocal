@@ -9,7 +9,6 @@ import {
   escapeHtml,
   fetchPublicJson,
   parsePublicPath,
-  placePathSegment,
   plainText,
   resolveDomainHost,
 } from "./socialMeta.js";
@@ -84,7 +83,7 @@ function siteBase(lang, siteKey) {
 }
 
 function placeHref(lang, siteKey, slug) {
-  return `${siteBase(lang, siteKey)}/${placePathSegment(lang)}/${encodeURIComponent(slug)}`;
+  return `${siteBase(lang, siteKey)}/${encodeURIComponent(slug)}`;
 }
 
 function eventHref(lang, siteKey, slug) {
@@ -419,6 +418,38 @@ export async function buildPublicContentHtml({
     const resolved =
       resolvedHost || (await resolveDomainHost(base, forward.host, forward));
     if (resolved) route = applyHostScope(route, resolved);
+  }
+
+  // Short place URLs look like town paths — resolve slug entity type.
+  if (route.kind === "town" && route.slug && route.siteKey) {
+    const parts = String(pathname || "/")
+      .split("?")[0]
+      .split("/")
+      .filter(Boolean);
+    const viewSeg = parts[3];
+    const isTownView =
+      viewSeg === "lista" ||
+      viewSeg === "list" ||
+      viewSeg === "liste" ||
+      viewSeg === "terkep" ||
+      viewSeg === "map" ||
+      viewSeg === "karte";
+    if (!isTownView) {
+      const key = encodeURIComponent(route.siteKey);
+      const resolved = await fetchPublicJson(
+        `${base}/api/public/${route.lang}/${key}/resolve/${encodeURIComponent(route.slug)}`,
+        1000,
+        forward
+      );
+      if (resolved?.entityType === "place") {
+        route = {
+          kind: "place",
+          lang: route.lang,
+          siteKey: route.siteKey,
+          slug: resolved.canonical?.slug || route.slug,
+        };
+      }
+    }
   }
 
   if (!CONTENT_KINDS.has(route.kind)) return null;

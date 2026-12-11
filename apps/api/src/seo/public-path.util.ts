@@ -209,9 +209,9 @@ export function withoutOwnerPrefix(path: string, lang: string, siteKey: string):
   return path;
 }
 
-/** Place detail on the platform host (or under a region path prefix). */
+/** Place detail on the platform host (or under a region path prefix). Short: no hely/place/ort. */
 export function placeDetailPath(lang: string, siteKey: string, slug: string): string {
-  return `/${lang}/${siteKey}/${placePathSegment(lang)}/${slug}`;
+  return `/${lang}/${siteKey}/${slug}`;
 }
 
 /** Town directory. The map is townMapPath. Legacy telepules/town/gemeinde and lista redirect on the web. */

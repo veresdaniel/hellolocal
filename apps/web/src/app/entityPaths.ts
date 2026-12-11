@@ -287,9 +287,12 @@ export function isRegionListPathSegment(segment: string | undefined): boolean {
   return isPathSegmentForKey(segment, "regionList") || segment === "teruletek";
 }
 
-/** Relative path under `/:lang/:siteKey/` for a place detail URL. */
-export function placeEntityPath(lang: string, slug: string): string {
-  return `${placeSegment(lang)}/${slug}`;
+/**
+ * Relative path under `/:lang/:siteKey/` for a place detail URL.
+ * Short form: just the slug (no `hely`/`place`/`ort` prefix).
+ */
+export function placeEntityPath(_lang: string, slug: string): string {
+  return slug;
 }
 
 /**
