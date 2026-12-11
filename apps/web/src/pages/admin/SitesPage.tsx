@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { appendExtraLanguages, patchLang, readLang } from "../../utils/langFields";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useState, useEffect, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AuthContext } from "../../contexts/AuthContext";
 import { useAdminSite } from "../../contexts/useAdminSite";
 import { useAdminSiteStore } from "../../stores/adminSiteStore";
@@ -36,6 +36,7 @@ import type { Lang} from "../../types/enums";
 export function SitesPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const authContext = useContext(AuthContext);
   const currentUser = authContext?.user ?? null;
   const { reloadSites, setSelectedSiteId, selectedSiteId } = useAdminSite();
@@ -280,6 +281,16 @@ export function SitesPage() {
     });
     setFormErrors({});
   };
+
+  useEffect(() => {
+    if (searchParams.get("new") !== "true") return;
+    setEditingId(null);
+    setIsCreating(true);
+    resetForm();
+    const next = new URLSearchParams(searchParams);
+    next.delete("new");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const isSuperadmin = currentUser?.role === "superadmin";
 
