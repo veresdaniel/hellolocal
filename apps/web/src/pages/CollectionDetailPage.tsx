@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFooterBrand } from "../ui/layout/footerBrand";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
 import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
 import { resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
@@ -316,11 +316,8 @@ export function CollectionDetailPage() {
         )}
 
         <div
-          style={{
-            maxWidth: 1200,
-            margin: "0 auto",
-            padding: "0 clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px)",
-          }}
+          className="places-list hl-public-width hl-public-pad-x"
+          style={{ paddingBottom: "clamp(16px, 4vw, 24px)" }}
         >
         {/* Title and description */}
         <div style={{ marginBottom: 32 }}>
@@ -348,7 +345,7 @@ export function CollectionDetailPage() {
             <label htmlFor="collection-item-search" className="hl-visually-hidden">
               {t("public.collections.search")}
             </label>
-            <div style={{ position: "relative", maxWidth: 420, marginBottom: 24 }}>
+            <div className="places-discover__search-wrap" style={{ position: "relative", width: "min(100%, 420px)", maxWidth: "100%", marginBottom: 24 }}>
               <input
                 id="collection-item-search"
                 type="search"
@@ -372,13 +369,7 @@ export function CollectionDetailPage() {
             {filteredItems.length === 0 ? (
               <p className="hl-page-muted">{t("public.collections.noMatches")}</p>
             ) : null}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-                gap: 24,
-              }}
-            >
+            <div className="places-grid">
               {shownItems.map((item) => {
                 const siteUrl = item.contentSlug
                   ? buildPublicUrl({
@@ -395,74 +386,37 @@ export function CollectionDetailPage() {
                     });
                 const itemImage = sanitizeImageUrl(item.image);
 
-                return (
-                  <div
-                    key={item.id}
-                    className="list-card"
-                    onClick={() => {
-                      if (siteUrl.startsWith("http")) window.location.assign(siteUrl);
-                      else navigate(siteUrl);
-                    }}
-                    style={{
-                      cursor: "pointer",
-                      borderRadius: "var(--hl-radius-card, 12px)",
-                      overflow: "hidden",
-                      padding: 0,
-                      transition: "transform 0.2s, box-shadow 0.2s",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = "translateY(-4px)";
-                      e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.1)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = "translateY(0)";
-                      e.currentTarget.style.boxShadow = "none";
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: "100%",
-                        aspectRatio: "16 / 10",
-                        background: "rgba(27, 23, 48, 0.06)",
-                        overflow: "hidden",
-                        position: "relative",
-                      }}
-                    >
+                const card = (
+                  <article className="list-card">
+                    <div className="list-card__media">
                       {itemImage ? (
-                        <ImageWithSkeleton
-                          src={itemImage}
-                          alt={item.title}
-                          width={500}
-                          height={320}
-                          style={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                            display: "block",
-                          }}
-                        />
+                        <div className="list-card__media-fill">
+                          <ImageWithSkeleton
+                            src={itemImage}
+                            alt={item.title}
+                            width={500}
+                            height={320}
+                            sizes="(max-width: 680px) 92vw, (max-width: 1040px) 45vw, 30vw"
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                              objectPosition: "center top",
+                              display: "block",
+                            }}
+                          />
+                        </div>
                       ) : null}
                     </div>
-                    <div className="list-card__body" style={{ padding: 16 }}>
-                      <h3
-                        style={{
-                          fontSize: "1.2em",
-                          fontWeight: 600,
-                          marginBottom: 8,
-                          color: "var(--hl-ink)",
-                        }}
-                      >
-                        {item.title}
-                      </h3>
-                      {item.description && (
-                        <p
-                          style={{
-                            fontSize: "0.9em",
-                            color: "var(--hl-muted-on-card)",
-                            lineHeight: 1.5,
-                          }}
+                    <div className="list-card__body">
+                      <h3 className="list-card__title">{item.title}</h3>
+                      {item.description ? (
+                        <div
+                          className="list-card__copy"
                           dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.description) }}
                         />
+                      ) : (
+                        <div className="list-card__copy" aria-hidden="true" />
                       )}
                       <div className="list-card__footer">
                         <div className="card-read-more">
@@ -470,7 +424,17 @@ export function CollectionDetailPage() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </article>
+                );
+
+                return siteUrl.startsWith("http") ? (
+                  <a key={item.id} href={siteUrl} className="list-card-wrap" style={{ textDecoration: "none", color: "inherit" }}>
+                    {card}
+                  </a>
+                ) : (
+                  <Link key={item.id} to={siteUrl} className="list-card-wrap" style={{ textDecoration: "none", color: "inherit" }}>
+                    {card}
+                  </Link>
                 );
               })}
             </div>

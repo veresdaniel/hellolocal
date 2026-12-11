@@ -1,5 +1,33 @@
 .places-grid {
   align-items: stretch;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(16px, 1.6vw, 24px);
+  width: 100%;
+  max-width: 100%;
+}
+
+.places-list {
+  container-type: inline-size;
+  container-name: places;
+}
+
+@container places (min-width: 680px) {
+  .places-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container places (min-width: 1040px) {
+  .places-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container places (min-width: 1400px) {
+  .places-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* Direct grid children are Links/articles only — never mount <style> here
