@@ -1690,6 +1690,10 @@
   },
   "profile": {
     "title": "Felhasználói profil",
+    "billingMenu": "Számlázás és csomag",
+    "billingTitle": "Számlázás és csomag",
+    "billingHint": "Itt állítod a helyeid csomagját és az extrákat.",
+    "billingEmpty": "Még nincs helyed, amihez csomagot lehetne állítani.",
     "profileInformation": "Profil információk",
     "accountInformation": "Fiók információk",
     "changePassword": "Jelszó módosítása",

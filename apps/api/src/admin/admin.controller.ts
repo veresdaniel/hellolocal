@@ -2416,7 +2416,7 @@ export class AdminController {
   }
 
   @Get("/place-memberships/my-places")
-  @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor)
+  @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor, UserRole.viewer)
   async getMyPlaces(
     @Query("siteId") siteId?: string,
     @CurrentUser() user?: { id: string; siteIds: string[] }

@@ -1645,6 +1645,10 @@
   },
   "profile": {
     "title": "Benutzerprofil",
+    "billingMenu": "Abrechnung und Paket",
+    "billingTitle": "Abrechnung und Paket",
+    "billingHint": "Pakete und Extras deiner Orte.",
+    "billingEmpty": "Du hast noch keinen Ort mit einem Paket.",
     "profileInformation": "Profilinformationen",
     "accountInformation": "Kontoinformationen",
     "changePassword": "Passwort ändern",

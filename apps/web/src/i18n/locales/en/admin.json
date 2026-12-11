@@ -1644,6 +1644,10 @@
   },
   "profile": {
     "title": "User Profile",
+    "billingMenu": "Billing and plan",
+    "billingTitle": "Billing and plan",
+    "billingHint": "Plans and extras for your places.",
+    "billingEmpty": "You do not have a place with a plan yet.",
     "profileInformation": "Profile Information",
     "accountInformation": "Account Information",
     "changePassword": "Change password",

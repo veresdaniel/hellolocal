@@ -489,6 +489,6 @@ export class AdminPlaceMembershipService {
       orderBy: { createdAt: "desc" },
     });
 
-    return memberships.map((m) => m.place);
+    return memberships.map((m) => ({ ...m.place, membershipRole: m.role }));
   }
 }

@@ -31,6 +31,8 @@ interface PlaceBillingSectionProps {
   currentFeaturedUntil: string | "";
   siteId: string; // Required for navigation to Site Edit
   userRole: "superadmin" | "admin" | "editor" | "viewer";
+  /** Own-account billing: the person may change the plan of a place they own. */
+  canManage?: boolean;
   onPlanChange?: (newPlan: "free" | "basic" | "pro") => void; // Callback when plan changes
   onFloorplanSubscriptionChange?: () => void; // Callback when floorplan subscription changes
   onActiveFloorplanSubscriptionChange?: (hasActive: boolean) => void; // Callback to notify parent about active subscription status
@@ -43,6 +45,7 @@ export function PlaceBillingSection({
   currentFeaturedUntil,
   siteId,
   userRole,
+  canManage,
   onPlanChange,
   onFloorplanSubscriptionChange,
   onActiveFloorplanSubscriptionChange,
@@ -663,7 +666,7 @@ export function PlaceBillingSection({
   // Superadmin is not on a plan: every feature is already unlimited.
   if (isSuperadmin) return null;
 
-  const canModifyBilling = userRole === "admin";
+  const canModifyBilling = canManage ?? userRole === "admin";
 
   return (
     <div

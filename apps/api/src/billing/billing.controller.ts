@@ -4,14 +4,14 @@ import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { RolesGuard } from "../auth/guards/roles.guard";
 import { Roles } from "../auth/decorators/roles.decorator";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
-import { UserRole } from "@prisma/client";
+import { PlaceRole, UserRole } from "@prisma/client";
 import { BillingService, PlaceSubscriptionDto, SiteSubscriptionDto } from "./billing.service";
 import { RbacService } from "../auth/rbac.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
 @Controller("/api/admin/billing")
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(UserRole.superadmin, UserRole.admin, UserRole.editor)
+@Roles(UserRole.superadmin, UserRole.admin, UserRole.editor, UserRole.viewer)
 export class BillingController {
   constructor(
     private readonly billingService: BillingService,
@@ -49,9 +49,15 @@ export class BillingController {
     @Body() data: Partial<Omit<PlaceSubscriptionDto, "placeId">>,
     @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
   ) {
-    // Only superadmin and admin can update subscriptions
     if (user.role !== UserRole.superadmin && user.role !== UserRole.admin) {
-      throw new ForbiddenException("Only admins can update subscriptions");
+      const ownsPlace = await this.rbacService.hasPlacePermission(
+        user.id,
+        placeId,
+        PlaceRole.manager
+      );
+      if (!ownsPlace) {
+        throw new ForbiddenException("Only the place owner can change this plan");
+      }
     }
 
     return this.billingService.updatePlaceSubscription(placeId, data, user.id);

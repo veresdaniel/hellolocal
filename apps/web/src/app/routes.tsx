@@ -104,6 +104,9 @@ const AdminDashboardWrapper = lazy(() =>
 const UserProfilePage = lazy(() =>
   import("../pages/admin/UserProfilePage").then((m) => ({ default: m.UserProfilePage }))
 );
+const AccountBillingPage = lazy(() =>
+  import("../pages/admin/AccountBillingPage").then((m) => ({ default: m.AccountBillingPage }))
+);
 const UsersPage = lazy(() =>
   import("../pages/admin/UsersPage").then((m) => ({ default: m.UsersPage }))
 );
@@ -771,6 +774,18 @@ export const router = createBrowserRouter([
             <Suspense fallback={<AdminPageSkeleton />}>
               <AdminLayout>
                 <UserProfilePage />
+              </AdminLayout>
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "billing",
+        element: (
+          <ProtectedRoute requiredRole={ROLE_VIEWER}>
+            <Suspense fallback={<AdminPageSkeleton />}>
+              <AdminLayout>
+                <AccountBillingPage />
               </AdminLayout>
             </Suspense>
           </ProtectedRoute>
