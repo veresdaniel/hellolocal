@@ -57,6 +57,7 @@
 }
 
 /* List filters / chips: light inputs, clear tap targets */
+.hl-public[data-theme="atelier"] .hl-search__input,
 .hl-public[data-theme="atelier"] .places-discover input[type="search"],
 .hl-public[data-theme="atelier"] .places-discover input[type="text"],
 .hl-public[data-theme="atelier"] .places-discover select {

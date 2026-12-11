@@ -23,6 +23,7 @@ import { PlaceCard } from "../ui/place/PlaceCard";
 import { EventGridCard } from "../ui/event/EventGridCard";
 import "../styles/list-card.css";
 import { MapFilters } from "./MapFilters";
+import { PublicSearchField } from "./PublicSearchField";
 import { FloatingHeader } from "./FloatingHeader";
 import { HAS_MULTIPLE_SITES } from "../app/config";
 import { PublicCardSkeletonGrid, PublicSkeletonBlock } from "./PublicSkeleton";
@@ -486,24 +487,14 @@ export function PlacesListView({
       className={`places-discover__controls${inIntro ? " is-in-intro" : ""}`}
     >
       <div className="places-discover__form">
-        <label htmlFor="places-discover-search" className="hl-visually-hidden">
-          {t("public.searchPlaces") || t("common.search")}
-        </label>
-        <div className="places-discover__search-wrap">
-          <svg className="places-discover__search-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          <input
-            id="places-discover-search"
-            type="search"
-            className="places-discover__search"
-            placeholder={t("public.searchPlaces") || "Keresés..."}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label={t("public.searchPlaces") || t("common.search")}
-          />
-        </div>
+        <PublicSearchField
+          id="places-discover-search"
+          className="places-discover__search-wrap"
+          placeholder={t("public.searchPlaces") || "Keresés..."}
+          label={t("public.searchPlaces") || t("common.search")}
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
         <div className="places-discover__filters">
           <MapFilters
             variant="toolbar"
@@ -719,44 +710,9 @@ export function PlacesListView({
           background: transparent;
         }
         .places-discover__search-wrap {
-          position: relative;
-          flex: 0 1 220px;
-          width: 220px;
-          min-width: 0;
+          flex: 0 1 340px;
+          width: 340px;
           max-width: 100%;
-        }
-        .places-discover__search-icon {
-          position: absolute;
-          left: 14px;
-          top: 50%;
-          width: 18px;
-          height: 18px;
-          transform: translateY(-50%);
-          color: var(--hl-muted-on-card, #6d6578);
-          pointer-events: none;
-        }
-        .places-discover__search {
-          display: block;
-          width: 100%;
-          min-width: 0;
-          max-width: 100%;
-          min-height: 36px;
-          padding: 6px 14px 6px 38px;
-          font-size: 16px;
-          font-family: var(--font-body);
-          border: 1px solid rgba(27, 23, 48, 0.1);
-          border-radius: 8px;
-          background: #fff;
-          color: var(--hl-ink-on-card);
-          box-sizing: border-box;
-        }
-        .places-discover__search::placeholder {
-          color: color-mix(in srgb, var(--hl-muted-on-card, #6d6578) 48%, transparent);
-        }
-        .places-discover__search:focus {
-          outline: none;
-          border-color: var(--hl-accent);
-          box-shadow: 0 0 0 3px rgba(196, 92, 38, 0.22);
         }
         .places-discover__filters {
           display: contents;

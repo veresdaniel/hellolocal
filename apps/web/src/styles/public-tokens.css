@@ -92,6 +92,48 @@
   color: color-mix(in srgb, var(--hl-muted-on-card, #6d6578) 48%, transparent);
 }
 
+.hl-search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.hl-search__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--hl-muted-on-card, #6d6578);
+  pointer-events: none;
+}
+
+.hl-search__input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 14px 8px 40px;
+  font-size: 16px;
+  font-family: var(--font-body, inherit);
+  border: 1px solid rgba(27, 23, 48, 0.1);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--hl-ink-on-card, #1b1730);
+  box-sizing: border-box;
+  appearance: none;
+}
+
+.hl-search__input:focus {
+  outline: none;
+  border-color: var(--hl-accent, #c45c26);
+  box-shadow: 0 0 0 3px rgba(196, 92, 38, 0.22);
+}
+
 .hl-public a:not([class]) {
   color: var(--hl-mist);
 }

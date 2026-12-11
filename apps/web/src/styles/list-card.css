@@ -40,26 +40,7 @@
 
 .collection-heading__search {
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
   margin: 0;
-  box-sizing: border-box;
-}
-
-.collection-heading__search input {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 14px;
-  font-size: 16px;
-  border: 1px solid rgba(27, 23, 48, 0.1);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--hl-ink-on-card, #1b1730);
-  box-sizing: border-box;
-  appearance: none;
 }
 
 @container places (max-width: 720px) {

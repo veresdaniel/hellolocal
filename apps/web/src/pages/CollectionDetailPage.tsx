@@ -16,6 +16,7 @@ import { PublicCardSkeletonGrid, PublicPageSkeleton } from "../components/Public
 import { useRouteCtx } from "../app/useRouteCtx";
 import { useHostScope } from "../app/hostScope";
 import { FloatingHeader } from "../components/FloatingHeader";
+import { PublicSearchField } from "../components/PublicSearchField";
 import { ImageWithSkeleton } from "../components/ImageWithSkeleton";
 import { DEFAULT_LANG, DEFAULT_SITE_SLUG, type Lang, isLang} from "../app/config";
 import { buildPublicUrl, buildUrl } from "../app/urls";
@@ -326,18 +327,13 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
           <div className="collection-heading">
             <h1 className="hl-page-title collection-heading__title">{collection.title}</h1>
             {collection.items.length > 0 && (
-              <div className="collection-heading__search">
-                <label htmlFor="collection-item-search" className="hl-visually-hidden">
-                  {t("public.collections.search")}
-                </label>
-                <input
-                  id="collection-item-search"
-                  type="search"
-                  value={itemQuery}
-                  onChange={(event) => setItemQuery(event.target.value)}
-                  placeholder={t("public.collections.search")}
-                />
-              </div>
+              <PublicSearchField
+                id="collection-item-search"
+                className="collection-heading__search"
+                value={itemQuery}
+                onChange={setItemQuery}
+                placeholder={t("public.collections.search")}
+              />
             )}
           </div>
           {collection.description && (
