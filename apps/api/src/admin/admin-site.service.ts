@@ -137,6 +137,7 @@ export class AdminSiteService {
       gtmContainerId: string | null;
       faviconUrl?: string | null;
       fbAppId?: string | null;
+      fbAppSecret?: string | null;
     }[] = [];
     const seen = new Set<string>();
 
