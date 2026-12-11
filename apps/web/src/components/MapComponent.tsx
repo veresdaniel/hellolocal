@@ -258,26 +258,26 @@ const getZoomLevel = (zoom: number): ZoomLevel => {
   return "veryFar";
 };
 
-/** Names can show before street-level zoom, and the type grows as you come closer. */
-const LABEL_ZOOM_MIN = 11.5;
+/** Names start small, well before street-level zoom, and the type grows as you come closer. */
+const LABEL_ZOOM_MIN = 10.5;
 
 function labelMetrics(zoom: number) {
-  const t = Math.min(1, Math.max(0, (zoom - LABEL_ZOOM_MIN) / 4.5));
-  const font = 10 + t * 4;
-  const max = 128 + t * 92;
-  return { font, max, char: font * 0.52, pad: font * 1.35 };
+  const t = Math.min(1, Math.max(0, (zoom - LABEL_ZOOM_MIN) / 5));
+  const font = 7.5 + t * 6.5;
+  const max = 88 + t * 132;
+  return { font, max, char: font * 0.52, pad: font * 1.15 };
 }
 
 /**
- * Plain names, centered above their pins. Names that would cover each other
- * stay hidden together until the zoom gives that whole group enough room.
- * A pin far from the group still shows. A selected pin always keeps its name.
+ * Names sit above their pins and share one size for the current zoom.
+ * They appear together, and only once every name on screen has room.
+ * Until then none of them show. A selected pin always keeps its name.
  */
 function layoutPinLabels(
   pins: Array<{ id: string; x: number; y: number; w: number; h: number; selected: boolean }>
 ): Map<string, { x: number; y: number; hidden: boolean }> {
   const pinHeight = 36;
-  const gap = 4;
+  const gap = 3;
   const boxes = pins.map((pin) => {
     const left = pin.x - pin.w / 2;
     const top = pin.y - pinHeight - gap - pin.h;
@@ -291,17 +291,19 @@ function layoutPinLabels(
   });
   const overlaps = (a: (typeof boxes)[number], b: (typeof boxes)[number]) =>
     a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-  const crowded = new Set<string>();
-  for (let i = 0; i < boxes.length; i++) {
+  let anyOverlap = false;
+  for (let i = 0; i < boxes.length && !anyOverlap; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
-      if (!overlaps(boxes[i], boxes[j])) continue;
-      if (!boxes[i].pin.selected) crowded.add(boxes[i].pin.id);
-      if (!boxes[j].pin.selected) crowded.add(boxes[j].pin.id);
+      if (boxes[i].pin.selected || boxes[j].pin.selected) continue;
+      if (overlaps(boxes[i], boxes[j])) {
+        anyOverlap = true;
+        break;
+      }
     }
   }
   const layouts = new Map<string, { x: number; y: number; hidden: boolean }>();
   for (const pin of pins) {
-    layouts.set(pin.id, { x: 0, y: 0, hidden: crowded.has(pin.id) });
+    layouts.set(pin.id, { x: 0, y: 0, hidden: anyOverlap && !pin.selected });
   }
   return layouts;
 }
