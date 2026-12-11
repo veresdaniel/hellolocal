@@ -17,10 +17,7 @@ import {
   type PublicPriceList,
   type PublicFloorplan,
 } from "../api/places.api";
-import { WhenNear } from "../components/WhenNear";
-import { FloorplanViewer } from "../components/FloorplanViewer";
-import { FloorplanFullscreenModal } from "../components/FloorplanFullscreenModal";
-import { FloorplanImageViewer, type FloorplanPin } from "../components/FloorplanImageViewer";
+import type { FloorplanPin } from "../components/FloorplanImageViewer";
 import { createOrUpdateRating, getMyRating } from "../api/rating.api";
 import { buildPlaceSeo } from "../seo/buildPlaceSeo";
 import { useSeo } from "../seo/useSeo";
@@ -51,15 +48,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { formatMoney } from "../utils/formatMoney";
 import { PlaceProductStrip } from "../components/PlaceProductStrip";
-import { getPlaceMemberships, getSiteMemberships } from "../api/admin.api";
 import { isSuperadmin, isAdmin, canEdit } from "../utils/roleHelpers";
-
-const GalleryViewer = lazy(() =>
-  import("../components/GalleryViewer").then((mod) => ({ default: mod.GalleryViewer })),
-);
-const MapComponent = lazy(() =>
-  import("../components/MapComponent").then((module) => ({ default: module.MapComponent }))
-);
 import { track } from "../lib/analytics/track";
 import { trackGtmContactClick, trackGtmViewItem } from "../lib/gtmEvents";
 import { usePublicGaOverride } from "../context/PublicGaOverrideContext";
@@ -70,6 +59,19 @@ import {
   isPublicSsrPending,
   revealPublicSpa,
 } from "../lib/publicSsrHold";
+
+const GalleryViewer = lazy(() =>
+  import("../components/GalleryViewer").then((mod) => ({ default: mod.GalleryViewer })),
+);
+const FloorplanImageViewer = lazy(() =>
+  import("../components/FloorplanImageViewer").then((mod) => ({ default: mod.FloorplanImageViewer })),
+);
+const FloorplanFullscreenModal = lazy(() =>
+  import("../components/FloorplanFullscreenModal").then((mod) => ({ default: mod.FloorplanFullscreenModal })),
+);
+const MapComponent = lazy(() =>
+  import("../components/MapComponent").then((module) => ({ default: module.MapComponent }))
+);
 
 /** Route page for a single public place (lazy-loaded from the router). */
 function PlaceWhereLead({ place }: { place: { name: string; townName?: string | null; category?: string | null; shortDescription?: string | null } }) {
@@ -117,6 +119,21 @@ export function PlaceDetailPage() {
     (!params.placeSlug ? params.townSlug : undefined) ||
     (hostScope.status === "ready" && hostScope.kind === "place" ? hostScope.entitySlug : "");
   const { isAuthenticated, user } = useAuth();
+  const [mapReady, setMapReady] = useState(false);
+  useEffect(() => {
+    let idle = 0;
+    let timer = 0;
+    const go = () => setMapReady(true);
+    if (typeof window.requestIdleCallback === "function") {
+      idle = window.requestIdleCallback(go, { timeout: 4000 });
+    } else {
+      timer = window.setTimeout(go, 2500);
+    }
+    return () => {
+      if (idle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [isMobile, setIsMobile] = useState(false);
@@ -327,8 +344,9 @@ export function PlaceDetailPage() {
         }
 
         // Check site-level role
+        const membershipApi = await import("../api/admin.api");
         try {
-          const siteMemberships = await getSiteMemberships(placeSiteId, user.id);
+          const siteMemberships = await membershipApi.getSiteMemberships(placeSiteId, user.id);
           const siteMembership = siteMemberships.find(
             (m) => m.siteId === placeSiteId && m.userId === user.id
           );
@@ -345,7 +363,7 @@ export function PlaceDetailPage() {
 
         // Check place-level role (owner, manager, editor can edit)
         try {
-          const placeMemberships = await getPlaceMemberships(resolveQ.data.entityId, user.id);
+          const placeMemberships = await membershipApi.getPlaceMemberships(resolveQ.data.entityId, user.id);
           const placeMembership = placeMemberships.find(
             (m) => m.placeId === resolveQ.data.entityId && m.userId === user.id
           );
@@ -1101,7 +1119,7 @@ export function PlaceDetailPage() {
                 background: "rgba(27, 23, 48, 0.06)",
               }}
             >
-              <WhenNear minHeight={mapHeight}>
+              {mapReady ? (
               <Suspense
                 fallback={
                   <PublicSkeletonBlock
@@ -1126,7 +1144,28 @@ export function PlaceDetailPage() {
                   ]}
                 />
               </Suspense>
-              </WhenNear>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setMapReady(true)}
+                  style={{
+                    display: "grid",
+                    placeItems: "center",
+                    width: "100%",
+                    height: "100%",
+                    border: 0,
+                    padding: 16,
+                    background:
+                      "linear-gradient(180deg, rgba(27, 23, 48, 0.04), rgba(27, 23, 48, 0.1))",
+                    color: "var(--hl-ink, #1b1730)",
+                    font: "inherit",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  {place.name}
+                </button>
+              )}
             </div>
               );
             })()
@@ -1806,7 +1845,6 @@ export function PlaceDetailPage() {
                         <PublicSkeletonBlock style={{ display: "block", aspectRatio: "4 / 3", borderRadius: 8 }} />
                       </div>
                     ) : (
-                      <WhenNear minHeight={220}>
                         <Suspense fallback={null}>
                           {galleryIds.map((galleryId) => {
                             const gallery = galleries[galleryId];
@@ -1823,7 +1861,6 @@ export function PlaceDetailPage() {
                             );
                           })}
                         </Suspense>
-                      </WhenNear>
                     )}
                   </div>
                 ) : null}
