@@ -336,8 +336,9 @@ export function CategoriesPage() {
       value={value}
       onChange={(e) => onChange(e.target.value)}
       style={{
-        width: "100%",
-        minWidth: "10rem",
+        width: "auto",
+        minWidth: "11rem",
+        maxWidth: "18rem",
         fontSize: 16,
         border: "1px solid #ddd",
         borderRadius: 8,
@@ -353,6 +354,26 @@ export function CategoriesPage() {
         </option>
       ))}
     </select>
+  );
+
+  const scopeFilterBar = (
+    <div
+      className="admin-list-filters admin-list-filters--in-surface"
+      role="search"
+      aria-label={t("admin.categoryScope")}
+    >
+      <div className="admin-list-filters__field">
+        <label htmlFor="category-scope-filter">{t("admin.categoryScope")}</label>
+        {scopeSelect(
+          scopeFilter === "global" ? "" : scopeFilter,
+          (next) => {
+            setScopeFilter(next.trim() ? next : "global");
+            setPagination((prev) => ({ ...prev, page: 1 }));
+          },
+          "category-scope-filter"
+        )}
+      </div>
+    </div>
   );
 
   // Wait for site context to initialize
@@ -380,22 +401,6 @@ export function CategoriesPage() {
         }}
         saveLabel={editingId ? t("common.update") : t("common.create")}
       />
-
-      {!isCreating && !editingId && (
-        <div className="admin-list-filters" role="search" aria-label={t("admin.categoryScope")}>
-          <div className="admin-list-filters__field">
-            <label htmlFor="category-scope-filter">{t("admin.categoryScope")}</label>
-            {scopeSelect(
-              scopeFilter === "global" ? "" : scopeFilter,
-              (next) => {
-                setScopeFilter(next.trim() ? next : "global");
-                setPagination((prev) => ({ ...prev, page: 1 }));
-              },
-              "category-scope-filter"
-            )}
-          </div>
-        </div>
-      )}
 
       {(isCreating || editingId) && (
         <div
@@ -703,6 +708,7 @@ export function CategoriesPage() {
             border: "1px solid #ddd",
           }}
         >
+          {scopeFilterBar}
           <div
             style={{
               padding: 12,
@@ -1163,6 +1169,15 @@ export function CategoriesPage() {
 
       {/* Mobile: AdminResponsiveTable */}
       {!isCreating && !editingId && isMobile && (
+        <div
+          style={{
+            background: "white",
+            borderRadius: 8,
+            overflow: "hidden",
+            border: "1px solid #ddd",
+          }}
+        >
+          {scopeFilterBar}
         <AdminResponsiveTable<Category>
           data={categories}
           getItemId={(category) => category.id}
@@ -1283,6 +1298,7 @@ export function CategoriesPage() {
           onDelete={(category) => handleDelete(category.id)}
           error={null}
         />
+        </div>
       )}
     </div>
   );

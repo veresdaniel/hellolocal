@@ -126,7 +126,7 @@
 }
 
 .admin-layout .admin-surface label,
-.admin-layout .admin-list-filters label,
+.admin-layout .admin-list-filters--in-surface label,
 .admin-layout .admin-flist label,
 .admin-layout .admin-flist__filters label,
 .admin-layout .admin-flist__card label,

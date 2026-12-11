@@ -62,6 +62,38 @@ export function I18nAdminPage() {
   const generalOptions = available.filter((section) => section.group === "general");
   const pageOptions = available.filter((section) => section.group === "pages");
 
+  const sectionFilter = (
+    <div className="admin-list-filters" role="search" aria-label={t("admin.i18n.sectionLabel")}>
+      <div className="admin-list-filters__field">
+        <label htmlFor="i18n-section-filter">{t("admin.i18n.sectionLabel")}</label>
+        <select
+          id="i18n-section-filter"
+          value={activeId ?? ""}
+          onChange={(event) => setSearchParams({ section: event.target.value })}
+        >
+          {generalOptions.length ? (
+            <optgroup label={t("admin.i18n.groupGeneral")}>
+              {generalOptions.map((section) => (
+                <option key={section.id} value={section.id}>
+                  {t(`admin.i18n.sections.${section.id}`)}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+          {pageOptions.length ? (
+            <optgroup label={t("admin.i18n.groupPages")}>
+              {pageOptions.map((section) => (
+                <option key={section.id} value={section.id}>
+                  {t(`admin.i18n.sections.${section.id}`)}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+        </select>
+      </div>
+    </div>
+  );
+
   return (
     <div className="admin-page-content">
       <div
@@ -87,35 +119,7 @@ export function I18nAdminPage() {
         </Link>
       </div>
 
-      <div className="admin-list-filters" role="search" aria-label={t("admin.i18n.sectionLabel")}>
-        <div className="admin-list-filters__field">
-          <label htmlFor="i18n-section-filter">{t("admin.i18n.sectionLabel")}</label>
-          <select
-            id="i18n-section-filter"
-            value={activeId ?? ""}
-            onChange={(event) => setSearchParams({ section: event.target.value })}
-          >
-            {generalOptions.length ? (
-              <optgroup label={t("admin.i18n.groupGeneral")}>
-                {generalOptions.map((section) => (
-                  <option key={section.id} value={section.id}>
-                    {t(`admin.i18n.sections.${section.id}`)}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
-            {pageOptions.length ? (
-              <optgroup label={t("admin.i18n.groupPages")}>
-                {pageOptions.map((section) => (
-                  <option key={section.id} value={section.id}>
-                    {t(`admin.i18n.sections.${section.id}`)}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
-          </select>
-        </div>
-      </div>
+      {sectionFilter}
 
       {active ? (
         <UiCopyEditor

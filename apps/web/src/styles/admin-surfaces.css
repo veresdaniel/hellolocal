@@ -535,23 +535,21 @@ body:has(.admin-layout) h4 {
 }
 
 /*
- * Compact list filter strip on admin pages.
- * Fits content width so a single select does not leave a huge empty band.
+ * Compact list filters on purple chrome — no floating white card.
+ * White label + tight control; stays visually attached to the list below.
  */
 .admin-list-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 12px 16px;
+  gap: 10px 14px;
   width: fit-content;
   max-width: 100%;
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  background: var(--admin-surface);
-  color: var(--admin-ink);
-  border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius);
-  box-shadow: var(--admin-shadow);
+  margin: 0 0 12px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   box-sizing: border-box;
 }
 
@@ -559,34 +557,53 @@ body:has(.admin-layout) h4 {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: min(100%, 12rem);
-  max-width: min(100%, 22rem);
   flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(100%, 18rem);
 }
 
 .admin-list-filters__field > label,
 .admin-list-filters__label {
   margin: 0;
-  color: var(--admin-muted) !important;
+  color: var(--admin-on-chrome) !important;
   font-size: 13px;
   font-weight: 600;
-  text-shadow: none;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
 }
 
 .admin-list-filters__field > select,
 .admin-list-filters__field > input,
 .admin-list-filters__field > .admin-autocomplete {
+  width: auto;
+  min-width: 11rem;
+  max-width: min(100%, 18rem);
+}
+
+/* Optional: tuck filters into the list card (one surface, no chrome gap) */
+.admin-list-filters--in-surface {
   width: 100%;
-  min-width: min(100%, 14rem);
+  max-width: none;
+  margin: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--admin-border-subtle, #e2e8f0);
+  background: var(--admin-surface-subtle, #f8fafc);
+}
+
+.admin-list-filters--in-surface .admin-list-filters__field > label,
+.admin-list-filters--in-surface .admin-list-filters__label {
+  color: var(--admin-muted) !important;
+  text-shadow: none;
 }
 
 @media (max-width: 767px) {
-  .admin-list-filters {
-    width: 100%;
+  .admin-list-filters__field {
+    max-width: 100%;
   }
 
-  .admin-list-filters__field {
-    flex: 1 1 100%;
+  .admin-list-filters__field > select,
+  .admin-list-filters__field > input,
+  .admin-list-filters__field > .admin-autocomplete {
+    width: 100%;
     max-width: 100%;
   }
 }
