@@ -62,8 +62,9 @@ export function PlaceBillingSection({
   const isSuperadmin = userRole === "superadmin";
 
   useEffect(() => {
+    if (isSuperadmin) return;
     loadData();
-  }, [placeId, siteId, currentPlan]);
+  }, [placeId, siteId, currentPlan, isSuperadmin]);
 
   const loadData = async (forceRefresh: boolean = false) => {
     if (!placeId || !siteId) return;
@@ -659,8 +660,10 @@ export function PlaceBillingSection({
     pro: "#667eea",
   };
 
-  // Show billing section to everyone, but only allow modification for admin/superadmin
-  const canModifyBilling = isSuperadmin || userRole === "admin";
+  // Superadmin is not on a plan: every feature is already unlimited.
+  if (isSuperadmin) return null;
+
+  const canModifyBilling = userRole === "admin";
 
   return (
     <div

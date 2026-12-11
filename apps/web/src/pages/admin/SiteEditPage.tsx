@@ -170,6 +170,10 @@ export function SiteEditPage() {
       if (activeTab !== "members") selectTab("members");
       return;
     }
+    if (fullEditor && nextTab === "subscription") {
+      selectTab("overview");
+      return;
+    }
     if (isSiteEditTab(nextTab)) {
       setActiveTab(nextTab);
     }
@@ -426,7 +430,9 @@ export function SiteEditPage() {
     { id: "appearance", label: t("admin.siteEdit.tabs.appearance") },
     { id: "map", label: t("admin.siteEdit.tabs.map") },
     { id: "features", label: t("admin.siteEdit.tabs.features") },
-    { id: "subscription", label: t("admin.siteEdit.tabs.subscription") },
+    ...(fullEditor
+      ? []
+      : [{ id: "subscription" as const, label: t("admin.siteEdit.tabs.subscription") }]),
     { id: "analytics", label: t("admin.siteEdit.tabs.analytics") },
     { id: "members", label: t("admin.siteEdit.tabs.members") },
   ];
@@ -587,7 +593,7 @@ export function SiteEditPage() {
               t={t}
             />
           )}
-          {activeTab === "subscription" && (
+          {!fullEditor && activeTab === "subscription" && (
             <SubscriptionTab
               site={site}
               formData={formData}
