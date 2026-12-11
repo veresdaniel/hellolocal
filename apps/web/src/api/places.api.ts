@@ -558,8 +558,10 @@ export interface CollectionView {
   };
   items: Array<{
     id: string;
+    kind?: "place" | "event";
     siteId: string;
     siteSlug: string;
+    contentSlug?: string | null;
     order: number;
     isHighlighted: boolean;
     title: string;

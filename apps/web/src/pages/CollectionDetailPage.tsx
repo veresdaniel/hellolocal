@@ -17,7 +17,7 @@ import { useHostScope } from "../app/hostScope";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { ImageWithSkeleton } from "../components/ImageWithSkeleton";
 import { DEFAULT_LANG, DEFAULT_SITE_SLUG, type Lang, isLang} from "../app/config";
-import { buildUrl } from "../app/urls";
+import { buildPublicUrl, buildUrl } from "../app/urls";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
 import { usePublishedLanguages } from "../hooks/useContentLanguages";
@@ -315,11 +315,18 @@ export function CollectionDetailPage() {
               }}
             >
               {collection.items.map((item) => {
-                const siteUrl = buildUrl({
-                  lang,
-                  siteKey: item.siteSlug,
-                  path: "",
-                });
+                const siteUrl = item.contentSlug
+                  ? buildPublicUrl({
+                      lang,
+                      siteKey: item.siteSlug,
+                      entityType: item.kind === "event" ? "event" : "place",
+                      slug: item.contentSlug,
+                    })
+                  : buildUrl({
+                      lang,
+                      siteKey: item.siteSlug,
+                      path: "",
+                    });
                 const itemImage = sanitizeImageUrl(item.image);
 
                 return (

@@ -20,14 +20,10 @@ import {
   getCollection,
   createCollection,
   updateCollection,
-  addCollectionItem,
-  updateCollectionItem,
-  deleteCollectionItem,
-  reorderCollectionItems,
   updateCollectionItems,
   getSites,
+  getCollectionPicker,
   type Collection,
-  type Site,
 } from "../../api/admin.api";
 import { findTranslation } from "../../utils/langHelpers";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
@@ -36,6 +32,25 @@ import { useIsMobileAdmin, ADMIN_RESPONSIVE_2COL } from "../wizard/useIsMobileAd
 import type { Lang } from "../../types/enums";
 
 type TabId = "content" | "items";
+
+type ContentPick = {
+  kind: "place" | "event";
+  id: string;
+  translations: Array<{ lang: string; name: string }>;
+};
+
+function contentKey(item: {
+  placeId?: string | null;
+  eventId?: string | null;
+  kind?: string | null;
+  target?: { id: string; kind: string } | null;
+}): string {
+  if (item.placeId) return `place:${item.placeId}`;
+  if (item.eventId) return `event:${item.eventId}`;
+  if (item.target) return `${item.target.kind}:${item.target.id}`;
+  if (item.kind) return `${item.kind}:`;
+  return "";
+}
 
 export function CollectionEditPage() {
   const { t, i18n } = useTranslation();
@@ -80,7 +95,6 @@ export function CollectionEditPage() {
       document.title = title;
     }
   }, [collection, isNew, t, i18n.language]);
-  const [sites, setSites] = useState<Site[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isAutoSaving, setIsAutoSaving] = useState(false);
@@ -117,7 +131,6 @@ export function CollectionEditPage() {
     seoKeywordsDe: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [siteSearchQuery, setSiteSearchQuery] = useState("");
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
   const [dragOverItemId, setDragOverItemId] = useState<string | null>(null);
   // Store pending items changes (additions, deletions, reordering) - only save on explicit save button click
@@ -213,7 +226,6 @@ export function CollectionEditPage() {
     } else {
       setIsLoading(false);
     }
-    loadSites();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isNew]);
 
@@ -290,15 +302,6 @@ export function CollectionEditPage() {
       if (showLoading) {
         setIsLoading(false);
       }
-    }
-  };
-
-  const loadSites = async () => {
-    try {
-      const data = await getSites();
-      setSites(data.filter((s) => s.isActive));
-    } catch (err) {
-      console.error("Failed to load sites", err);
     }
   };
 
@@ -503,49 +506,38 @@ export function CollectionEditPage() {
   };
 
   // Add item locally (no API call, will be saved on explicit save)
-  const handleAddItem = (siteId: string) => {
-    if (!id || isNew) {
-      console.error("handleAddItem: missing id or isNew", { id, isNew });
-      return;
-    }
+  const handleAddItem = (content: ContentPick) => {
+    if (!id || isNew) return;
 
-    // Get current items (use pendingItems if exists, otherwise use collection.items)
     const currentItems = pendingItems || collection?.items || [];
-
-    // Check if site is already in the collection
-    if (currentItems.some((item) => item.siteId === siteId)) {
+    const key = `${content.kind}:${content.id}`;
+    if (currentItems.some((item) => contentKey(item) === key)) {
       showToast(
-        t("admin.errors.itemAlreadyInCollection") || "This site is already in the collection",
+        t("admin.errors.itemAlreadyInCollection") || "Ez a tartalom már a listán van",
         "error"
       );
       return;
     }
 
-    // Find the site to get its data
-    const site = sites.find((s) => s.id === siteId);
-    if (!site) {
-      showToast(t("admin.errors.siteNotFound") || "Site not found", "error");
-      return;
-    }
-
-    // Create a temporary item (will get a real ID when saved)
-    const newOrder = currentItems.length;
-    const newItem: Collection["items"][0] = {
-      id: `temp-${Date.now()}`, // Temporary ID
+    const newItem: NonNullable<Collection["items"]>[0] = {
+      id: `temp-${Date.now()}`,
       collectionId: id,
-      siteId: siteId,
-      order: newOrder,
+      placeId: content.kind === "place" ? content.id : null,
+      eventId: content.kind === "event" ? content.id : null,
+      kind: content.kind,
+      order: currentItems.length,
       isHighlighted: false,
-      site: site as any, // Site object for UI display
+      target: {
+        id: content.id,
+        kind: content.kind,
+        siteId: "",
+        townId: null,
+        translations: content.translations,
+      },
       translations: [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
     };
 
-    // Update pending items
-    const updatedItems = [...currentItems, newItem];
-    setPendingItems(updatedItems);
-    setSiteSearchQuery("");
+    setPendingItems([...currentItems, newItem]);
   };
 
   // Delete item locally (no API call, no confirmation, will be saved on explicit save)
@@ -589,7 +581,8 @@ export function CollectionEditPage() {
       // Prepare items for backend (only send necessary fields, not full objects)
       const itemsToSave = pendingItems.map((item) => ({
         id: item.id.startsWith("temp-") ? undefined : item.id,
-        siteId: item.siteId,
+        placeId: item.placeId ?? (item.kind === "place" ? item.target?.id : null),
+        eventId: item.eventId ?? (item.kind === "event" ? item.target?.id : null),
         order: item.order,
         isHighlighted: item.isHighlighted,
         translations:
@@ -648,16 +641,6 @@ export function CollectionEditPage() {
   // Get items for current collection (use pendingItems if exists, otherwise use collection.items)
   const items = pendingItems || collection?.items || [];
   const sortedItems = [...items].sort((a, b) => a.order - b.order);
-
-  // Filter sites by search query
-  const filteredSites = sites.filter((site) => {
-    if (!siteSearchQuery.trim()) return true;
-    const query = siteSearchQuery.toLowerCase();
-    const translation = findTranslation(site.translations, currentLang);
-    const name = translation?.name || "";
-    const slug = site.slug || "";
-    return name.toLowerCase().includes(query) || slug.toLowerCase().includes(query);
-  });
 
   return (
     <>
@@ -843,9 +826,6 @@ export function CollectionEditPage() {
                       collection={collection}
                       collectionId={id}
                       items={sortedItems}
-                      sites={sites}
-                      siteSearchQuery={siteSearchQuery}
-                      setSiteSearchQuery={setSiteSearchQuery}
                       onAddItem={handleAddItem}
                       onDeleteItem={handleDeleteItem}
                       onReorderItems={handleReorderItems}
@@ -1238,9 +1218,6 @@ function ItemsTab({
   collection,
   collectionId,
   items,
-  sites,
-  siteSearchQuery,
-  setSiteSearchQuery,
   onAddItem,
   onDeleteItem,
   onReorderItems,
@@ -1255,10 +1232,7 @@ function ItemsTab({
   collection: Collection | null;
   collectionId: string | undefined;
   items: Collection["items"];
-  sites: Site[];
-  siteSearchQuery: string;
-  setSiteSearchQuery: (query: string) => void;
-  onAddItem: (siteId: string) => void;
+  onAddItem: (content: ContentPick) => void;
   onDeleteItem: (itemId: string) => void;
   onReorderItems: (itemIds: string[]) => void;
   draggedItemId: string | null;
@@ -1270,10 +1244,19 @@ function ItemsTab({
   loadCollection?: (showLoading?: boolean) => Promise<void>;
 }) {
   const isMobile = useIsMobileAdmin();
-  const [draggedSiteId, setDraggedSiteId] = useState<string | null>(null);
+  const [draggedContentKey, setDraggedContentKey] = useState<string | null>(null);
   const [dragOverCollectionPanel, setDragOverCollectionPanel] = useState<boolean>(false);
   const [dragOverCollectionItemId, setDragOverCollectionItemId] = useState<string | null>(null);
-  const [siteSortOrder, setSiteSortOrder] = useState<"name" | "date">("name");
+  const [regions, setRegions] = useState<
+    Array<{ id: string; translations: Array<{ lang: string; name: string }> }>
+  >([]);
+  const [regionId, setRegionId] = useState("");
+  const [townId, setTownId] = useState("");
+  const [towns, setTowns] = useState<
+    Array<{ id: string; translations: Array<{ lang: string; name: string }> }>
+  >([]);
+  const [catalog, setCatalog] = useState<ContentPick[]>([]);
+  const [contentQuery, setContentQuery] = useState("");
   // Use local state that syncs with items prop to ensure updates are reflected immediately
   // Initialize with sorted items to ensure consistent order
   const [currentItems, setCurrentItems] = useState(() => {
@@ -1320,44 +1303,70 @@ function ItemsTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemsIds]);
 
-  // Filter out already added sites
-  const availableSites = sites.filter(
-    (site) => !currentItems.some((item) => item.siteId === site.id)
-  );
+  useEffect(() => {
+    let cancelled = false;
+    getSites()
+      .then((data) => {
+        if (!cancelled) {
+          setRegions(
+            data
+              .filter((site) => site.isActive)
+              .map((site) => ({ id: site.id, translations: site.translations }))
+          );
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  // Helper to check if a site ID is available (not already in collection)
-  const isSiteAvailable = (siteId: string) => {
-    return availableSites.some((s) => s.id === siteId);
-  };
+  useEffect(() => {
+    let cancelled = false;
+    getCollectionPicker(regionId || undefined, townId || undefined)
+      .then((data) => {
+        if (cancelled) return;
+        setTowns(data.towns);
+        setCatalog(data.items);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [regionId, townId]);
 
-  // Filter by search query
-  const filteredAvailableSites = availableSites.filter((site) => {
-    if (!siteSearchQuery.trim()) return true;
-    const query = siteSearchQuery.toLowerCase();
-    const translation = site.translations.find((t) => t.lang === currentLang);
-    const name = translation?.name || site.slug;
-    return name.toLowerCase().includes(query) || site.slug.toLowerCase().includes(query);
-  });
-
-  // Sort available sites
-  const sortedAvailableSites = [...filteredAvailableSites].sort((a, b) => {
-    if (siteSortOrder === "name") {
-      const aTranslation = a.translations.find((t) => t.lang === currentLang);
-      const bTranslation = b.translations.find((t) => t.lang === currentLang);
-      const aName = aTranslation?.name || a.slug;
-      const bName = bTranslation?.name || b.slug;
+  const taken = new Set(currentItems.map((item) => contentKey(item)));
+  const visibleContent = catalog
+    .filter((row) => !taken.has(`${row.kind}:${row.id}`))
+    .filter((row) => {
+      const query = contentQuery.trim().toLowerCase();
+      if (!query) return true;
+      const name =
+        row.translations.find((tr) => tr.lang === currentLang)?.name ||
+        row.translations[0]?.name ||
+        "";
+      return name.toLowerCase().includes(query);
+    })
+    .sort((a, b) => {
+      const aName = a.translations.find((tr) => tr.lang === currentLang)?.name || "";
+      const bName = b.translations.find((tr) => tr.lang === currentLang)?.name || "";
       return aName.localeCompare(bName, currentLang);
-    } else {
-      // Sort by creation date (newest first) - createdAt is returned by backend
-      const aDate = (a as any).createdAt ? new Date((a as any).createdAt).getTime() : 0;
-      const bDate = (b as any).createdAt ? new Date((b as any).createdAt).getTime() : 0;
-      if (aDate === 0 && bDate === 0) {
-        // Fallback to slug if no date
-        return a.slug.localeCompare(b.slug, currentLang);
-      }
-      return bDate - aDate;
-    }
-  });
+    });
+
+  const regionOptions = [
+    { value: "", label: t("admin.collectionEdit.allRegions") || "Minden régió" },
+    ...regions.map((region) => ({
+      value: region.id,
+      label: region.translations.find((tr) => tr.lang === currentLang)?.name || region.id,
+    })),
+  ];
+  const townOptions = [
+    { value: "", label: t("admin.collectionEdit.allTowns") || "Minden település" },
+    ...towns.map((town) => ({
+      value: town.id,
+      label: town.translations.find((tr) => tr.lang === currentLang)?.name || town.id,
+    })),
+  ];
 
   // Handle drag start for collection items (reordering within collection)
   const handleCollectionItemDragStart = (e: React.DragEvent, itemId: string) => {
@@ -1368,11 +1377,11 @@ function ItemsTab({
   };
 
   // Handle drag start for available sites (adding to collection)
-  const handleSiteDragStart = (e: React.DragEvent, siteId: string) => {
-    setDraggedSiteId(siteId);
+  const handleContentDragStart = (e: React.DragEvent, row: ContentPick) => {
+    const key = `${row.kind}:${row.id}`;
+    setDraggedContentKey(key);
     e.dataTransfer.effectAllowed = "copy";
-    // Set data - use text/plain as primary (most compatible)
-    e.dataTransfer.setData("text/plain", siteId);
+    e.dataTransfer.setData("text/plain", key);
     // Also set custom type for identification
     try {
       e.dataTransfer.setData("application/available-site", "true");
@@ -1384,8 +1393,7 @@ function ItemsTab({
 
   // Handle drag over for collection items (reordering)
   const handleCollectionItemDragOver = (e: React.DragEvent, itemId: string) => {
-    // Only handle if dragging a collection item, not a site
-    if (!draggedSiteId) {
+    if (!draggedContentKey) {
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
       if (draggedItemId && draggedItemId !== itemId) {
@@ -1409,11 +1417,11 @@ function ItemsTab({
     e.stopPropagation();
 
     // Check if dragging a site (from state or dataTransfer types)
-    const hasDraggedSite =
-      draggedSiteId ||
+    const hasDraggedContent =
+      draggedContentKey ||
       e.dataTransfer.types.includes("application/available-site") ||
       e.dataTransfer.types.includes("text/plain");
-    if (hasDraggedSite) {
+    if (hasDraggedContent) {
       e.dataTransfer.dropEffect = "copy";
       setDragOverCollectionPanel(true);
     } else if (draggedItemId) {
@@ -1441,7 +1449,7 @@ function ItemsTab({
     e.stopPropagation();
 
     // Capture the dragged IDs immediately before any async operations
-    const currentDraggedSiteId = draggedSiteId;
+    const currentDraggedKey = draggedContentKey;
     const currentDraggedItemId = draggedItemId;
 
     // Use effectiveCollectionId (collectionId prop or collection?.id)
@@ -1474,21 +1482,15 @@ function ItemsTab({
     }
 
     // Try multiple ways to get the site ID
-    const siteIdFromState = currentDraggedSiteId;
-    const siteIdFromDataTransfer = e.dataTransfer.getData("text/plain");
-
-    const siteIdToAdd = siteIdFromState || siteIdFromDataTransfer;
-
-    // Check if it's an available site
-    const isAvailableSite =
-      siteIdFromState ||
-      e.dataTransfer.types.includes("application/available-site") ||
-      (siteIdToAdd && availableSites.some((s) => s.id === siteIdToAdd));
-    if (siteIdToAdd && isAvailableSite) {
-      // Adding new site to collection - now just calls the handler (no API call)
+    const keyFromTransfer = e.dataTransfer.getData("text/plain");
+    const contentKeyToAdd = currentDraggedKey || keyFromTransfer;
+    const picked = catalog.find((row) => `${row.kind}:${row.id}` === contentKeyToAdd);
+    const isContent =
+      !!picked &&
+      (currentDraggedKey || e.dataTransfer.types.includes("application/available-site"));
+    if (picked && isContent) {
       try {
-        onAddItem(siteIdToAdd);
-        // Set dropEffect to 'copy' to indicate successful drop
+        onAddItem(picked);
         e.dataTransfer.dropEffect = "copy";
       } catch (err) {
         console.error("Failed to add item:", err);
@@ -1511,21 +1513,11 @@ function ItemsTab({
         }
       }
     } else {
-      console.warn("Drop event but no valid dragged item:", {
-        siteIdToAdd,
-        isAvailableSite,
-        currentDraggedItemId,
-        currentDraggedSiteId,
-        types: Array.from(e.dataTransfer.types),
-        allSites: sites.map((s) => s.id),
-        existingItems: currentItems.map((i) => i.siteId),
-      });
       e.dataTransfer.dropEffect = "none";
     }
 
-    // Clear state after processing (with a small delay to ensure dropEffect is set)
     setTimeout(() => {
-      setDraggedSiteId(null);
+      setDraggedContentKey(null);
       setDraggedItemId(null);
       setDragOverCollectionPanel(false);
       setDragOverItemId(null);
@@ -1567,7 +1559,7 @@ function ItemsTab({
       }
     }
 
-    setDraggedSiteId(null);
+    setDraggedContentKey(null);
     setDraggedItemId(null);
     setDragOverCollectionPanel(false);
     setDragOverItemId(null);
@@ -1585,15 +1577,14 @@ function ItemsTab({
     // Only clear state if drop was not successful (dropEffect is 'none')
     // If drop was successful, the drop handler will clear the state
     if (e.dataTransfer.dropEffect === "none") {
-      setDraggedSiteId(null);
+      setDraggedContentKey(null);
       setDraggedItemId(null);
       setDragOverCollectionPanel(false);
       setDragOverItemId(null);
       setDragOverCollectionItemId(null);
     } else {
-      // Clear state after a short delay to allow drop handler to read it
       setTimeout(() => {
-        setDraggedSiteId(null);
+        setDraggedContentKey(null);
         setDraggedItemId(null);
         setDragOverCollectionPanel(false);
         setDragOverItemId(null);
@@ -1649,49 +1640,32 @@ function ItemsTab({
               margin: 0,
             }}
           >
-            {t("admin.collectionEdit.availableSites") || "Rendelkezésre álló helyek"} (
-            {sortedAvailableSites.length})
+            {t("admin.collectionEdit.availableContent") || "Felvitt tartalom"} (
+            {visibleContent.length})
           </h3>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <label
-              style={{
-                fontSize: "clamp(12px, 3vw, 14px)",
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                color: "#6b7280",
-              }}
-            >
-              {t("admin.collectionEdit.sortBy") || "Rendezés:"}
-            </label>
-            <AdminAutocomplete
-              value={siteSortOrder}
-              options={[
-                { value: "name", label: t("admin.collectionEdit.sortByName") || "Név (ábécé)" },
-                { value: "date", label: t("admin.collectionEdit.sortByDate") || "Létrehozás dátuma" },
-              ]}
-              onChange={(v) => setSiteSortOrder(v as "name" | "date")}
-              fullWidth={false}
-              style={{ minWidth: 160 }}
-              inputStyle={{ padding: "6px 10px", fontSize: 14 }}
-            />
-          </div>
         </div>
 
-        <div style={{ padding: 16, borderBottom: "1px solid #e5e7eb" }}>
+        <div style={{ padding: 16, borderBottom: "1px solid #e5e7eb", display: "grid", gap: 12 }}>
+          <AdminAutocomplete
+            value={regionId}
+            options={regionOptions}
+            onChange={(value) => {
+              setRegionId(value);
+              setTownId("");
+            }}
+            placeholder={t("admin.collectionEdit.allRegions") || "Minden régió"}
+          />
+          <AdminAutocomplete
+            value={townId}
+            options={townOptions}
+            onChange={setTownId}
+            placeholder={t("admin.collectionEdit.allTowns") || "Minden település"}
+          />
           <input
             type="text"
-            placeholder={t("admin.collectionEdit.searchSites")}
-            value={siteSearchQuery}
-            onChange={(e) => setSiteSearchQuery(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "10px 14px",
-              fontSize: "clamp(14px, 3.5vw, 16px)",
-              border: "1px solid #d1d5db",
-              borderRadius: 6,
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
+            placeholder={t("admin.collectionEdit.searchContent") || "Keresés név szerint"}
+            value={contentQuery}
+            onChange={(e) => setContentQuery(e.target.value)}
           />
         </div>
 
@@ -1702,7 +1676,7 @@ function ItemsTab({
             padding: 8,
           }}
         >
-          {sortedAvailableSites.length === 0 ? (
+          {visibleContent.length === 0 ? (
             <div
               style={{
                 padding: 48,
@@ -1712,9 +1686,9 @@ function ItemsTab({
                   "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               }}
             >
-              {siteSearchQuery
+              {contentQuery
                 ? t("admin.collectionEdit.noSitesFound") || "Nincs találat"
-                : t("admin.collectionEdit.allSitesAdded") || "Minden site hozzáadva"}
+                : t("admin.collectionEdit.noContent") || "Nincs megjeleníthető tartalom"}
             </div>
           ) : (
             <table
@@ -1760,21 +1734,23 @@ function ItemsTab({
                       color: "#374151",
                     }}
                   >
-                    {t("admin.collectionEdit.siteSlug") || "Site Slug"}
+                    {t("admin.collectionEdit.contentKind") || "Típus"}
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {sortedAvailableSites.map((site) => {
-                  const translation = site.translations.find((t) => t.lang === currentLang);
-                  const name = translation?.name || site.slug;
-                  const isDragging = draggedSiteId === site.id;
+                {visibleContent.map((row) => {
+                  const name =
+                    row.translations.find((tr) => tr.lang === currentLang)?.name ||
+                    row.translations[0]?.name ||
+                    row.id;
+                  const isDragging = draggedContentKey === `${row.kind}:${row.id}`;
 
                   return (
                     <tr
-                      key={site.id}
+                      key={`${row.kind}:${row.id}`}
                       draggable
-                      onDragStart={(e) => handleSiteDragStart(e, site.id)}
+                      onDragStart={(e) => handleContentDragStart(e, row)}
                       onDragEnd={handleDragEnd}
                       style={{
                         background: isDragging ? "#f3f4f6" : "white",
@@ -1808,7 +1784,9 @@ function ItemsTab({
                       </td>
                       <td style={{ padding: 12 }}>
                         <div style={{ fontSize: "clamp(13px, 3vw, 14px)", color: "#6b7280" }}>
-                          {site.slug}
+                          {row.kind === "event"
+                            ? t("admin.collectionEdit.kindEvent") || "Esemény"
+                            : t("admin.collectionEdit.kindPlace") || "Hely"}
                         </div>
                       </td>
                     </tr>
@@ -1830,7 +1808,7 @@ function ItemsTab({
             textAlign: "center",
           }}
         >
-          {t("admin.collectionEdit.dragToAdd") || "Húzd a helyeket a jobb oldalra a hozzáadáshoz"}
+          {t("admin.collectionEdit.dragToAdd") || "Húzd a tartalmat a jobb oldalra a hozzáadáshoz"}
         </div>
       </div>
 
@@ -1910,7 +1888,7 @@ function ItemsTab({
               <div style={{ fontSize: 48, marginBottom: 16, opacity: 0.3 }}>📋</div>
               <div>{t("admin.collectionEdit.noItems")}</div>
               <div style={{ fontSize: 12, marginTop: 8, color: "#9ca3af" }}>
-                {t("admin.collectionEdit.dragSitesHere") || "Húzd ide a helyeket a bal oldalról"}
+                {t("admin.collectionEdit.dragSitesHere") || "Húzd ide a tartalmat a bal oldalról"}
               </div>
             </div>
           </div>
@@ -1919,11 +1897,11 @@ function ItemsTab({
             style={{ flex: 1, overflowY: "auto" }}
             onDragOver={(e) => {
               // Allow site drops on the table container too
-              const hasDraggedSite =
-                draggedSiteId ||
+              const hasDraggedContent =
+                draggedContentKey ||
                 e.dataTransfer.types.includes("application/available-site") ||
                 e.dataTransfer.types.includes("text/plain");
-              if (hasDraggedSite) {
+              if (hasDraggedContent) {
                 e.preventDefault();
                 e.stopPropagation();
                 e.dataTransfer.dropEffect = "copy";
@@ -1987,7 +1965,7 @@ function ItemsTab({
                       color: "#374151",
                     }}
                   >
-                    {t("admin.collectionEdit.siteSlug") || "Site Slug"}
+                    {t("admin.collectionEdit.contentKind") || "Típus"}
                   </th>
                   <th
                     style={{
@@ -2018,13 +1996,20 @@ function ItemsTab({
                 </tr>
               </thead>
               <tbody>
-                {currentItems.map((item, index) => {
-                  const siteTranslation = item.site.translations.find(
-                    (t) => t.lang === currentLang
+                {currentItems.map((item) => {
+                  const targetTranslation = item.target?.translations.find(
+                    (tr) => tr.lang === currentLang
                   );
-                  const itemTranslation = item.translations.find((t) => t.lang === currentLang);
+                  const itemTranslation = item.translations.find((tr) => tr.lang === currentLang);
                   const title =
-                    itemTranslation?.titleOverride || siteTranslation?.name || item.site.slug;
+                    itemTranslation?.titleOverride ||
+                    targetTranslation?.name ||
+                    item.target?.translations[0]?.name ||
+                    item.id;
+                  const kindLabel =
+                    (item.kind || item.target?.kind) === "event"
+                      ? t("admin.collectionEdit.kindEvent") || "Esemény"
+                      : t("admin.collectionEdit.kindPlace") || "Hely";
                   const isDragging = draggedItemId === item.id;
                   const isDragOver =
                     dragOverItemId === item.id || dragOverCollectionItemId === item.id;
@@ -2037,14 +2022,12 @@ function ItemsTab({
                       onDragOver={(e) => {
                         // If dragging a site, allow it to pass through to the panel (don't handle here)
                         if (
-                          draggedSiteId ||
+                          draggedContentKey ||
                           e.dataTransfer.types.includes("application/available-site")
                         ) {
-                          // Let the event bubble up to the panel
                           return;
                         }
-                        // Only handle drag over if dragging a collection item
-                        if (!draggedSiteId) {
+                        if (!draggedContentKey) {
                           e.preventDefault();
                           e.stopPropagation();
                           handleCollectionItemDragOver(e, item.id);
@@ -2054,7 +2037,7 @@ function ItemsTab({
                       onDrop={(e) => {
                         // If dragging a site, don't handle here - let it bubble to panel
                         if (
-                          draggedSiteId ||
+                          draggedContentKey ||
                           e.dataTransfer.types.includes("application/available-site")
                         ) {
                           return;
@@ -2101,7 +2084,7 @@ function ItemsTab({
                       </td>
                       <td style={{ padding: 12 }}>
                         <div style={{ fontSize: "clamp(13px, 3vw, 14px)", color: "#6b7280" }}>
-                          {item.site.slug}
+                          {kindLabel}
                         </div>
                       </td>
                       <td style={{ padding: 12 }}>

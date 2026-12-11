@@ -47,10 +47,11 @@ export interface UpdateCollectionDto {
   }>;
 }
 
-/** Add a site as a collection item with optional per-lang overrides. */
+/** Add a place or an event to a collection. */
 export interface CreateCollectionItemDto {
   collectionId: string;
-  siteId: string;
+  placeId?: string | null;
+  eventId?: string | null;
   order?: number;
   isHighlighted?: boolean;
   translations?: Array<{
@@ -73,24 +74,9 @@ export interface UpdateCollectionItemDto {
 }
 
 /**
- * Admin CRUD for collections and their site items.
+ * Admin CRUD for collections and their place or event items.
  * Hostname changes go through {@link assertHostnameAvailable}; writes invalidate the sitemap cache.
  */
-/** Region fields the collection editor shows. Avoids loading landing HTML and columns that may not be migrated yet. */
-const COLLECTION_ITEM_SITE = {
-  id: true,
-  slug: true,
-  translations: {
-    select: {
-      id: true,
-      lang: true,
-      name: true,
-      shortDescription: true,
-      heroImage: true,
-    },
-  },
-} as const;
-
 @Injectable()
 export class AdminCollectionService {
   constructor(
@@ -98,24 +84,154 @@ export class AdminCollectionService {
     private readonly sitemapService: SitemapService
   ) {}
 
-  /**
-   * Load regions in a second query. A required include throws 500 when an item
-   * points at a region row that is already gone.
-   */
-  private async attachItemSites<T extends { siteId: string }>(items: T[]) {
-    const siteIds = [...new Set(items.map((item) => item.siteId))];
-    const sites =
-      siteIds.length === 0
-        ? []
-        : await this.prisma.site.findMany({
-            where: { id: { in: siteIds } },
-            select: COLLECTION_ITEM_SITE,
-          });
-    const byId = new Map(sites.map((site) => [site.id, site]));
-    return items.flatMap((item) => {
-      const site = byId.get(item.siteId);
-      return site ? [{ ...item, site }] : [];
-    });
+  /** Attach the place or event a list row points at. Rows with a missing target are dropped. */
+  private async attachTargets<T extends { placeId: string | null; eventId: string | null }>(
+    items: T[]
+  ) {
+    const placeIds = items.map((item) => item.placeId).filter((id): id is string => !!id);
+    const eventIds = items.map((item) => item.eventId).filter((id): id is string => !!id);
+    const [places, events] = await Promise.all([
+      placeIds.length
+        ? this.prisma.place.findMany({
+            where: { id: { in: placeIds } },
+            select: {
+              id: true,
+              siteId: true,
+              townId: true,
+              translations: { select: { lang: true, name: true } },
+            },
+          })
+        : [],
+      eventIds.length
+        ? this.prisma.event.findMany({
+            where: { id: { in: eventIds } },
+            select: {
+              id: true,
+              siteId: true,
+              translations: { select: { lang: true, title: true } },
+              place: { select: { townId: true } },
+            },
+          })
+        : [],
+    ]);
+    const placeById = new Map(places.map((place) => [place.id, place]));
+    const eventById = new Map(events.map((event) => [event.id, event]));
+    const attached: Array<
+      T & {
+        kind: "place" | "event";
+        target: {
+          id: string;
+          kind: "place" | "event";
+          siteId: string;
+          townId: string | null;
+          translations: Array<{ lang: string; name: string }>;
+        };
+      }
+    > = [];
+    for (const item of items) {
+      if (item.placeId) {
+        const place = placeById.get(item.placeId);
+        if (!place) continue;
+        attached.push({
+          ...item,
+          kind: "place",
+          target: {
+            id: place.id,
+            kind: "place",
+            siteId: place.siteId,
+            townId: place.townId,
+            translations: place.translations,
+          },
+        });
+      } else if (item.eventId) {
+        const event = eventById.get(item.eventId);
+        if (!event) continue;
+        attached.push({
+          ...item,
+          kind: "event",
+          target: {
+            id: event.id,
+            kind: "event",
+            siteId: event.siteId,
+            townId: event.place.townId,
+            translations: event.translations.map((row) => ({ lang: row.lang, name: row.title })),
+          },
+        });
+      }
+    }
+    return attached;
+  }
+
+  private async resolveContentTarget(placeId?: string | null, eventId?: string | null) {
+    const place = placeId?.trim() || null;
+    const event = eventId?.trim() || null;
+    if ((place ? 1 : 0) + (event ? 1 : 0) !== 1) {
+      throw new BadRequestException("Each list item must be one place or one event");
+    }
+    if (place) {
+      const row = await this.prisma.place.findUnique({ where: { id: place }, select: { id: true } });
+      if (!row) throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_PLACE);
+      return { placeId: place, eventId: null };
+    }
+    const row = await this.prisma.event.findUnique({ where: { id: event! }, select: { id: true } });
+    if (!row) throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_EVENT);
+    return { placeId: null, eventId: event };
+  }
+
+  /** Places and events for the collection picker. Empty filters mean every region and town. */
+  async picker(siteId?: string, townId?: string) {
+    const [places, events, towns] = await Promise.all([
+      this.prisma.place.findMany({
+        where: {
+          ...(siteId ? { siteId } : {}),
+          ...(townId ? { townId } : {}),
+        },
+        select: {
+          id: true,
+          siteId: true,
+          townId: true,
+          translations: { select: { lang: true, name: true } },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      this.prisma.event.findMany({
+        where: {
+          ...(siteId ? { siteId } : {}),
+          ...(townId ? { place: { townId } } : {}),
+        },
+        select: {
+          id: true,
+          siteId: true,
+          translations: { select: { lang: true, title: true } },
+          place: { select: { townId: true } },
+        },
+        orderBy: { startDate: "desc" },
+      }),
+      this.prisma.town.findMany({
+        where: siteId ? { siteId } : {},
+        select: { id: true, siteId: true, translations: { select: { lang: true, name: true } } },
+        orderBy: { createdAt: "asc" },
+      }),
+    ]);
+    return {
+      towns,
+      items: [
+        ...places.map((place) => ({
+          kind: "place" as const,
+          id: place.id,
+          siteId: place.siteId,
+          townId: place.townId,
+          translations: place.translations,
+        })),
+        ...events.map((event) => ({
+          kind: "event" as const,
+          id: event.id,
+          siteId: event.siteId,
+          townId: event.place.townId,
+          translations: event.translations.map((row) => ({ lang: row.lang, name: row.title })),
+        })),
+      ],
+    };
   }
 
   /** All collections with translations, items, and `itemsCount` (null sites filtered out). */
@@ -134,7 +250,7 @@ export class AdminCollectionService {
 
       const sanitizedCollections = await Promise.all(
         collections.map(async (collection) => {
-          const items = await this.attachItemSites(collection.items);
+          const items = await this.attachTargets(collection.items);
           return {
             ...collection,
             items,
@@ -170,7 +286,7 @@ export class AdminCollectionService {
 
     return {
       ...collection,
-      items: await this.attachItemSites(collection.items),
+      items: await this.attachTargets(collection.items),
     };
   }
 
@@ -305,7 +421,7 @@ export class AdminCollectionService {
     this.sitemapService.invalidate();
     return {
       ...updated,
-      items: await this.attachItemSites(updated.items),
+      items: await this.attachTargets(updated.items),
     };
   }
 
@@ -324,28 +440,20 @@ export class AdminCollectionService {
 
   // Collection Items
 
-  /** Attach a site to a collection with optional override translations. */
+  /** Attach a place or event to a collection with optional override translations. */
   async addItem(dto: CreateCollectionItemDto) {
-    // Verify collection exists
     const collection = await this.prisma.collection.findUnique({
       where: { id: dto.collectionId },
     });
     if (!collection) {
       throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_COLLECTION);
     }
-
-    // Verify site exists
-    const site = await this.prisma.site.findUnique({
-      where: { id: dto.siteId },
-    });
-    if (!site) {
-      throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_SITE);
-    }
-
-    return this.prisma.collectionItem.create({
+    const target = await this.resolveContentTarget(dto.placeId, dto.eventId);
+    const created = await this.prisma.collectionItem.create({
       data: {
         collectionId: dto.collectionId,
-        siteId: dto.siteId,
+        placeId: target.placeId,
+        eventId: target.eventId,
         order: dto.order ?? 0,
         isHighlighted: dto.isHighlighted ?? false,
         translations: dto.translations
@@ -359,13 +467,10 @@ export class AdminCollectionService {
             }
           : undefined,
       },
-      include: {
-        site: {
-          select: COLLECTION_ITEM_SITE,
-        },
-        translations: true,
-      },
+      include: { translations: true },
     });
+    const [withTarget] = await this.attachTargets([created]);
+    return withTarget;
   }
 
   /** Update item order/highlight; replacing translations recreates all override rows. */
@@ -398,16 +503,13 @@ export class AdminCollectionService {
       };
     }
 
-    return this.prisma.collectionItem.update({
+    const updated = await this.prisma.collectionItem.update({
       where: { id: itemId },
       data: updateData,
-      include: {
-        site: {
-          select: COLLECTION_ITEM_SITE,
-        },
-        translations: true,
-      },
+      include: { translations: true },
     });
+    const [withTarget] = await this.attachTargets([updated]);
+    return withTarget;
   }
 
   /** Remove one collection item by id. */
@@ -466,7 +568,8 @@ export class AdminCollectionService {
     collectionId: string,
     items: Array<{
       id?: string;
-      siteId: string;
+      placeId?: string | null;
+      eventId?: string | null;
       order: number;
       isHighlighted?: boolean;
       translations?: Array<{
@@ -486,17 +589,9 @@ export class AdminCollectionService {
       throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_COLLECTION);
     }
 
-    if (items.some((item) => !item.siteId)) {
-      throw new BadRequestException("Each collection item needs a region");
-    }
-    const siteIds = [...new Set(items.map((item) => item.siteId))];
-    const sites = await this.prisma.site.findMany({
-      where: { id: { in: siteIds } },
-      select: { id: true },
-    });
-    if (sites.length !== siteIds.length) {
-      throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_SITE);
-    }
+    const targets = await Promise.all(
+      items.map((item) => this.resolveContentTarget(item.placeId, item.eventId))
+    );
 
     const existingItems = collection.items;
     const existingItemIds = new Set(existingItems.map((item) => item.id));
@@ -518,15 +613,16 @@ export class AdminCollectionService {
     try {
     await Promise.all(
       items.map(async (itemData, index) => {
+        const target = targets[index];
         const isNewItem =
           !itemData.id || itemData.id.startsWith("temp-") || !existingItemIds.has(itemData.id);
 
         if (isNewItem) {
-          // Create new item
           await this.prisma.collectionItem.create({
             data: {
               collectionId,
-              siteId: itemData.siteId,
+              placeId: target.placeId,
+              eventId: target.eventId,
               order: index,
               isHighlighted: itemData.isHighlighted || false,
               translations:

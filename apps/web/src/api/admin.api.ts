@@ -2373,18 +2373,17 @@ export interface Collection {
   items?: Array<{
     id: string;
     collectionId: string;
-    siteId: string;
+    placeId?: string | null;
+    eventId?: string | null;
+    kind?: "place" | "event";
     order: number;
     isHighlighted: boolean;
-    site: {
+    target?: {
       id: string;
-      slug: string;
-      translations: Array<{
-        lang: Lang;
-        name: string;
-        shortDescription?: string | null;
-        heroImage?: string | null;
-      }>;
+      kind: "place" | "event";
+      siteId: string;
+      townId: string | null;
+      translations: Array<{ lang: string; name: string }>;
     };
     translations: Array<{
       id: string;
@@ -2466,6 +2465,27 @@ export function getCollections() {
   return apiGet<Collection[]>("/admin/collections");
 }
 
+export function getCollectionPicker(siteId?: string, townId?: string) {
+  const params = new URLSearchParams();
+  if (siteId) params.set("siteId", siteId);
+  if (townId) params.set("townId", townId);
+  const query = params.toString();
+  return apiGet<{
+    towns: Array<{
+      id: string;
+      siteId: string | null;
+      translations: Array<{ lang: string; name: string }>;
+    }>;
+    items: Array<{
+      kind: "place" | "event";
+      id: string;
+      siteId: string;
+      townId: string | null;
+      translations: Array<{ lang: string; name: string }>;
+    }>;
+  }>(`/admin/collections/picker${query ? `?${query}` : ""}`);
+}
+
 export function getCollection(id: string) {
   return apiGet<Collection>(`/admin/collections/${id}`);
 }
@@ -2501,7 +2521,22 @@ export function reorderCollectionItems(collectionId: string, itemIds: string[]) 
   return apiPut<Collection>(`/admin/collections/${collectionId}/items/reorder`, { itemIds });
 }
 
-export function updateCollectionItems(collectionId: string, items: Collection["items"]) {
+export function updateCollectionItems(
+  collectionId: string,
+  items: Array<{
+    id?: string;
+    placeId?: string | null;
+    eventId?: string | null;
+    order: number;
+    isHighlighted: boolean;
+    translations: Array<{
+      lang: Lang;
+      titleOverride?: string | null;
+      descriptionOverride?: string | null;
+      imageOverride?: string | null;
+    }>;
+  }>
+) {
   return apiPut<Collection>(`/admin/collections/${collectionId}/items`, { items });
 }
 

@@ -270,7 +270,6 @@ model Site {
   activeUsers          User[]                @relation("UserActiveSite")
   analyticsDaily       AnalyticsDaily[]
   productClickDaily    ProductClickDaily[]
-  collectionItems      CollectionItem[]
   featureSubscriptions FeatureSubscription[]
   products             Product[]
 
@@ -589,6 +588,7 @@ model Place {
   floorplans           PlaceFloorplan[]
   featureSubscriptions FeatureSubscription[]
   signups              PlaceSignup[]
+  collectionItems      CollectionItem[]
 
   @@index([siteId, categoryId])
   @@index([parentPlaceId])
@@ -1108,8 +1108,9 @@ model Event {
   translations EventTranslation[]
   tags         EventTag[]
   categories   EventCategory[] // Many-to-many relationship with categories
-  galleries    Gallery[]
-  ratings      EventRating[]
+  galleries       Gallery[]
+  ratings         EventRating[]
+  collectionItems CollectionItem[]
 
   @@index([siteId, startDate])
   @@index([placeId])
@@ -1480,24 +1481,28 @@ model CollectionTranslation {
 model CollectionItem {
   id           String @id @default(cuid())
   collectionId String
-  siteId       String
+  /** Exactly one of placeId or eventId is set. */
+  placeId      String?
+  eventId      String?
 
   order         Int     @default(0)
   isHighlighted Boolean @default(false)
 
   collection   Collection                  @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  site         Site                        @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  place        Place?                      @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  event        Event?                      @relation(fields: [eventId], references: [id], onDelete: Cascade)
   translations CollectionItemTranslation[]
 
   @@index([collectionId, order])
-  @@index([siteId])
+  @@index([placeId])
+  @@index([eventId])
 }
 
 model CollectionItemTranslation {
   id               String @id @default(cuid())
   collectionItemId String
   lang             String @db.VarChar(8)
-  titleOverride       String? // opcionális override a site nevéhez
+  titleOverride       String? // optional override of the place or event name
   descriptionOverride String? // HTML / rövid
   imageOverride       String?
 

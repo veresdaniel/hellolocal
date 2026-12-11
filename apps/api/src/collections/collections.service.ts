@@ -5,7 +5,7 @@ import { langOrDefault } from "../common/lang";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
 /**
- * Public read API for curated region collections (custom domain or slug).
+ * Public read API for curated collections of places and events.
  * Builds language-aware view models with per-item title/image overrides.
  */
 @Injectable()
@@ -29,11 +29,23 @@ export class CollectionsService {
       translations: true,
       items: {
         include: {
-          site: {
+          place: {
             select: {
               id: true,
-              slug: true,
-              translations: true,
+              siteId: true,
+              heroImage: true,
+              translations: { select: { lang: true, name: true, shortDescription: true } },
+              site: { select: { slug: true } },
+            },
+          },
+          event: {
+            select: {
+              id: true,
+              siteId: true,
+              heroImage: true,
+              translations: { select: { lang: true, title: true, shortDescription: true } },
+              site: { select: { slug: true } },
+              place: { select: { heroImage: true } },
             },
           },
           translations: true,
@@ -99,32 +111,59 @@ export class CollectionsService {
     }
 
     // Build items view model
-    const items = collection.items.map((item) => {
-      // Get item translation for current lang
+    const contentIds = collection.items.flatMap((item) =>
+      item.placeId ? [item.placeId] : item.eventId ? [item.eventId] : []
+    );
+    const slugs = contentIds.length
+      ? await this.prisma.slug.findMany({
+          where: { entityId: { in: contentIds }, lang, isActive: true },
+          select: { entityId: true, slug: true },
+        })
+      : [];
+    const slugByEntity = new Map(slugs.map((row) => [row.entityId, row.slug]));
+
+    const items = collection.items.flatMap((item) => {
       const itemTranslation = item.translations.find((t) => t.lang === lang);
-
-      // Get site translation for current lang (fallback to hu)
-      const siteTranslation =
-        item.site.translations.find((t) => t.lang === lang) ||
-        item.site.translations.find((t) => t.lang === Lang.hu);
-
-      // Build display fields
+      const place = item.place;
+      const event = item.event;
+      if (!place && !event) return [];
+      const contentTranslations = place
+        ? place.translations
+        : (event?.translations || []).map((row) => ({
+            lang: row.lang,
+            name: row.title,
+            shortDescription: row.shortDescription,
+          }));
+      const contentTranslation =
+        contentTranslations.find((t) => t.lang === lang) ||
+        contentTranslations.find((t) => t.lang === Lang.hu);
+      const entityId = place?.id || event?.id || "";
       const title =
-        itemTranslation?.titleOverride ?? siteTranslation?.name ?? `Site ${item.site.id}`;
+        itemTranslation?.titleOverride ??
+        contentTranslation?.name ??
+        (place ? "Place" : "Event");
       const description =
-        itemTranslation?.descriptionOverride ?? siteTranslation?.shortDescription ?? null;
-      const image = itemTranslation?.imageOverride ?? siteTranslation?.heroImage ?? null; // TODO: Add site.default/brand placeholder if needed
-
-      return {
-        id: item.id,
-        siteId: item.siteId,
-        siteSlug: item.site.slug,
-        order: item.order,
-        isHighlighted: item.isHighlighted,
-        title,
-        description,
-        image,
-      };
+        itemTranslation?.descriptionOverride ?? contentTranslation?.shortDescription ?? null;
+      const image =
+        itemTranslation?.imageOverride ??
+        place?.heroImage ??
+        event?.heroImage ??
+        event?.place.heroImage ??
+        null;
+      return [
+        {
+          id: item.id,
+          kind: place ? "place" : "event",
+          siteId: place?.siteId || event?.siteId || "",
+          siteSlug: place?.site.slug || event?.site.slug || "",
+          contentSlug: slugByEntity.get(entityId) || null,
+          order: item.order,
+          isHighlighted: item.isHighlighted,
+          title,
+          description,
+          image,
+        },
+      ];
     });
 
     const requestedSlug = args.slug || null;

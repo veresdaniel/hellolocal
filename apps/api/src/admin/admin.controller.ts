@@ -2931,6 +2931,15 @@ export class AdminController {
     }
   }
 
+  @Get("/collections/picker")
+  @Roles(UserRole.superadmin)
+  async collectionPicker(
+    @Query("siteId") siteId?: string,
+    @Query("townId") townId?: string
+  ) {
+    return this.collectionService.picker(siteId || undefined, townId || undefined);
+  }
+
   @Get("/collections/:id")
   @Roles(UserRole.superadmin)
   async getCollection(@Param("id") id: string, @CurrentUser() user: { id: string }) {
@@ -3047,16 +3056,19 @@ export class AdminController {
   ) {
     const result = await this.collectionService.updateItem(itemId, dto);
 
-    await this.eventLogService
-      .create({
-        siteId: (user as any).siteIds?.[0] || "",
-        userId: user.id,
-        action: "update",
-        entityType: "collectionItem",
-        entityId: itemId,
-        description: `Collection item updated`,
-      })
-      .catch((err) => console.error("Failed to log update collection item:", err));
+    const siteId = (user as { siteIds?: string[] }).siteIds?.[0];
+    if (siteId) {
+      await this.eventLogService
+        .create({
+          siteId,
+          userId: user.id,
+          action: "update",
+          entityType: "collectionItem",
+          entityId: itemId,
+          description: `Collection item updated`,
+        })
+        .catch((err) => console.error("Failed to log update collection item:", err));
+    }
 
     return result;
   }
@@ -3066,16 +3078,19 @@ export class AdminController {
   async deleteCollectionItem(@Param("itemId") itemId: string, @CurrentUser() user: { id: string }) {
     await this.collectionService.deleteItem(itemId);
 
-    await this.eventLogService
-      .create({
-        siteId: (user as any).siteIds?.[0] || "",
-        userId: user.id,
-        action: "delete",
-        entityType: "collectionItem",
-        entityId: itemId,
-        description: `Collection item deleted`,
-      })
-      .catch((err) => console.error("Failed to log delete collection item:", err));
+    const siteId = (user as { siteIds?: string[] }).siteIds?.[0];
+    if (siteId) {
+      await this.eventLogService
+        .create({
+          siteId,
+          userId: user.id,
+          action: "delete",
+          entityType: "collectionItem",
+          entityId: itemId,
+          description: `Collection item deleted`,
+        })
+        .catch((err) => console.error("Failed to log delete collection item:", err));
+    }
 
     return { success: true };
   }
@@ -3089,16 +3104,19 @@ export class AdminController {
   ) {
     const result = await this.collectionService.reorderItems(collectionId, body.itemIds);
 
-    await this.eventLogService
-      .create({
-        siteId: (user as any).siteIds?.[0] || "",
-        userId: user.id,
-        action: "update",
-        entityType: "collection",
-        entityId: collectionId,
-        description: `Collection items reordered`,
-      })
-      .catch((err) => console.error("Failed to log reorder collection items:", err));
+    const siteId = (user as { siteIds?: string[] }).siteIds?.[0];
+    if (siteId) {
+      await this.eventLogService
+        .create({
+          siteId,
+          userId: user.id,
+          action: "update",
+          entityType: "collection",
+          entityId: collectionId,
+          description: `Collection items reordered`,
+        })
+        .catch((err) => console.error("Failed to log reorder collection items:", err));
+    }
 
     return result;
   }
@@ -3111,7 +3129,8 @@ export class AdminController {
     body: {
       items: Array<{
         id?: string;
-        siteId: string;
+        placeId?: string | null;
+        eventId?: string | null;
         order: number;
         isHighlighted?: boolean;
         translations?: Array<{
