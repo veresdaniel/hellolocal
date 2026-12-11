@@ -146,6 +146,7 @@ export interface PublicTown {
   zoom?: number | null;
   /** Resolved GA4 ID for this town (Town > Site). */
   gaMeasurementId?: string | null;
+  metaPixelId?: string | null;
   placeCount: number;
   /** Effective crawl flag (global switch already applied). */
   isCrawlable?: boolean;
@@ -456,6 +457,7 @@ export interface Event {
   };
   /** Resolved GA4 ID for this page (Event > Place > Town > Site). Null = none. */
   gaMeasurementId?: string | null;
+  metaPixelId?: string | null;
   seo: {
     title: string | null;
     description: string | null;
@@ -547,6 +549,7 @@ export interface CollectionView {
   needsRedirect?: boolean;
   domain?: string | null;
   isCrawlable: boolean;
+  metaPixelId?: string | null;
   title: string;
   description?: string | null;
   heroImage?: string | null;

@@ -5,6 +5,7 @@ import { DEFAULT_SITE_SLUG, type Lang} from "../app/config";
 import { LEGAL_PATH_ALIASES, OVERVIEW_PATH_ALIASES } from "../app/entityPaths";
 import { useSiteContext } from "../app/site/useSiteContext";
 import { useLegalPage } from "../hooks/useLegalPage";
+import { usePublicPixelOverride } from "../context/PublicPixelContext";
 import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
 import { resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
@@ -41,6 +42,7 @@ export function LegalPage({ pageKey }: Props) {
   const { isAuthenticated, user } = useAuth();
 
   const { data, isLoading, error } = useLegalPage(safeLang, safeSiteKey, pageKey);
+  usePublicPixelOverride(data?.metaPixelId ?? null, Boolean(data));
 
   // Load site settings for SEO
   const { data: platformSettings } = useQuery({

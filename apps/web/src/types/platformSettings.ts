@@ -112,5 +112,6 @@ export type PlatformSettingsDto = {
   /** Per-site GA4 ID for this site's public pages. */
   analytics?: {
     gaMeasurementId?: string | null;
+    metaPixelId?: string | null;
   };
 };

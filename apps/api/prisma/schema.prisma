@@ -227,6 +227,10 @@ model Site {
   // Platform-wide ID lives in AppSetting key platformGaMeasurementId.
   gaMeasurementId String?
 
+  // Meta Pixel ID for this region's public pages. Null = no pixel at site level.
+  // Town, place, event, static, and legal pages override when they set their own.
+  metaPixelId String?
+
   // Region map frame. Null zoom lets the public map fit the towns.
   // A town zoom overrides this when the map opens on that town.
   lat  Float?
@@ -369,6 +373,9 @@ model Town {
 
   // GA4 measurement ID for this town's public pages (G-…). Null = inherit Site / disabled.
   gaMeasurementId String?
+
+  // Meta Pixel for this town's pages. Null = inherit the region pixel.
+  metaPixelId String?
 
   // GTM container when this town's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -548,6 +555,9 @@ model Place {
 
   // GA4 measurement ID for this place's public pages (G-…). Null = inherit Town/Site.
   gaMeasurementId String?
+
+  // Meta Pixel for this place. Null = inherit Town, then the region.
+  metaPixelId String?
 
   // GTM container when this place's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -733,6 +743,9 @@ model LegalPage {
   isActive Boolean @default(true)
   isCrawlable Boolean @default(true)
 
+  // Meta Pixel for this legal page. Null = inherit the region pixel.
+  metaPixelId String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -770,6 +783,9 @@ model StaticPage {
   category String // blog | tudastar | infok
   isActive Boolean @default(true)
   isCrawlable Boolean @default(true)
+
+  // Meta Pixel for this page. Null = inherit the region pixel.
+  metaPixelId String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1093,6 +1109,9 @@ model Event {
 
   // GA4 measurement ID for this event's public page (G-…). Null = inherit Place/Town/Site.
   gaMeasurementId String?
+
+  // Meta Pixel for this event. Null = inherit Place, then Town, then the region.
+  metaPixelId String?
 
   // GTM container when this event's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -1448,6 +1467,8 @@ model Collection {
   faviconUrl  String?
   // GTM container when this collection domain is served (GTM-…). Null = none.
   gtmContainerId String?
+  // Meta Pixel for this curator page. Null = no pixel (does not inherit a region).
+  metaPixelId String?
   isActive    Boolean @default(false)
   isCrawlable Boolean @default(true) // SEO: ha false, akkor noindex meta tag
   order       Int     @default(0)

@@ -49,6 +49,8 @@ import { SlugInput } from "../../components/SlugInput";
 import { useAdminHierarchyFilters } from "../../hooks/useAdminHierarchyFilters";
 import { findTranslation } from "../../utils/langHelpers";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
+import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
+import { MetaPixelField } from "../../components/MetaPixelField";
 import { GtmContainerField } from "../../components/GtmContainerField";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminCollapsibleSection } from "../../components/AdminCollapsibleSection";
@@ -148,6 +150,7 @@ export function EventsPage() {
     customDomainEnabled: false,
     domainLang: "hu",
     gtmContainerId: "",
+    metaPixelId: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -326,6 +329,9 @@ export function EventsPage() {
     if (missingTitleKey) errors[missingTitleKey] = t("admin.validation.hungarianTitleRequired");
     if (!formData.startDate) errors.startDate = t("admin.validation.startDateRequired");
     if (!formData.placeId.trim()) errors.placeId = t("admin.validation.placeRequired");
+    if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
+      errors.metaPixelId = t("admin.metaPixel.invalid");
+    }
     if (!isValidGtmContainerIdInput(formData.gtmContainerId)) {
       errors.gtmContainerId = t("admin.googleAnalytics.invalidGtmId");
     }
@@ -368,6 +374,7 @@ export function EventsPage() {
         gtmContainerId: formData.gtmContainerId.trim()
           ? formData.gtmContainerId.trim().toUpperCase()
           : null,
+        metaPixelId: formData.metaPixelId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -420,6 +427,7 @@ export function EventsPage() {
           gtmContainerId: formData.gtmContainerId.trim()
             ? formData.gtmContainerId.trim().toUpperCase()
             : null,
+          metaPixelId: formData.metaPixelId.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -497,6 +505,7 @@ export function EventsPage() {
       customDomainEnabled: !!event.customDomain,
       domainLang: event.domainLang || "hu",
       gtmContainerId: event.gtmContainerId || "",
+      metaPixelId: event.metaPixelId || "",
     });
     setFormData((current) =>
       mergeTranslations(
@@ -537,6 +546,7 @@ export function EventsPage() {
       customDomainEnabled: false,
       domainLang: "hu",
       gtmContainerId: "",
+    metaPixelId: "",
     });
     setFormErrors({});
   };
@@ -1499,6 +1509,11 @@ export function EventsPage() {
                     <small style={{ color: "var(--hl-muted, #665d78)", fontSize: 12, marginTop: 4, display: "block" }}>
                       {t("admin.seoKeywordsHint") || "Comma-separated keywords for search engines"}
                     </small>
+                    <MetaPixelField
+                      value={formData.metaPixelId}
+                      onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
+                      error={formErrors.metaPixelId}
+                    />
                   </div>
                   </div>
                 )}

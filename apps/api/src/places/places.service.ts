@@ -9,6 +9,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { assignMissingSlugs, fallbackSlug } from "../slug/slug.helper";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
+import { resolveMetaPixelId } from "../common/meta-pixel-id";
 import { SlugResolverService } from "../slug/slug-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import {
@@ -624,10 +625,11 @@ export class PlacesService {
           select: {
             id: true,
             gaMeasurementId: true,
+            metaPixelId: true,
             translations: { select: { lang: true, name: true } },
           },
         },
-        site: { select: { gaMeasurementId: true } },
+        site: { select: { gaMeasurementId: true, metaPixelId: true } },
         category: {
           include: {
             translations: true, // Get all translations for fallback
@@ -781,6 +783,11 @@ export class PlacesService {
         place.gaMeasurementId,
         place.town?.gaMeasurementId,
         place.site?.gaMeasurementId
+      ),
+      metaPixelId: resolveMetaPixelId(
+        place.metaPixelId,
+        place.town?.metaPixelId,
+        place.site?.metaPixelId
       ),
       seo: {
         title: placeTranslation?.seoTitle ?? null,

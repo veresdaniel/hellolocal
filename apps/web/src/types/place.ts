@@ -78,6 +78,7 @@ export type Place = {
 
   /** Resolved GA4 ID for this page (Place > Town > Site). Null = none. */
   gaMeasurementId?: string | null;
+  metaPixelId?: string | null;
 
   // category-specifikus, szabad struktúra
   extras?: Record<string, unknown>;

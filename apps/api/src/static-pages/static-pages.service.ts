@@ -3,6 +3,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { langOrDefault } from "../common/lang";
 import { CrawlabilityService } from "../seo/crawlability.service";
+import { resolveMetaPixelId } from "../common/meta-pixel-id";
 
 @Injectable()
 export class StaticPagesService {
@@ -87,7 +88,7 @@ export class StaticPagesService {
         siteId: site.siteId,
         isActive: true,
       },
-      include: { translations: true },
+      include: { translations: true, site: { select: { metaPixelId: true } } },
     });
 
     if (!staticPage) {
@@ -149,6 +150,7 @@ export class StaticPagesService {
         og: { title: null, description: null, image: null, type: "website" },
         twitter: { card: "summary_large_image", title: null, description: null, image: null },
       },
+      metaPixelId: resolveMetaPixelId(staticPage.metaPixelId, staticPage.site?.metaPixelId),
       createdAt: staticPage.createdAt,
       updatedAt: staticPage.updatedAt,
     };

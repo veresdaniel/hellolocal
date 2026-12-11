@@ -650,6 +650,11 @@
   "siteDescription": "Oldal leírása",
   "siteDescriptionPlaceholder": "Rövid leírás az oldalról",
   "seoTitle": "SEO cím",
+  "metaPixel": {
+    "label": "Meta Pixel",
+    "hint": "A Facebook és az Instagram méréséhez. Üresen hagyva ezen az oldalon nem töltődik be külön pixel. Az azonosító csak szám, például 123456789012345.",
+    "invalid": "A Meta Pixel azonosító csak számjegy lehet."
+  },
   "seoTitlePlaceholder": "SEO cím (ha üres, automatikus)",
   "seoDescription": "SEO leírás",
   "seoDescriptionPlaceholder": "SEO leírás (ha üres, automatikus)",

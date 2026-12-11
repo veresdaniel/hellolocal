@@ -56,6 +56,8 @@ import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { ScopedEventsList } from "../../components/ScopedEventsList";
 import { CoordinateSuggestion } from "../../components/CoordinateSuggestion";
 import { GtmContainerField } from "../../components/GtmContainerField";
+import { MetaPixelField } from "../../components/MetaPixelField";
+import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { PlaceBillingSection } from "../../components/PlaceBillingSection";
 import { PlaceMembersPanel } from "../../components/PlaceMembersPanel";
 import { AdminImageField } from "../../components/AdminImageField";
@@ -93,6 +95,7 @@ interface Place {
   domainLang?: string | null;
   faviconUrl?: string | null;
   gtmContainerId?: string | null;
+  metaPixelId?: string | null;
   lat: number | null;
   lng: number | null;
   category: { translations: Array<{ lang: string; name: string }> };
@@ -322,6 +325,7 @@ export function PlacesPage() {
     customDomainEnabled: false,
     domainLang: "hu",
     gtmContainerId: "",
+    metaPixelId: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const previousPathnameRef = useRef<string>(location.pathname);
@@ -530,6 +534,9 @@ export function PlacesPage() {
     if (!formData.townId) errors.townId = t("admin.validation.townRequired");
     const missingNameKey = requirePrimaryLangName(formData, contentLanguages, "name");
     if (missingNameKey) errors[missingNameKey] = t("admin.validation.hungarianNameRequired");
+    if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
+      errors.metaPixelId = t("admin.metaPixel.invalid");
+    }
     if (!isValidGtmContainerIdInput(formData.gtmContainerId)) {
       errors.gtmContainerId = t("admin.googleAnalytics.invalidGtmId");
     }
@@ -579,6 +586,7 @@ export function PlacesPage() {
         gtmContainerId: formData.gtmContainerId.trim()
           ? formData.gtmContainerId.trim().toUpperCase()
           : null,
+        metaPixelId: formData.metaPixelId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -635,6 +643,7 @@ export function PlacesPage() {
           gtmContainerId: formData.gtmContainerId.trim()
             ? formData.gtmContainerId.trim().toUpperCase()
             : null,
+          metaPixelId: formData.metaPixelId.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -754,6 +763,7 @@ export function PlacesPage() {
       customDomainEnabled: !!place.customDomain,
       domainLang: place.domainLang || "hu",
       gtmContainerId: place.gtmContainerId || "",
+      metaPixelId: place.metaPixelId || "",
     });
     setFormData((current) =>
       mergeTranslations(current, place.translations, PLACE_LANG_FIELDS)
@@ -789,6 +799,7 @@ export function PlacesPage() {
       customDomainEnabled: false,
       domainLang: "hu",
       gtmContainerId: "",
+    metaPixelId: "",
     });
     setFormErrors({});
   };
@@ -880,6 +891,7 @@ export function PlacesPage() {
           customDomainEnabled: false,
           domainLang: "hu",
           gtmContainerId: "",
+    metaPixelId: "",
         });
         setFormErrors({});
       }
@@ -1537,6 +1549,11 @@ export function PlacesPage() {
                         >
                           {t("admin.seoKeywordsHint")}
                         </small>
+                        <MetaPixelField
+                          value={formData.metaPixelId}
+                          onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
+                          error={formErrors.metaPixelId}
+                        />
                       </div>
                     </div>
                   )}

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useSiteContext } from "../app/site/useSiteContext";
 import { getStaticPage } from "../api/static-pages.api";
 import { getPlatformSettings } from "../api/places.api";
+import { usePublicPixelOverride } from "../context/PublicPixelContext";
 import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
 import { resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
@@ -39,6 +40,7 @@ export function StaticPageDetailPage() {
     queryFn: () => getStaticPage(safeLang, id!, effectiveSiteKey),
     enabled: !!id,
   });
+  usePublicPixelOverride(staticPage?.metaPixelId ?? null, Boolean(staticPage));
 
   // Load site settings for SEO
   const { data: platformSettings } = useQuery({

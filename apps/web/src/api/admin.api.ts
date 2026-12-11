@@ -875,6 +875,8 @@ export interface Site {
   allowPublicRegistration?: boolean; // If false, only site owner can create users and places (pro/business only)
   /** GA4 measurement ID (G-…). Null/empty disables site analytics. */
   gaMeasurementId?: string | null;
+  /** Meta Pixel ID. Null disables the region pixel. */
+  metaPixelId?: string | null;
   /** Public theme colors override. Null = inherit Brand.theme. */
   theme?: Record<string, unknown> | null;
   languages?: string[];
@@ -981,6 +983,8 @@ export interface UpdateSiteDto {
   domains?: SiteDomainInput[];
   /** GA4 measurement ID (G-…). Empty string or null disables site analytics. */
   gaMeasurementId?: string | null;
+  /** Meta Pixel ID. Empty string or null disables the region pixel. */
+  metaPixelId?: string | null;
   /** Public theme colors. Null clears site override. */
   theme?: Record<string, unknown> | null;
 }
@@ -1525,6 +1529,7 @@ export interface Event {
   faviconUrl?: string | null;
   /** GA4 measurement ID (G-…). Null = inherit Place/Town/Site. */
   gaMeasurementId?: string | null;
+  metaPixelId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
   gtmContainerId?: string | null;
   place?: {
@@ -1572,6 +1577,7 @@ export interface CreateEventDto {
   faviconUrl?: string | null;
   /** GA4 measurement ID (G-…). Empty/null inherits Place/Town/Site. */
   gaMeasurementId?: string | null;
+  metaPixelId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
   gtmContainerId?: string | null;
   translations: Array<{
@@ -1607,6 +1613,7 @@ export interface UpdateEventDto {
   faviconUrl?: string | null;
   /** GA4 measurement ID (G-…). Empty/null clears / inherits Place/Town/Site. */
   gaMeasurementId?: string | null;
+  metaPixelId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
   gtmContainerId?: string | null;
   translations?: Array<{
@@ -2370,6 +2377,7 @@ export interface Collection {
   domain?: string | null;
   domainLang?: string | null;
   faviconUrl?: string | null;
+  metaPixelId?: string | null;
   isActive: boolean;
   isCrawlable: boolean;
   order: number;
@@ -2417,6 +2425,7 @@ export interface CreateCollectionDto {
   domain?: string | null;
   domainLang?: string | null;
   faviconUrl?: string | null;
+  metaPixelId?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -2437,6 +2446,7 @@ export interface UpdateCollectionDto {
   domain?: string | null;
   domainLang?: string | null;
   faviconUrl?: string | null;
+  metaPixelId?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;

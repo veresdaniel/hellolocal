@@ -12,6 +12,7 @@ import { RbacService } from "../auth/rbac.service";
 import { EntitlementsService } from "../entitlements/entitlements.service";
 import { generateSlug } from "../slug/slug.helper";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
+import { metaPixelOrThrow } from "../common/meta-pixel-id";
 import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { domainLanguage } from "../common/domain-lang";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
@@ -32,6 +33,8 @@ export interface CreateEventDto {
   domainLang?: string | null;
   /** GTM container ID (GTM-…). Empty string or null disables on this custom domain. */
   gtmContainerId?: string | null;
+  /** Meta Pixel ID. Empty inherits the place, then the town, then the region. */
+  metaPixelId?: string | null;
   translations: Array<{
     lang: Lang;
     title: string;
@@ -73,6 +76,8 @@ export interface UpdateEventDto {
   domainLang?: string | null;
   /** GTM container ID (GTM-…). Empty string or null clears / disables on this custom domain. */
   gtmContainerId?: string | null;
+  /** Meta Pixel ID. Empty inherits the place, then the town, then the region. */
+  metaPixelId?: string | null;
   translations?: Array<{
     lang: Lang;
     title: string;
@@ -590,6 +595,7 @@ export class AdminEventService {
       customDomain: customDomainRaw,
       domainLang: domainLangRaw,
       gtmContainerId: gtmContainerIdRaw,
+      metaPixelId: metaPixelIdRaw,
       ...eventData
     } = dto;
 
@@ -650,6 +656,7 @@ export class AdminEventService {
         domainLang: domainLanguage(domainLangRaw, Boolean(customDomain)),
         faviconUrl: customDomain ? String(dto.faviconUrl || "").trim() || null : null,
         gtmContainerId,
+        metaPixelId: metaPixelIdRaw !== undefined ? metaPixelOrThrow(metaPixelIdRaw) : null,
         placeId: dto.placeId,
         ...(dto.createdByUserId ? { createdByUserId: dto.createdByUserId } : {}),
         startDate: typeof dto.startDate === "string" ? new Date(dto.startDate) : dto.startDate,
@@ -851,8 +858,12 @@ export class AdminEventService {
     }
 
     // Update event data
-    const { placeId: nextPlaceId, gtmContainerId: gtmContainerIdRaw, ...restEventData } =
-      eventData;
+    const {
+      placeId: nextPlaceId,
+      gtmContainerId: gtmContainerIdRaw,
+      metaPixelId: metaPixelIdRaw,
+      ...restEventData
+    } = eventData;
     const updateData: any = { ...restEventData };
 
     if (nextPlaceId !== undefined) {
@@ -896,6 +907,9 @@ export class AdminEventService {
           "Invalid Google Tag Manager container ID. Expected format: GTM-XXXXXXX"
         );
       }
+    }
+    if (metaPixelIdRaw !== undefined) {
+      updateData.metaPixelId = metaPixelOrThrow(metaPixelIdRaw);
     }
 
     if (dto.startDate !== undefined) {

@@ -11,6 +11,7 @@ import {
   deleteStaticPage,
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
+import { MetaPixelField } from "../../components/MetaPixelField";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { StaticPageCategoryAutocomplete } from "../../components/StaticPageCategoryAutocomplete";
@@ -35,6 +36,7 @@ interface StaticPage {
   category: "blog" | "tudastar" | "infok";
   isActive: boolean;
   isCrawlable?: boolean;
+  metaPixelId?: string | null;
   translations: Array<{
     id: string;
     lang: string;
@@ -89,6 +91,7 @@ export function StaticPagesPage() {
     seoKeywordsHu: "",
     seoKeywordsEn: "",
     seoKeywordsDe: "",
+    metaPixelId: "",
     isActive: true,
     isCrawlable: true,
   });
@@ -224,6 +227,7 @@ export function StaticPagesPage() {
         })(),
         isActive: formData.isActive,
         isCrawlable: formData.isCrawlable,
+        metaPixelId: formData.metaPixelId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -301,6 +305,7 @@ export function StaticPagesPage() {
           })(),
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
+        metaPixelId: formData.metaPixelId.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -353,6 +358,7 @@ export function StaticPagesPage() {
       seoKeywordsHu: hu?.seoKeywords?.join(", ") || "",
       seoKeywordsEn: en?.seoKeywords?.join(", ") || "",
       seoKeywordsDe: de?.seoKeywords?.join(", ") || "",
+      metaPixelId: staticPage.metaPixelId || "",
       isActive: staticPage.isActive,
       isCrawlable: staticPage.isCrawlable !== false,
     });
@@ -382,6 +388,7 @@ export function StaticPagesPage() {
       seoKeywordsHu: "",
       seoKeywordsEn: "",
       seoKeywordsDe: "",
+      metaPixelId: "",
       isActive: true,
       isCrawlable: true,
     });
@@ -830,6 +837,11 @@ export function StaticPagesPage() {
                     >
                       {t("admin.seoKeywordsHint") || "Comma-separated keywords for search engines"}
                     </small>
+                    <MetaPixelField
+                      value={formData.metaPixelId}
+                      onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
+                      error={formErrors.metaPixelId}
+                    />
                   </div>
                 </div>
               )}

@@ -52,6 +52,7 @@ import {
   readSiteLanding,
 } from "../utils/siteLanding";
 import { usePublicGaOverride } from "../context/PublicGaOverrideContext";
+import { usePublicPixelOverride } from "../context/PublicPixelContext";
 import { framePoints } from "../lib/mapFrame";
 import { publicThemeCssVars } from "../styles/publicThemeColors";
 import {
@@ -272,6 +273,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
 
   const townGaId = selectedTown?.gaMeasurementId ?? null;
   usePublicGaOverride(townGaId);
+  usePublicPixelOverride(selectedTown?.metaPixelId ?? null, Boolean(selectedTown));
 
   const {
     data: placesData,

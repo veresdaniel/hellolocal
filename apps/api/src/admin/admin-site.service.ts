@@ -11,6 +11,7 @@ import { normalizeDomainHost } from "../common/domain-host";
 import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { isMissingColumn } from "../common/prisma-column";
 import { normalizeGaMeasurementId } from "../common/ga-measurement-id";
+import { metaPixelOrThrow } from "../common/meta-pixel-id";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
 import { sanitizeSiteTheme } from "../common/public-theme-colors";
 import { SitemapService } from "../seo/sitemap.service";
@@ -89,6 +90,8 @@ export interface UpdateSiteDto {
   domains?: SiteDomainInput[];
   /** GA4 measurement ID (G-…). Empty string or null disables site analytics. */
   gaMeasurementId?: string | null;
+  /** Meta Pixel ID. Empty string or null disables the region pixel. */
+  metaPixelId?: string | null;
   /** Public theme colors JSON. Null clears site override (falls back to Brand). */
   theme?: Record<string, unknown> | null;
 }
@@ -980,6 +983,9 @@ export class AdminSiteService {
           "Invalid Google Analytics measurement ID. Expected format: G-XXXXXXXX"
         );
       }
+    }
+    if (dto.metaPixelId !== undefined) {
+      updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
     }
 
     if (dto.theme !== undefined) {

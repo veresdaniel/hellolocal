@@ -1,6 +1,8 @@
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 // src/pages/admin/CollectionEditPage.tsx
 import { useState, useEffect, useContext, useRef, useCallback, useMemo } from "react";
+import { MetaPixelField } from "../../components/MetaPixelField";
+import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { appendExtraLanguages, patchLang, readLang } from "../../utils/langFields";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate } from "react-router-dom";
@@ -130,6 +132,7 @@ export function CollectionEditPage() {
     seoKeywordsHu: "",
     seoKeywordsEn: "",
     seoKeywordsDe: "",
+    metaPixelId: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
@@ -263,6 +266,7 @@ export function CollectionEditPage() {
       setFormData({
         slug: data.slug,
         domain: data.domain || "",
+        metaPixelId: data.metaPixelId || "",
         domainEnabled: !!data.domain,
         domainLang: data.domainLang || "hu",
         faviconUrl: data.faviconUrl || "",
@@ -315,6 +319,10 @@ export function CollectionEditPage() {
       errors.slug = t("admin.validation.slugRequired") || "Slug is required";
     }
 
+    if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
+      errors.metaPixelId = t("admin.metaPixel.invalid");
+    }
+
     if (!formData.titleHu?.trim() && !formData.titleEn?.trim() && !formData.titleDe?.trim()) {
       errors.titleHu =
         t("admin.validation.atLeastOneTitleRequired") ||
@@ -342,6 +350,7 @@ export function CollectionEditPage() {
           domain: formData.domainEnabled ? formData.domain || null : null,
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
+          metaPixelId: formData.metaPixelId.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -406,6 +415,7 @@ export function CollectionEditPage() {
           domain: formData.domainEnabled ? formData.domain || null : null,
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
+          metaPixelId: formData.metaPixelId.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -451,6 +461,7 @@ export function CollectionEditPage() {
           domain: formData.domainEnabled ? formData.domain || null : null,
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
+          metaPixelId: formData.metaPixelId.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -466,6 +477,7 @@ export function CollectionEditPage() {
           domain: formData.domainEnabled ? formData.domain || null : null,
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
+          metaPixelId: formData.metaPixelId.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -1162,6 +1174,11 @@ function ContentTab({
                     onBlur={(e) => {
                       e.currentTarget.style.borderColor = "#d1d5db";
                     }}
+                  />
+                  <MetaPixelField
+                    value={formData.metaPixelId}
+                    onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
+                    error={formErrors.metaPixelId}
                   />
                 </div>
               </div>

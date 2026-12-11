@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
+import { resolveMetaPixelId } from "../common/meta-pixel-id";
 import { SlugResolverService } from "../slug/slug-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { allowsCrawl } from "../seo/crawlability";
@@ -346,7 +347,7 @@ export class EventsService {
     const event = await this.prisma.event.findUnique({
       where: { id: args.eventId },
       include: {
-        site: { select: { gaMeasurementId: true } },
+        site: { select: { gaMeasurementId: true, metaPixelId: true } },
         place: {
           include: {
             owner: { select: { isActive: true, role: true } },
@@ -355,6 +356,7 @@ export class EventsService {
               select: {
                 id: true,
                 gaMeasurementId: true,
+                metaPixelId: true,
                 translations: { select: { lang: true, name: true } },
               },
             },
@@ -511,6 +513,12 @@ export class EventsService {
         event.place?.gaMeasurementId,
         event.place?.town?.gaMeasurementId,
         event.site?.gaMeasurementId
+      ),
+      metaPixelId: resolveMetaPixelId(
+        event.metaPixelId,
+        event.place?.metaPixelId,
+        event.place?.town?.metaPixelId,
+        event.site?.metaPixelId
       ),
       seo: {
         title: eventTranslation?.seoTitle ?? null,

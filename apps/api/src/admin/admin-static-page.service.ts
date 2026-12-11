@@ -3,6 +3,7 @@ import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { SitemapService } from "../seo/sitemap.service";
+import { metaPixelOrThrow } from "../common/meta-pixel-id";
 
 const ALLOWED_CATEGORIES = new Set(["blog", "tudastar", "infok"] as const);
 type StaticPageCategory = "blog" | "tudastar" | "infok";
@@ -22,6 +23,8 @@ export interface CreateStaticPageDto {
   }>;
   isActive?: boolean;
   isCrawlable?: boolean;
+  /** Meta Pixel ID. Empty inherits the region pixel. */
+  metaPixelId?: string | null;
 }
 
 export interface UpdateStaticPageDto {
@@ -38,6 +41,8 @@ export interface UpdateStaticPageDto {
   }>;
   isActive?: boolean;
   isCrawlable?: boolean;
+  /** Meta Pixel ID. Empty inherits the region pixel. */
+  metaPixelId?: string | null;
 }
 
 @Injectable()
@@ -116,6 +121,7 @@ export class AdminStaticPageService {
         category: dto.category,
         isActive: dto.isActive ?? true,
         isCrawlable: dto.isCrawlable ?? true,
+        metaPixelId: dto.metaPixelId !== undefined ? metaPixelOrThrow(dto.metaPixelId) : null,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,
@@ -154,6 +160,9 @@ export class AdminStaticPageService {
     }
     if (dto.isCrawlable !== undefined) {
       updateData.isCrawlable = dto.isCrawlable;
+    }
+    if (dto.metaPixelId !== undefined) {
+      updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
     }
 
     await this.prisma.staticPage.update({

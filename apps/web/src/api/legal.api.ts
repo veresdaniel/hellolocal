@@ -5,6 +5,7 @@ export type LegalPageDto = {
   title: string;
   shortDescription?: string | null; // HTML - for list view cards
   content: string; // HTML
+  metaPixelId?: string | null;
   seo: {
     title: string | null;
     description: string | null;

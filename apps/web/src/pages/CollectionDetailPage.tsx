@@ -15,6 +15,8 @@ import { getCollectionByDomain, getCollectionBySlug, getPlatformSettings } from 
 import { PublicCardSkeletonGrid, PublicPageSkeleton } from "../components/PublicSkeleton";
 import { useRouteCtx } from "../app/useRouteCtx";
 import { useHostScope } from "../app/hostScope";
+import { useHasPixelProvider, usePublicPixelOverride } from "../context/PublicPixelContext";
+import { MetaPixel } from "../components/MetaPixel";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { PublicSearchField } from "../components/PublicSearchField";
 import { ImageWithSkeleton } from "../components/ImageWithSkeleton";
@@ -107,6 +109,8 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     },
     enabled: !!slug || isDomainBased,
   });
+  usePublicPixelOverride(collection?.metaPixelId ?? null, Boolean(collection));
+  const pixelInsideSite = useHasPixelProvider();
 
   // Load platform settings for SEO + public theme (custom-domain collections skip SiteLayout)
   const { data: platformSettings } = useQuery({
@@ -276,6 +280,8 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   }
 
   return (
+    <>
+    {pixelInsideSite ? null : <MetaPixel pixelId={collection.metaPixelId} />}
     <div
       className="hl-public"
       data-theme={resolvePublicThemePreset(collectionSiteTheme, collectionBrandTheme)}
@@ -443,5 +449,6 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
         </div>
       </div>
     </div>
+    </>
   );
 }

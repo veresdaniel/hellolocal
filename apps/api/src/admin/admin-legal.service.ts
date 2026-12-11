@@ -3,6 +3,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
+import { metaPixelOrThrow } from "../common/meta-pixel-id";
 
 const ALLOWED_KEYS = new Set(["imprint", "terms", "privacy"] as const);
 type LegalKey = "imprint" | "terms" | "privacy";
@@ -22,6 +23,8 @@ export interface CreateLegalPageDto {
   }>;
   isActive?: boolean;
   isCrawlable?: boolean;
+  /** Meta Pixel ID. Empty inherits the region pixel. */
+  metaPixelId?: string | null;
 }
 
 export interface UpdateLegalPageDto {
@@ -37,6 +40,8 @@ export interface UpdateLegalPageDto {
   }>;
   isActive?: boolean;
   isCrawlable?: boolean;
+  /** Meta Pixel ID. Empty inherits the region pixel. */
+  metaPixelId?: string | null;
 }
 
 @Injectable()
@@ -128,6 +133,7 @@ export class AdminLegalService {
         key: dto.key,
         isActive: dto.isActive ?? true,
         isCrawlable: dto.isCrawlable ?? true,
+        metaPixelId: dto.metaPixelId !== undefined ? metaPixelOrThrow(dto.metaPixelId) : null,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,
@@ -158,6 +164,9 @@ export class AdminLegalService {
     }
     if (dto.isCrawlable !== undefined) {
       updateData.isCrawlable = dto.isCrawlable;
+    }
+    if (dto.metaPixelId !== undefined) {
+      updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
     }
 
     await this.prisma.legalPage.update({
