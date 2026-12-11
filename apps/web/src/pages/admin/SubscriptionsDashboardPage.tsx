@@ -43,6 +43,8 @@ import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { useToast } from "../../contexts/ToastContext";
 import { ADMIN_RESPONSIVE_2COL } from "../wizard/useIsMobileAdmin";
 import { formatPersonName } from "../../utils/personName";
+import { formatDate, formatDateTime } from "../../utils/formatDateTime";
+import { formatCentsForLang, formatCountForLang } from "../../utils/formatMoney";
 
 type Scope = "site" | "place" | "all";
 type StatusFilter = "all" | "ACTIVE" | "EXPIRING" | "EXPIRED" | "SUSPENDED";
@@ -346,28 +348,15 @@ export function SubscriptionsDashboardPage() {
     }
   };
 
-  const formatCurrency = (cents?: number) => {
+  const formatCurrency = (cents?: number, currencyCode?: string | null) => {
     if (!cents) return "N/A";
-    return new Intl.NumberFormat("hu-HU", {
-      style: "currency",
-      currency: "HUF",
-      minimumFractionDigits: 0,
-    }).format(cents / 100);
+    return formatCentsForLang(cents, i18n.language, currencyCode || "HUF") || "N/A";
   };
 
-  const formatDate = (dateString: string | null | undefined) => {
+  const formatAdminDate = (dateString: string | null | undefined) => {
     if (!dateString) return t("admin.noDate");
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return t("admin.invalidDate");
-      return date.toLocaleDateString("hu-HU", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-    } catch (error) {
-      return t("admin.invalidDate");
-    }
+    const formatted = formatDate(dateString, i18n.language);
+    return formatted || t("admin.invalidDate");
   };
 
   const getStatusColor = (status: string) => {
@@ -420,7 +409,7 @@ export function SubscriptionsDashboardPage() {
 
     // Format data for recharts - format weekStart to readable date
     const chartData = data.map((point) => ({
-      week: new Date(point.weekStart).toLocaleDateString("hu-HU", {
+      week: formatDate(point.weekStart, i18n.language, {
         month: "short",
         day: "numeric",
       }),
@@ -849,7 +838,7 @@ export function SubscriptionsDashboardPage() {
                         {item.scope === "site"
                           ? t("admin.site")
                           : t("admin.place")}{" "}
-                        • {item.plan} • {formatDate(item.validUntil)}
+                        • {item.plan} • {formatAdminDate(item.validUntil)}
                       </div>
                       {item.scope === "site" && (
                         <div
@@ -861,7 +850,7 @@ export function SubscriptionsDashboardPage() {
                               "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                           }}
                         >
-                          {(item.visitorMeter ?? 0).toLocaleString()} / 30d
+                          {formatCountForLang(item.visitorMeter ?? 0, i18n.language)} / 30d
                           {item.manualOverride
                             ? ` · ${t("admin.visitorLadder.overrideOn")}`
                             : ` · ${t("admin.visitorLadder.overrideOff")}`}
@@ -884,7 +873,7 @@ export function SubscriptionsDashboardPage() {
                     </div>
                     <div style={{ display: "flex", gap: 8 }}>
                       <a
-                        href={`mailto:${item.owner.email}?subject=${encodeURIComponent(t("admin.subscriptions.expiringEmailSubject"))}&body=${encodeURIComponent(t("admin.subscriptions.expiringEmailBody", { name: item.owner.name, date: formatDate(item.validUntil) }))}`}
+                        href={`mailto:${item.owner.email}?subject=${encodeURIComponent(t("admin.subscriptions.expiringEmailSubject"))}&body=${encodeURIComponent(t("admin.subscriptions.expiringEmailBody", { name: item.owner.name, date: formatAdminDate(item.validUntil) }))}`}
                         style={{
                           padding: "4px 8px",
                           background: "#3b82f6",
@@ -1214,7 +1203,7 @@ export function SubscriptionsDashboardPage() {
                           "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                       }}
                     >
-                      {formatDate(item.validUntil)}
+                      {formatAdminDate(item.validUntil)}
                     </td>
                     <td style={{ padding: isMobile ? 8 : 12 }}>
                       <div>
@@ -1243,7 +1232,7 @@ export function SubscriptionsDashboardPage() {
                       {item.scope === "site" ? (
                         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                           <span>
-                            {(item.visitorMeter ?? 0).toLocaleString()} / 30d
+                            {formatCountForLang(item.visitorMeter ?? 0, i18n.language)} / 30d
                             {item.visitorMeterSource === "pageViews" ? " (pv)" : ""}
                           </span>
                           <span>
@@ -1568,7 +1557,7 @@ export function SubscriptionsDashboardPage() {
                           "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                       }}
                     >
-                      {item.currentPeriodEnd ? formatDate(item.currentPeriodEnd) : "-"}
+                      {item.currentPeriodEnd ? formatAdminDate(item.currentPeriodEnd) : "-"}
                     </td>
                     <td style={{ padding: isMobile ? 8 : 12 }}>
                       <div
@@ -2046,7 +2035,7 @@ export function SubscriptionsDashboardPage() {
                                 '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
                             }}
                           >
-                            {new Date(item.createdAt).toLocaleString("hu-HU")}
+                            {formatDateTime(item.createdAt, i18n.language)}
                           </div>
                         </div>
                       </div>
@@ -2100,7 +2089,7 @@ export function SubscriptionsDashboardPage() {
                             {t("admin.paymentDue")}:{" "}
                           </span>
                           <span style={{ fontWeight: 600, color: "#f59e0b" }}>
-                            {new Date(item.paymentDueDate).toLocaleDateString("hu-HU")}
+                            {formatDate(item.paymentDueDate, i18n.language)}
                           </span>
                         </div>
                       )}
@@ -2116,7 +2105,7 @@ export function SubscriptionsDashboardPage() {
                         >
                           <span style={{ color: "#666" }}>{t("admin.amount")}: </span>
                           <span style={{ fontWeight: 600 }}>
-                            {formatCurrency(item.amountCents)} {item.currency || "HUF"}
+                            {formatCurrency(item.amountCents, item.currency)}
                           </span>
                         </div>
                       )}
@@ -2337,7 +2326,7 @@ export function SubscriptionsDashboardPage() {
                           color: "#666",
                         }}
                       >
-                        {new Date(log.createdAt).toLocaleString()}
+                        {formatDateTime(log.createdAt, i18n.language)}
                       </td>
                       <td
                         style={{

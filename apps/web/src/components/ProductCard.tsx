@@ -1,15 +1,13 @@
 import { Link } from "react-router-dom";
-import { formatMoney } from "../utils/formatMoney";
+import { formatMoneyForLang } from "../utils/formatMoney";
 import { sanitizeImageUrl } from "../utils/urlValidation";
 import { buildPublicUrl } from "../app/urls";
 import type { Lang } from "../app/config";
 import type { PublicProduct } from "../api/products.api";
 import { trackProductClick } from "../lib/analytics/track";
 
-const LOCALE: Record<Lang, string> = { hu: "hu-HU", en: "en-GB", de: "de-DE" };
-
 export function formatProductPrice(product: Pick<PublicProduct, "price" | "currency">, lang: Lang) {
-  return formatMoney(product.price, { locale: LOCALE[lang], currency: product.currency || "HUF" });
+  return formatMoneyForLang(product.price, lang, product.currency || "HUF");
 }
 
 export function ProductCard({

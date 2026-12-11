@@ -12,6 +12,7 @@ import {
 import { useToast } from "../../contexts/ToastContext";
 import { useConfirm } from "../../hooks/useConfirm";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { formatDateTime } from "../../utils/formatDateTime";
 
 type PlanFilter = "all" | "demo" | "municipal";
 
@@ -59,10 +60,7 @@ export function QuoteRequestsPage() {
   const formatWhen = useCallback(
     (iso: string) => {
       try {
-        return new Intl.DateTimeFormat(i18n.language || "hu", {
-          dateStyle: "medium",
-          timeStyle: "short",
-        }).format(new Date(iso));
+        return formatDateTime(iso, i18n.language);
       } catch {
         return iso;
       }

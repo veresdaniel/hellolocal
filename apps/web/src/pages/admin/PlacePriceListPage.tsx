@@ -23,9 +23,10 @@ import { formatMoney } from "../../utils/formatMoney";
 import { usePlatformSettings } from "../../app/site/usePlatformSettings";
 import type { Lang } from "../../types/enums";
 import { useSiteContext } from "../../app/site/useSiteContext";
+import { intlLocaleForLang } from "../../utils/intlLocale";
 
 export function PlacePriceListPage() {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const { placeId } = useParams<{ placeId: string }>();
   const navigate = useNavigate();
   const { selectedSiteId } = useAdminSite();
@@ -192,7 +193,7 @@ export function PlacePriceListPage() {
   };
 
   // Platform settings may not have platform property in all contexts
-  const platformLocale = (platformSettings as any)?.platform?.locale || "hu-HU";
+  const platformLocale = (platformSettings as any)?.platform?.locale || intlLocaleForLang(i18n.language);
   const platformCurrency = (platformSettings as any)?.platform?.currency || "HUF";
 
   const currencyOptions = useMemo((): PlatformCurrency[] => {

@@ -5,6 +5,7 @@ import { buildUrl } from "../../app/urls";
 import { useRouteCtx } from "../../app/useRouteCtx";
 import { ImageWithSkeleton } from "../../components/ImageWithSkeleton";
 import { sanitizeImageUrl } from "../../utils/urlValidation";
+import { formatEventStart } from "../../utils/formatDateTime";
 import "../../styles/list-card.css";
 
 export function EventGridCard({
@@ -21,10 +22,7 @@ export function EventGridCard({
   const { t } = useTranslation();
   const imageUrl = sanitizeImageUrl(event.heroImage) || sanitizeImageUrl(placeholderImage) || null;
   const hasValidSlug = Boolean(event.slug && event.slug !== event.id);
-  const when = new Date(event.startDate).toLocaleDateString(
-    lang === "hu" ? "hu-HU" : lang === "de" ? "de-DE" : "en-US",
-    { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }
-  );
+  const when = formatEventStart(event.startDate, lang);
 
   const card = (
     <article

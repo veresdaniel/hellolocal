@@ -10,6 +10,7 @@ import { HAS_MULTIPLE_SITES, type Lang} from "../app/config";
 import { BREAKPOINTS } from "../utils/viewport";
 import { useActiveBoxStore } from "../stores/useActiveBoxStore";
 import { Badge } from "./Badge";
+import { formatDate } from "../utils/formatDateTime";
 
 interface EventsListProps {
   lang: Lang;
@@ -666,19 +667,13 @@ export function EventsList({ lang }: EventsListProps) {
                         }}
                       >
                         🗓️{" "}
-                        {new Date(event.startDate).toLocaleDateString(
-                          (lang === "hu" ? "hu-HU" : lang === "de" ? "de-DE" : "en-US") as
-                            | "hu-HU"
-                            | "de-DE"
-                            | "en-US",
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          }
-                        )}
+                        {formatDate(event.startDate, lang, {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </div>
 
                       {/* Place */}

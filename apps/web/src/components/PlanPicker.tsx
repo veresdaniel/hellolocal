@@ -22,16 +22,13 @@ import {
 import { useLandingText } from "../hooks/useLandingText";
 import { LandingHtml, LandingInline, landingPlain } from "./LandingHtml";
 import "../styles/plan-picker.css";
-
-const LOCALE: Record<Lang, string> = { hu: "hu-HU", en: "en-GB", de: "de-DE" };
-
-const DEFAULT_CURRENCY_BY_LANG: Record<Lang, string> = { hu: "HUF", en: "EUR", de: "EUR" };
+import { formatMoneyForLang, formatCountForLang, currencyForLang } from "../utils/formatMoney";
 
 function resolveCurrencyCode(
   lang: Lang,
   byLang: Record<string, string> | undefined
 ): string {
-  return byLang?.[lang] || DEFAULT_CURRENCY_BY_LANG[lang] || "HUF";
+  return currencyForLang(lang, byLang);
 }
 
 function currencyAbbrev(
@@ -42,29 +39,8 @@ function currencyAbbrev(
   return row?.symbol || code;
 }
 
-function formatMoney(amount: number, lang: Lang, currencyCode: string): string {
-  try {
-    return new Intl.NumberFormat(LOCALE[lang], {
-      style: "currency",
-      currency: currencyCode,
-      maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
-    }).format(amount);
-  } catch {
-    return `${formatCount(amount, lang)}\u00a0${currencyCode}`;
-  }
-}
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function formatCount(value: number, lang: Lang) {
-  const formatted = new Intl.NumberFormat(LOCALE[lang], {
-    maximumFractionDigits: 0,
-    useGrouping: true,
-  }).format(value);
-  if (value >= 1000 && formatted.replace(/\D/g, "") === String(value) && !/\D/.test(formatted)) {
-    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
-  }
-  return formatted;
-}
 
 function planBullets(
   numbers: PublicPlanNumbers,
@@ -72,13 +48,13 @@ function planBullets(
   text: (path: string, options?: { count?: string | number }) => string
 ) {
   return [
-    text("plans.places", { count: formatCount(numbers.places, lang) }),
+    text("plans.places", { count: formatCountForLang(numbers.places, lang) }),
     numbers.events <= 0
       ? text("plans.eventsNone")
-      : text("plans.events", { count: formatCount(numbers.events, lang) }),
+      : text("plans.events", { count: formatCountForLang(numbers.events, lang) }),
     numbers.languages <= 1
       ? text("plans.languagesOne")
-      : text("plans.languages", { count: formatCount(numbers.languages, lang) }),
+      : text("plans.languages", { count: formatCountForLang(numbers.languages, lang) }),
   ];
 }
 
@@ -166,7 +142,7 @@ function PlanCard({
   const featured = id === "basic";
   const amount = planPriceForCurrency(numbers, currencyCode);
   const isFree = amount <= 0;
-  const price = isFree ? "0" : formatMoney(amount, lang, currencyCode);
+  const price = isFree ? "0" : formatMoneyForLang(amount, lang, currencyCode);
   const freeNote = text("plans.freeForever", { count: freeTrialDays }).replace(
     /\{\{\s*currency\s*\}\}/g,
     currencyLabel

@@ -69,6 +69,8 @@ import {
   type PublicThemePresetId,
 } from "../../styles/publicThemeColors";
 import { PublicThemeColorsEditor } from "../../components/PublicThemeColorsEditor";
+import { formatDate } from "../../utils/formatDateTime";
+import { formatCountForLang } from "../../utils/formatMoney";
 
 type TabId =
   | "overview"
@@ -3194,7 +3196,7 @@ function SubscriptionTab({
                 }}
               >
                 {t("admin.siteEdit.subscription.validUntil")}:{" "}
-                {new Date(subscription.planValidUntil).toLocaleDateString(i18n.language, {
+                {formatDate(subscription.planValidUntil, i18n.language, {
                   year: "numeric",
                   month: "short",
                   day: "numeric",
@@ -3323,13 +3325,13 @@ function SubscriptionTab({
             {t("admin.visitorLadder.meterTitle")}
           </div>
           <div style={{ fontSize: 14, color: "#444" }}>
-            {ladder.meter.toLocaleString()}{" "}
+            {formatCountForLang(ladder.meter, i18n.language)}{" "}
             {ladder.meterSource === "pageViews"
               ? t("admin.visitorLadder.pageViews")
               : t("admin.visitorLadder.uniqueVisitors")}
             {" · "}
-            X={ladder.freeUntil.toLocaleString()} / Y={ladder.stepTwoFrom.toLocaleString()} / Z=
-            {ladder.stepThreeFrom.toLocaleString()}
+            X={formatCountForLang(ladder.freeUntil, i18n.language)} / Y={formatCountForLang(ladder.stepTwoFrom, i18n.language)} / Z=
+            {formatCountForLang(ladder.stepThreeFrom, i18n.language)}
             {" · "}
             {t("admin.visitorLadder.stepLabel")}: {ladder.appliedStep + 1}
             {ladder.wouldStep !== ladder.appliedStep

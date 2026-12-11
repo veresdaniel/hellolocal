@@ -57,6 +57,7 @@ import type { Lang } from "../../types/enums";
 import { buildPublicUrl } from "../../app/urls";
 import { useToast } from "../../contexts/ToastContext";
 import { ADMIN_RESPONSIVE_2COL } from "../wizard/useIsMobileAdmin";
+import { formatDate } from "../../utils/formatDateTime";
 
 const EVENT_SHARED_FIELDS = (form: {
   phone: string;
@@ -1668,10 +1669,7 @@ export function EventsPage() {
                   getText: (event) => event.startDate,
                   render: (event) => {
                     const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
-                    return new Date(event.startDate).toLocaleDateString(
-                      currentLang === "hu" ? "hu-HU" : currentLang === "de" ? "de-DE" : "en-US",
-                      { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
-                    );
+                    return formatDate(event.startDate, currentLang, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
                   },
                 },
                 {
@@ -2300,20 +2298,7 @@ export function EventsPage() {
                               }}
                             >
                               <span style={{ fontWeight: 600 }}>📅</span>
-                              {new Date(event.startDate).toLocaleDateString(
-                                currentLang === "hu"
-                                  ? "hu-HU"
-                                  : currentLang === "de"
-                                    ? "de-DE"
-                                    : "en-US",
-                                {
-                                  year: "numeric",
-                                  month: "short",
-                                  day: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                }
-                              )}
+                              {formatDate(event.startDate, currentLang, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                             </div>
 
                             {/* Hely */}

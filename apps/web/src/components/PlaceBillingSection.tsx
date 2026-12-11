@@ -21,6 +21,8 @@ import { useToast } from "../contexts/ToastContext";
 import { FloorplanSubscriptionModal } from "./FloorplanSubscriptionModal";
 import { useConfirm } from "../hooks/useConfirm";
 import { useIsMobileAdmin, ADMIN_RESPONSIVE_2COL } from "../pages/wizard/useIsMobileAdmin";
+import { formatDate, formatDateTime } from "../utils/formatDateTime";
+import { formatCentsForLang } from "../utils/formatMoney";
 
 interface PlaceBillingSectionProps {
   placeId: string;
@@ -45,7 +47,7 @@ export function PlaceBillingSection({
   onFloorplanSubscriptionChange,
   onActiveFloorplanSubscriptionChange,
 }: PlaceBillingSectionProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const showConfirm = useConfirm();
   const isMobile = useIsMobileAdmin();
@@ -164,7 +166,7 @@ export function PlaceBillingSection({
         }
 
         const periodEnd = floorplanSubscription.currentPeriodEnd
-          ? new Date(floorplanSubscription.currentPeriodEnd).toLocaleDateString("hu-HU", {
+          ? formatDate(floorplanSubscription.currentPeriodEnd, i18n.language, {
               year: "numeric",
               month: "long",
               day: "numeric",
@@ -947,7 +949,7 @@ export function PlaceBillingSection({
                   }}
                 >
                   {t("admin.lastChanged") || "Utolsó módosítás"}:{" "}
-                  {new Date(subscription.statusChangedAt).toLocaleDateString("hu-HU", {
+                  {formatDate(subscription.statusChangedAt, i18n.language, {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
@@ -966,8 +968,8 @@ export function PlaceBillingSection({
                       "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                   }}
                 >
-                  {t("admin.price") || "Ár"}: {subscription.priceCents / 100}{" "}
-                  {subscription.currency || "HUF"}
+                  {t("admin.price") || "Ár"}:{" "}
+                  {formatCentsForLang(subscription.priceCents, i18n.language, subscription.currency || "HUF")}
                 </div>
               )}
               {subscription.validUntil && (
@@ -980,7 +982,7 @@ export function PlaceBillingSection({
                   }}
                 >
                   {t("admin.validUntil") || "Érvényes"}:{" "}
-                  {new Date(subscription.validUntil).toLocaleDateString("hu-HU", {
+                  {formatDate(subscription.validUntil, i18n.language, {
                     year: "numeric",
                     month: "long",
                     day: "numeric",

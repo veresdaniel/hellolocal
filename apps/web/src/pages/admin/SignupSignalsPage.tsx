@@ -6,6 +6,7 @@ import { getSignupSignals, type SignupSignalRow } from "../../api/signupAbuse.ap
 import { getAppSetting, updateAppSetting } from "../../api/admin.api";
 import { useToast } from "../../contexts/ToastContext";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { formatDateTime } from "../../utils/formatDateTime";
 
 const REQUIRE_CARD_KEY = "platform.freeTrialRequireCard";
 const DISPOSABLE_KEY = "platform.disposableEmailDomains";
@@ -175,7 +176,7 @@ export function SignupSignalsPage() {
                   }}
                 >
                   <td style={{ padding: 8, whiteSpace: "nowrap" }}>
-                    {new Date(row.createdAt).toLocaleString(lang)}
+                    {formatDateTime(row.createdAt, lang)}
                   </td>
                   <td style={{ padding: 8 }}>
                     {row.user ? (

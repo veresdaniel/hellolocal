@@ -43,21 +43,7 @@ import { isSuperadmin, isAdmin, canEdit } from "../utils/roleHelpers";
 import { GalleryViewer } from "../components/GalleryViewer";
 import { usePublicGaOverride } from "../context/PublicGaOverrideContext";
 import { trackGtmViewItem } from "../lib/gtmEvents";
-
-function formatEventWhen(startIso: string, endIso: string | null | undefined, lang: string) {
-  const start = new Date(startIso);
-  const end = endIso ? new Date(endIso) : null;
-  const locale = lang === "hu" ? "hu-HU" : lang === "de" ? "de-DE" : "en-US";
-  const date = new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric" });
-  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
-  if (!end || Number.isNaN(end.getTime())) return `${date.format(start)} · ${time.format(start)}`;
-  const sameDay =
-    start.getFullYear() === end.getFullYear() &&
-    start.getMonth() === end.getMonth() &&
-    start.getDate() === end.getDate();
-  if (sameDay) return `${date.format(start)} · ${time.format(start)}–${time.format(end)}`;
-  return `${date.format(start)}, ${time.format(start)} – ${date.format(end)}, ${time.format(end)}`;
-}
+import { formatEventWhen } from "../utils/formatDateTime";
 
 /** Route page for a single public event (lazy-loaded from the router). */
 export function EventDetailPage() {

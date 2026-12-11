@@ -22,6 +22,7 @@ import { AdminImageField } from "../../components/AdminImageField";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { LANG_VALUES, type Lang } from "../../app/config";
 import "../../styles/products.css";
+import { formatMoneyForLang } from "../../utils/formatMoney";
 
 type Draft = {
   id?: string;
@@ -530,7 +531,7 @@ export function ProductsAdminPage() {
             {
               key: "price",
               label: t("admin.catalog.price"),
-              render: (product) => `${product.price} ${product.currency}`,
+              render: (product) => formatMoneyForLang(product.price, i18n.language, product.currency),
             },
             {
               key: "visibility",
@@ -549,7 +550,7 @@ export function ProductsAdminPage() {
           cardSubtitle={(product) => (
             <>
               <span>
-                {product.price} {product.currency}
+                {formatMoneyForLang(product.price, i18n.language, product.currency)}
               </span>
               {product.category ? <span>{product.category}</span> : null}
               {product.placeName ? <span>{product.placeName}</span> : null}

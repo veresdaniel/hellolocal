@@ -18,6 +18,7 @@ import { useToast } from "../contexts/ToastContext";
 import { useConfirm } from "../hooks/useConfirm";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { AdminSettingsCollapsible } from "./AdminSettingsCollapsible";
+import { formatDateTime } from "../utils/formatDateTime";
 
 const LANGS = ["hu", "en", "de"] as const;
 
@@ -32,7 +33,7 @@ type Props = {
 };
 
 export function UnderConstructionSettings({ adminLang }: Props) {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const { showToast } = useToast();
   const confirm = useConfirm();
   const { selectedSiteId } = useAdminSite();
@@ -414,7 +415,7 @@ export function UnderConstructionSettings({ adminLang }: Props) {
           {status.tokenUpdatedAt ? (
             <p style={{ margin: "8px 0 0", fontSize: 12, color: "#94a3b8" }}>
               {t("admin.underConstruction.tokenUpdatedAt", {
-                date: new Date(status.tokenUpdatedAt).toLocaleString(),
+                date: formatDateTime(status.tokenUpdatedAt, i18n.language),
               })}
             </p>
           ) : null}

@@ -15,6 +15,7 @@ import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { useToast } from "../../contexts/ToastContext";
 import { findTranslation } from "../../utils/langHelpers";
 import type { Lang} from "../../types/enums";
+import { formatDate } from "../../utils/formatDateTime";
 
 interface SiteSubscriptionSummary extends Site {
   subscription?: {
@@ -294,7 +295,7 @@ export function SubscriptionOverviewPage() {
                           "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                       }}
                     >
-                      {new Date(site.subscription.validUntil).toLocaleDateString()}
+                      {formatDate(site.subscription.validUntil, i18n.language)}
                     </div>
                   </div>
                 )}

@@ -38,6 +38,7 @@ import { HAS_MULTIPLE_SITES, type Lang} from "../app/config";
 import { BREAKPOINTS } from "../utils/viewport";
 import { PublicListSkeleton } from "../components/PublicSkeleton";
 import { ErrorState } from "../components/ErrorState";
+import { formatDate } from "../utils/formatDateTime";
 import { useFiltersStore } from "../stores/useFiltersStore";
 import { useViewStore } from "../stores/useViewStore";
 import { SiteLanding } from "../components/SiteLanding";
@@ -678,12 +679,12 @@ export function HomePage() {
               category: event.category,
               kind: "event" as const,
               summary: firstSentences(event.shortDescription || event.description, 1),
-              when: new Intl.DateTimeFormat(lang, {
+              when: formatDate(event.startDate, lang, {
                 month: "short",
                 day: "numeric",
                 hour: "2-digit",
                 minute: "2-digit",
-              }).format(new Date(event.startDate)),
+              }),
               mapImage: null as string | null,
               heroImage: event.heroImage ?? null,
               onClick: () => {

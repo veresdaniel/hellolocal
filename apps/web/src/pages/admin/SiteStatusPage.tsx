@@ -10,11 +10,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getSiteStatus, invalidateCache, type SiteStatusResponse } from "../../api/admin.api";
 import { isSuperadmin } from "../../utils/roleHelpers";
 import type { UserRole } from "../../types/enums";
+import { formatCountForLang } from "../../utils/formatMoney";
 
 type TabId = "overview" | "cache";
 
 export function SiteStatusPage() {
-  const { t } = useTranslation();
+  const {t, i18n} = useTranslation();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const authContext = useContext(AuthContext);
@@ -662,7 +663,7 @@ function StatCard({
               fontFamily: "var(--admin-font-display)",
             }}
           >
-            {value.toLocaleString()}
+            {formatCountForLang(value, i18n.language)}
           </div>
         </div>
       </div>
@@ -708,7 +709,7 @@ function ActivityItem({ label, value }: { label: string; value: number }) {
           color: "#a8b3ff",
         }}
       >
-        {value.toLocaleString()}
+        {formatCountForLang(value, i18n.language)}
       </div>
     </div>
   );

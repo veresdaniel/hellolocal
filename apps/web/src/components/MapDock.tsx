@@ -18,6 +18,7 @@ import {
   type FilterControlProps,
 } from "./FilterControls";
 import "../styles/map-dock.css";
+import { formatDate } from "../utils/formatDateTime";
 
 type Panel = "filters" | "events" | "services" | null;
 type Point = { left: number; top: number };
@@ -212,7 +213,6 @@ export function MapDock(
     select: (rows: Place[]) => rows.filter((place) => place.categoryKind === "service"),
   });
 
-  const locale = props.lang === "hu" ? "hu-HU" : props.lang === "de" ? "de-DE" : "en-US";
   const open = (next: Exclude<Panel, null>) => {
     if (suppressClick.current) {
       suppressClick.current = false;
@@ -452,7 +452,7 @@ export function MapDock(
                   event.heroImage?.trim() ||
                   platformSettings?.defaultEventPlaceholderCardImage?.trim() ||
                   "";
-                const when = new Date(event.startDate).toLocaleString(locale, {
+                const when = formatDate(event.startDate, props.lang, {
                   month: "short",
                   day: "numeric",
                   hour: "2-digit",

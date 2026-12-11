@@ -19,6 +19,7 @@ import { ROLE_SUPERADMIN, ROLE_ADMIN, ROLE_EDITOR } from "../../types/enums";
 import { useAuthStore } from "../../stores/authStore";
 import { USER_KEY } from "../../constants/authStorage";
 import { personNameFieldOrder } from "../../utils/personName";
+import { formatDate } from "../../utils/formatDateTime";
 
 export function UserProfilePage() {
   const { t, i18n } = useTranslation();
@@ -725,7 +726,7 @@ export function UserProfilePage() {
               >
                 <strong style={{ color: "#4b5563" }}>{t("admin.profile.memberSince")}:</strong>{" "}
                 <span style={{ color: "#6b7280" }}>
-                  {new Date(user.createdAt).toLocaleDateString()}
+                  {formatDate(user.createdAt, i18n.language)}
                 </span>
               </div>
               <div
@@ -737,7 +738,7 @@ export function UserProfilePage() {
               >
                 <strong style={{ color: "#4b5563" }}>{t("admin.profile.lastUpdated")}:</strong>{" "}
                 <span style={{ color: "#6b7280" }}>
-                  {new Date(user.updatedAt).toLocaleDateString()}
+                  {formatDate(user.updatedAt, i18n.language)}
                 </span>
               </div>
             </div>

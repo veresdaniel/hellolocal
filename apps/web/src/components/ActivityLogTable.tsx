@@ -4,6 +4,7 @@ import { getEventLogs, type EventLog } from "../api/admin.api";
 import { AdminDataTable } from "./AdminDataTable";
 import { AdminPageHeader } from "./AdminPageHeader";
 import { formatPersonName } from "../utils/personName";
+import { formatDateTime } from "../utils/formatDateTime";
 
 export function ActivityLogTable({ mode }: { mode: "scope" | "global" }) {
   const { t, i18n } = useTranslation();
@@ -35,7 +36,7 @@ export function ActivityLogTable({ mode }: { mode: "scope" | "global" }) {
   }, [mode]);
 
   const when = (value: string) =>
-    new Date(value).toLocaleString((i18n.language || "hu").slice(0, 2));
+    formatDateTime(value, i18n.language);
 
   return (
     <div className="admin-page-content">

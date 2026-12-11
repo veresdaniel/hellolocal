@@ -58,6 +58,7 @@ import { track } from "../lib/analytics/track";
 import { trackGtmContactClick, trackGtmViewItem } from "../lib/gtmEvents";
 import { usePublicGaOverride } from "../context/PublicGaOverrideContext";
 import {
+import { intlLocaleForLang } from "../utils/intlLocale";
   armPublicSsrRevealFallback,
   isPublicSsrPending,
   revealPublicSpa,
@@ -2369,7 +2370,7 @@ export function PlaceDetailPage() {
                               }}
                             >
                               {formatMoney(item.price, {
-                                locale: platformSettings?.platform?.locale || "hu-HU",
+                                locale: platformSettings?.platform?.locale || intlLocaleForLang(lang),
                                 currency:
                                   priceList.currency ||
                                   platformSettings?.platform?.currency ||
