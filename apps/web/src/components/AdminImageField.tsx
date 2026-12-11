@@ -29,11 +29,11 @@ export function AdminImageField({
   const [uploading, setUploading] = useState(false);
 
   return (
-    <div className="admin-field">
+    <div className="admin-field admin-image-field admin-field--lg">
       {label ? <label className="admin-field__label">{label}</label> : null}
       <input
         type="url"
-        className="admin-field__control admin-field__control--full"
+        className="admin-field__control"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

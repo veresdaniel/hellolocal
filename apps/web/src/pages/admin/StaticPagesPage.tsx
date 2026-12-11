@@ -838,9 +838,9 @@ export function StaticPagesPage() {
 
           <div
             className={`admin-form-status ${formData.isActive ? "admin-form-status--active" : "admin-form-status--inactive"}`}
-            style={{ color: "var(--hl-on-dark-strong, #ffffff)" }}
           >
             <label
+              className="admin-on-fill"
               style={{
                 display: "flex",
                 alignItems: "center",

@@ -749,14 +749,22 @@ body:has(.admin-layout) h4 {
 .admin-field__control {
   width: 100%;
   max-width: 420px;
-  min-height: 42px;
-  padding: 0 12px;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
   border: 1px solid var(--admin-border);
   border-radius: 8px;
   font: inherit;
   color: var(--admin-ink);
   background: var(--admin-surface);
   box-sizing: border-box;
+}
+
+.admin-field--lg .admin-field__control,
+.admin-field--lg > input,
+.admin-field--lg > textarea,
+.admin-field--lg .ai-postfix-field {
+  max-width: 100%;
+  width: 100%;
 }
 
 .admin-field__control--textarea {
@@ -967,10 +975,16 @@ body:has(.admin-layout) h4 {
 
 .admin-form-status {
   margin-top: 8px;
-  padding: 20px;
+  padding: 16px 20px;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   border: 2px solid;
+  color: #ffffff;
+}
+
+.admin-form-status label,
+.admin-form-status :where(div, span, p, small, strong) {
+  color: #ffffff;
 }
 
 .admin-form-status--active {
@@ -981,4 +995,30 @@ body:has(.admin-layout) h4 {
 .admin-form-status--inactive {
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   border-color: #ef4444;
+}
+
+/* Image URL fields: long enough for CDN URLs, not full form width */
+.admin-image-field.admin-field {
+  max-width: min(100%, 36rem);
+}
+
+.admin-image-field .admin-field__control {
+  max-width: 100%;
+}
+
+/* Contact / short text rows */
+.admin-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.admin-contact-grid .admin-field {
+  margin-bottom: 0;
+}
+
+.admin-contact-grid input {
+  width: 100%;
+  max-width: 100% !important;
 }

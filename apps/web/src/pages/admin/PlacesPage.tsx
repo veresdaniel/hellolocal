@@ -1310,95 +1310,50 @@ export function PlacesPage() {
             </AdminCollapsibleSection>
 
             <AdminCollapsibleSection title={t("admin.formSections.contact")}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-<div>
+              <div className="admin-contact-grid">
+                <div className="admin-field">
                   <label style={labelStyle}>📱 {t("public.phone")}</label>
                   <input
-                    type="text"
+                    type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+36 30 123 4567"
-                    style={{
-                      width: "100%",
-                      padding: 12,
-                      fontSize: "clamp(15px, 3.5vw, 16px)",
-                      border: "1px solid #ddd",
-                      borderRadius: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
                   />
                 </div>
-                <div>
+                <div className="admin-field">
                   <label style={labelStyle}>✉️ {t("public.email")}</label>
                   <input
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="info@example.com"
-                    style={{
-                      width: "100%",
-                      padding: 12,
-                      fontSize: "clamp(15px, 3.5vw, 16px)",
-                      border: "1px solid #ddd",
-                      borderRadius: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
                   />
                 </div>
-                <div>
+                <div className="admin-field">
                   <label style={labelStyle}>🌐 {t("public.website")}</label>
                   <input
                     type="url"
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                     placeholder="https://example.com"
-                    style={{
-                      width: "100%",
-                      padding: 12,
-                      fontSize: "clamp(15px, 3.5vw, 16px)",
-                      border: "1px solid #ddd",
-                      borderRadius: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
                   />
                 </div>
-                <div>
+                <div className="admin-field">
                   <label style={labelStyle}>📘 Facebook</label>
                   <input
                     type="url"
                     value={formData.facebook}
                     onChange={(e) => setFormData({ ...formData, facebook: e.target.value })}
                     placeholder="https://facebook.com/yourpage"
-                    style={{
-                      width: "100%",
-                      padding: 12,
-                      fontSize: "clamp(15px, 3.5vw, 16px)",
-                      border: "1px solid #ddd",
-                      borderRadius: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
                   />
                 </div>
-                <div>
+                <div className="admin-field">
                   <label style={labelStyle}>💬 WhatsApp</label>
                   <input
-                    type="text"
+                    type="tel"
                     value={formData.whatsapp}
                     onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                     placeholder="+36 30 123 4567"
-                    style={{
-                      width: "100%",
-                      padding: 12,
-                      fontSize: "clamp(15px, 3.5vw, 16px)",
-                      border: "1px solid #ddd",
-                      borderRadius: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
                   />
                 </div>
               </div>
@@ -1497,7 +1452,7 @@ export function PlacesPage() {
                 <LanguageAwareForm>
                   {(selectedLang) => (
                     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-<div style={{ marginBottom: 16 }}>
+                      <div className="admin-field admin-field--lg">
                         <label style={labelStyle}>SEO {t("common.title")}</label>
                         <AiPostfixField
                           draft={{
@@ -1522,15 +1477,7 @@ export function PlacesPage() {
                             setFormData(patchLang(formData, "seoTitle", selectedLang, e.target.value));
                           }}
                           placeholder={t("admin.seoTitlePlaceholder")}
-                          style={{
-                            width: "100%",
-                            padding: 12,
-                            fontSize: "clamp(15px, 3.5vw, 16px)",
-                            border: "1px solid #ddd",
-                            borderRadius: 4,
-                            fontFamily:
-                              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
+                          style={{ width: "100%" }}
                         />
                         </AiPostfixField>
                         <small
@@ -1547,7 +1494,7 @@ export function PlacesPage() {
                         </small>
                       </div>
 
-                      <div style={{ marginBottom: 16 }}>
+                      <div className="admin-field admin-field--lg">
                         <label style={labelStyle}>SEO {t("common.description")}</label>
                         <AiPostfixField
                           draft={{
@@ -1575,15 +1522,7 @@ export function PlacesPage() {
                           }}
                           placeholder={t("admin.seoDescriptionPlaceholder")}
                           rows={3}
-                          style={{
-                            width: "100%",
-                            padding: 12,
-                            fontSize: "clamp(15px, 3.5vw, 16px)",
-                            border: "1px solid #ddd",
-                            borderRadius: 4,
-                            fontFamily:
-                              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
+                          style={{ width: "100%" }}
                         />
                         </AiPostfixField>
                         <small
@@ -1604,9 +1543,9 @@ export function PlacesPage() {
                         description={t("admin.seoImageHint")}
                       />
 
-                      <div style={{ marginBottom: 0 }}>
+                      <div className="admin-field admin-field--lg" style={{ marginBottom: 0 }}>
                         <label style={labelStyle}>{t("admin.seoKeywords")}</label>
-                  <input
+                        <input
                           type="text"
                           value={
                             readLangList(formData, "seoKeywords", selectedLang).join(", ")
@@ -1619,15 +1558,7 @@ export function PlacesPage() {
                             setFormData(patchLang(formData, "seoKeywords", selectedLang, keywords));
                           }}
                           placeholder={t("admin.seoKeywordsPlaceholder")}
-                          style={{
-                            width: "100%",
-                            padding: 12,
-                            fontSize: "clamp(15px, 3.5vw, 16px)",
-                            border: "1px solid #ddd",
-                            borderRadius: 4,
-                            fontFamily:
-                              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
+                          style={{ width: "100%" }}
                         />
                         <small
                           style={{
@@ -1758,24 +1689,17 @@ export function PlacesPage() {
             <div
               style={{
                 marginBottom: 24,
-                padding: 20,
-                background: formData.isActive
-                  ? "linear-gradient(135deg, #10b981 0%, #059669 100%)"
-                  : "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
-                borderRadius: 12,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                border: "2px solid",
-                borderColor: formData.isActive ? "#10b981" : "#ef4444",
                 opacity: canModifyPublish() ? 1 : 0.7,
               }}
+              className={`admin-form-status ${formData.isActive ? "admin-form-status--active" : "admin-form-status--inactive"}`}
             >
               <label
+                className="admin-on-fill"
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: 12,
                   cursor: canModifyPublish() ? "pointer" : "not-allowed",
-                  color: "var(--hl-on-dark-strong, #ffffff)",
                 }}
               >
                 <input

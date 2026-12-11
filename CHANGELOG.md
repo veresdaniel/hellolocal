@@ -121,6 +121,9 @@ in prose as used in the product.
   scope selects keep readable padding so values are not clipped.
 - Admin forms use tighter field widths: slug stays compact (≤28rem) and shares
   a row with name/title; number/order/color inputs no longer span full width.
+- Admin inputs share one height/border/radius; contact/image/SEO fields use
+  sensible max widths; status banners (active/inactive) keep white text on
+  red/green fills (no grey-on-red).
 - Admin name/title fields no longer show an inline AI button; the AI Asszisztens
   dock is form-aware (categories: description only, no SEO score).
 - Category AI drafts stay generic for global categories (no region town list
