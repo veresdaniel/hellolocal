@@ -605,6 +605,17 @@ async function fetchListCardImages(base, lang, siteKey, forward, townSlug = "") 
   return placeListImages(rows);
 }
 
+function gallerySources(gallery) {
+  if (!Array.isArray(gallery)) return [];
+  return gallery.map((row) => {
+    if (typeof row === "string") return row;
+    if (row && typeof row.src === "string") return row.src;
+    if (row && typeof row.url === "string") return row.url;
+    return "";
+  });
+}
+
+/** One share-image set for every public page: cards, then cover, then the platform logo. */
 function shareImagePatch(origin, sources) {
   const images = uniqueShareImages(sources)
     .map((src) => absoluteShareImage(origin, src).url)
@@ -645,13 +656,6 @@ function collectionShare(data, platformFallback = "") {
   const title = pickClip(140, data.seo?.title, data.title);
   if (!title) return null;
   const cards = Array.isArray(data.items) ? data.items.map((item) => item?.image) : [];
-  // Card photos first so the share picker can page through them; the logo stays an option.
-  const images = uniqueShareImages([
-    ...cards,
-    data.seo?.image,
-    data.heroImage,
-    platformFallback,
-  ]);
   return {
     title,
     description: pickClip(
@@ -660,8 +664,7 @@ function collectionShare(data, platformFallback = "") {
       firstSentences(data.description, 2),
       data.description
     ),
-    hero: images[0] || "",
-    images,
+    imageSources: [...cards, data.seo?.image, data.heroImage, platformFallback],
     siteName: clip(data.title, 80),
   };
 }
@@ -678,15 +681,15 @@ function entityShare(data, platformFallback = "") {
       firstSentences(data.description, 2),
       data.description
     ),
-    hero: data.seo?.image || data.heroImage || platformFallback || "",
+    imageSources: [
+      data.cardImage,
+      data.seo?.image,
+      data.heroImage,
+      ...gallerySources(data.gallery),
+      platformFallback,
+    ],
     type: "article",
   };
-}
-
-function imagePatch(origin, hero) {
-  if (!hero) return null;
-  const image = absoluteShareImage(origin, hero);
-  return { image: image.url, imageWidth: image.width, imageHeight: image.height };
 }
 
 /** Resolve custom domain → `{ kind, slug, entitySlug? }` via `/api/domain/:host` (null on platform/local). */
@@ -792,11 +795,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
     }
     if (!share) return null;
     const patch = { title: share.title, description: share.description, siteName: share.siteName };
-    const images = (share.images || [])
-      .map((src) => absoluteShareImage(origin, src).url)
-      .filter(Boolean);
-    Object.assign(patch, imagePatch(origin, share.hero) || {});
-    if (images.length) patch.images = images;
+    Object.assign(patch, shareImagePatch(origin, share.imageSources) || {});
     return patch;
   }
 
@@ -818,12 +817,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       siteName: share.siteName,
       keywords: share.keywords,
     };
-    Object.assign(
-      patch,
-      shareImagePatch(origin, [...cards, share.hero, platformFallback]) ||
-        imagePatch(origin, share.hero) ||
-        {}
-    );
+    Object.assign(patch, shareImagePatch(origin, [...cards, share.hero, platformFallback]) || {});
     return patch;
   }
 
@@ -867,10 +861,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       description,
       siteName: site?.siteName || clip(town?.name, 80),
     };
-    Object.assign(
-      patch,
-      shareImagePatch(origin, [...cards, cover, platformFallback]) || imagePatch(origin, cover) || {}
-    );
+    Object.assign(patch, shareImagePatch(origin, [...cards, cover, platformFallback]) || {});
     return patch;
   }
 
@@ -890,7 +881,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
   }
   if (!share) return null;
   const patch = { title: share.title, description: share.description, type: share.type };
-  Object.assign(patch, imagePatch(origin, share.hero) || {});
+  Object.assign(patch, shareImagePatch(origin, share.imageSources) || {});
   return patch;
 }
 
