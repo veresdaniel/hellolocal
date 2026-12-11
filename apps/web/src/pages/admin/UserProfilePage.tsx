@@ -67,12 +67,13 @@ export function UserProfilePage() {
       // Ensure role is lowercase
       const userData = {
         ...data,
-        role: data.role.toLowerCase() as User["role"],
+        role: String(data.role || "").toLowerCase() as User["role"],
+        sites: Array.isArray(data.sites) ? data.sites : [],
       };
       setUser(userData);
       setFormData({
-        firstName: data.firstName,
-        lastName: data.lastName,
+        firstName: data.firstName || "",
+        lastName: data.lastName || "",
         bio: data.bio || "",
       });
       // Update localStorage with fresh user data
@@ -243,8 +244,12 @@ export function UserProfilePage() {
     }
   };
 
+  if (isLoading) {
+    return <LoadingSpinner isLoading />;
+  }
+
   if (!user) {
-    return <div style={{ padding: 24 }}>{t("admin.errors.userNotFound")}</div>;
+    return <div style={{ padding: 24 }}>{error || t("admin.errors.userNotFound")}</div>;
   }
 
   return (
@@ -778,7 +783,7 @@ export function UserProfilePage() {
                 <ul style={{ margin: 0, paddingLeft: 20, color: "#374151" }}>
                   {user.sites.map((ut) => (
                     <li
-                      key={ut.siteId}
+                      key={ut.siteId || ut.id}
                       style={{
                         marginBottom: 8,
                         fontSize: "clamp(14px, 3.5vw, 16px)",
@@ -786,7 +791,7 @@ export function UserProfilePage() {
                           "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                       }}
                     >
-                      {ut.site.slug}
+                      {ut.site?.slug || ut.siteId}
                       {ut.isPrimary && (
                         <span style={{ marginLeft: 8, color: "var(--admin-primary)", fontWeight: 600 }}>
                           ★ {t("admin.profile.primary")}

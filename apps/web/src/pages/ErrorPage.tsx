@@ -142,6 +142,18 @@ export function ErrorPage() {
     return <NotFoundPage />;
   }
 
+  const adminPath =
+    typeof window !== "undefined" && window.location.pathname.includes("/admin");
+  if (adminPath && !isBackendError) {
+    return (
+      <div style={{ padding: 32, maxWidth: 560 }}>
+        <h1 style={{ fontSize: 22, marginTop: 0 }}>{t("error.errorOccurred")}</h1>
+        <p>{error instanceof Error ? error.message : errorMessage}</p>
+        <Link to={`/${lang}/admin`}>{t("admin.titleSuffix", { defaultValue: "Admin" })}</Link>
+      </div>
+    );
+  }
+
   // Get error title based on status code
   const getErrorTitle = (code: number): string => {
     switch (code) {
