@@ -168,17 +168,6 @@
   max-width: 48%;
 }
 
-.list-card__cat--town {
-  text-transform: none;
-  letter-spacing: 0.02em;
-  font-weight: 650;
-  background: rgba(27, 23, 48, 0.62);
-}
-
-.list-card__cat--town::before {
-  display: none;
-}
-
 /* Fill media edge-to-edge (incl. ImageWithSkeleton wrapper + nested img). */
 .list-card__media-fill,
 .list-card__media > img,
