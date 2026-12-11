@@ -108,6 +108,24 @@
 }
 
 /*
+ * Chip / multi-select shells draw their own border. Inner text fields must stay
+ * borderless — otherwise global input rules create a nested “frame in a frame”.
+ */
+.admin-layout .admin-chip-input input[type="text"],
+.admin-layout .admin-chip-input input[type="search"],
+.admin-layout input.admin-chip-input__field {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  flex: 1 1 8rem;
+  padding: 2px 4px !important;
+  border-radius: 0 !important;
+}
+
+/*
  * Labels: default = on purple chrome (white). Muted gray only inside light
  * surfaces. Previous rule forced muted on every label and crushed contrast
  * for bare filters (e.g. Hatókör) sitting on the gradient.

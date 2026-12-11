@@ -302,6 +302,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
           </label>
         )}
         <div
+          className="admin-chip-input"
           style={{
             position: "relative",
             border: error ? "2px solid #fca5a5" : "2px solid #e0e7ff",
@@ -370,6 +371,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
             <input
               ref={inputRef}
               type="text"
+              className="admin-chip-input__field"
               value={inputValue}
               onChange={handleInputChange}
               onFocus={(e) => {
@@ -393,7 +395,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
               style={{
                 width: "100%",
                 padding: "12px 16px",
-                fontSize: "clamp(15px, 3.5vw, 16px)",
+                fontSize: 16,
                 border: "none",
                 outline: "none",
                 borderRadius: 8,
@@ -518,14 +520,15 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
         </label>
       )}
       <div
+        className="admin-chip-input"
         style={{
           display: "flex",
           flexWrap: "wrap",
           gap: 8,
           padding: "10px 16px",
-          border: error ? "2px solid #fca5a5" : "2px solid #e0e7ff",
+          border: error ? "2px solid #fca5a5" : "1px solid var(--admin-border, #cbd5e1)",
           borderRadius: 8,
-          minHeight: 47,
+          minHeight: 2.75 * 16,
           background: "white",
           alignItems: "center",
           boxSizing: "border-box",
@@ -540,6 +543,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
         <input
           ref={inputRef}
           type="text"
+          className="admin-chip-input__field"
           value={inputValue}
           onChange={handleInputChange}
           onFocus={handleInputFocus}
@@ -550,7 +554,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
             border: "none",
             outline: "none",
             padding: "2px 4px",
-            fontSize: "clamp(15px, 3.5vw, 16px)",
+            fontSize: 16,
             minWidth: 120,
             fontFamily:
               "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
