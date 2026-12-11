@@ -7,6 +7,7 @@ import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { domainLanguage } from "../common/domain-lang";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
+import { fbAppIdOrThrow } from "../common/fb-app-id";
 import { generateSlug } from "../slug/slug.helper";
 import { EntitlementsService } from "../entitlements/entitlements.service";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
@@ -36,6 +37,7 @@ export interface CreateTownDto {
   gtmContainerId?: string | null;
   /** Meta Pixel ID. Empty inherits the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   translations: Array<{
     lang: Lang;
     name: string;
@@ -66,6 +68,7 @@ export interface UpdateTownDto {
   gtmContainerId?: string | null;
   /** Meta Pixel ID. Empty inherits the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   translations?: Array<{
     lang: Lang;
     name: string;
@@ -243,6 +246,7 @@ export class AdminTownService {
         faviconUrl: customDomain ? String(dto.faviconUrl || "").trim() || null : null,
         gtmContainerId,
         metaPixelId: dto.metaPixelId !== undefined ? metaPixelOrThrow(dto.metaPixelId) : null,
+        fbAppId: dto.fbAppId !== undefined ? fbAppIdOrThrow(dto.fbAppId) : null,
         isActive: dto.isActive ?? true,
         isCrawlable: dto.isCrawlable ?? true,
         lat: dto.lat ?? null,
@@ -292,6 +296,7 @@ export class AdminTownService {
       domainLang?: string | null;
       gtmContainerId?: string | null;
       metaPixelId?: string | null;
+  fbAppId?: string | null;
       faviconUrl?: string | null;
     } = {};
 
@@ -321,6 +326,9 @@ export class AdminTownService {
     }
     if (dto.metaPixelId !== undefined) {
       updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
+    }
+    if (dto.fbAppId !== undefined) {
+      updateData.fbAppId = fbAppIdOrThrow(dto.fbAppId);
     }
     if (dto.siteId !== undefined) {
       if (dto.siteId) {

@@ -230,6 +230,8 @@ model Site {
   // Meta Pixel ID for this region's public pages. Null = no pixel at site level.
   // Town, place, event, static, and legal pages override when they set their own.
   metaPixelId String?
+  // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
+  fbAppId String?
 
   // Region map frame. Null zoom lets the public map fit the towns.
   // A town zoom overrides this when the map opens on that town.
@@ -376,6 +378,8 @@ model Town {
 
   // Meta Pixel for this town's pages. Null = inherit the region pixel.
   metaPixelId String?
+  // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
+  fbAppId String?
 
   // GTM container when this town's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -558,6 +562,8 @@ model Place {
 
   // Meta Pixel for this place. Null = inherit Town, then the region.
   metaPixelId String?
+  // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
+  fbAppId String?
 
   // GTM container when this place's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -745,6 +751,8 @@ model LegalPage {
 
   // Meta Pixel for this legal page. Null = inherit the region pixel.
   metaPixelId String?
+  // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
+  fbAppId String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -786,6 +794,8 @@ model StaticPage {
 
   // Meta Pixel for this page. Null = inherit the region pixel.
   metaPixelId String?
+  // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
+  fbAppId String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1112,6 +1122,8 @@ model Event {
 
   // Meta Pixel for this event. Null = inherit Place, then Town, then the region.
   metaPixelId String?
+  // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
+  fbAppId String?
 
   // GTM container when this event's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -1261,6 +1273,8 @@ model SiteDomain {
   // GTM container for this hostname only (GTM-…). Null/empty = no GTM on this domain.
   gtmContainerId String?
   faviconUrl String?
+  // Facebook App ID for pages served on this hostname. Null = use the region's App ID.
+  fbAppId String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1469,6 +1483,8 @@ model Collection {
   gtmContainerId String?
   // Meta Pixel for this curator page. Null = no pixel (does not inherit a region).
   metaPixelId String?
+  // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
+  fbAppId String?
   isActive    Boolean @default(false)
   isCrawlable Boolean @default(true) // SEO: ha false, akkor noindex meta tag
   order       Int     @default(0)

@@ -14,6 +14,7 @@ import {
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { MetaPixelField } from "../../components/MetaPixelField";
+import { FbAppIdField } from "../../components/FbAppIdField";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
@@ -38,6 +39,7 @@ interface LegalPage {
   isActive: boolean;
   isCrawlable?: boolean;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   translations: Array<{
     id: string;
     lang: string;
@@ -94,6 +96,7 @@ export function LegalPagesPage() {
     seoKeywordsEn: "",
     seoKeywordsDe: "",
     metaPixelId: "",
+    fbAppId: "",
     isActive: true,
     isCrawlable: true,
   });
@@ -225,6 +228,7 @@ export function LegalPagesPage() {
         isActive: formData.isActive,
         isCrawlable: formData.isCrawlable,
         metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -308,6 +312,7 @@ export function LegalPagesPage() {
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
         metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -363,6 +368,7 @@ export function LegalPagesPage() {
       seoKeywordsEn: en?.seoKeywords?.join(", ") || "",
       seoKeywordsDe: de?.seoKeywords?.join(", ") || "",
       metaPixelId: legalPage.metaPixelId || "",
+      fbAppId: legalPage.fbAppId || "",
       isActive: legalPage.isActive,
       isCrawlable: legalPage.isCrawlable !== false,
     });
@@ -393,6 +399,7 @@ export function LegalPagesPage() {
       seoKeywordsEn: "",
       seoKeywordsDe: "",
       metaPixelId: "",
+    fbAppId: "",
       isActive: true,
       isCrawlable: true,
     });
@@ -870,6 +877,11 @@ export function LegalPagesPage() {
                       value={formData.metaPixelId}
                       onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
                       error={formErrors.metaPixelId}
+                    />
+                    <FbAppIdField
+                      value={formData.fbAppId}
+                      onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
+                      error={formErrors.fbAppId}
                     />
                   </div>
                 </div>

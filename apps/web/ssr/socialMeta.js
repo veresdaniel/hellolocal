@@ -584,6 +584,7 @@ export function siteShare(data, lang = "hu") {
     description,
     keywords,
     siteName: clip(data.site.name, 80) || clip(data.brand?.name, 80),
+    fbAppId: String(data.analytics?.fbAppId || "").trim(),
     hero:
       data.seo?.defaultImage ||
       data.site.heroImage ||
@@ -673,6 +674,7 @@ function collectionShare(data, platformFallback = "") {
     ),
     imageSources: [...cards, data.seo?.image, data.heroImage, platformFallback],
     siteName: clip(data.title, 80),
+    fbAppId: String(data.fbAppId || "").trim(),
   };
 }
 
@@ -696,6 +698,7 @@ function entityShare(data, platformFallback = "") {
       platformFallback,
     ],
     type: "article",
+    fbAppId: String(data.fbAppId || "").trim(),
   };
 }
 
@@ -801,7 +804,12 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       );
     }
     if (!share) return null;
-    const patch = { title: share.title, description: share.description, siteName: share.siteName };
+    const patch = {
+      title: share.title,
+      description: share.description,
+      siteName: share.siteName,
+      fbAppId: share.fbAppId || "",
+    };
     Object.assign(patch, shareImagePatch(origin, share.imageSources) || {});
     return patch;
   }
@@ -825,6 +833,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       description: share.description,
       siteName: share.siteName,
       keywords: share.keywords,
+      fbAppId: share.fbAppId || "",
     };
     Object.assign(patch, shareImagePatch(origin, [...cards, share.hero, platformFallback]) || {});
     return patch;
@@ -869,6 +878,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       title,
       description,
       siteName: site?.siteName || clip(town?.name, 80),
+      fbAppId: String(town?.fbAppId || site?.fbAppId || "").trim(),
     };
     Object.assign(patch, shareImagePatch(origin, [...cards, cover, platformFallback]) || {});
     return patch;
@@ -889,7 +899,12 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
     );
   }
   if (!share) return null;
-  const patch = { title: share.title, description: share.description, type: share.type };
+  const patch = {
+    title: share.title,
+    description: share.description,
+    type: share.type,
+    fbAppId: share.fbAppId || "",
+  };
   Object.assign(patch, shareImagePatch(origin, share.imageSources) || {});
   return patch;
 }
@@ -922,7 +937,10 @@ export async function resolvePublicShare({ pathname, apiUrl, requestOrigin, requ
     : null;
   if (forward?.host) {
     const resolved = await resolveDomainHost(apiUrl, forward.host, forward);
-    if (resolved) route = applyHostScope(route, resolved);
+    if (resolved) {
+      route = applyHostScope(route, resolved);
+      if (resolved.fbAppId) route.fbAppId = String(resolved.fbAppId).trim();
+    }
   }
   route = await refineTownOrPlaceRoute(route, pathname, apiUrl, forward);
   route = await refineCollectionRoute(route, pathname, apiUrl, forward);
@@ -969,6 +987,8 @@ export async function resolvePublicShare({ pathname, apiUrl, requestOrigin, requ
   if (patch.title) meta.title = patch.title;
   if (patch.description) meta.description = patch.description;
   if (patch.siteName) meta.siteName = patch.siteName;
+  if (patch.fbAppId) meta.fbAppId = patch.fbAppId;
+  if (route.fbAppId) meta.fbAppId = route.fbAppId;
   if (patch.type) meta.type = patch.type;
   if (Array.isArray(patch.keywords) && patch.keywords.length) meta.keywords = patch.keywords;
   if (patch.image) {
@@ -1052,6 +1072,7 @@ export function applySocialMeta(html, meta) {
     ["property", "og:type", type],
     ["property", "og:locale", locale],
     ["property", "og:site_name", siteName],
+    ["property", "fb:app_id", String(meta.fbAppId || "").trim()],
     ["name", "twitter:card", "summary_large_image"],
     ["name", "twitter:title", title],
     ["name", "twitter:description", description],

@@ -4,6 +4,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { SitemapService } from "../seo/sitemap.service";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
+import { fbAppIdOrThrow } from "../common/fb-app-id";
 
 const ALLOWED_CATEGORIES = new Set(["blog", "tudastar", "infok"] as const);
 type StaticPageCategory = "blog" | "tudastar" | "infok";
@@ -25,6 +26,7 @@ export interface CreateStaticPageDto {
   isCrawlable?: boolean;
   /** Meta Pixel ID. Empty inherits the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
 }
 
 export interface UpdateStaticPageDto {
@@ -43,6 +45,7 @@ export interface UpdateStaticPageDto {
   isCrawlable?: boolean;
   /** Meta Pixel ID. Empty inherits the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
 }
 
 @Injectable()
@@ -122,6 +125,7 @@ export class AdminStaticPageService {
         isActive: dto.isActive ?? true,
         isCrawlable: dto.isCrawlable ?? true,
         metaPixelId: dto.metaPixelId !== undefined ? metaPixelOrThrow(dto.metaPixelId) : null,
+        fbAppId: dto.fbAppId !== undefined ? fbAppIdOrThrow(dto.fbAppId) : null,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,
@@ -163,6 +167,9 @@ export class AdminStaticPageService {
     }
     if (dto.metaPixelId !== undefined) {
       updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
+    }
+    if (dto.fbAppId !== undefined) {
+      updateData.fbAppId = fbAppIdOrThrow(dto.fbAppId);
     }
 
     await this.prisma.staticPage.update({

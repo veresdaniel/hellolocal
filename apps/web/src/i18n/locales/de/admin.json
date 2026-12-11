@@ -570,6 +570,11 @@
     "hint": "Misst Besuche für Facebook und Instagram. Leer lassen, wenn auf dieser Seite kein Pixel geladen werden soll. Die ID besteht nur aus Ziffern, zum Beispiel 123456789012345.",
     "invalid": "Die Meta-Pixel-ID darf nur Ziffern enthalten."
   },
+  "fbAppId": {
+    "label": "Facebook App-ID",
+    "hint": "Die App-ID von developers.facebook.com. Leer lassen, um eine allgemeinere Einstellung zu nutzen, falls vorhanden. Nur Ziffern, zum Beispiel 123456789012345.",
+    "invalid": "Die Facebook-App-ID darf nur Ziffern enthalten."
+  },
   "seoTitlePlaceholder": "SEO-Titel (leer lassen für automatisch)",
   "seoDescription": "SEO-Beschreibung",
   "seoDescriptionPlaceholder": "SEO-Beschreibung (leer lassen für automatisch)",

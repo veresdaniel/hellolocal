@@ -571,6 +571,11 @@
     "hint": "Measures visits for Facebook and Instagram. Leave empty to skip a pixel on this page. The ID is digits only, for example 123456789012345.",
     "invalid": "A Meta Pixel ID can contain digits only."
   },
+  "fbAppId": {
+    "label": "Facebook App ID",
+    "hint": "The App ID from developers.facebook.com. Leave empty to use a broader setting when one exists. Digits only, for example 123456789012345.",
+    "invalid": "A Facebook App ID can contain digits only."
+  },
   "seoTitlePlaceholder": "SEO title (leave empty for auto)",
   "seoDescription": "SEO Description",
   "seoDescriptionPlaceholder": "SEO description (leave empty for auto)",

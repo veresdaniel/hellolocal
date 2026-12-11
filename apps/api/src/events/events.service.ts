@@ -7,6 +7,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolveFbAppId } from "../common/fb-app-id";
 import { SlugResolverService } from "../slug/slug-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { allowsCrawl } from "../seo/crawlability";
@@ -347,7 +348,7 @@ export class EventsService {
     const event = await this.prisma.event.findUnique({
       where: { id: args.eventId },
       include: {
-        site: { select: { gaMeasurementId: true, metaPixelId: true } },
+        site: { select: { gaMeasurementId: true, metaPixelId: true, fbAppId: true } },
         place: {
           include: {
             owner: { select: { isActive: true, role: true } },
@@ -357,6 +358,7 @@ export class EventsService {
                 id: true,
                 gaMeasurementId: true,
                 metaPixelId: true,
+                fbAppId: true,
                 translations: { select: { lang: true, name: true } },
               },
             },
@@ -519,6 +521,12 @@ export class EventsService {
         event.place?.metaPixelId,
         event.place?.town?.metaPixelId,
         event.site?.metaPixelId
+      ),
+      fbAppId: resolveFbAppId(
+        event.fbAppId,
+        event.place?.fbAppId,
+        event.place?.town?.fbAppId,
+        event.site?.fbAppId
       ),
       seo: {
         title: eventTranslation?.seoTitle ?? null,
