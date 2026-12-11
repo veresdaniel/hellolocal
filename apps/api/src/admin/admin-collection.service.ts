@@ -5,7 +5,7 @@ import { Lang } from "../common/language-code";
 import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { domainLanguage } from "../common/domain-lang";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
-import { fbAppIdOrThrow } from "../common/fb-app-id";
+import { fbAppIdOrThrow, fbAppSecretOrThrow } from "../common/fb-app-id";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
@@ -18,6 +18,7 @@ export interface CreateCollectionDto {
   /** Meta Pixel ID. Empty disables the pixel on this curator page. */
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -42,6 +43,7 @@ export interface UpdateCollectionDto {
   /** Meta Pixel ID. Empty disables the pixel on this curator page. */
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -331,6 +333,7 @@ export class AdminCollectionService {
         faviconUrl: domain ? String(dto.faviconUrl || "").trim() || null : null,
         metaPixelId: dto.metaPixelId !== undefined ? metaPixelOrThrow(dto.metaPixelId) : null,
         fbAppId: dto.fbAppId !== undefined ? fbAppIdOrThrow(dto.fbAppId) : null,
+        fbAppSecret: dto.fbAppSecret !== undefined ? fbAppSecretOrThrow(dto.fbAppSecret) : null,
         isActive: dto.isActive ?? false,
         isCrawlable: dto.isCrawlable ?? true,
         order: dto.order ?? 0,
@@ -406,6 +409,7 @@ export class AdminCollectionService {
     if (dto.order !== undefined) updateData.order = dto.order;
     if (dto.metaPixelId !== undefined) updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
     if (dto.fbAppId !== undefined) updateData.fbAppId = fbAppIdOrThrow(dto.fbAppId);
+    if (dto.fbAppSecret !== undefined) updateData.fbAppSecret = fbAppSecretOrThrow(dto.fbAppSecret);
 
     // Update translations if provided
     if (dto.translations) {

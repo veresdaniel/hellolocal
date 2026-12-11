@@ -913,6 +913,7 @@ export interface Site {
     gtmContainerId?: string | null;
     faviconUrl?: string | null;
     fbAppId?: string | null;
+    fbAppSecret?: string | null;
     createdAt: string;
     updatedAt: string;
   }>;
@@ -1002,6 +1003,7 @@ export interface SiteDomainInput {
   gtmContainerId?: string | null;
   faviconUrl?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
 }
 
 // ——— Sites (regions) ———
@@ -1538,6 +1540,7 @@ export interface Event {
   gaMeasurementId?: string | null;
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
   gtmContainerId?: string | null;
   place?: {
@@ -1624,6 +1627,7 @@ export interface UpdateEventDto {
   gaMeasurementId?: string | null;
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
   gtmContainerId?: string | null;
   translations?: Array<{
@@ -2389,6 +2393,7 @@ export interface Collection {
   faviconUrl?: string | null;
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   isActive: boolean;
   isCrawlable: boolean;
   order: number;

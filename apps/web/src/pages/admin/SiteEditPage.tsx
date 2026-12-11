@@ -1292,13 +1292,14 @@ type DomainRow = {
   gtmContainerId: string;
   faviconUrl: string;
   fbAppId: string;
+  fbAppSecret: string;
 };
 
 function domainRowsFromSite(site: Site, siteDefault: string): DomainRow[] {
   const stored = [...(site.siteDomains ?? [])].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
   if (!stored.length && site.primaryDomain) {
     return [
-      { key: "primary", domain: site.primaryDomain, defaultLang: siteDefault, isPrimary: true, gtmContainerId: "", faviconUrl: "", fbAppId: "" },
+      { key: "primary", domain: site.primaryDomain, defaultLang: siteDefault, isPrimary: true, gtmContainerId: "", faviconUrl: "", fbAppId: "", fbAppSecret: "" },
       blankDomainRow(false, siteDefault),
     ];
   }
@@ -1311,6 +1312,7 @@ function domainRowsFromSite(site: Site, siteDefault: string): DomainRow[] {
     gtmContainerId: item.gtmContainerId || "",
     faviconUrl: item.faviconUrl || "",
     fbAppId: item.fbAppId || "",
+    fbAppSecret: item.fbAppSecret || "",
   }));
   // Always offer an empty subdomain slot so primary vs additional hosts stay obvious.
   if (!rows.some((row) => !row.domain.trim())) {
@@ -1331,6 +1333,7 @@ function blankDomainRow(isPrimary: boolean, defaultLang = "hu"): DomainRow {
     gtmContainerId: "",
     faviconUrl: "",
     fbAppId: "",
+    fbAppSecret: "",
   };
 }
 
@@ -1416,6 +1419,7 @@ function DomainTab({
             : null,
           faviconUrl: row.faviconUrl.trim() || null,
           fbAppId: row.fbAppId.trim() || null,
+          fbAppSecret: row.fbAppSecret.trim() || null,
         })),
       });
       showToast(t("admin.siteEdit.domain.domainAdded"), "success");
@@ -1556,6 +1560,25 @@ function DomainTab({
                 onChange={(e) => updateRow(row.key, { fbAppId: e.target.value.replace(/[^\d]/g, "") })}
                 placeholder="123456789012345"
                 autoComplete="off"
+                spellCheck={false}
+                style={{
+                  width: "100%",
+                  padding: "8px 12px",
+                  border: "1px solid #d1d5db",
+                  borderRadius: 6,
+                  fontSize: 15,
+                }}
+              />
+            </label>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 180px" }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>
+                {t("admin.fbAppSecret.label")}
+              </span>
+              <input
+                type="password"
+                value={row.fbAppSecret}
+                onChange={(e) => updateRow(row.key, { fbAppSecret: e.target.value.replace(/\s/g, "") })}
+                autoComplete="new-password"
                 spellCheck={false}
                 style={{
                   width: "100%",

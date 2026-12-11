@@ -13,7 +13,7 @@ import { EntitlementsService } from "../entitlements/entitlements.service";
 import { generateSlug } from "../slug/slug.helper";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
-import { fbAppIdOrThrow } from "../common/fb-app-id";
+import { fbAppIdOrThrow, fbAppSecretOrThrow } from "../common/fb-app-id";
 import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { domainLanguage } from "../common/domain-lang";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
@@ -37,6 +37,7 @@ export interface CreateEventDto {
   /** Meta Pixel ID. Empty inherits the place, then the town, then the region. */
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   translations: Array<{
     lang: Lang;
     title: string;
@@ -81,6 +82,7 @@ export interface UpdateEventDto {
   /** Meta Pixel ID. Empty inherits the place, then the town, then the region. */
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   translations?: Array<{
     lang: Lang;
     title: string;
@@ -600,6 +602,7 @@ export class AdminEventService {
       gtmContainerId: gtmContainerIdRaw,
       metaPixelId: metaPixelIdRaw,
       fbAppId: fbAppIdRaw,
+      fbAppSecret: fbAppSecretRaw,
       ...eventData
     } = dto;
 
@@ -662,6 +665,7 @@ export class AdminEventService {
         gtmContainerId,
         metaPixelId: metaPixelIdRaw !== undefined ? metaPixelOrThrow(metaPixelIdRaw) : null,
         fbAppId: fbAppIdRaw !== undefined ? fbAppIdOrThrow(fbAppIdRaw) : null,
+        fbAppSecret: fbAppSecretRaw !== undefined ? fbAppSecretOrThrow(fbAppSecretRaw) : null,
         placeId: dto.placeId,
         ...(dto.createdByUserId ? { createdByUserId: dto.createdByUserId } : {}),
         startDate: typeof dto.startDate === "string" ? new Date(dto.startDate) : dto.startDate,
@@ -868,6 +872,7 @@ export class AdminEventService {
       gtmContainerId: gtmContainerIdRaw,
       metaPixelId: metaPixelIdRaw,
       fbAppId: fbAppIdRaw,
+      fbAppSecret: fbAppSecretRaw,
       ...restEventData
     } = eventData;
     const updateData: any = { ...restEventData };
@@ -919,6 +924,9 @@ export class AdminEventService {
     }
     if (fbAppIdRaw !== undefined) {
       updateData.fbAppId = fbAppIdOrThrow(fbAppIdRaw);
+    }
+    if (fbAppSecretRaw !== undefined) {
+      updateData.fbAppSecret = fbAppSecretOrThrow(fbAppSecretRaw);
     }
 
     if (dto.startDate !== undefined) {

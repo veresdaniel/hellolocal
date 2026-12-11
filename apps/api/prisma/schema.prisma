@@ -383,6 +383,8 @@ model Town {
   metaPixelId String?
   // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
   fbAppId String?
+  // Graph scrape secret for this town's own Facebook app. Not sent on public pages.
+  fbAppSecret String?
 
   // GTM container when this town's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -567,6 +569,8 @@ model Place {
   metaPixelId String?
   // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
   fbAppId String?
+  // Graph scrape secret for this place's own Facebook app. Not sent on public pages.
+  fbAppSecret String?
 
   // GTM container when this place's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -1127,6 +1131,8 @@ model Event {
   metaPixelId String?
   // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
   fbAppId String?
+  // Graph scrape secret for this event's own Facebook app. Not sent on public pages.
+  fbAppSecret String?
 
   // GTM container when this event's customDomain is served (GTM-…). Null = none.
   gtmContainerId String?
@@ -1278,6 +1284,8 @@ model SiteDomain {
   faviconUrl String?
   // Facebook App ID for pages served on this hostname. Null = use the region's App ID.
   fbAppId String?
+  // Graph scrape secret for this hostname's Facebook app. Not sent on public pages.
+  fbAppSecret String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1488,6 +1496,8 @@ model Collection {
   metaPixelId String?
   // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
   fbAppId String?
+  // Graph scrape secret for this curator page's own Facebook app. Not sent on public pages.
+  fbAppSecret String?
   isActive    Boolean @default(false)
   isCrawlable Boolean @default(true) // SEO: ha false, akkor noindex meta tag
   order       Int     @default(0)
