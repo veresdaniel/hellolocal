@@ -1409,7 +1409,7 @@ export function FloatingHeader({
                   },
                   {
                     key: "static",
-                    to: buildUrl({ lang, siteKey, path: "static-pages" }),
+                    to: buildUrl({ lang, path: "static-pages" }),
                     label: t("admin.dashboardCards.staticPages"),
                     active: location.pathname.includes("static-pages"),
                   },

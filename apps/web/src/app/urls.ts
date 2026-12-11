@@ -305,7 +305,7 @@ export function buildPublicUrl({
   }
   return buildUrl({
     lang: safeLang,
-    siteKey: entityType === "region" ? undefined : siteKey,
+    siteKey: entityType === "region" || entityType === "page" ? undefined : siteKey,
     path,
   });
 }

@@ -146,7 +146,7 @@ export function Footer({
             >
               {hasStaticPages && (
                 <Link
-                  to={buildUrl({ lang, siteKey: effectiveSiteSlug, path: "static-pages" })}
+                  to={buildUrl({ lang, path: "static-pages" })}
                   style={{
                     color: "white",
                     textDecoration: "none",
@@ -335,7 +335,7 @@ export function Footer({
   const privacy = buildUrl({ lang, path: legalSegment(lang, "privacy") });
   const home = buildUrl({ lang, siteKey: effectiveSiteSlug });
   const overview = platformLandingHref(lang);
-  const staticPagesPath = buildUrl({ lang, siteKey: effectiveSiteSlug, path: "static-pages" });
+  const staticPagesPath = buildUrl({ lang, path: "static-pages" });
   const products = buildUrl({ lang, siteKey: effectiveSiteSlug, path: "products" });
   const pricing = buildUrl({ lang, path: lang === "de" ? "preise" : "pricing" });
 

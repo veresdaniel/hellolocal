@@ -1020,13 +1020,10 @@ export function StaticPagesPage() {
             {
               key: "view",
               render: (staticPage) => {
-                const publicUrl = currentSite?.slug
-                  ? buildUrl({
-                      lang: i18n.language || "hu",
-                      siteKey: currentSite.slug,
-                      path: `static-page/${staticPage.id}`,
-                    })
-                  : null;
+                const publicUrl = buildUrl({
+                  lang: i18n.language || "hu",
+                  path: `static-page/${staticPage.id}`,
+                });
                 return publicUrl ? (
                   <button
                     onClick={(e) => {
@@ -1082,13 +1079,10 @@ export function StaticPagesPage() {
           ]}
           onEdit={startEdit}
           onView={(staticPage) => {
-            const publicUrl = currentSite?.slug
-              ? buildUrl({
-                  lang: i18n.language || "hu",
-                  siteKey: currentSite.slug,
-                  path: `static-page/${staticPage.id}`,
-                })
-              : null;
+            const publicUrl = buildUrl({
+              lang: i18n.language || "hu",
+              path: `static-page/${staticPage.id}`,
+            });
             if (publicUrl) {
               window.open(publicUrl, "_blank");
             }

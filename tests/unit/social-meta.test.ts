@@ -102,11 +102,10 @@ describe("socialMeta parsePublicPath", () => {
       lang: "hu",
       page: "privacy",
     });
-    expect(parsePublicPath("/hu/csongrad-megye/adatvedelem")).toEqual({
-      kind: "legal",
+    expect(parsePublicPath("/hu/static-pages")).toEqual({ kind: "brand", lang: "hu" });
+    expect(parsePublicPath("/hu/static-page/cmvyajyk400lbt42cjjk32awx")).toEqual({
+      kind: "brand",
       lang: "hu",
-      page: "privacy",
-      redirectPath: "/hu/adatvedelem",
     });
     expect(parsePublicPath("/hu/etyek/pince")).toEqual({
       kind: "town",
