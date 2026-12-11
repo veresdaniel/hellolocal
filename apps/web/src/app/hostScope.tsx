@@ -22,6 +22,12 @@ export type HostScope =
 const PLATFORM: HostScope = { status: "ready", kind: "platform" };
 
 let current: HostScope = PLATFORM;
+let hostFaviconUrl: string | null = null;
+
+/** Favicon configured for the current custom domain, if any. */
+export function getHostFaviconUrl(): string | null {
+  return hostFaviconUrl;
+}
 
 /** SSR-injected domain resolve (`#hl-host-bootstrap`) — skips /api/domain on first paint. */
 function readHostBootstrap(): HostResolve | null {
@@ -42,6 +48,7 @@ export function getHostScope(): HostScope {
 }
 
 function scopeFromResolve(site: HostResolve | null): HostScope {
+  hostFaviconUrl = site?.faviconUrl?.trim() || null;
   if (!site) return PLATFORM;
   if (site.kind === "collection") {
     return { status: "ready", kind: "collection", slug: site.slug, defaultLang: site.defaultLang || "hu" };
@@ -101,7 +108,10 @@ function hasOverviewSsr(): boolean {
 export function HostScopeProvider({ children }: { children: ReactNode }) {
   const host = typeof window !== "undefined" ? window.location.hostname : "";
   const [scope, setScope] = useState<HostScope>(() => {
-    if (!host || isPlatformHost(host) || hasOverviewSsr()) return PLATFORM;
+    if (!host || isPlatformHost(host) || hasOverviewSsr()) {
+      hostFaviconUrl = null;
+      return PLATFORM;
+    }
     const boot = readHostBootstrap();
     if (boot) return scopeFromResolve(boot);
     return { status: "loading", kind: "platform" };
@@ -123,6 +133,7 @@ export function HostScopeProvider({ children }: { children: ReactNode }) {
       }
       if (ac.signal.aborted) return;
       if (!host || isPlatformHost(host)) {
+        hostFaviconUrl = null;
         current = PLATFORM;
         setScope(PLATFORM);
         return;

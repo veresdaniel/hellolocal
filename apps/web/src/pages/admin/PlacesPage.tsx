@@ -91,6 +91,7 @@ interface Place {
   mapImage?: string | null;
   customDomain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   gtmContainerId?: string | null;
   lat: number | null;
   lng: number | null;
@@ -317,6 +318,7 @@ export function PlacesPage() {
     isFeatured: false,
     featuredUntil: "",
     customDomain: "",
+    faviconUrl: "",
     customDomainEnabled: false,
     domainLang: "hu",
     gtmContainerId: "",
@@ -572,6 +574,7 @@ export function PlacesPage() {
           ? new Date(formData.featuredUntil).toISOString()
           : null,
         customDomain: formData.customDomainEnabled ? formData.customDomain || null : null,
+        faviconUrl: formData.customDomainEnabled ? formData.faviconUrl || null : null,
         domainLang: formData.customDomainEnabled ? formData.domainLang || "hu" : null,
         gtmContainerId: formData.gtmContainerId.trim()
           ? formData.gtmContainerId.trim().toUpperCase()
@@ -627,6 +630,7 @@ export function PlacesPage() {
             ? new Date(formData.featuredUntil).toISOString()
             : null,
           customDomain: formData.customDomainEnabled ? formData.customDomain || null : null,
+        faviconUrl: formData.customDomainEnabled ? formData.faviconUrl || null : null,
         domainLang: formData.customDomainEnabled ? formData.domainLang || "hu" : null,
           gtmContainerId: formData.gtmContainerId.trim()
             ? formData.gtmContainerId.trim().toUpperCase()
@@ -746,6 +750,7 @@ export function PlacesPage() {
         ? new Date(place.featuredUntil).toISOString().split("T")[0]
         : "",
       customDomain: place.customDomain || "",
+      faviconUrl: place.faviconUrl || "",
       customDomainEnabled: !!place.customDomain,
       domainLang: place.domainLang || "hu",
       gtmContainerId: place.gtmContainerId || "",
@@ -780,6 +785,7 @@ export function PlacesPage() {
       isFeatured: false,
       featuredUntil: "",
       customDomain: "",
+    faviconUrl: "",
       customDomainEnabled: false,
       domainLang: "hu",
       gtmContainerId: "",
@@ -870,6 +876,7 @@ export function PlacesPage() {
           isFeatured: false,
           featuredUntil: "",
           customDomain: "",
+    faviconUrl: "",
           customDomainEnabled: false,
           domainLang: "hu",
           gtmContainerId: "",
@@ -1560,6 +1567,8 @@ export function PlacesPage() {
                   }
                   lang={formData.domainLang}
                   onLangChange={(domainLang) => setFormData({ ...formData, domainLang })}
+                  faviconUrl={formData.faviconUrl}
+                  onFaviconChange={(faviconUrl) => setFormData({ ...formData, faviconUrl })}
                   label={t("admin.customDomain")}
                   hint={t("admin.customDomainHierarchyHint")}
                 />

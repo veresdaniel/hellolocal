@@ -37,6 +37,8 @@ export interface CreateSiteDto {
   }>;
   isActive?: boolean;
   primaryDomain?: string | null;
+  /** Favicon for the primary host set from the region list form. */
+  faviconUrl?: string | null;
   countryId?: string;
   languages?: string[];
   domains?: SiteDomainInput[];
@@ -49,6 +51,7 @@ export interface SiteDomainInput {
   isPrimary?: boolean;
   /** GTM container for this hostname only (GTM-…). Empty clears. */
   gtmContainerId?: string | null;
+  faviconUrl?: string | null;
 }
 
 export interface UpdateSiteDto {
@@ -70,6 +73,8 @@ export interface UpdateSiteDto {
   }>;
   isActive?: boolean;
   primaryDomain?: string | null;
+  /** Favicon for the primary host set from the region list form. */
+  faviconUrl?: string | null;
   // Billing/subscription fields
   plan?: SitePlan;
   planStatus?: string; // trial/active/past_due/canceled
@@ -119,6 +124,7 @@ export class AdminSiteService {
       defaultLang: string;
       isPrimary: boolean;
       gtmContainerId: string | null;
+      faviconUrl?: string | null;
     }[] = [];
     const seen = new Set<string>();
 
@@ -156,7 +162,15 @@ export class AdminSiteService {
           }
         }
       }
-      normalized.push({ domain, defaultLang, isPrimary: !!entry.isPrimary, gtmContainerId });
+      const faviconUrl =
+        entry.faviconUrl !== undefined ? String(entry.faviconUrl || "").trim() || null : undefined;
+      normalized.push({
+        domain,
+        defaultLang,
+        isPrimary: !!entry.isPrimary,
+        gtmContainerId,
+        faviconUrl,
+      });
     }
 
     if (normalized.length) {
@@ -192,6 +206,7 @@ export class AdminSiteService {
             isActive: true,
             defaultLang: row.defaultLang,
             gtmContainerId: row.gtmContainerId,
+            faviconUrl: row.faviconUrl ?? null,
           },
           update: {
             siteId,
@@ -199,6 +214,7 @@ export class AdminSiteService {
             isActive: true,
             defaultLang: row.defaultLang,
             gtmContainerId: row.gtmContainerId,
+            ...(row.faviconUrl !== undefined ? { faviconUrl: row.faviconUrl } : {}),
           },
         });
       }
@@ -212,11 +228,12 @@ export class AdminSiteService {
   private async syncPrimaryKeepingAliases(
     siteId: string,
     raw: string | null,
-    siteLanguages: string[]
+    siteLanguages: string[],
+    faviconUrl?: string | null
   ) {
     const existing = await this.prisma.siteDomain.findMany({
       where: { siteId },
-      select: { domain: true, defaultLang: true, isPrimary: true, gtmContainerId: true },
+      select: { domain: true, defaultLang: true, isPrimary: true, gtmContainerId: true, faviconUrl: true },
     });
     const primaryHost = raw?.trim() ? normalizeDomainHost(raw) : null;
     if (raw?.trim() && !primaryHost) {
@@ -234,12 +251,17 @@ export class AdminSiteService {
                 defaultLang: siteLanguages[0] || "hu",
                 isPrimary: true,
                 gtmContainerId: primaryExisting?.gtmContainerId ?? null,
+                faviconUrl:
+                  faviconUrl !== undefined
+                    ? String(faviconUrl || "").trim() || null
+                    : primaryExisting?.faviconUrl ?? null,
               },
             ]
           : []),
         ...aliases.map((row) => ({
           domain: row.domain,
           gtmContainerId: row.gtmContainerId,
+          faviconUrl: row.faviconUrl,
           defaultLang: row.defaultLang,
           isPrimary: false,
         })),
@@ -807,7 +829,9 @@ export class AdminSiteService {
     } else if (dto.primaryDomain !== undefined) {
       await this.syncDomains(
         site.id,
-        dto.primaryDomain ? [{ domain: dto.primaryDomain, isPrimary: true }] : [],
+        dto.primaryDomain
+          ? [{ domain: dto.primaryDomain, isPrimary: true, faviconUrl: dto.faviconUrl }]
+          : [],
         createdLanguages
       );
     }
@@ -921,7 +945,7 @@ export class AdminSiteService {
     if (dto.domains !== undefined) {
       await this.syncDomains(id, dto.domains, languageList);
     } else if (dto.primaryDomain !== undefined) {
-      await this.syncPrimaryKeepingAliases(id, dto.primaryDomain, languageList);
+      await this.syncPrimaryKeepingAliases(id, dto.primaryDomain, languageList, dto.faviconUrl);
     }
 
     // Billing/subscription fields

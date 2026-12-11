@@ -27,6 +27,7 @@ export interface CreateEventDto {
   createdByUserId?: string | null; // User who created the event (for audit trail)
   /** Optional custom hostname for this event. */
   customDomain?: string | null;
+  faviconUrl?: string | null;
   /** Language this hostname opens in. Ignored when customDomain is empty. */
   domainLang?: string | null;
   /** GTM container ID (GTM-…). Empty string or null disables on this custom domain. */
@@ -67,6 +68,7 @@ export interface UpdateEventDto {
   tagIds?: string[];
   /** Optional custom hostname for this event. Pass null/empty to clear. */
   customDomain?: string | null;
+  faviconUrl?: string | null;
   /** Language this hostname opens in. Ignored when customDomain is empty. */
   domainLang?: string | null;
   /** GTM container ID (GTM-…). Empty string or null clears / disables on this custom domain. */
@@ -646,6 +648,7 @@ export class AdminEventService {
         ...eventData,
         customDomain,
         domainLang: domainLanguage(domainLangRaw, Boolean(customDomain)),
+        faviconUrl: customDomain ? String(dto.faviconUrl || "").trim() || null : null,
         gtmContainerId,
         placeId: dto.placeId,
         ...(dto.createdByUserId ? { createdByUserId: dto.createdByUserId } : {}),
@@ -756,6 +759,7 @@ export class AdminEventService {
       isPublished,
       customDomain: customDomainRaw,
       domainLang: domainLangRaw,
+      faviconUrl: faviconUrlRaw,
       ...eventData
     } = dto;
 
@@ -878,6 +882,10 @@ export class AdminEventService {
         eventId: id,
       });
       updateData.domainLang = domainLanguage(domainLangRaw, Boolean(updateData.customDomain));
+      if (!updateData.customDomain) updateData.faviconUrl = null;
+    }
+    if (faviconUrlRaw !== undefined && updateData.faviconUrl === undefined) {
+      updateData.faviconUrl = String(faviconUrlRaw || "").trim() || null;
     }
 
     if (gtmContainerIdRaw !== undefined) {

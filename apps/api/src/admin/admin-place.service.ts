@@ -57,6 +57,7 @@ export interface CreatePlaceDto {
   openingHours?: OpeningHoursDto[]; // New: structured opening hours
   /** Optional custom hostname for this place. */
   customDomain?: string | null;
+  faviconUrl?: string | null;
   /** Language this hostname opens in. Ignored when customDomain is empty. */
   domainLang?: string | null;
   /** GTM container ID (GTM-…). Empty string or null disables on this custom domain. */
@@ -103,6 +104,7 @@ export interface UpdatePlaceDto {
   openingHours?: OpeningHoursDto[]; // New: structured opening hours
   /** Optional custom hostname for this place. Pass null/empty to clear. */
   customDomain?: string | null;
+  faviconUrl?: string | null;
   /** Language this hostname opens in. Ignored when customDomain is empty. */
   domainLang?: string | null;
   /** GTM container ID (GTM-…). Empty string or null clears / disables on this custom domain. */
@@ -655,6 +657,7 @@ export class AdminPlaceService {
         parentPlaceId: parentPlaceId || null,
         customDomain,
         domainLang: domainLanguage(domainLangRaw, Boolean(customDomain)),
+        faviconUrl: customDomain ? String(dto.faviconUrl || "").trim() || null : null,
         gtmContainerId,
         lat,
         lng,
@@ -821,6 +824,7 @@ export class AdminPlaceService {
       lng: _lng,
       customDomain: customDomainRaw,
       domainLang: domainLangRaw,
+      faviconUrl: faviconUrlRaw,
       gtmContainerId: gtmContainerIdRaw,
       ...restData
     } = dto;
@@ -839,6 +843,10 @@ export class AdminPlaceService {
         placeId: id,
       });
       updateData.domainLang = domainLanguage(domainLangRaw, Boolean(updateData.customDomain));
+      if (!updateData.customDomain) updateData.faviconUrl = null;
+    }
+    if (faviconUrlRaw !== undefined && updateData.faviconUrl === undefined) {
+      updateData.faviconUrl = String(faviconUrlRaw || "").trim() || null;
     }
     if (gtmContainerIdRaw !== undefined) {
       try {

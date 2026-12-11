@@ -5,6 +5,7 @@
 import { useId, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { AdminFieldInfo } from "./AdminFieldInfo";
+import { AdminImageField } from "./AdminImageField";
 import { LanguageSelectOptions } from "./LanguageSelectOptions";
 
 export interface DomainInputProps {
@@ -15,6 +16,9 @@ export interface DomainInputProps {
   /** Language this hostname opens in. Shown when onLangChange is set. */
   lang?: string;
   onLangChange?: (lang: string) => void;
+  /** Favicon for this hostname. Shown beside the domain when the field is on. */
+  faviconUrl?: string;
+  onFaviconChange?: (url: string) => void;
   label?: string;
   /** Extra help on the label (hierarchy notes, etc.). */
   hint?: string;
@@ -31,6 +35,8 @@ export function DomainInput({
   onCheckedChange,
   lang,
   onLangChange,
+  faviconUrl = "",
+  onFaviconChange,
   label,
   hint,
   placeholder,
@@ -99,6 +105,15 @@ export function DomainInput({
             <LanguageSelectOptions variant="endonym" codes={["hu", "en", "de"]} />
           </select>
         </label>
+      ) : null}
+      {checked && onFaviconChange ? (
+        <AdminImageField
+          label={t("admin.siteEdit.appearance.faviconUrl")}
+          value={faviconUrl}
+          onChange={onFaviconChange}
+          folder="favicons"
+          placeholder="https://..."
+        />
       ) : null}
       {error ? (
         <div id={errorId} role="alert" className="admin-field__error">
