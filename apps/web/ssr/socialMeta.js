@@ -140,6 +140,47 @@ async function refineTownOrPlaceRoute(route, pathname, apiUrl, forward) {
   return route;
 }
 
+/**
+ * `/{lang}/{slug}` is a region until the platform lookup misses.
+ * A curator list then owns that path. `/collections/:slug` 301s to the short form.
+ */
+export async function refineCollectionRoute(route, pathname, apiUrl, forward) {
+  if (route.kind === "collection" && route.slug && !route.redirectPath) {
+    const parts = String(pathname || "/")
+      .split("?")[0]
+      .split("/")
+      .filter(Boolean);
+    if (parts[1] === "collections") {
+      return { ...route, redirectPath: `/${route.lang}/${route.slug}` };
+    }
+  }
+  if (route.kind !== "site" || !route.siteKey) return route;
+  const parts = String(pathname || "/")
+    .split("?")[0]
+    .split("/")
+    .filter(Boolean);
+  if (parts.length !== 2) return route;
+  const base = String(apiUrl || "").replace(/\/$/, "");
+  if (!base) return route;
+  const platform = await fetchPublicJson(
+    `${base}/api/public/${route.lang}/${encodeURIComponent(route.siteKey)}/platform`,
+    800,
+    forward
+  );
+  if (platform) return route;
+  const collection = await fetchPublicJson(
+    `${base}/api/public/collections/by-slug/${encodeURIComponent(route.siteKey)}?lang=${route.lang}`,
+    800,
+    forward
+  );
+  if (!collection?.slug && !collection?.title) return route;
+  return {
+    kind: "collection",
+    lang: route.lang,
+    slug: collection.slug || route.siteKey,
+  };
+}
+
 const copyCache = new Map();
 const jsonCache = new Map();
 
@@ -357,7 +398,14 @@ export function parsePublicPath(pathname) {
   if (LEGAL_PAGE_BY_SEGMENT[second]) return { kind: "legal", lang, page: LEGAL_PAGE_BY_SEGMENT[second] };
   if (REGION_LIST_SEGMENTS.has(second)) return { kind: "sites", lang };
   if (second === "collections") {
-    if (parts[2]) return { kind: "collection", lang, slug: parts[2] };
+    if (parts[2]) {
+      return {
+        kind: "collection",
+        lang,
+        slug: parts[2],
+        redirectPath: `/${lang}/${parts[2]}`,
+      };
+    }
     return { kind: "collections", lang };
   }
   if (second === "products") return { kind: "products", lang };
@@ -790,6 +838,7 @@ export async function resolvePublicShare({ pathname, apiUrl, requestOrigin, requ
     if (resolved) route = applyHostScope(route, resolved);
   }
   route = await refineTownOrPlaceRoute(route, pathname, apiUrl, forward);
+  route = await refineCollectionRoute(route, pathname, apiUrl, forward);
   const rawPath = String(pathname || "/").split("?")[0];
   // Single canonical form: no trailing slash except site root.
   const path =

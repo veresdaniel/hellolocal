@@ -15,6 +15,7 @@ import { allowsCrawl } from "./crawlability";
 import {
   guideLangsForSitemapHost,
   isProductionSeoEnvironment,
+  collectionPath,
   legalPagePath,
   withoutOwnerPrefix,
 } from "./public-path.util";
@@ -227,7 +228,7 @@ export class RobotsService {
         const colLangs = collection.translations.map((row) => row.lang);
         const useLangs = colLangs.length ? colLangs : langs;
         for (const lang of useLangs) {
-          const path = `/${lang}/collections/${collection.slug}`;
+          const path = collectionPath(lang, collection.slug);
           if (on) allows.add(path);
           else for (const rule of exactAndChildren(path)) disallows.add(rule);
         }

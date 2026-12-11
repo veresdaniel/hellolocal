@@ -212,7 +212,7 @@ export function isReservedPublicSegment(segment: string | undefined): boolean {
   return isReservedPathWord(segment);
 }
 
-/** Curator list slug from `/collections/:slug`, if the path has one. */
+/** Curator list slug from the legacy `/collections/:slug` path, if the path has one. */
 export function collectionSlugFromPath(pathname: string): string | null {
   const parts = pathname.split("/").filter(Boolean);
   const index = parts.indexOf("collections");

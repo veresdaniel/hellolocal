@@ -1,6 +1,6 @@
 /**
  * Public curated collection of regions: hero, SEO, and linked site cards.
- * On a collection custom domain loads by host; otherwise by `/collections/:slug`.
+ * On a collection custom domain loads by host; otherwise by `/{lang}/{slug}`.
  */
 // src/pages/CollectionDetailPage.tsx
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -29,9 +29,9 @@ import { resolvePublicThemePreset } from "../styles/publicThemeColors";
 import { publicFontCssVars } from "../styles/publicFonts";
 
 /** Route page for a curated collection of regions (lazy-loaded from the router). */
-export function CollectionDetailPage() {
+export function CollectionDetailPage({ slugOverride }: { slugOverride?: string } = {}) {
   const { t, i18n } = useTranslation();
-  const params = useParams<{ lang?: string; slug?: string }>();
+  const params = useParams<{ lang?: string; slug?: string; siteKey?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const { lang: routeLang, siteKey: routeSiteKey } = useRouteCtx();
@@ -76,11 +76,13 @@ export function CollectionDetailPage() {
 
   // Collections route doesn't have siteKey in URL, always use DEFAULT_SITE_SLUG
   // Use DEFAULT_SITE_SLUG if siteKey is a reserved path or invalid
-  const siteKey =
-    RESERVED_PATHS.includes(routeSiteKey || "") || !routeSiteKey ? DEFAULT_SITE_SLUG : routeSiteKey;
+  const siteKey = slugOverride
+    ? DEFAULT_SITE_SLUG
+    : RESERVED_PATHS.includes(routeSiteKey || "") || !routeSiteKey
+      ? DEFAULT_SITE_SLUG
+      : routeSiteKey;
 
-  // Get slug from URL
-  const slug = params.slug;
+  const slug = slugOverride || params.slug;
 
   const { setLabel: setFooterBrand } = useFooterBrand();
   const hostname = typeof window !== "undefined" ? window.location.hostname : "";
@@ -128,7 +130,7 @@ export function CollectionDetailPage() {
   useEffect(() => {
     if (isDomainBased || !collection?.needsRedirect || !collection.slug) return;
     if (slug && slug === collection.slug) return;
-    navigate(`/${lang}/collections/${collection.slug}${location.search}${location.hash}`, {
+    navigate(`/${lang}/${collection.slug}${location.search}${location.hash}`, {
       replace: true,
     });
   }, [

@@ -76,6 +76,7 @@ describe("socialMeta parsePublicPath", () => {
       kind: "collection",
       lang: "hu",
       slug: "borut",
+      redirectPath: "/hu/borut",
     });
   });
 

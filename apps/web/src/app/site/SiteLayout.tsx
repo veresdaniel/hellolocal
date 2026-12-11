@@ -35,6 +35,9 @@ import { PublicGaOverrideProvider } from "../../context/PublicGaOverrideContext"
 const LegalPage = lazy(() =>
   import("../../pages/LegalPage").then((m) => ({ default: m.LegalPage }))
 );
+const CollectionDetailPage = lazy(() =>
+  import("../../pages/CollectionDetailPage").then((m) => ({ default: m.CollectionDetailPage }))
+);
 const PublicPricingPage = lazy(() =>
   import("../../pages/PublicPricingPage").then((m) => ({ default: m.PublicPricingPage }))
 );
@@ -210,6 +213,15 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     const queryError = error as { status?: number; response?: { status?: number } } | null;
     const errorStatus = queryError?.status ?? queryError?.response?.status;
     if (errorStatus === 404 || (!isError && !platform)) {
+      const pathParts = location.pathname.split("/").filter(Boolean);
+      const bareSlug = pathParts.length === 2 && pathParts[1] === siteKeyParam;
+      if (bareSlug && siteKeyParam) {
+        return (
+          <Suspense fallback={<PublicListSkeleton label={t("common.loading")} />}>
+            <CollectionDetailPage slugOverride={siteKeyParam} />
+          </Suspense>
+        );
+      }
       devLog.warn("[SiteLayout] site not found", { lang, errorStatus });
       return <NotFoundPage />;
     }

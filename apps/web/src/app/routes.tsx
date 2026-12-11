@@ -232,6 +232,12 @@ const CollectionDetailPage = lazy(() =>
   import("../pages/CollectionDetailPage").then((m) => ({ default: m.CollectionDetailPage }))
 );
 
+function LegacyCollectionRedirect() {
+  const { lang, slug } = useParams();
+  const location = useLocation();
+  return <Navigate to={`/${lang}/${slug}${location.search}${location.hash}`} replace />;
+}
+
 function PublicLangLayout() {
   const scope = useHostScope();
   const location = useLocation();
@@ -675,8 +681,7 @@ const createPublicRoutes = () => {
           { path: "reset-password", element: <ResetPasswordPage /> },
           {
             path: "collections/:slug",
-            element: <SiteLayout />,
-            children: [{ path: "", element: <CollectionDetailPage /> }],
+            element: <LegacyCollectionRedirect />,
           },
         ],
       },

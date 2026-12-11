@@ -97,7 +97,7 @@ export function CollectionsPage() {
   const handleView = (collection: Collection) => {
     const lang = (i18n.language || "hu").split("-")[0];
     // Collections route doesn't include siteKey
-    const publicUrl = `/${lang}/collections/${collection.slug}`;
+    const publicUrl = `/${lang}/${collection.slug}`;
     window.open(publicUrl, "_blank");
   };
 

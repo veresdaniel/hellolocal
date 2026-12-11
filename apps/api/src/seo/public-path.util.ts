@@ -268,9 +268,12 @@ export function legalPagePath(lang: string, siteKey: string, key: string): strin
   return `/${lang}/${siteKey}/${map[segmentKey]}`;
 }
 
-/** Platform collection detail (not region-prefixed). */
+/**
+ * Public curator list. The slug is the keyword; `collections` is only a legacy prefix.
+ * Region slugs win when they collide, so a list slug must not match a region slug.
+ */
 export function collectionPath(lang: string, slug: string): string {
-  return `/${lang}/collections/${slug}`;
+  return `/${lang}/${slug}`;
 }
 
 /**
