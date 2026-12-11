@@ -1,4 +1,13 @@
-import { useContext, useEffect, useMemo, useState, type CSSProperties } from "react";
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -16,6 +25,76 @@ import {
 } from "../hooks/useContentDraftStatus";
 import { hasVisibleHtml } from "../utils/hasVisibleHtml";
 import { isSuperadmin } from "../utils/roleHelpers";
+import "../styles/ai-assistant-panel.css";
+
+type DockLayout = {
+  open: boolean;
+  /** When true, collapsed rail / open panel hugs the right edge. */
+  dockRight: boolean;
+  left: number;
+  top: number;
+};
+
+const LAYOUT_KEY = "hl-ai-assistant:dock-layout";
+const PANEL_WIDTH = 360;
+const RAIL_WIDTH = 44;
+const EDGE_SNAP_PX = 48;
+const MARGIN = 8;
+
+function readLayout(): DockLayout | null {
+  try {
+    const raw = localStorage.getItem(LAYOUT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<DockLayout>;
+    if (
+      typeof parsed.open !== "boolean" ||
+      typeof parsed.dockRight !== "boolean" ||
+      typeof parsed.left !== "number" ||
+      typeof parsed.top !== "number"
+    ) {
+      return null;
+    }
+    return {
+      open: parsed.open,
+      dockRight: parsed.dockRight,
+      left: parsed.left,
+      top: parsed.top,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveLayout(layout: DockLayout) {
+  try {
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+function defaultLayout(openFallback: boolean): DockLayout {
+  const width = Math.min(PANEL_WIDTH, typeof window !== "undefined" ? window.innerWidth - 24 : PANEL_WIDTH);
+  const height = 56;
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+  return {
+    open: openFallback,
+    dockRight: true,
+    left: Math.max(MARGIN, vw - width - MARGIN),
+    top: Math.max(MARGIN, vh - Math.min(560, vh * 0.7) - MARGIN),
+  };
+}
+
+function clampLayout(layout: DockLayout, width: number, height: number): DockLayout {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const maxLeft = Math.max(MARGIN, vw - width - MARGIN);
+  const maxTop = Math.max(MARGIN, vh - Math.min(height, vh - MARGIN * 2) - MARGIN);
+  const left = layout.dockRight ? maxLeft : Math.min(Math.max(MARGIN, layout.left), maxLeft);
+  const top = Math.min(Math.max(MARGIN, layout.top), maxTop);
+  return { ...layout, left, top };
+}
 
 export type AiAssistantActionId = ContentDraftField | "seoKeywords" | "seoScore";
 
@@ -159,7 +238,10 @@ type Props = {
   values: Partial<Record<ContentDraftField | "seoKeywords", string>>;
   onApply: (field: ContentDraftField | "seoKeywords", text: string) => void;
   actions?: AiAssistantAction[];
-  /** localStorage key for open/closed preference */
+  /**
+   * Legacy per-form open key. Position + open state now live in a shared dock
+   * layout key; this still seeds the first open preference if no layout exists.
+   */
   storageKey?: string;
   style?: CSSProperties;
 };
@@ -232,8 +314,9 @@ function buildSeoScore(
 }
 
 /**
- * Fixed bottom-right collapsible AI Assistant dock for admin editors.
- * Not inline in the form — floats above page chrome.
+ * Floating AI Assistant for admin editors.
+ * UX: expanded = draggable panel; collapsed = vertical rail on the right edge
+ * (horizontal dock, not only vertical expand/collapse). Layout is persisted.
  */
 export function AiAssistantPanel({
   kind,
@@ -260,24 +343,143 @@ export function AiAssistantPanel({
   const userAiEnabled = Boolean(auth?.user?.aiAssistantEnabled);
   const { ready, enabled, allowed, visible } = useContentDraftStatus(siteId, placeId);
 
-  const [open, setOpen] = useState(() => {
+  const [layout, setLayout] = useState<DockLayout>(() => {
+    const saved = readLayout();
+    if (saved) return saved;
+    let openFallback = false;
     try {
-      return localStorage.getItem(storageKey) === "1";
+      openFallback = localStorage.getItem(storageKey) === "1";
     } catch {
-      return false;
+      openFallback = false;
     }
+    return defaultLayout(openFallback);
   });
+  const [dragging, setDragging] = useState(false);
   const [guidelines, setGuidelines] = useState("");
   const [busyId, setBusyId] = useState<AiAssistantActionId | null>(null);
   const [seoReport, setSeoReport] = useState<{ score: number; tips: string[] } | null>(null);
 
+  const dockRef = useRef<HTMLElement>(null);
+  const dragRef = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    left: number;
+    top: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClick = useRef(false);
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
+
   useEffect(() => {
+    saveLayout(layout);
     try {
-      localStorage.setItem(storageKey, open ? "1" : "0");
+      localStorage.setItem(storageKey, layout.open ? "1" : "0");
     } catch {
       /* ignore */
     }
-  }, [open, storageKey]);
+  }, [layout, storageKey]);
+
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = dockRef.current;
+      if (!el) return;
+      const width = layoutRef.current.open
+        ? el.offsetWidth || PANEL_WIDTH
+        : el.offsetWidth || RAIL_WIDTH;
+      const height = el.offsetHeight || 120;
+      setLayout((prev) => clampLayout(prev, width, height));
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [layout.open]);
+
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true;
+      setDragging(true);
+      const el = dockRef.current;
+      const current = layoutRef.current;
+      const width = el?.offsetWidth || (current.open ? PANEL_WIDTH : RAIL_WIDTH);
+      const height = el?.offsetHeight || 120;
+      // Collapsed rail: vertical slide only, stay glued to the right edge.
+      if (!current.open) {
+        setLayout(
+          clampLayout(
+            { ...current, dockRight: true, top: drag.top + dy },
+            width,
+            height
+          )
+        );
+        return;
+      }
+      const next = clampLayout(
+        {
+          ...current,
+          dockRight: false,
+          left: drag.left + dx,
+          top: drag.top + dy,
+        },
+        width,
+        height
+      );
+      setLayout(next);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || drag.id !== event.pointerId) return;
+      dragRef.current = null;
+      setDragging(false);
+      if (!drag.moved) return;
+      suppressClick.current = true;
+      window.setTimeout(() => {
+        suppressClick.current = false;
+      }, 0);
+      const el = dockRef.current;
+      const current = layoutRef.current;
+      const width = el?.offsetWidth || (current.open ? PANEL_WIDTH : RAIL_WIDTH);
+      const height = el?.offsetHeight || 120;
+      if (!current.open) {
+        setLayout(
+          clampLayout(
+            { ...current, dockRight: true, top: drag.top + (event.clientY - drag.y) },
+            width,
+            height
+          )
+        );
+        return;
+      }
+      const vw = window.innerWidth;
+      const tentativeLeft = drag.left + (event.clientX - drag.x);
+      const nearRight = tentativeLeft + width >= vw - EDGE_SNAP_PX;
+      const next = clampLayout(
+        {
+          ...current,
+          dockRight: nearRight,
+          left: tentativeLeft,
+          top: drag.top + (event.clientY - drag.y),
+        },
+        width,
+        height
+      );
+      setLayout(next);
+    };
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, []);
 
   const actions = useMemo(() => {
     if (actionsProp?.length) return actionsProp;
@@ -286,6 +488,8 @@ export function AiAssistantPanel({
 
   // Hide dock entirely unless the user opted in (and is allowed to draft).
   if (!userAiEnabled || !ready || !visible) return null;
+
+  const open = layout.open;
 
   const gated = !enabled;
   const langPrefix = langParam ? `/${langParam}` : "";
@@ -378,188 +582,246 @@ export function AiAssistantPanel({
     }
   };
 
+
+  const onDockPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("[data-ai-dock-action]")) return;
+    dragRef.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: layout.left,
+      top: layout.top,
+      moved: false,
+    };
+  };
+
+  const toggleOpen = () => {
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      return;
+    }
+    setLayout((prev) => {
+      const nextOpen = !prev.open;
+      return clampLayout(
+        {
+          ...prev,
+          open: nextOpen,
+          dockRight: nextOpen ? prev.dockRight : true,
+        },
+        nextOpen ? PANEL_WIDTH : RAIL_WIDTH,
+        nextOpen ? 320 : 140
+      );
+    });
+  };
+
+  const dockStyle: CSSProperties = layout.dockRight
+    ? {
+        top: layout.top,
+        right: 0,
+        left: "auto",
+        bottom: "auto",
+        ...style,
+      }
+    : {
+        top: layout.top,
+        left: layout.left,
+        right: "auto",
+        bottom: "auto",
+        ...style,
+      };
+
+  const seoCardStyle: CSSProperties | undefined = seoReport
+    ? {
+        top: layout.top,
+        right: layout.dockRight
+          ? (open ? PANEL_WIDTH : RAIL_WIDTH) + 12
+          : Math.max(12, window.innerWidth - layout.left + 12),
+        left: "auto",
+        bottom: "auto",
+      }
+    : undefined;
+
   const dock = (
     <section
-      className="ai-assistant-panel ai-assistant-panel--dock"
+      ref={dockRef}
+      className={[
+        "ai-assistant-dock",
+        open ? "ai-assistant-dock--open" : "ai-assistant-dock--rail",
+        gated ? "ai-assistant-dock--gated" : "",
+        dragging ? "is-dragging" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       aria-label={t("admin.contentDraft.assistantTitle")}
-      style={{
-        position: "fixed",
-        right: "max(12px, env(safe-area-inset-right))",
-        bottom: "max(16px, env(safe-area-inset-bottom))",
-        zIndex: 1200,
-        width: "min(360px, calc(100% - 24px))",
-        maxHeight: "min(70vh, 560px)",
-        display: "flex",
-        flexDirection: "column",
-        borderRadius: 12,
-        overflow: "hidden",
-        border: "1px solid var(--admin-border, #cbd5e1)",
-        boxShadow: "0 12px 40px rgba(15, 23, 42, 0.22)",
-        background: "var(--admin-surface, #fff)",
-        fontFamily: "var(--admin-font)",
-        ...style,
-      }}
+      style={dockStyle}
     >
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        style={{
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          padding: "12px 14px",
-          border: "none",
-          cursor: "pointer",
-          flexShrink: 0,
-          background: gated ? "var(--admin-secondary, #64748b)" : "var(--admin-accent, #2563eb)",
-          color: "#fff",
-          fontWeight: 700,
-          fontSize: 15,
-          fontFamily: "inherit",
-          textAlign: "left",
-        }}
-      >
-        <span aria-hidden="true">🤖</span>
-        <span style={{ flex: 1 }}>{t("admin.contentDraft.assistantTitle")}</span>
-        {gated ? (
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 600,
-              background: "rgba(255,255,255,0.18)",
-              padding: "2px 8px",
-              borderRadius: 999,
-            }}
-          >
-            {t("admin.contentDraft.statusOff")}
-          </span>
-        ) : null}
-        <span aria-hidden="true" style={{ fontSize: 12 }}>
-          {open ? "▼" : "▲"}
-        </span>
-      </button>
-
       {open ? (
-        <div
-          style={{
-            padding: 12,
-            display: "flex",
-            flexDirection: "column",
-            gap: 10,
-            overflowY: "auto",
-            minHeight: 0,
-          }}
-        >
-          {gated ? (
-            <div
-              style={{
-                padding: "10px 12px",
-                borderRadius: 8,
-                background: "#fff7ed",
-                border: "1px solid #fed7aa",
-                color: "#9a3412",
-                fontSize: 13,
-                lineHeight: 1.45,
-              }}
-            >
-              <div style={{ marginBottom: userIsSuperadmin ? 8 : 0 }}>
-                {t("admin.contentDraft.disabled")}
-              </div>
-              {userIsSuperadmin ? (
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--primary"
-                  onClick={goToSettings}
-                  style={{ padding: "8px 12px", fontSize: 13 }}
-                >
-                  {t("admin.contentDraft.openSettings")}
-                </button>
-              ) : null}
+        <>
+          <div
+            className="ai-assistant-dock__header"
+            onPointerDown={onDockPointerDown}
+            role="presentation"
+          >
+            <span aria-hidden="true">🤖</span>
+            <span className="ai-assistant-dock__title">{t("admin.contentDraft.assistantTitle")}</span>
+            {gated ? (
+              <span className="ai-assistant-dock__badge">{t("admin.contentDraft.statusOff")}</span>
+            ) : null}
+            <div className="ai-assistant-dock__header-actions">
+              <button
+                type="button"
+                className="ai-assistant-dock__icon-btn"
+                data-ai-dock-action=""
+                aria-expanded={true}
+                aria-label={t("common.close")}
+                title={t("common.close")}
+                onClick={toggleOpen}
+              >
+                ›
+              </button>
             </div>
-          ) : (
-            <p style={{ margin: 0, fontSize: 12, color: "var(--admin-muted, #475569)", lineHeight: 1.45 }}>
-              {t("admin.contentDraft.hint")}
-            </p>
-          )}
-
-          <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--admin-ink, #0f172a)" }}>
-              {t("admin.contentDraft.guidelinesLabel")}
-            </span>
-            <textarea
-              value={guidelines}
-              onChange={(e) => setGuidelines(e.target.value)}
-              placeholder={t("admin.contentDraft.guidelinesPlaceholder")}
-              rows={2}
-              disabled={Boolean(busyId)}
-              style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: "8px 10px",
-                borderRadius: 8,
-                border: "1px solid var(--admin-border, #cbd5e1)",
-                fontSize: 13,
-                fontFamily: "inherit",
-                resize: "vertical",
-                color: "var(--admin-ink, #0f172a)",
-                background: "#fff",
-              }}
-            />
-          </label>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {actions.map((action) => {
-              const busy = busyId === action.id;
-              return (
-                <button
-                  key={action.id}
-                  type="button"
-                  onClick={() => void runAction(action)}
-                  disabled={Boolean(busyId) && !busy}
-                  aria-busy={busy}
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    padding: "10px 12px",
-                    borderRadius: 8,
-                    border: "1px solid var(--admin-border-subtle)",
-                    background: gated && action.id !== "seoScore" ? "#f8fafc" : "#f1f5f9",
-                    color:
-                      gated && action.id !== "seoScore"
-                        ? "#94a3b8"
-                        : "var(--admin-ink, #0f172a)",
-                    cursor: busyId && !busy ? "wait" : "pointer",
-                    fontSize: 13,
-                    fontWeight: 600,
-                    fontFamily: "inherit",
-                    textAlign: "left",
-                  }}
-                >
-                  <span aria-hidden="true">{action.icon}</span>
-                  <span style={{ flex: 1 }}>
-                    {busy ? t("admin.contentDraft.generating") : t(action.labelKey)}
-                  </span>
-                </button>
-              );
-            })}
           </div>
 
-          {allowed && !gated ? (
-            <p style={{ margin: 0, fontSize: 11, color: "var(--admin-muted, #475569)" }}>
-              {t("admin.contentDraft.assistantFooter")}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
+          <div className="ai-assistant-dock__body">
+            {gated ? (
+              <div
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 8,
+                  background: "#fff7ed",
+                  border: "1px solid #fed7aa",
+                  color: "#9a3412",
+                  fontSize: 13,
+                  lineHeight: 1.45,
+                }}
+              >
+                <div style={{ marginBottom: userIsSuperadmin ? 8 : 0 }}>
+                  {t("admin.contentDraft.disabled")}
+                </div>
+                {userIsSuperadmin ? (
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn--primary"
+                    onClick={goToSettings}
+                    style={{ padding: "8px 12px", fontSize: 13 }}
+                  >
+                    {t("admin.contentDraft.openSettings")}
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 12,
+                  color: "var(--admin-muted, #475569)",
+                  lineHeight: 1.45,
+                }}
+              >
+                {t("admin.contentDraft.hint")}
+              </p>
+            )}
+
+            <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--admin-ink, #0f172a)" }}>
+                {t("admin.contentDraft.guidelinesLabel")}
+              </span>
+              <textarea
+                value={guidelines}
+                onChange={(e) => setGuidelines(e.target.value)}
+                placeholder={t("admin.contentDraft.guidelinesPlaceholder")}
+                rows={2}
+                disabled={Boolean(busyId)}
+                style={{
+                  width: "100%",
+                  boxSizing: "border-box",
+                  padding: "8px 10px",
+                  borderRadius: 8,
+                  border: "1px solid var(--admin-border, #cbd5e1)",
+                  fontSize: 13,
+                  fontFamily: "inherit",
+                  resize: "vertical",
+                  color: "var(--admin-ink, #0f172a)",
+                  background: "#fff",
+                }}
+              />
+            </label>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {actions.map((action) => {
+                const busy = busyId === action.id;
+                return (
+                  <button
+                    key={action.id}
+                    type="button"
+                    onClick={() => void runAction(action)}
+                    disabled={Boolean(busyId) && !busy}
+                    aria-busy={busy}
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      padding: "10px 12px",
+                      borderRadius: 8,
+                      border: "1px solid var(--admin-border-subtle)",
+                      background: gated && action.id !== "seoScore" ? "#f8fafc" : "#f1f5f9",
+                      color:
+                        gated && action.id !== "seoScore"
+                          ? "#94a3b8"
+                          : "var(--admin-ink, #0f172a)",
+                      cursor: busyId && !busy ? "wait" : "pointer",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      fontFamily: "inherit",
+                      textAlign: "left",
+                    }}
+                  >
+                    <span aria-hidden="true">{action.icon}</span>
+                    <span style={{ flex: 1 }}>
+                      {busy ? t("admin.contentDraft.generating") : t(action.labelKey)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {allowed && !gated ? (
+              <p style={{ margin: 0, fontSize: 11, color: "var(--admin-muted, #475569)" }}>
+                {t("admin.contentDraft.assistantFooter")}
+              </p>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="ai-assistant-dock__rail"
+          aria-expanded={false}
+          aria-label={t("admin.contentDraft.assistantTitle")}
+          onPointerDown={onDockPointerDown}
+          onClick={toggleOpen}
+        >
+          <span aria-hidden="true">🤖</span>
+          <span className="ai-assistant-dock__rail-label">
+            {t("admin.contentDraft.assistantTitle")}
+          </span>
+          {gated ? (
+            <span className="ai-assistant-dock__rail-hint">{t("admin.contentDraft.statusOff")}</span>
+          ) : (
+            <span className="ai-assistant-dock__rail-hint" aria-hidden="true">
+              ‹
+            </span>
+          )}
+        </button>
+      )}
     </section>
   );
 
   const scoreCard = seoReport ? (
-    <aside className="ai-seo-card" role="status" aria-live="polite">
+    <aside className="ai-seo-card" role="status" aria-live="polite" style={seoCardStyle}>
       <div className="ai-seo-card__head">
         <strong>{t("admin.contentDraft.seoTips.score", { score: seoReport.score })}</strong>
         <button type="button" onClick={() => setSeoReport(null)} aria-label={t("common.close")}>
@@ -581,72 +843,6 @@ export function AiAssistantPanel({
   if (typeof document === "undefined") return dock;
   return createPortal(
     <>
-      <style>{`
-        .ai-seo-card {
-          position: fixed;
-          z-index: 1200;
-          right: calc(24px + min(360px, calc(100% - 24px)));
-          bottom: max(16px, env(safe-area-inset-bottom));
-          width: min(320px, calc(100% - 36px - min(360px, calc(100% - 24px))));
-          max-height: min(70vh, 420px);
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-          padding: 14px 16px;
-          overflow: auto;
-          box-sizing: border-box;
-          border: 1px solid var(--admin-border, #cbd5e1);
-          border-radius: 12px;
-          background: var(--admin-surface, #fff);
-          color: var(--admin-ink, #0f172a);
-          box-shadow: 0 12px 40px rgba(15, 23, 42, 0.22);
-          font-family: var(--admin-font, Inter, system-ui, sans-serif);
-          font-size: 15px;
-          line-height: 1.5;
-        }
-        .ai-seo-card__head {
-          display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 12px;
-        }
-        .ai-seo-card__head strong {
-          font-size: 16px;
-          line-height: 1.4;
-        }
-        .ai-seo-card__head button {
-          width: 32px;
-          height: 32px;
-          flex: 0 0 auto;
-          border: 0;
-          border-radius: 8px;
-          background: transparent;
-          color: inherit;
-          font-size: 22px;
-          line-height: 1;
-          cursor: pointer;
-        }
-        .ai-seo-card ul {
-          margin: 0;
-          padding-left: 18px;
-        }
-        .ai-seo-card li + li {
-          margin-top: 6px;
-        }
-        .ai-seo-card p {
-          margin: 0;
-        }
-        @media (max-width: 760px) {
-          .ai-seo-card {
-            top: 72px;
-            right: 12px;
-            left: 12px;
-            bottom: auto;
-            width: auto;
-            max-height: min(40vh, 280px);
-          }
-        }
-      `}</style>
       {scoreCard}
       {dock}
     </>,

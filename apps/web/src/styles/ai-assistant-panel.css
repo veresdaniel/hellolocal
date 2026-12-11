@@ -1,0 +1,241 @@
+/*
+ * AI Assistant floating dock.
+ * Expanded: draggable panel. Collapsed: vertical rail snapped to the right edge
+ * (horizontal collapse — Intercom / help-widget pattern).
+ */
+
+.ai-assistant-dock {
+  --ai-dock-width: min(360px, calc(100vw - 24px));
+  position: fixed;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 560px);
+  box-sizing: border-box;
+  font-family: var(--admin-font, Inter, system-ui, sans-serif);
+  color: var(--admin-ink, #0f172a);
+  touch-action: none;
+}
+
+.ai-assistant-dock.is-dragging {
+  z-index: 1300;
+  user-select: none;
+}
+
+/* —— Expanded panel —— */
+.ai-assistant-dock--open {
+  width: var(--ai-dock-width);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border, #cbd5e1);
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.22);
+  background: var(--admin-surface, #fff);
+}
+
+.ai-assistant-dock__header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: none;
+  cursor: grab;
+  flex-shrink: 0;
+  background: var(--admin-accent, #2563eb);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  font-family: inherit;
+  text-align: left;
+}
+
+.ai-assistant-dock.is-dragging .ai-assistant-dock__header,
+.ai-assistant-dock.is-dragging .ai-assistant-dock__rail {
+  cursor: grabbing;
+}
+
+.ai-assistant-dock__header:focus-visible,
+.ai-assistant-dock__rail:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.ai-assistant-dock--gated .ai-assistant-dock__header,
+.ai-assistant-dock--gated .ai-assistant-dock__rail {
+  background: var(--admin-secondary, #64748b);
+}
+
+.ai-assistant-dock__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-assistant-dock__badge {
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.ai-assistant-dock__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ai-assistant-dock__icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  font-family: inherit;
+  padding: 0;
+}
+
+.ai-assistant-dock__icon-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.ai-assistant-dock__body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+  background: var(--admin-surface, #fff);
+}
+
+/* —— Collapsed right-edge rail —— */
+.ai-assistant-dock--rail {
+  width: auto;
+  max-height: none;
+  border-radius: 12px 0 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border, #cbd5e1);
+  border-right: none;
+  box-shadow: -6px 8px 28px rgba(15, 23, 42, 0.18);
+  right: 0 !important;
+  left: auto !important;
+}
+
+.ai-assistant-dock__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 10px;
+  border: none;
+  cursor: grab;
+  background: var(--admin-accent, #2563eb);
+  color: #fff;
+  font-family: inherit;
+  min-height: 120px;
+}
+
+.ai-assistant-dock__rail-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.ai-assistant-dock__rail-hint {
+  font-size: 11px;
+  opacity: 0.85;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.ai-seo-card {
+  position: fixed;
+  z-index: 1200;
+  width: min(320px, calc(100vw - 36px));
+  max-height: min(70vh, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  overflow: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border, #cbd5e1);
+  border-radius: 12px;
+  background: var(--admin-surface, #fff);
+  color: var(--admin-ink, #0f172a);
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.22);
+  font-family: var(--admin-font, Inter, system-ui, sans-serif);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ai-seo-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ai-seo-card__head strong {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.ai-seo-card__head button {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ai-seo-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.ai-seo-card li + li {
+  margin-top: 6px;
+}
+
+.ai-seo-card p {
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .ai-assistant-dock--open {
+    --ai-dock-width: calc(100vw - 24px);
+    max-height: min(60vh, 480px);
+  }
+
+  .ai-assistant-dock--rail {
+    border-radius: 12px 0 0 12px;
+  }
+
+  .ai-seo-card {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto;
+    top: 72px;
+    bottom: auto !important;
+    max-height: min(40vh, 280px);
+  }
+}
