@@ -242,9 +242,9 @@
 }
 
 .list-card__meta {
-  /* Desktop: reserve rating row so cards in a grid row match height. */
+  /* Reserved under the description so a card with a rating stays the same height. */
   min-height: 22px;
-  margin-top: 8px;
+  margin-top: 12px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -256,12 +256,11 @@
 }
 
 .list-card__copy {
-  /* Desktop: reserve 2 lines for equal card bodies. Bottom margin keeps the
-     footer rule below the second line when the tag row under the copy is empty. */
+  /* Two lines, directly under the title. Rating and tags sit below this. */
   min-height: 2.9em;
   height: auto;
   max-height: 3.1em;
-  margin: 10px 0 16px;
+  margin: 10px 0 0;
   overflow: hidden;
   font-family: var(--font-body);
   font-size: clamp(16px, 0.95vw, 18px);

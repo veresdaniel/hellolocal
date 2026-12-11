@@ -152,8 +152,13 @@ export function PlaceCard({
       <div className="list-card__body">
         <h3 className="list-card__title">{place.name}</h3>
 
-        {/* Wrappers stay mounted so desktop grid rows can reserve equal slot height;
-            mobile CSS collapses :empty. */}
+        {place.shortDescription ? (
+          <SafeHtml html={place.shortDescription} className="list-card__copy" />
+        ) : (
+          <div className="list-card__copy" aria-hidden="true" />
+        )}
+
+        {/* Same height whether or not a rating or tags are present, under the description. */}
         <div className="list-card__meta">
           {place.rating && (place.rating.avg !== null || place.rating.count !== null) ? (
             <StarRating
@@ -164,12 +169,6 @@ export function PlaceCard({
             />
           ) : null}
         </div>
-
-        {place.shortDescription ? (
-          <SafeHtml html={place.shortDescription} className="list-card__copy" />
-        ) : (
-          <div className="list-card__copy" aria-hidden="true" />
-        )}
 
         <div className="list-card__extra">
           {place.priceBand ? (
