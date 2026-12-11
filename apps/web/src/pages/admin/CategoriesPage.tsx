@@ -382,26 +382,18 @@ export function CategoriesPage() {
       />
 
       {!isCreating && !editingId && (
-        <div style={{ marginBottom: 16, maxWidth: 420 }}>
-          <label
-            htmlFor="category-scope-filter"
-            style={{
-              display: "block",
-              marginBottom: 4,
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
-          >
-            {t("admin.categoryScope")}
-          </label>
-          {scopeSelect(
-            scopeFilter === "global" ? "" : scopeFilter,
-            (next) => {
-              setScopeFilter(next.trim() ? next : "global");
-              setPagination((prev) => ({ ...prev, page: 1 }));
-            },
-            "category-scope-filter"
-          )}
+        <div className="admin-list-filters" role="search" aria-label={t("admin.categoryScope")}>
+          <div className="admin-list-filters__field">
+            <label htmlFor="category-scope-filter">{t("admin.categoryScope")}</label>
+            {scopeSelect(
+              scopeFilter === "global" ? "" : scopeFilter,
+              (next) => {
+                setScopeFilter(next.trim() ? next : "global");
+                setPagination((prev) => ({ ...prev, page: 1 }));
+              },
+              "category-scope-filter"
+            )}
+          </div>
         </div>
       )}
 

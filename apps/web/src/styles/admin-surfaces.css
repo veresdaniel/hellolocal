@@ -447,6 +447,7 @@ body:has(.admin-layout) h4 {
 /* Light surfaces: dark ink even when nested under purple chrome */
 .admin-layout > nav,
 .admin-surface,
+.admin-list-filters,
 .admin-pagination,
 .admin-flist,
 .admin-flist__filters,
@@ -505,6 +506,94 @@ body:has(.admin-layout) h4 {
 .admin-layout label {
   color: var(--admin-muted, #475569);
   font-weight: 600;
+}
+
+/*
+ * Labels sitting directly on the purple page shell (not inside a white card).
+ * Prefer .admin-list-filters (light strip) for list filters; use this when a
+ * bare label must remain on the gradient. Direct page-content labels are a
+ * safety net for unmigrated filters.
+ */
+.admin-chrome-label,
+.admin-list-filters--bare > label,
+.admin-list-filters--bare .admin-list-filters__label,
+.admin-page-content > label,
+.admin-page-content > form > label:first-child {
+  color: var(--admin-on-chrome) !important;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+}
+
+/* Links on purple chrome (not inside white cards) */
+.admin-chrome-link,
+.admin-page-toolbar a:not(.admin-btn),
+.admin-page-header--below-toolbar a:not(.admin-btn) {
+  color: var(--admin-on-chrome) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+}
+
+.admin-chrome-link:hover,
+.admin-page-toolbar a:not(.admin-btn):hover,
+.admin-page-header--below-toolbar a:not(.admin-btn):hover {
+  color: #ffffff !important;
+}
+
+/*
+ * Compact list filter strip on admin pages.
+ * Fits content width so a single select does not leave a huge empty band.
+ */
+.admin-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  border: 1px solid var(--admin-border-subtle);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow);
+  box-sizing: border-box;
+}
+
+.admin-list-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(100%, 12rem);
+  max-width: min(100%, 22rem);
+  flex: 0 1 auto;
+}
+
+.admin-list-filters__field > label,
+.admin-list-filters__label {
+  margin: 0;
+  color: var(--admin-muted) !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.admin-list-filters__field > select,
+.admin-list-filters__field > input,
+.admin-list-filters__field > .admin-autocomplete {
+  width: 100%;
+  min-width: min(100%, 14rem);
+}
+
+@media (max-width: 767px) {
+  .admin-list-filters {
+    width: 100%;
+  }
+
+  .admin-list-filters__field {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
 }
 
 .admin-layout input::placeholder,
