@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { AdminFieldInfo } from "./AdminFieldInfo";
 
 export type AdminAutocompleteOption = {
   value: string;
@@ -19,7 +20,7 @@ type AdminAutocompleteProps = {
   label?: ReactNode;
   required?: boolean;
   error?: string;
-  /** Hint under the field. */
+  /** Field help — string hints render as ⓘ on the label. */
   hint?: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -145,6 +146,7 @@ export function AdminAutocomplete({
         <label htmlFor={id} style={labelStyle}>
           {label}
           {required ? " *" : null}
+          {typeof hint === "string" && hint.trim() ? <AdminFieldInfo text={hint} /> : null}
         </label>
       ) : null}
       <input
@@ -204,7 +206,7 @@ export function AdminAutocomplete({
       {error ? (
         <div style={{ color: "#dc2626", fontSize: 13, marginTop: 6 }}>{error}</div>
       ) : null}
-      {hint && !error ? (
+      {hint && !error && typeof hint !== "string" ? (
         <p className="admin-section-card__help" style={{ marginTop: 6 }}>
           {hint}
         </p>

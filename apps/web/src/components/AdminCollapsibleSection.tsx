@@ -1,11 +1,12 @@
 import { useId, useState, type ReactNode } from "react";
+import { AdminFieldInfo } from "./AdminFieldInfo";
 
 type AdminCollapsibleSectionProps = {
   title: string;
   children: ReactNode;
   /** Open on first paint; user can still toggle. */
   defaultOpen?: boolean;
-  /** Optional short hint under the title in the summary. */
+  /** Optional short hint beside the title (ⓘ tooltip). */
   hint?: string;
   className?: string;
 };
@@ -36,8 +37,10 @@ export function AdminCollapsibleSection({
       >
         <span className="admin-collapsible__chevron" aria-hidden />
         <span className="admin-collapsible__title-wrap">
-          <span className="admin-collapsible__title">{title}</span>
-          {hint ? <span className="admin-collapsible__hint">{hint}</span> : null}
+          <span className="admin-collapsible__title">
+            {title}
+            {hint ? <AdminFieldInfo text={hint} /> : null}
+          </span>
         </span>
       </summary>
       <div id={panelId} className="admin-collapsible__body">

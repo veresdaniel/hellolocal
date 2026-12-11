@@ -4,6 +4,7 @@
 
 import { useId, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { AdminFieldInfo } from "./AdminFieldInfo";
 import { LanguageSelectOptions } from "./LanguageSelectOptions";
 
 export interface DomainInputProps {
@@ -15,6 +16,8 @@ export interface DomainInputProps {
   lang?: string;
   onLangChange?: (lang: string) => void;
   label?: string;
+  /** Extra help on the label (hierarchy notes, etc.). */
+  hint?: string;
   placeholder?: string;
   error?: string;
   style?: CSSProperties;
@@ -29,6 +32,7 @@ export function DomainInput({
   lang,
   onLangChange,
   label,
+  hint,
   placeholder,
   error,
   style,
@@ -40,10 +44,15 @@ export function DomainInput({
   const checkboxId = `${reactId}-domain-checkbox`;
   const inputId = `${reactId}-domain-input`;
   const errorId = `${reactId}-domain-error`;
-  const hintId = `${reactId}-domain-hint`;
   const fieldLabel = label || t("admin.domainInput.label") || "Custom domain";
   const defaultPlaceholder =
     t("admin.domainInput.placeholder") || "example.com (opcionális egyedi domain)";
+  const disabledHint =
+    t("admin.domainInput.disabledHint") ||
+    "Kapcsold be a checkbox-ot az egyedi domain megadásához";
+  const tip = [hint, !checked ? disabledHint : null]
+    .filter((part): part is string => Boolean(part && part.trim()))
+    .join(" — ");
 
   return (
     <div className="admin-field admin-field--lg admin-domain-field" style={style}>
@@ -57,7 +66,10 @@ export function DomainInput({
             onChange={(e) => onCheckedChange(e.target.checked)}
           />
           <span className="admin-toggle__text">
-            <span className="admin-toggle__title">{fieldLabel}</span>
+            <span className="admin-toggle__title">
+              {fieldLabel}
+              {tip ? <AdminFieldInfo text={tip} /> : null}
+            </span>
           </span>
         </label>
       </div>
@@ -74,7 +86,7 @@ export function DomainInput({
         placeholder={checked ? placeholder || defaultPlaceholder : defaultPlaceholder}
         required={required && checked}
         aria-invalid={hasError || undefined}
-        aria-describedby={hasError ? errorId : !checked ? hintId : undefined}
+        aria-describedby={hasError ? errorId : undefined}
       />
       {checked && onLangChange ? (
         <label className="admin-domain-field__lang">
@@ -91,12 +103,6 @@ export function DomainInput({
       {error ? (
         <div id={errorId} role="alert" className="admin-field__error">
           {error}
-        </div>
-      ) : null}
-      {!error && !checked ? (
-        <div id={hintId} className="admin-field__hint">
-          {t("admin.domainInput.disabledHint") ||
-            "Kapcsold be a checkbox-ot az egyedi domain megadásához"}
         </div>
       ) : null}
     </div>

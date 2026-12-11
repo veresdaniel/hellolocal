@@ -672,10 +672,8 @@ export function TownsPage() {
               lang={formData.domainLang}
               onLangChange={(domainLang) => setFormData({ ...formData, domainLang })}
               label={t("admin.customDomain")}
+              hint={t("admin.customDomainHierarchyHint")}
             />
-            <p className="admin-field__hint" style={{ marginTop: 0 }}>
-              {t("admin.customDomainHierarchyHint")}
-            </p>
           </div>
 
           <GtmContainerField

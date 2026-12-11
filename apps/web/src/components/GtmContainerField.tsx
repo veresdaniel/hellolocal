@@ -1,19 +1,15 @@
 import type { CSSProperties } from "react";
+import { AdminFieldInfo } from "./AdminFieldInfo";
 
 const labelStyle: CSSProperties = {
-  display: "block",
+  display: "inline-flex",
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: "4px 6px",
   marginBottom: 4,
   fontSize: "clamp(15px, 3.5vw, 16px)",
   fontWeight: 600,
   color: "var(--admin-muted, #475569)",
-  fontFamily: "var(--admin-font)",
-};
-
-const helpStyle: CSSProperties = {
-  margin: "0 0 8px",
-  color: "var(--admin-muted-strong, #334155)",
-  fontSize: 15,
-  lineHeight: 1.5,
   fontFamily: "var(--admin-font)",
 };
 
@@ -40,10 +36,16 @@ export function GtmContainerField({
   disabled,
   compact,
 }: GtmContainerFieldProps) {
+  const tip = [help, hint].filter((part) => part && part.trim()).join(" — ");
+
   return (
     <div style={{ marginBottom: compact ? 0 : 16 }}>
-      {compact ? null : <label style={labelStyle}>{label}</label>}
-      {help && !compact ? <p style={helpStyle}>{help}</p> : null}
+      {compact ? null : (
+        <label style={labelStyle}>
+          {label}
+          {tip ? <AdminFieldInfo text={tip} /> : null}
+        </label>
+      )}
       <input
         type="text"
         value={value}
@@ -69,19 +71,19 @@ export function GtmContainerField({
           boxSizing: "border-box",
         }}
       />
-      {compact && !error ? null : (
+      {error ? (
         <p
           style={{
             margin: "8px 0 0",
-            color: error ? "#991b1b" : "var(--admin-muted-strong, #334155)",
+            color: "#991b1b",
             fontSize: 15,
             lineHeight: 1.45,
             fontFamily: "var(--admin-font)",
           }}
         >
-          {error || hint}
+          {error}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

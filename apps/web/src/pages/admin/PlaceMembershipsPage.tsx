@@ -431,13 +431,11 @@ export function PlaceMembershipsPage() {
                   : []),
               ]}
               error={formErrors.role}
-              hint={
-                <>
-                  <div>{t("admin.roleDescriptions.owner")}</div>
-                  <div>{t("admin.roleDescriptions.manager")}</div>
-                  <div>{t("admin.roleDescriptions.editor")}</div>
-                </>
-              }
+              hint={[
+                t("admin.roleDescriptions.owner"),
+                t("admin.roleDescriptions.manager"),
+                t("admin.roleDescriptions.editor"),
+              ].join("\n")}
               onChange={(raw) => {
                 const newRole = raw as "owner" | "manager" | "editor";
                 if (

@@ -1108,7 +1108,7 @@ body:has(.admin-layout) h4 {
   font-style: normal;
   line-height: 1.45;
   text-align: left;
-  white-space: normal;
+  white-space: pre-line;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -1357,16 +1357,13 @@ body:has(.admin-layout) h4 {
 }
 
 .admin-collapsible__title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   font-size: clamp(15px, 3.2vw, 17px);
   font-weight: 700;
   color: var(--admin-primary, #2563eb);
-}
-
-.admin-collapsible__hint {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--admin-muted, #64748b);
-  font-family: "Inter", system-ui, sans-serif;
 }
 
 .admin-collapsible__body {
@@ -1478,6 +1475,10 @@ body:has(.admin-layout) h4 {
 }
 
 .admin-toggle__title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   font-weight: 600;
   font-size: 15px;
   color: var(--admin-ink, #0f172a);

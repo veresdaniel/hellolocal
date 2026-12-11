@@ -1,20 +1,16 @@
 import type { CSSProperties } from "react";
+import { AdminFieldInfo } from "./AdminFieldInfo";
 import { GaConsoleLink } from "./GaConsoleLink";
 
 const labelStyle: CSSProperties = {
-  display: "block",
+  display: "inline-flex",
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: "4px 6px",
   marginBottom: 4,
   fontSize: "clamp(15px, 3.5vw, 16px)",
   fontWeight: 600,
   color: "var(--admin-ink, #0f172a)",
-  fontFamily: "var(--admin-font)",
-};
-
-const helpStyle: CSSProperties = {
-  margin: "0 0 8px",
-  color: "var(--admin-muted-strong, #334155)",
-  fontSize: 15,
-  lineHeight: 1.5,
   fontFamily: "var(--admin-font)",
 };
 
@@ -38,10 +34,14 @@ export function GaMeasurementField({
   hint,
   disabled,
 }: GaMeasurementFieldProps) {
+  const tip = [help, hint].filter((part) => part && part.trim()).join(" — ");
+
   return (
     <div style={{ marginBottom: 16 }}>
-      <label style={labelStyle}>{label}</label>
-      {help ? <p style={helpStyle}>{help}</p> : null}
+      <label style={labelStyle}>
+        {label}
+        {tip ? <AdminFieldInfo text={tip} /> : null}
+      </label>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <input
           type="text"
@@ -65,17 +65,19 @@ export function GaMeasurementField({
         />
         <GaConsoleLink measurementId={value} />
       </div>
-      <p
-        style={{
-          margin: "8px 0 0",
-          color: error ? "#991b1b" : "var(--admin-muted-strong, #334155)",
-          fontSize: 15,
-          lineHeight: 1.45,
-          fontFamily: "var(--admin-font)",
-        }}
-      >
-        {error || hint}
-      </p>
+      {error ? (
+        <p
+          style={{
+            margin: "8px 0 0",
+            color: "#991b1b",
+            fontSize: 15,
+            lineHeight: 1.45,
+            fontFamily: "var(--admin-font)",
+          }}
+        >
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
