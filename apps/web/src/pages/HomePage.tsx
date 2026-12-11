@@ -174,7 +174,9 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   const { showMap, mapHeight, mapCenter, setShowMap, setMapHeight, setMapCenter } = useViewStore();
 
   const [isMobile, setIsMobile] = useState(false);
-  const [mapPanel, setMapPanel] = useState<"filters" | "events" | "services" | null>(null);
+  const [mapPanel, setMapPanel] = useState<"places" | "events" | "services" | "filters" | null>(
+    null
+  );
   const [landingDismissed, setLandingDismissed] = useState(() => peekExploreRequest() !== null);
 
   useEffect(() => {

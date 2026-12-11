@@ -1,5 +1,5 @@
 /**
- * Draggable floating dock on the explore map: filters, upcoming events, and services panels.
+ * Draggable floating dock on the explore map: places, events, services, and filters.
  * Remembers position in localStorage (separate keys for mobile vs desktop).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -20,7 +20,7 @@ import {
 import "../styles/map-dock.css";
 import { formatDate } from "../utils/formatDateTime";
 
-type Panel = "filters" | "events" | "services" | null;
+type Panel = "places" | "events" | "services" | "filters" | null;
 type Point = { left: number; top: number };
 
 const MOBILE_MQ = "(max-width: 767px)";
@@ -213,6 +213,14 @@ export function MapDock(
     select: (rows: Place[]) => rows.filter((place) => place.categoryKind === "service"),
   });
 
+  const { data: places = [], isLoading: placesLoading } = useQuery({
+    queryKey: ["places", props.lang, siteKey, "place"],
+    queryFn: () =>
+      getPlaces(props.lang, siteKey ?? "", undefined, undefined, undefined, 200, 0, "place"),
+    staleTime: 5 * 60 * 1000,
+    select: (rows: Place[]) => rows.filter((place) => (place.categoryKind ?? "place") !== "service"),
+  });
+
   const open = (next: Exclude<Panel, null>) => {
     if (suppressClick.current) {
       suppressClick.current = false;
@@ -309,7 +317,40 @@ export function MapDock(
       ? t("public.filtersTitle")
       : panel === "services"
         ? t("public.servicesTab")
-        : t("public.events");
+        : panel === "places"
+          ? t("public.placesTab")
+          : t("public.events");
+
+  const placeRows = (rows: Place[]) =>
+    rows.map((place) => {
+      const body = (
+        <span className="map-dock__event-body">
+          <strong>{place.name}</strong>
+          {place.category && <span className="map-dock__meta">{place.category}</span>}
+        </span>
+      );
+      const hasValidSlug = !!place.slug && place.slug !== place.id;
+      if (!hasValidSlug) {
+        return (
+          <div key={place.id} className="map-dock__event">
+            {body}
+          </div>
+        );
+      }
+      return (
+        <Link
+          key={place.id}
+          className="map-dock__event"
+          to={buildUrl({
+            lang: props.lang,
+            siteKey,
+            path: placeEntityPath(props.lang, place.slug, place.townSlug),
+          })}
+        >
+          {body}
+        </Link>
+      );
+    });
 
   return (
     <div
@@ -336,11 +377,11 @@ export function MapDock(
         <button
           type="button"
           className="map-dock__tab"
-          aria-pressed={panel === "filters"}
-          onClick={() => open("filters")}
+          aria-pressed={panel === "places"}
+          onClick={() => open("places")}
         >
-          <span className="map-dock__tab-label">{t("public.filtersTitle")}</span>
-          {filterCount > 0 && <span className="map-dock__count">{filterCount}</span>}
+          <span className="map-dock__tab-label">{t("public.placesTab")}</span>
+          {places.length > 0 && <span className="map-dock__count">{places.length}</span>}
         </button>
         <button
           type="button"
@@ -359,6 +400,15 @@ export function MapDock(
         >
           <span className="map-dock__tab-label">{t("public.servicesTab")}</span>
           {services.length > 0 && <span className="map-dock__count">{services.length}</span>}
+        </button>
+        <button
+          type="button"
+          className="map-dock__tab"
+          aria-pressed={panel === "filters"}
+          onClick={() => open("filters")}
+        >
+          <span className="map-dock__tab-label">{t("public.filtersTitle")}</span>
+          {filterCount > 0 && <span className="map-dock__count">{filterCount}</span>}
         </button>
         {onListView && (
           <>
@@ -407,39 +457,15 @@ export function MapDock(
             ) : services.length === 0 ? (
               <p className="map-dock__empty">{t("public.noServices")}</p>
             ) : (
-              <div className="map-dock__events">
-                {services.map((place) => {
-                  const body = (
-                    <>
-                      <span className="map-dock__event-body">
-                        <strong>{place.name}</strong>
-                        {place.category && <span className="map-dock__meta">{place.category}</span>}
-                      </span>
-                    </>
-                  );
-                  const hasValidSlug = !!place.slug && place.slug !== place.id;
-                  if (!hasValidSlug) {
-                    return (
-                      <div key={place.id} className="map-dock__event">
-                        {body}
-                      </div>
-                    );
-                  }
-                  return (
-                    <Link
-                      key={place.id}
-                      className="map-dock__event"
-                      to={buildUrl({
-                        lang: props.lang,
-                        siteKey,
-                        path: placeEntityPath(props.lang, place.slug, place.townSlug),
-                      })}
-                    >
-                      {body}
-                    </Link>
-                  );
-                })}
-              </div>
+              <div className="map-dock__events">{placeRows(services)}</div>
+            )
+          ) : panel === "places" ? (
+            placesLoading ? (
+              <p className="map-dock__empty">{t("common.loading")}</p>
+            ) : places.length === 0 ? (
+              <p className="map-dock__empty">{t("public.noPlaces")}</p>
+            ) : (
+              <div className="map-dock__events">{placeRows(places)}</div>
             )
           ) : isLoading ? (
             <p className="map-dock__empty">{t("common.loading")}</p>
