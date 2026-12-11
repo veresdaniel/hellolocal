@@ -78,9 +78,16 @@ export type UseSeoOptions = {
  * Client-side SEO meta sync.
  *
  * Title note: CSR sets `document.title` to `"${title} - ${siteName}"` for the browser tab.
- * SSR (`applySocialMeta`) and OG/Twitter titles use the bare `title` only — intentional
- * so share previews stay uncluttered while the tab stays branded.
+ * og:title and twitter:title append the current hostname (` | hellolocal.hu`), matching SSR.
  */
+
+function shareTitleWithDomain(title: string): string {
+  if (typeof window === "undefined" || !title) return title;
+  const host = window.location.hostname.replace(/^www\./i, "");
+  if (!host || host === "localhost" || host === "127.0.0.1") return title;
+  if (title.toLowerCase().includes(host.toLowerCase())) return title;
+  return `${title} | ${host}`;
+}
 export function useSeo(seo?: Seo, opts?: UseSeoOptions) {
   const { t, i18n } = useTranslation();
 
@@ -113,7 +120,7 @@ export function useSeo(seo?: Seo, opts?: UseSeoOptions) {
     const canonical = seo.canonical || absoluteCanonical();
     upsertLink("canonical", canonical);
 
-    const ogTitle = (seo.og?.title ?? title).trim();
+    const ogTitle = shareTitleWithDomain((seo.og?.title ?? title).trim());
     const ogDesc = (seo.og?.description ?? description).trim();
     const ogImg = seo.og?.image ?? seo.image;
     const ogType = seo.og?.type ?? opts?.defaultOgType ?? "website";
@@ -139,7 +146,7 @@ export function useSeo(seo?: Seo, opts?: UseSeoOptions) {
     upsertMeta(
       `meta[name="twitter:title"]`,
       { name: "twitter:title" },
-      (seo.twitter?.title ?? ogTitle) || undefined
+      shareTitleWithDomain((seo.twitter?.title ?? ogTitle).trim()) || undefined
     );
     upsertMeta(
       `meta[name="twitter:description"]`,
