@@ -878,6 +878,8 @@ export interface Site {
   /** Meta Pixel ID. Null disables the region pixel. */
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  /** Graph API secret for this region's Facebook app. Admin only. */
+  fbAppSecret?: string | null;
   /** Public theme colors override. Null = inherit Brand.theme. */
   theme?: Record<string, unknown> | null;
   languages?: string[];

@@ -61,6 +61,7 @@ import { regionAddress } from "../../app/urls";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { isValidFbAppIdInput } from "../../lib/fbAppId";
+import { FbAppSecretField } from "../../components/FbAppSecretField";
 import { MetaPixelField } from "../../components/MetaPixelField";
 import { FbAppIdField } from "../../components/FbAppIdField";
 import {
@@ -283,6 +284,7 @@ export function SiteEditPage() {
         gaMeasurementId: data.gaMeasurementId ?? "",
         metaPixelId: data.metaPixelId ?? "",
         fbAppId: data.fbAppId ?? "",
+        fbAppSecret: data.fbAppSecret ?? "",
         themePresetId: resolvePublicThemePreset(data.theme, data.brand?.theme),
         themeColors: resolvePublicThemeColors(data.theme, data.brand?.theme),
       }, data.translations.map((row) => ({
@@ -389,6 +391,7 @@ export function SiteEditPage() {
           : null,
         metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
         theme: {
           presetId: formData.themePresetId || DEFAULT_PUBLIC_THEME_PRESET,
           colors,
@@ -1156,6 +1159,10 @@ function OverviewTab({
                       value={formData.fbAppId}
                       onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
                       error={formErrors.fbAppId}
+                    />
+                    <FbAppSecretField
+                      value={formData.fbAppSecret}
+                      onChange={(fbAppSecret) => setFormData({ ...formData, fbAppSecret })}
                     />
                 </div>
                 <div

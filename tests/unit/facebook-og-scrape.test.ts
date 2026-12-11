@@ -81,6 +81,30 @@ describe("FacebookOgScrapeService", () => {
     expect(result.results[0]?.message).toMatch(/Invalid URL/);
   });
 
+  it("uses the region's own app secret when the API env is empty", async () => {
+    delete process.env.FACEBOOK_APP_ID;
+    delete process.env.FACEBOOK_APP_SECRET;
+    const findUnique = vi.fn().mockResolvedValue({
+      slug: "etyek",
+      fbAppId: "regionApp",
+      fbAppSecret: "regionSecret",
+      primaryDomain: "helloetyek.hu",
+      siteDomains: [],
+      translations: [{ lang: "hu" }],
+    });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ url: "https://helloetyek.hu/hu" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await serviceWithPrisma({ site: { findUnique } }).scrapeSite("site-1");
+    expect(result.configured).toBe(true);
+    expect(result.ok).toBe(true);
+    const calledUrl = String(fetchMock.mock.calls[0]?.[0] || "");
+    expect(calledUrl).toContain(encodeURIComponent("regionApp|regionSecret"));
+  });
+
   it("builds site public URLs from primaryDomain", async () => {
     process.env.FRONTEND_URL = "https://hello-local.io";
     const findUnique = vi.fn().mockResolvedValue({

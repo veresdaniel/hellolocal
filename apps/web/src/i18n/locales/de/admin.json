@@ -575,6 +575,10 @@
     "hint": "Die App-ID von developers.facebook.com. Leer lassen, um eine allgemeinere Einstellung zu nutzen, falls vorhanden. Nur Ziffern, zum Beispiel 123456789012345.",
     "invalid": "Die Facebook-App-ID darf nur Ziffern enthalten."
   },
+  "fbAppSecret": {
+    "label": "Facebook App Secret",
+    "hint": "Die eigene Facebook-App dieser Region. Steht nicht auf der öffentlichen Seite. Leer lassen, um das FACEBOOK_APP_SECRET des Servers zu nutzen, falls gesetzt."
+  },
   "seoTitlePlaceholder": "SEO-Titel (leer lassen für automatisch)",
   "seoDescription": "SEO-Beschreibung",
   "seoDescriptionPlaceholder": "SEO-Beschreibung (leer lassen für automatisch)",
@@ -642,8 +646,8 @@
       "uploadListIntroImage": "Intro-Bild hochladen",
       "seoHint": "Social Sharing (Facebook, WhatsApp usw.). Leere Felder fallen automatisch zurück: Titel = Name, Beschreibung = Kurzbeschreibung, Bild = Hero (dann Plattform-Standard).",
       "refreshSocialPreview": "Social-Vorschau aktualisieren",
-      "refreshSocialPreviewHint": "Facebook liest die öffentliche Regions-URL erneut (Graph API). Benötigt FACEBOOK_APP_ID und FACEBOOK_APP_SECRET an der API; sonst Sharing Debugger manuell nutzen.",
-      "facebookScrapeNotConfigured": "Facebook-Scrape ist nicht konfiguriert. Setze FACEBOOK_APP_ID und FACEBOOK_APP_SECRET an der API, oder nutze Facebook Sharing Debugger → Scrape Again.",
+      "refreshSocialPreviewHint": "Facebook liest die öffentliche Regions-URL erneut. Braucht App-ID und App Secret dieser Region, oder das FACEBOOK_APP_ID- und FACEBOOK_APP_SECRET-Paar des Servers.",
+      "facebookScrapeNotConfigured": "Facebook-Scrape ist für diese Region nicht konfiguriert. Trag App-ID und App Secret ein, oder nutze Sharing Debugger → Scrape Again.",
       "facebookScrapeOk": "Facebook hat die Vorschau aktualisiert: {{url}}",
       "facebookScrapeOkGeneric": "Facebook hat die Social-Vorschau aktualisiert",
       "facebookScrapeFailed": "Facebook konnte die Social-Vorschau nicht aktualisieren"
