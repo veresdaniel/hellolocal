@@ -336,12 +336,26 @@ export function absoluteShareImage(origin, image) {
   else if (raw.startsWith("/")) url = `${origin}${raw}`;
   if (!url || isLocalHost(url) || isUnusableShareImageUrl(url)) return fallback;
   url = alignShareImageToOrigin(origin, url);
+  url = cloudinaryFacebookImage(url);
   if (url === fallback.url) return fallback;
   return {
     url,
     width: OG_IMAGE_WIDTH_DEFAULT,
     height: OG_IMAGE_HEIGHT_DEFAULT,
   };
+}
+
+/**
+ * Facebook's link picker drops extra og:image tags when the files are small
+ * WebP card crops. Ask Cloudinary for a 1200×630 JPEG of the same asset.
+ */
+function cloudinaryFacebookImage(url) {
+  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url)) return url;
+  if (url.includes("/c_fill,g_auto,w_1200,h_630,f_jpg")) return url;
+  return url.replace(
+    /(\/image\/upload\/)(?:(?!v\d+\/)[^/]+\/)*/,
+    "$1c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/"
+  );
 }
 
 function loadCopy(lang) {
@@ -941,6 +955,14 @@ function replaceMeta(html, attr, name, content) {
   return html;
 }
 
+function removeAllMeta(html, attr, name) {
+  const pattern = new RegExp(
+    `\\n?\\s*<meta\\s+${attr}\\s*=\\s*"${name}"\\s+content\\s*=\\s*"[^"]*"\\s*/?>`,
+    "gi"
+  );
+  return html.replace(pattern, "");
+}
+
 function removeMeta(html, attr, name) {
   const pattern = new RegExp(
     `\\n?\\s*<meta\\s+${attr}\\s*=\\s*"${name}"\\s+content\\s*=\\s*"[^"]*"\\s*/?>`,
@@ -979,9 +1001,6 @@ export function applySocialMeta(html, meta) {
     ["name", "keywords", keywords],
     ["property", "og:title", title],
     ["property", "og:description", description],
-    ["property", "og:image", imageUrls[0] || ""],
-    ["property", "og:image:width", imageUrls.length > 1 ? "" : width],
-    ["property", "og:image:height", imageUrls.length > 1 ? "" : height],
     ["property", "og:url", url],
     ["property", "og:type", type],
     ["property", "og:locale", locale],
@@ -1018,11 +1037,26 @@ export function applySocialMeta(html, meta) {
   if (missing.length) {
     out = out.replace("</head>", `    ${missing.join("\n    ")}\n  </head>`);
   }
-  if (imageUrls.length > 1) {
-    const extra = imageUrls
-      .slice(1)
-      .map((url) => metaTag("property", "og:image", url));
-    out = out.replace("</head>", `    ${extra.join("\n    ")}\n  </head>`);
+  if (imageUrls.length) {
+    out = removeAllMeta(out, "property", "og:image");
+    out = removeAllMeta(out, "property", "og:image:secure_url");
+    out = removeAllMeta(out, "property", "og:image:width");
+    out = removeAllMeta(out, "property", "og:image:height");
+    out = removeAllMeta(out, "property", "og:image:type");
+    const imageWidth = width || SHARE_IMAGE_WIDTH;
+    const imageHeight = height || SHARE_IMAGE_HEIGHT;
+    const blocks = imageUrls.flatMap((imageSrc) => {
+      const tags = [
+        metaTag("property", "og:image", imageSrc),
+        metaTag("property", "og:image:width", imageWidth),
+        metaTag("property", "og:image:height", imageHeight),
+      ];
+      if (/\.jpe?g(?:$|\?)/i.test(imageSrc) || imageSrc.includes("f_jpg")) {
+        tags.push(metaTag("property", "og:image:type", "image/jpeg"));
+      }
+      return tags;
+    });
+    out = out.replace("</head>", `    ${blocks.join("\n    ")}\n  </head>`);
   }
   return out;
 }
