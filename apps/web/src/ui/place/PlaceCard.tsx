@@ -201,7 +201,6 @@ export function PlaceCard({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 8,
-                color: categoryColor,
                 fontSize: "inherit",
                 fontWeight: 500,
                 fontFamily:

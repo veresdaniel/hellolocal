@@ -38,8 +38,17 @@
   border-radius: 16px;
 }
 
+.list-card .card-read-more {
+  color: #3d4150;
+  transition: color 0.25s ease;
+}
+
+.list-card:hover .card-read-more {
+  color: #1b1730;
+}
+
 .list-card:hover .card-read-more span:last-child {
-  transform: translateX(4px);
+  transform: translateX(6px);
 }
 
 @keyframes list-card-in {
