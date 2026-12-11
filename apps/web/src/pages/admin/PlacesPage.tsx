@@ -1056,76 +1056,32 @@ export function PlacesPage() {
                     {canModifySeo() ? (
                       <div className="admin-field">
                         <label
-                          style={{
-                            display: "block",
-                            marginBottom: 8,
-                            color:
-                              readLang(formErrors, "name", selectedLang)
-                                ? "#dc2626"
-                                : "var(--admin-muted, #475569)",
-                            fontWeight: 600,
-                            fontSize: "clamp(13px, 3vw, 14px)",
-                          }}
+                          className={
+                            readLang(formErrors, "name", selectedLang)
+                              ? "admin-field__label admin-field__label--error"
+                              : "admin-field__label"
+                          }
                         >
                           {t("common.name")} ({selectedLang.toUpperCase()}) *
                         </label>
                         <input
                           type="text"
-                          value={
-                            readLang(formData, "name", selectedLang)
+                          className={
+                            readLang(formErrors, "name", selectedLang)
+                              ? "admin-input--error"
+                              : undefined
                           }
+                          value={readLang(formData, "name", selectedLang)}
                           onChange={(e) => {
                             setFormData(patchLang(formData, "name", selectedLang, e.target.value));
                           }}
-                          style={{
-                            width: "100%",
-                            padding: "12px 16px",
-                            fontSize: 15,
-                            border:
-                              readLang(formErrors, "name", selectedLang)
-                                ? "2px solid #fca5a5"
-                                : "2px solid var(--admin-primary-border)",
-                            borderRadius: 8,
-                            outline: "none",
-                            transition: "all 0.3s ease",
-                            fontFamily:
-                              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            background:
-                              readLang(formErrors, "name", selectedLang)
-                                ? "#fef2f2"
-                                : "white",
-                            boxSizing: "border-box",
-                          }}
-                          onFocus={(e) => {
-                            const hasError =
-                              readLang(formErrors, "name", selectedLang);
-                            if (!hasError) {
-                              e.target.style.borderColor = "var(--admin-primary)";
-                              e.target.style.boxShadow = "0 0 0 3px rgba(37, 99, 235, 0.1)";
-                            }
-                          }}
-                          onBlur={(e) => {
-                            const hasError =
-                              readLang(formErrors, "name", selectedLang);
-                            e.target.style.borderColor = hasError ? "#fca5a5" : "var(--admin-primary-border)";
-                            e.target.style.boxShadow = "none";
-                          }}
                         />
 
-                        {(readLang(formErrors, "name", selectedLang)) && (
-                          <div
-                            style={{
-                              color: "#dc2626",
-                              fontSize: "clamp(14px, 3.5vw, 16px)",
-                              marginTop: 6,
-                              fontWeight: 500,
-                              fontFamily:
-                                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                            }}
-                          >
+                        {readLang(formErrors, "name", selectedLang) ? (
+                          <div className="admin-field__error">
                             {readLang(formErrors, "name", selectedLang)}
                           </div>
-                        )}
+                        ) : null}
                       </div>
                     ) : (
                       <div

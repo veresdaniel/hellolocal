@@ -186,7 +186,7 @@ body:has(.admin-layout) h4 {
 
 /*
  * Compact identity row: name + scope + language (and similar short selects).
- * Packs tightly — no 1fr stretch that leaves a huge gap between fields.
+ * Equal label band + equal control height keep inputs on one baseline.
  */
 .admin-form-compact-row {
   display: flex;
@@ -208,15 +208,30 @@ body:has(.admin-layout) h4 {
 }
 
 .admin-form-compact-row > .admin-field {
+  display: flex;
+  flex-direction: column;
   flex: 0 1 auto;
   width: auto;
 }
 
+.admin-form-compact-row > .admin-field > label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-height: 1.35em;
+}
+
 .admin-form-compact-row > .admin-field > input,
 .admin-form-compact-row > .admin-field > select,
-.admin-form-compact-row > .admin-field > .admin-autocomplete {
+.admin-form-compact-row > .admin-field > div > select,
+.admin-form-compact-row > .admin-field > .admin-autocomplete,
+.admin-form-compact-row > .admin-field > .admin-autocomplete input {
   width: auto;
   max-width: 100%;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  box-sizing: border-box;
 }
 
 .admin-form-compact-row > .admin-field--md {
@@ -239,13 +254,17 @@ body:has(.admin-layout) h4 {
   max-width: 12rem;
 }
 
-/* Toggles in a compact row sit beside labeled inputs (under the label line). */
+/* Toggles sit in the control band (label height + 8px gap). */
 .admin-form-compact-row > .admin-toggle,
 .admin-form-compact-row > .admin-toggles-row,
 .admin-form-compact-row > .admin-check {
   flex: 0 0 auto;
-  padding-top: 1.7rem;
+  padding-top: calc(1.35em + 8px);
   align-self: flex-start;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  box-sizing: content-box;
 }
 
 /*
@@ -273,9 +292,24 @@ body:has(.admin-layout) h4 {
 }
 
 .admin-form-meta > .admin-field {
+  display: flex;
+  flex-direction: column;
   flex: 0 1 8rem;
   width: auto;
   max-width: 10rem;
+}
+
+.admin-form-meta > .admin-field > label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.35em;
+}
+
+.admin-form-meta > .admin-field > input,
+.admin-form-meta > .admin-field > select {
+  min-height: 2.75rem;
+  height: 2.75rem;
+  box-sizing: border-box;
 }
 
 .admin-form-meta > .admin-toggle,
@@ -283,14 +317,17 @@ body:has(.admin-layout) h4 {
 .admin-form-meta > .admin-check,
 .admin-form-meta > label.admin-check {
   flex: 0 0 auto;
-  padding-top: 1.7rem;
+  padding-top: calc(1.35em + 8px);
   align-self: flex-start;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  box-sizing: content-box;
 }
 
 .admin-form-meta > .admin-toggles-row {
   width: auto;
   margin-bottom: 0;
-  padding-top: 1.7rem;
 }
 
 /* Medium pairs (parent + color, start + end). Still packs; does not stretch forever. */
@@ -1029,8 +1066,14 @@ body:has(.admin-layout) h4 {
 .admin-field__label {
   display: block;
   margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 1.35;
   font-weight: 600;
   color: var(--admin-muted, #475569);
+}
+
+.admin-field__label--error {
+  color: var(--admin-danger, #dc2626) !important;
 }
 
 /* Stacked label → control: keep 8px even when pages use tiny inline margins. */
@@ -1227,7 +1270,31 @@ body:has(.admin-layout) h4 {
 
 .admin-field-row > .admin-field,
 .admin-field-row > .admin-slug-field {
+  display: flex;
+  flex-direction: column;
   margin-bottom: 0;
+  max-width: none;
+  min-width: 0;
+}
+
+.admin-field-row > .admin-field > label,
+.admin-field-row > .admin-slug-field > label {
+  display: flex;
+  align-items: center;
+  min-height: 1.35em;
+  margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.admin-field-row > .admin-field > input,
+.admin-field-row > .admin-slug-field > input {
+  width: 100%;
+  max-width: 100% !important;
+  min-height: 2.75rem !important;
+  height: 2.75rem !important;
+  box-sizing: border-box !important;
 }
 
 @media (max-width: 720px) {
@@ -1533,7 +1600,7 @@ body:has(.admin-layout) h4 {
   align-items: center;
   gap: 12px;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .admin-domain-field__lang select {

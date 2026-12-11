@@ -126,21 +126,49 @@
 }
 
 /*
- * Stacked labels (above the control): uniform gap so the label never sits on
- * the input. Inline marginBottom: 4 styles lose to this. Checkbox/toggle
- * labels that wrap the control are excluded.
+ * Stacked labels only (label above control). Do NOT blanket every label —
+ * that broke inline rows like “Nyelv: [select]” vertical centering.
  */
-.admin-layout
-  label:not(.admin-check):not(.admin-toggle__label):not(.admin-domain-field__lang):not(
-    :has(> input)
-  ):not(:has(> select)):not(:has(> textarea)):not(:has(> .admin-toggle__input)) {
+.admin-layout .admin-field > label,
+.admin-layout .admin-field__label,
+.admin-layout .admin-slug-field > label,
+.admin-layout .admin-form-compact-row .admin-field > label,
+.admin-layout .admin-form-meta .admin-field > label,
+.admin-layout .admin-form-pair .admin-field > label,
+.admin-layout .admin-field-row .admin-field > label,
+.admin-layout .admin-list-filters--in-surface .admin-list-filters__field > label {
   margin-bottom: 8px !important;
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+  min-height: 1.35em;
+  box-sizing: content-box;
 }
 
-/* Flex stacks already use gap — don't double-space those labels. */
+/* Flex filter stacks use gap instead of label margin. */
 .admin-layout .admin-list-filters__field > label,
 .admin-layout .admin-flist__filter > label {
   margin-bottom: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+}
+
+/* Label sitting beside a control (same row) — vertically centered, no bottom gap. */
+.admin-layout .admin-label-inline,
+.admin-layout .admin-lang-row > label,
+.admin-layout .admin-domain-field__lang > span {
+  margin-bottom: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  line-height: 1.35 !important;
+  font-size: 15px !important;
+  text-shadow: none;
+}
+
+.admin-layout .admin-lang-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .admin-layout .admin-surface label,
@@ -153,7 +181,8 @@
 .admin-layout .admin-modal label,
 .admin-layout .admin-table-wrapper label,
 .admin-layout table.admin-table label,
-.admin-layout .admin-field__label,
+.admin-layout .admin-field__label:not(.admin-field__label--error),
+.admin-layout .admin-label-inline,
 .admin-layout [style*="background: white"] label,
 .admin-layout [style*="background:white"] label,
 .admin-layout [style*="background: #fff"] label,
@@ -179,6 +208,10 @@
 .admin-layout label.admin-on-fill {
   color: #ffffff !important;
   text-shadow: none;
+}
+
+.admin-layout .admin-field__label--error {
+  color: var(--admin-danger, #dc2626) !important;
 }
 
 .admin-layout .admin-form-status,

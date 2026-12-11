@@ -61,18 +61,8 @@ export function LanguageAwareForm({
       {header ? (
         header(languageSelect, activeLang)
       ) : (
-        <div style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 12 }}>
-          <label
-            style={{
-              fontWeight: 600,
-              fontSize: "clamp(14px, 3.5vw, 16px)",
-              color: "var(--admin-muted, #475569)",
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
-          >
-            {t("admin.language")}:
-          </label>
+        <div className="admin-lang-row">
+          <label className="admin-label-inline">{t("admin.language")}:</label>
           {languageSelect}
         </div>
       )}

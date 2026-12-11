@@ -161,38 +161,17 @@ export function SlugInput({
 
   const hasError = !!error;
 
-  const baseStyle: React.CSSProperties = {
-    width: "100%",
-    maxWidth: "100%",
-    padding: "8px 12px",
-    border: hasError ? "1px solid #dc3545" : "1px solid #d1d5db",
-    borderRadius: 6,
-    fontSize: "clamp(14px, 3.5vw, 16px)",
-    fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    backgroundColor: disabled ? "#f3f4f6" : "white",
-    boxSizing: "border-box",
-    ...style,
-  };
-
   return (
-    <div className="admin-field admin-slug-field admin-field--md">
-      {label && (
-        <label
-          style={{
-            display: "block",
-            marginBottom: 8,
-            fontWeight: 600,
-            fontSize: "clamp(14px, 3.5vw, 16px)",
-            color: hasError ? "#dc2626" : "var(--admin-muted, #475569)",
-            fontFamily:
-              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          }}
-        >
-          {label} ({lang.toUpperCase()}){required && " *"}
+    <div className="admin-field admin-slug-field admin-field--md" style={style}>
+      {label ? (
+        <label className={hasError ? "admin-field__label admin-field__label--error" : "admin-field__label"}>
+          {label} ({lang.toUpperCase()})
+          {required ? " *" : null}
         </label>
-      )}
+      ) : null}
       <input
         type="text"
+        className={hasError ? "admin-input--error" : undefined}
         value={localValue}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
@@ -201,12 +180,11 @@ export function SlugInput({
         placeholder={placeholder || `slug-${lang}`}
         required={required}
         disabled={disabled}
-        style={baseStyle}
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
       />
-      {error && <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>{error}</div>}
+      {error ? <div className="admin-field__error">{error}</div> : null}
     </div>
   );
 }
