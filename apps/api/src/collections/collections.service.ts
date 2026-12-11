@@ -4,6 +4,17 @@ import { Lang } from "../common/language-code";
 import { langOrDefault } from "../common/lang";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
+function gallerySrc(images: unknown): string | null {
+  if (!Array.isArray(images)) return null;
+  for (const row of images) {
+    if (row && typeof row === "object" && typeof (row as { src?: unknown }).src === "string") {
+      const src = (row as { src: string }).src.trim();
+      if (src) return src;
+    }
+  }
+  return null;
+}
+
 /**
  * Public read API for curated collections of places and events.
  * Builds language-aware view models with per-item title/image overrides.
@@ -33,10 +44,19 @@ export class CollectionsService {
             select: {
               id: true,
               siteId: true,
+              townId: true,
               isActive: true,
               heroImage: true,
+              cardImage: true,
+              mapImage: true,
               translations: { select: { lang: true, name: true, shortDescription: true } },
               site: { select: { slug: true } },
+              galleries: {
+                where: { isActive: true },
+                orderBy: { updatedAt: "desc" as const },
+                take: 1,
+                select: { images: true },
+              },
             },
           },
           event: {
@@ -47,7 +67,7 @@ export class CollectionsService {
               heroImage: true,
               translations: { select: { lang: true, title: true, shortDescription: true } },
               site: { select: { slug: true } },
-              place: { select: { heroImage: true } },
+              place: { select: { heroImage: true, cardImage: true, mapImage: true, townId: true } },
             },
           },
           translations: true,
@@ -116,13 +136,22 @@ export class CollectionsService {
     const contentIds = collection.items.flatMap((item) =>
       item.placeId ? [item.placeId] : item.eventId ? [item.eventId] : []
     );
-    const slugs = contentIds.length
-      ? await this.prisma.slug.findMany({
-          where: { entityId: { in: contentIds }, lang, isActive: true },
-          select: { entityId: true, slug: true },
-        })
-      : [];
-    const slugByEntity = new Map(slugs.map((row) => [row.entityId, row.slug]));
+    const townIds = collection.items.flatMap((item) => {
+      const townId = item.place?.townId || item.event?.place.townId;
+      return townId ? [townId] : [];
+    });
+    const slugRows = await this.prisma.slug.findMany({
+      where: {
+        entityId: { in: [...contentIds, ...townIds] },
+        isActive: true,
+        isPrimary: true,
+      },
+      select: { entityId: true, lang: true, slug: true },
+    });
+    const slugFor = (entityId: string) => {
+      const rows = slugRows.filter((row) => row.entityId === entityId);
+      return rows.find((row) => row.lang === lang)?.slug || rows[0]?.slug || null;
+    };
 
     const items = collection.items.flatMap((item) => {
       const itemTranslation = item.translations.find((t) => t.lang === lang);
@@ -142,6 +171,7 @@ export class CollectionsService {
         contentTranslations.find((t) => t.lang === lang) ||
         contentTranslations.find((t) => t.lang === Lang.hu);
       const entityId = place?.id || event?.id || "";
+      const townId = place?.townId || event?.place.townId || "";
       const title =
         itemTranslation?.titleOverride ??
         contentTranslation?.name ??
@@ -149,10 +179,15 @@ export class CollectionsService {
       const description =
         itemTranslation?.descriptionOverride ?? contentTranslation?.shortDescription ?? null;
       const image =
-        itemTranslation?.imageOverride ??
-        place?.heroImage ??
-        event?.heroImage ??
-        event?.place.heroImage ??
+        itemTranslation?.imageOverride ||
+        place?.cardImage ||
+        place?.heroImage ||
+        place?.mapImage ||
+        gallerySrc(place?.galleries?.[0]?.images) ||
+        event?.heroImage ||
+        event?.place.cardImage ||
+        event?.place.heroImage ||
+        event?.place.mapImage ||
         null;
       return [
         {
@@ -160,7 +195,8 @@ export class CollectionsService {
           kind: place ? "place" : "event",
           siteId: place?.siteId || event?.siteId || "",
           siteSlug: place?.site.slug || event?.site.slug || "",
-          contentSlug: slugByEntity.get(entityId) || null,
+          contentSlug: slugFor(entityId),
+          townSlug: townId ? slugFor(townId) : null,
           order: item.order,
           isHighlighted: item.isHighlighted,
           title,

@@ -562,6 +562,7 @@ export interface CollectionView {
     siteId: string;
     siteSlug: string;
     contentSlug?: string | null;
+    townSlug?: string | null;
     order: number;
     isHighlighted: boolean;
     title: string;

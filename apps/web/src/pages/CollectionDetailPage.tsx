@@ -20,6 +20,7 @@ import { DEFAULT_LANG, DEFAULT_SITE_SLUG, type Lang, isLang} from "../app/config
 import { buildPublicUrl, buildUrl } from "../app/urls";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
+import "../styles/list-card.css";
 import { usePublishedLanguages } from "../hooks/useContentLanguages";
 import { NotFoundPage } from "./NotFoundPage";
 import { useApplyPublicTheme, publicThemeStyle } from "../hooks/useApplyPublicTheme";
@@ -321,6 +322,7 @@ export function CollectionDetailPage() {
                       siteKey: item.siteSlug,
                       entityType: item.kind === "event" ? "event" : "place",
                       slug: item.contentSlug,
+                      townSlug: item.townSlug,
                     })
                   : buildUrl({
                       lang,
@@ -332,7 +334,7 @@ export function CollectionDetailPage() {
                 return (
                   <div
                     key={item.id}
-                    className="hl-content-card"
+                    className="list-card"
                     onClick={() => {
                       if (siteUrl.startsWith("http")) window.location.assign(siteUrl);
                       else navigate(siteUrl);
@@ -377,7 +379,7 @@ export function CollectionDetailPage() {
                         />
                       ) : null}
                     </div>
-                    <div style={{ padding: 16 }}>
+                    <div className="list-card__body" style={{ padding: 16 }}>
                       <h3
                         style={{
                           fontSize: "1.2em",
@@ -398,21 +400,11 @@ export function CollectionDetailPage() {
                           dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.description) }}
                         />
                       )}
-                      {item.isHighlighted && (
-                        <span
-                          style={{
-                            display: "inline-block",
-                            marginTop: 8,
-                            padding: "4px 8px",
-                            borderRadius: 4,
-                            fontSize: "0.75em",
-                            backgroundColor: "#fef3c7",
-                            color: "#92400e",
-                          }}
-                        >
-                          {t("public.collections.highlighted")}
-                        </span>
-                      )}
+                      <div className="list-card__footer">
+                        <div className="card-read-more">
+                          <span>{t("public.open")}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 );
