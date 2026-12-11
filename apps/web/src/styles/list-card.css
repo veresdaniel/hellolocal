@@ -226,12 +226,6 @@
   border-radius: 0;
   object-fit: cover;
   object-position: center top;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.places-grid > a:hover .list-card__media img,
-.list-card-wrap:hover .list-card__media img {
-  transform: scale(1.045);
 }
 
 .list-card__body {
@@ -385,6 +379,5 @@
 
 .places-grid > a:hover .list-card,
 .list-card-wrap:hover .list-card {
-  transform: translateY(-6px);
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.24);
 }
