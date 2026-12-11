@@ -572,10 +572,31 @@ export function siteShare(data) {
   };
 }
 
+function uniqueShareImages(values) {
+  const out = [];
+  const seen = new Set();
+  for (const raw of values) {
+    const value = String(raw || "").trim();
+    if (!value || seen.has(value)) continue;
+    seen.add(value);
+    out.push(value);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
 function collectionShare(data, platformFallback = "") {
   if (!data) return null;
   const title = pickClip(140, data.seo?.title, data.title);
   if (!title) return null;
+  const cards = Array.isArray(data.items) ? data.items.map((item) => item?.image) : [];
+  // Card photos first so the share picker can page through them; the logo stays an option.
+  const images = uniqueShareImages([
+    ...cards,
+    data.seo?.image,
+    data.heroImage,
+    platformFallback,
+  ]);
   return {
     title,
     description: pickClip(
@@ -584,7 +605,8 @@ function collectionShare(data, platformFallback = "") {
       firstSentences(data.description, 2),
       data.description
     ),
-    hero: data.seo?.image || data.heroImage || platformFallback || "",
+    hero: images[0] || "",
+    images,
     siteName: clip(data.title, 80),
   };
 }
@@ -715,7 +737,11 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
     }
     if (!share) return null;
     const patch = { title: share.title, description: share.description, siteName: share.siteName };
+    const images = (share.images || [])
+      .map((src) => absoluteShareImage(origin, src).url)
+      .filter(Boolean);
     Object.assign(patch, imagePatch(origin, share.hero) || {});
+    if (images.length) patch.images = images;
     return patch;
   }
 
@@ -889,6 +915,7 @@ export async function resolvePublicShare({ pathname, apiUrl, requestOrigin, requ
     meta.imageWidth = patch.imageWidth || "";
     meta.imageHeight = patch.imageHeight || "";
   }
+  if (Array.isArray(patch.images) && patch.images.length) meta.images = patch.images;
   return meta;
 }
 
@@ -935,6 +962,9 @@ export function applySocialMeta(html, meta) {
   const origin = meta.origin || publicOrigin(meta.url);
   const image = absoluteShareImage(origin, meta.image);
   const imageUrl = image.url;
+  const imageUrls = (
+    Array.isArray(meta.images) && meta.images.length ? meta.images : [imageUrl]
+  ).filter(Boolean);
   const url = meta.url || `${origin}/`;
   const type = meta.type || "website";
   const siteName = clip(meta.siteName, 80) || "HelloLocal";
@@ -949,9 +979,9 @@ export function applySocialMeta(html, meta) {
     ["name", "keywords", keywords],
     ["property", "og:title", title],
     ["property", "og:description", description],
-    ["property", "og:image", imageUrl],
-    ["property", "og:image:width", width],
-    ["property", "og:image:height", height],
+    ["property", "og:image", imageUrls[0] || ""],
+    ["property", "og:image:width", imageUrls.length > 1 ? "" : width],
+    ["property", "og:image:height", imageUrls.length > 1 ? "" : height],
     ["property", "og:url", url],
     ["property", "og:type", type],
     ["property", "og:locale", locale],
@@ -959,7 +989,7 @@ export function applySocialMeta(html, meta) {
     ["name", "twitter:card", "summary_large_image"],
     ["name", "twitter:title", title],
     ["name", "twitter:description", description],
-    ["name", "twitter:image", imageUrl],
+    ["name", "twitter:image", imageUrls[0] || imageUrl],
   ];
 
   let out = html.replace(/<html lang="[^"]*">/i, `<html lang="${lang}">`);
@@ -987,6 +1017,12 @@ export function applySocialMeta(html, meta) {
   }
   if (missing.length) {
     out = out.replace("</head>", `    ${missing.join("\n    ")}\n  </head>`);
+  }
+  if (imageUrls.length > 1) {
+    const extra = imageUrls
+      .slice(1)
+      .map((url) => metaTag("property", "og:image", url));
+    out = out.replace("</head>", `    ${extra.join("\n    ")}\n  </head>`);
   }
   return out;
 }
