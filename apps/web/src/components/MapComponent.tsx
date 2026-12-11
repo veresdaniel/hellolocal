@@ -12,6 +12,7 @@ import {
   useMemo,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Map as ReactMapGl, Marker, Source, Layer } from "react-map-gl/maplibre";
 import type { MapRef } from "react-map-gl/maplibre";
@@ -865,11 +866,10 @@ export function MapComponent({
         const dy = (moveEvent.clientY - drag.startY) * sensitivity;
         const origin = map.project([drag.startLng, drag.startLat]);
         const next = map.unproject([origin.x + dx, origin.y + dy]);
-        const lat = next.lat;
-        const lng = next.lng;
-        if (pinDragRafRef.current != null) cancelAnimationFrame(pinDragRafRef.current);
-        pinDragRafRef.current = requestAnimationFrame(() => {
-          setDragPosition({ lat, lng });
+        // Paint during the gesture. rAF is deferred until pointerup in Chrome,
+        // so the pin otherwise only jumps when the pointer is released.
+        flushSync(() => {
+          setDragPosition({ lat: next.lat, lng: next.lng });
         });
       };
 
