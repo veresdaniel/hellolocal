@@ -949,13 +949,7 @@ export function PlacesPage() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {/* Category, Town, PriceBand Row */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))",
-                gap: 16,
-              }}
-            >
+            <div className="admin-form-fields-row">
               <div>
                 <CategoryAutocomplete
                   categories={categories}

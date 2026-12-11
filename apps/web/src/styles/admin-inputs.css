@@ -108,8 +108,17 @@
 }
 
 /*
- * Chip / multi-select shells draw their own border. Inner text fields must stay
- * borderless — otherwise global input rules create a nested “frame in a frame”.
+ * Chip / multi-select shells draw their own border. Match plain input height so
+ * CategoryAutocomplete and AdminAutocomplete sit on one baseline in a row.
+ */
+.admin-layout .admin-chip-input {
+  min-height: 2.75rem !important;
+  box-sizing: border-box !important;
+}
+
+/*
+ * Inner text fields stay borderless — otherwise global input rules create a
+ * nested “frame in a frame”. Full-width single-select fields still fill the shell.
  */
 .admin-layout .admin-chip-input input[type="text"],
 .admin-layout .admin-chip-input input[type="search"],
@@ -123,6 +132,16 @@
   flex: 1 1 8rem;
   padding: 2px 4px !important;
   border-radius: 0 !important;
+}
+
+/* Single-select empty shell: the text field is the only child — fill control height. */
+.admin-layout .admin-chip-input > input.admin-chip-input__field:only-child {
+  width: 100% !important;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-height: calc(2.75rem - 2px) !important;
+  padding: 0.625rem 0.875rem !important;
+  box-sizing: border-box !important;
 }
 
 /*

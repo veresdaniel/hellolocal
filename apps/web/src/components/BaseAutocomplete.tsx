@@ -288,15 +288,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
       <div ref={containerRef} style={{ position: "relative" }}>
         {label && (
           <label
-            style={{
-              display: "block",
-              marginBottom: 8,
-              color: error ? "#dc2626" : "#667eea",
-              fontWeight: 600,
-              fontSize: "clamp(14px, 3.5vw, 16px)",
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
+            className={error ? "admin-field__label admin-field__label--error" : "admin-field__label"}
           >
             {label} {required && "*"}
           </label>
@@ -305,7 +297,10 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
           className="admin-chip-input"
           style={{
             position: "relative",
-            border: error ? "2px solid #fca5a5" : "2px solid #e0e7ff",
+            display: "flex",
+            alignItems: "center",
+            minHeight: "2.75rem",
+            border: error ? "2px solid #fca5a5" : "1px solid var(--admin-border, #cbd5e1)",
             borderRadius: 8,
             background: error ? "#fef2f2" : "white",
             transition: "all 0.3s ease",
@@ -319,12 +314,15 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
                 inputRef.current?.focus();
               }}
               style={{
-                padding: "12px 16px",
+                width: "100%",
+                minHeight: "2.75rem",
+                padding: "0.625rem 0.875rem",
+                boxSizing: "border-box",
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                fontSize: "clamp(15px, 3.5vw, 16px)",
+                fontSize: 16,
                 fontFamily:
                   "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               }}
@@ -378,14 +376,14 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
                 handleInputFocus();
                 const parent = e.target.parentElement;
                 if (parent) {
-                  parent.style.borderColor = "#667eea";
-                  parent.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)";
+                  parent.style.borderColor = "var(--admin-primary, #4338ca)";
+                  parent.style.boxShadow = "0 0 0 3px rgba(67, 56, 202, 0.12)";
                 }
               }}
               onBlur={(e) => {
                 const parent = e.target.parentElement;
                 if (parent && !error) {
-                  parent.style.borderColor = "#e0e7ff";
+                  parent.style.borderColor = "var(--admin-border, #cbd5e1)";
                   parent.style.boxShadow = "none";
                 }
               }}
@@ -394,7 +392,6 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
               autoFocus={showSuggestions}
               style={{
                 width: "100%",
-                padding: "12px 16px",
                 fontSize: 16,
                 border: "none",
                 outline: "none",
@@ -506,15 +503,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
     <div ref={containerRef} style={{ position: "relative" }}>
       {label && (
         <label
-          style={{
-            display: "block",
-            marginBottom: 8,
-            color: error ? "#dc2626" : "#667eea",
-            fontWeight: 600,
-            fontSize: "clamp(14px, 3.5vw, 16px)",
-            fontFamily:
-              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          }}
+          className={error ? "admin-field__label admin-field__label--error" : "admin-field__label"}
         >
           {label} {required && "*"}
         </label>

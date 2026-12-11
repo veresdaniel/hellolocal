@@ -29,14 +29,6 @@ type AdminAutocompleteProps = {
   fullWidth?: boolean;
 };
 
-const labelStyle: CSSProperties = {
-  marginBottom: 8,
-  color: "var(--admin-muted, #475569)",
-  fontWeight: 600,
-  fontSize: 15,
-  fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-};
-
 /**
  * Single-select autocomplete for admin forms and filters.
  * Type to filter, arrows + Enter to choose, Escape to close.
@@ -142,7 +134,10 @@ export function AdminAutocomplete({
       }}
     >
       {label ? (
-        <label htmlFor={id} style={labelStyle}>
+        <label
+          htmlFor={id}
+          className={error ? "admin-field__label admin-field__label--error" : "admin-field__label"}
+        >
           {label}
           {required ? " *" : null}
           {typeof hint === "string" && hint.trim() ? <AdminFieldInfo text={hint} /> : null}
@@ -185,19 +180,10 @@ export function AdminAutocomplete({
             choose("");
           }
         }}
+        className={error ? "admin-input--error" : undefined}
         style={{
           width: "100%",
-          padding: "12px 16px",
-          fontSize: 15,
-          border: error
-            ? "2px solid #dc2626"
-            : "2px solid var(--admin-primary-border, #c7d2fe)",
-          borderRadius: 8,
-          outline: "none",
-          boxSizing: "border-box",
-          background: disabled ? "#f3f4f6" : "var(--admin-surface, #fff)",
-          fontFamily:
-            "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          maxWidth: "none",
           cursor: disabled ? "not-allowed" : "text",
           ...inputStyle,
         }}
