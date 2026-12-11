@@ -609,25 +609,26 @@ export function SitesPage() {
               )}
             </LanguageAwareForm>
 
-            <div>
-              <DomainInput
-                value={formData.primaryDomain}
-                onChange={(value) => setFormData({ ...formData, primaryDomain: value })}
-                checked={formData.primaryDomainEnabled}
-                onCheckedChange={(checked) =>
-                  setFormData({ ...formData, primaryDomainEnabled: checked })
-                }
-                label={t("admin.primaryDomain")}
+            <div className="admin-form-pair">
+              <div>
+                <DomainInput
+                  value={formData.primaryDomain}
+                  onChange={(value) => setFormData({ ...formData, primaryDomain: value })}
+                  checked={formData.primaryDomainEnabled}
+                  onCheckedChange={(checked) =>
+                    setFormData({ ...formData, primaryDomainEnabled: checked })
+                  }
+                  label={t("admin.primaryDomain")}
+                />
+                <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>
+                  {t("admin.siteEdit.domain.severalDomains")}
+                </p>
+              </div>
+              <AdminActiveToggle
+                checked={formData.isActive}
+                onChange={(isActive) => setFormData({ ...formData, isActive })}
               />
-              <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>
-                {t("admin.siteEdit.domain.severalDomains")}
-              </p>
             </div>
-
-            <AdminActiveToggle
-              checked={formData.isActive}
-              onChange={(isActive) => setFormData({ ...formData, isActive })}
-            />
 
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
               <button

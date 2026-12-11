@@ -308,39 +308,40 @@ export function TagsPage() {
             {editingId ? t("admin.forms.editTag") : t("admin.forms.newTag")}
           </h2>
 
-          <AdminActiveToggle
-            checked={formData.isActive}
-            onChange={(isActive) => setFormData({ ...formData, isActive })}
-          />
-
           <LanguageAwareForm>
             {(selectedLang) => (
               <>
-                <div className="admin-field admin-field--md">
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("common.name")} ({selectedLang.toUpperCase()}) *
-                  </label>
-                  <input
-                    type="text"
-                    value={
-                      readLang(formData, "name", selectedLang)
-                    }
-                    onChange={(e) => {
-                      setFormData(patchLang(formData, "name", selectedLang, e.target.value));
-                    }}
+                <div className="admin-form-pair">
+                  <div className="admin-field admin-field--md">
+                    <label
+                      style={{
+                        display: "block",
+                        marginBottom: 4,
+                        fontFamily:
+                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                      }}
+                    >
+                      {t("common.name")} ({selectedLang.toUpperCase()}) *
+                    </label>
+                    <input
+                      type="text"
+                      value={
+                        readLang(formData, "name", selectedLang)
+                      }
+                      onChange={(e) => {
+                        setFormData(patchLang(formData, "name", selectedLang, e.target.value));
+                      }}
+                    />
+                    {readLang(formErrors, "name", selectedLang) ? (
+                      <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
+                        {readLang(formErrors, "name", selectedLang)}
+                      </div>
+                    ) : null}
+                  </div>
+                  <AdminActiveToggle
+                    checked={formData.isActive}
+                    onChange={(isActive) => setFormData({ ...formData, isActive })}
                   />
-                  {readLang(formErrors, "name", selectedLang) ? (
-                    <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
-                      {readLang(formErrors, "name", selectedLang)}
-                    </div>
-                  ) : null}
                 </div>
 
                 <div style={{ marginBottom: 16 }}>

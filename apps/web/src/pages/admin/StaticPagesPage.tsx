@@ -511,11 +511,15 @@ export function StaticPagesPage() {
             {editingId ? t("admin.forms.editStaticPage") : t("admin.forms.newStaticPage")}
           </h2>
 
-          <div style={{ marginBottom: 16 }}>
+          <div className="admin-form-pair">
             <StaticPageCategoryAutocomplete
               value={formData.category}
               onChange={(category) => setFormData({ ...formData, category })}
               placeholder={t("admin.category")}
+            />
+            <CrawlableToggle
+              checked={formData.isCrawlable}
+              onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
             />
           </div>
 
@@ -830,10 +834,6 @@ export function StaticPagesPage() {
                 </div>
               )}
             </LanguageAwareForm>
-            <CrawlableToggle
-              checked={formData.isCrawlable}
-              onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
-            />
           </AdminCollapsibleSection>
 
           <div

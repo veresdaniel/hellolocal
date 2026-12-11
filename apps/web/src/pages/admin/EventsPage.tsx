@@ -973,7 +973,7 @@ export function EventsPage() {
               defaultOpen
             >
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-{/* Start and End Date */}
+                <div className="admin-form-pair">
                 <div>
                   <label
                     style={{
@@ -1062,11 +1062,10 @@ export function EventsPage() {
                     }}
                   />
                 </div>
-
-
+                </div>
 
                 {/* Checkboxes */}
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div className="admin-form-meta">
                   <label
                     style={{
                       display: "flex",
@@ -1084,45 +1083,49 @@ export function EventsPage() {
                     />
                     <span style={{ color: "var(--hl-ink, #1b1730)", fontWeight: 500 }}>{t("admin.isPinned")}</span>
                   </label>
-                  <label
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      cursor: "pointer",
-                      fontSize: 15,
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={formData.isRainSafe}
-                      onChange={(e) => setFormData({ ...formData, isRainSafe: e.target.checked })}
-                      style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-                    />
-                    <span style={{ color: "var(--hl-ink, #1b1730)", fontWeight: 500 }}>{t("common.isRainSafe")}</span>
-                  </label>
-                  <div style={{ fontSize: 12, color: "var(--hl-muted, #665d78)", marginTop: -8, marginLeft: 28 }}>
-                    {t("common.isRainSafeHint")}
+                  <div>
+                    <label
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
+                        cursor: "pointer",
+                        fontSize: 15,
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={formData.isRainSafe}
+                        onChange={(e) => setFormData({ ...formData, isRainSafe: e.target.checked })}
+                        style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
+                      />
+                      <span style={{ color: "var(--hl-ink, #1b1730)", fontWeight: 500 }}>{t("common.isRainSafe")}</span>
+                    </label>
+                    <div style={{ fontSize: 12, color: "var(--hl-muted, #665d78)", marginTop: 4, marginLeft: 30 }}>
+                      {t("common.isRainSafeHint")}
+                    </div>
                   </div>
-                  <label
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      cursor: "pointer",
-                      fontSize: 15,
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={formData.showOnMap}
-                      onChange={(e) => setFormData({ ...formData, showOnMap: e.target.checked })}
-                      style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-                    />
-                    <span style={{ color: "var(--hl-ink, #1b1730)", fontWeight: 500 }}>{t("admin.showOnMap")}</span>
-                  </label>
-                  <div style={{ fontSize: 12, color: "var(--hl-muted, #665d78)", marginTop: -8, marginLeft: 28 }}>
-                    {t("admin.showOnMapHint")}
+                  <div>
+                    <label
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
+                        cursor: "pointer",
+                        fontSize: 15,
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={formData.showOnMap}
+                        onChange={(e) => setFormData({ ...formData, showOnMap: e.target.checked })}
+                        style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
+                      />
+                      <span style={{ color: "var(--hl-ink, #1b1730)", fontWeight: 500 }}>{t("admin.showOnMap")}</span>
+                    </label>
+                    <div style={{ fontSize: 12, color: "var(--hl-muted, #665d78)", marginTop: 4, marginLeft: 30 }}>
+                      {t("admin.showOnMapHint")}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1142,8 +1145,8 @@ export function EventsPage() {
             </AdminCollapsibleSection>
 
             <AdminCollapsibleSection title={t("admin.formSections.contact")}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-<div>
+              <div className="admin-contact-grid">
+                <div>
                   <label
                     style={{
                       fontFamily:

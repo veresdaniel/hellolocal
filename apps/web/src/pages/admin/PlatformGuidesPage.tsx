@@ -196,7 +196,7 @@ export function PlatformGuidesPage() {
         onCancel={() => navigate(`/${lang}/admin/platform-guides`)}
       />
       <div className="admin-section-card guide-admin__form">
-        <div className="guide-admin__meta">
+        <div className="admin-form-meta">
           <div className="admin-field">
             <label className="admin-field__label" htmlFor="guide-slug">
               Slug
@@ -210,7 +210,7 @@ export function PlatformGuidesPage() {
               placeholder="google-terkep"
             />
           </div>
-          <div className="admin-field">
+          <div className="admin-field admin-field--xs">
             <label className="admin-field__label" htmlFor="guide-sort">
               {t("admin.sortOrder", { defaultValue: "Sorrend" })}
             </label>
@@ -222,15 +222,15 @@ export function PlatformGuidesPage() {
               onChange={(event) => setSortOrder(Number(event.target.value))}
             />
           </div>
+          <label className="guide-admin__check" style={{ marginBottom: 0, alignSelf: "end" }}>
+            <input
+              type="checkbox"
+              checked={isPublished}
+              onChange={(event) => setIsPublished(event.target.checked)}
+            />
+            {t("admin.published", { defaultValue: "Közzétéve" })}
+          </label>
         </div>
-        <label className="guide-admin__check">
-          <input
-            type="checkbox"
-            checked={isPublished}
-            onChange={(event) => setIsPublished(event.target.checked)}
-          />
-          {t("admin.published", { defaultValue: "Közzétéve" })}
-        </label>
         <div className="guide-admin__langs" role="tablist">
           {tabLangs.map((code) => (
             <button

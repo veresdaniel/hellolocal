@@ -651,7 +651,7 @@ export function TownsPage() {
             )}
           </LanguageAwareForm>
 
-          <div className="admin-toggle-stack">
+          <div className="admin-toggles-row">
             <AdminActiveToggle
               checked={formData.isActive}
               onChange={(isActive) => setFormData({ ...formData, isActive })}
@@ -660,6 +660,8 @@ export function TownsPage() {
               checked={formData.isCrawlable}
               onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
             />
+          </div>
+          <div className="admin-toggle-stack">
             <DomainInput
               value={formData.customDomain}
               onChange={(value) => setFormData({ ...formData, customDomain: value })}

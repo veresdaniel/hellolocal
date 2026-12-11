@@ -184,6 +184,68 @@ body:has(.admin-layout) h4 {
   box-sizing: border-box;
 }
 
+/*
+ * Compact meta row for short controls (order, active, checkboxes, color).
+ * Packs side-by-side on wide screens; stacks when a cell would be < 11rem.
+ */
+.admin-form-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 16px 20px;
+  align-items: start;
+  width: 100%;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.admin-form-meta > .admin-field,
+.admin-form-meta > .admin-toggle,
+.admin-form-meta > .admin-toggle-stack,
+.admin-form-meta > label {
+  margin-bottom: 0;
+  max-width: none;
+}
+
+.admin-form-meta > .admin-field {
+  width: 100%;
+}
+
+/* Medium pairs (parent + color, start + end, category + crawlable). */
+.admin-form-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 16px;
+  align-items: start;
+  width: 100%;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.admin-form-pair > * {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.admin-form-pair > .admin-field {
+  max-width: none;
+}
+
+/* Horizontal wrap for related toggles instead of a tall stack. */
+.admin-toggles-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  width: 100%;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.admin-toggles-row > .admin-toggle,
+.admin-toggles-row > label {
+  margin-bottom: 0;
+}
+
 /* Mobile: keep every admin surface inside the viewport */
 @media (max-width: 767px) {
   .admin-layout {

@@ -1175,7 +1175,27 @@ function ContentTab({
           />
         </div>
 
-        <div className="admin-toggle-stack">
+        <div className="admin-form-meta">
+          <div className="admin-field admin-field--xs">
+            <label
+              style={{
+                display: "block",
+                marginBottom: 8,
+                fontWeight: 600,
+                fontSize: "clamp(14px, 3.5vw, 16px)",
+                fontFamily:
+                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                color: "#374151",
+              }}
+            >
+              {t("admin.collections.order")}
+            </label>
+            <input
+              type="number"
+              value={formData.order}
+              onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
+            />
+          </div>
           <AdminActiveToggle
             checked={formData.isActive}
             onChange={(isActive) => setFormData({ ...formData, isActive })}
@@ -1184,27 +1204,6 @@ function ContentTab({
           <CrawlableToggle
             checked={formData.isCrawlable}
             onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
-          />
-        </div>
-
-        <div className="admin-field admin-field--xs">
-          <label
-            style={{
-              display: "block",
-              marginBottom: 8,
-              fontWeight: 600,
-              fontSize: "clamp(14px, 3.5vw, 16px)",
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              color: "#374151",
-            }}
-          >
-            {t("admin.collections.order")}
-          </label>
-          <input
-            type="number"
-            value={formData.order}
-            onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
           />
         </div>
       </div>

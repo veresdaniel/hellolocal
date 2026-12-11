@@ -431,16 +431,7 @@ export function CategoriesPage() {
 
           <LanguageAwareForm
             header={(languageSelect) => (
-              <div
-                className="admin-grid-2"
-                style={{
-                  marginBottom: 16,
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                  gap: 16,
-                  alignItems: "start",
-                }}
-              >
+              <div className="admin-grid-2" style={{ marginBottom: 16 }}>
                 <div>
                   <label
                     htmlFor="category-scope-form"
@@ -510,7 +501,7 @@ export function CategoriesPage() {
                     setFormData((prev) => patchLang(prev, "description", selectedLang, text));
                   }}
                 />
-                <div className="admin-field admin-field--lg">
+                <div className="admin-field admin-field--full">
                   <label
                     style={{
                       display: "block",
@@ -583,7 +574,7 @@ export function CategoriesPage() {
             }}
           </LanguageAwareForm>
 
-          <div style={{ marginBottom: 16 }}>
+          <div className="admin-form-pair">
             <AdminAutocomplete
               label={t("admin.parentCategory") || "Szülő kategória"}
               value={formData.parentId}
@@ -610,99 +601,102 @@ export function CategoriesPage() {
               placeholder={t("admin.noParentCategory")}
               onChange={(parentId) => setFormData({ ...formData, parentId })}
             />
-          </div>
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-            <input
-              type="checkbox"
-              checked={formData.kind === "service"}
-              onChange={(e) =>
-                setFormData({ ...formData, kind: e.target.checked ? "service" : "place" })
-              }
-            />
-            {t("admin.categoryKindService")}
-          </label>
-
-          <div className="admin-field admin-field--xs">
-            <label style={{ display: "block", marginBottom: 4 }}>
-              {t("admin.order") || "Sorrend"}
-            </label>
-            <input
-              type="number"
-              value={formData.order}
-              onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
-              style={{
-                width: "100%",
-                padding: 8,
-                fontSize: 16,
-                border: "1px solid #ddd",
-                borderRadius: 4,
-                boxSizing: "border-box",
-              }}
-              min={0}
-            />
-            <p
-              style={{
-                color: "var(--hl-muted, #665d78)",
-                fontSize: 12,
-                marginTop: 4,
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              }}
-            >
-              {t("admin.orderDescription") || "Kisebb szám = előrébb a listában"}
-            </p>
-          </div>
-
-          <AdminActiveToggle
-            checked={formData.isActive}
-            onChange={(isActive) => setFormData({ ...formData, isActive })}
-          />
-
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", marginBottom: 8, fontWeight: 600 }}>
-              {t("admin.categoryColor") || "Kategória színe (kártya alján)"}
-            </label>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <input
-                type="color"
-                value={formData.color || "var(--admin-primary)"}
-                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+            <div className="admin-field">
+              <label style={{ display: "block", marginBottom: 8, fontWeight: 600 }}>
+                {t("admin.categoryColor") || "Kategória színe (kártya alján)"}
+              </label>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input
+                  type="color"
+                  value={formData.color || "var(--admin-primary)"}
+                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                  style={{
+                    width: 60,
+                    height: 40,
+                    border: "1px solid #ddd",
+                    borderRadius: 4,
+                    cursor: "pointer",
+                  }}
+                />
+                <input
+                  type="text"
+                  value={formData.color || ""}
+                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                  placeholder="var(--admin-primary)"
+                  pattern="^#[0-9A-Fa-f]{6}$"
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    padding: 8,
+                    fontSize: 14,
+                    border: "1px solid #ddd",
+                    borderRadius: 4,
+                  }}
+                />
+              </div>
+              <p
                 style={{
-                  width: 60,
-                  height: 40,
-                  border: "1px solid #ddd",
-                  borderRadius: 4,
-                  cursor: "pointer",
+                  color: "var(--hl-muted, #665d78)",
+                  fontSize: 12,
+                  marginTop: 4,
+                  fontFamily:
+                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                 }}
-              />
-              <input
-                type="text"
-                value={formData.color || ""}
-                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                placeholder="var(--admin-primary)"
-                pattern="^#[0-9A-Fa-f]{6}$"
-                style={{
-                  flex: 1,
-                  padding: 8,
-                  fontSize: 14,
-                  border: "1px solid #ddd",
-                  borderRadius: 4,
-                }}
-              />
+              >
+                {t("admin.categoryColorDescription") ||
+                  "Ez a szín jelenik meg a kártya alján. Hex formátum (pl. var(--admin-primary))"}
+              </p>
             </div>
-            <p
-              style={{
-                color: "var(--hl-muted, #665d78)",
-                fontSize: 12,
-                marginTop: 4,
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              }}
-            >
-              {t("admin.categoryColorDescription") ||
-                "Ez a szín jelenik meg a kártya alján. Hex formátum (pl. var(--admin-primary))"}
-            </p>
+          </div>
+
+          <div className="admin-form-meta">
+            <div className="admin-field admin-field--xs">
+              <label style={{ display: "block", marginBottom: 4 }}>
+                {t("admin.order") || "Sorrend"}
+              </label>
+              <input
+                type="number"
+                value={formData.order}
+                onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
+                style={{
+                  width: "100%",
+                  padding: 8,
+                  fontSize: 16,
+                  border: "1px solid #ddd",
+                  borderRadius: 4,
+                  boxSizing: "border-box",
+                }}
+                min={0}
+              />
+              <p
+                style={{
+                  color: "var(--hl-muted, #665d78)",
+                  fontSize: 12,
+                  marginTop: 4,
+                  fontFamily:
+                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                }}
+              >
+                {t("admin.orderDescription") || "Kisebb szám = előrébb a listában"}
+              </p>
+            </div>
+
+            <AdminActiveToggle
+              checked={formData.isActive}
+              onChange={(isActive) => setFormData({ ...formData, isActive })}
+            />
+
+            <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40 }}>
+              <input
+                type="checkbox"
+                checked={formData.kind === "service"}
+                onChange={(e) =>
+                  setFormData({ ...formData, kind: e.target.checked ? "service" : "place" })
+                }
+              />
+              {t("admin.categoryKindService")}
+            </label>
           </div>
         </div>
       )}

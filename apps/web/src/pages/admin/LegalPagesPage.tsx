@@ -502,37 +502,36 @@ export function LegalPagesPage() {
             {editingId ? t("admin.forms.editLegalPage") : t("admin.forms.newLegalPage")}
           </h2>
 
-          {isCreating && (
-            <div style={{ marginBottom: 16 }}>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: 4,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                }}
-              >
-                {t("admin.key")} *
-              </label>
-              <AdminAutocomplete
-                value={formData.key}
-                disabled={!!editingId}
-                options={[
-                  { value: "imprint", label: t("public.legal.imprint.title") },
-                  { value: "terms", label: t("public.legal.terms.title") },
-                  { value: "privacy", label: t("public.legal.privacy.title") },
-                ]}
-                onChange={(key) =>
-                  setFormData({
-                    ...formData,
-                    key: key as "imprint" | "terms" | "privacy",
-                  })
-                }
-              />
-            </div>
-          )}
-
-          <div className="admin-toggle-stack">
+          <div className="admin-form-meta">
+            {isCreating ? (
+              <div>
+                <label
+                  style={{
+                    display: "block",
+                    marginBottom: 4,
+                    fontFamily:
+                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                  }}
+                >
+                  {t("admin.key")} *
+                </label>
+                <AdminAutocomplete
+                  value={formData.key}
+                  disabled={!!editingId}
+                  options={[
+                    { value: "imprint", label: t("public.legal.imprint.title") },
+                    { value: "terms", label: t("public.legal.terms.title") },
+                    { value: "privacy", label: t("public.legal.privacy.title") },
+                  ]}
+                  onChange={(key) =>
+                    setFormData({
+                      ...formData,
+                      key: key as "imprint" | "terms" | "privacy",
+                    })
+                  }
+                />
+              </div>
+            ) : null}
             <AdminActiveToggle
               checked={formData.isActive}
               onChange={(isActive) => setFormData({ ...formData, isActive })}

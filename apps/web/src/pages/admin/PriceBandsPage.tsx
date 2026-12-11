@@ -327,50 +327,51 @@ export function PriceBandsPage() {
             {editingId ? t("admin.forms.editPriceBand") : t("admin.forms.newPriceBand")}
           </h2>
 
-          <AdminActiveToggle
-            checked={formData.isActive}
-            onChange={(isActive) => setFormData({ ...formData, isActive })}
-          />
-
           <LanguageAwareForm>
             {(selectedLang) => (
               <>
-                <div style={{ marginBottom: 16 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("common.name")} ({selectedLang.toUpperCase()}) *
-                  </label>
-                  <input
-                    type="text"
-                    value={
-                      readLang(formData, "name", selectedLang)
-                    }
-                    onChange={(e) => {
-                      setFormData(patchLang(formData, "name", selectedLang, e.target.value));
-                    }}
-                    style={{
-                      width: "100%",
-                      padding: 8,
-                      fontSize: 16,
-                      border:
-                        readLang(formErrors, "name", selectedLang)
-                          ? "1px solid #dc3545"
-                          : "1px solid #ddd",
-                      borderRadius: 4,
-                    }}
-                  />
+                <div className="admin-form-pair">
+                  <div className="admin-field admin-field--md">
+                    <label
+                      style={{
+                        display: "block",
+                        marginBottom: 4,
+                        fontFamily:
+                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                      }}
+                    >
+                      {t("common.name")} ({selectedLang.toUpperCase()}) *
+                    </label>
+                    <input
+                      type="text"
+                      value={
+                        readLang(formData, "name", selectedLang)
+                      }
+                      onChange={(e) => {
+                        setFormData(patchLang(formData, "name", selectedLang, e.target.value));
+                      }}
+                      style={{
+                        width: "100%",
+                        padding: 8,
+                        fontSize: 16,
+                        border:
+                          readLang(formErrors, "name", selectedLang)
+                            ? "1px solid #dc3545"
+                            : "1px solid #ddd",
+                        borderRadius: 4,
+                      }}
+                    />
 
                   {readLang(formErrors, "name", selectedLang) ? (
                     <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
                       {readLang(formErrors, "name", selectedLang)}
                     </div>
                   ) : null}
+                  </div>
+                  <AdminActiveToggle
+                    checked={formData.isActive}
+                    onChange={(isActive) => setFormData({ ...formData, isActive })}
+                  />
                 </div>
 
                 <div style={{ marginBottom: 16 }}>
