@@ -1109,14 +1109,9 @@ export function HomePage() {
       ) : (
         <>
           <PlacesListView
+            mapTownSlug={townSlug}
             onMapViewClick={() => {
-              navigate(
-                buildUrl({
-                  lang,
-                  siteKey: siteKey || "",
-                  path: townSlug ? townEntityPath(lang, townSlug, "map") : mapWord,
-                })
-              );
+              /* Map URL is owned by FloatingHeader.openExplore */
             }}
             selectedCategories={selectedCategories}
             selectedPriceBands={selectedPriceBands}

@@ -27,6 +27,8 @@ import { sanitizeImageUrl } from "../utils/urlValidation";
 
 interface PlacesListViewProps {
   onMapViewClick: () => void;
+  /** Keep settlement map URLs when list is scoped to a town. */
+  mapTownSlug?: string | null;
   selectedCategories?: string[];
   selectedPriceBands?: string[];
   onCategoriesChange?: (categories: string[]) => void;
@@ -45,6 +47,7 @@ const ITEMS_PER_PAGE = 12;
 
 export function PlacesListView({
   onMapViewClick,
+  mapTownSlug = null,
   selectedCategories: propSelectedCategories,
   selectedPriceBands: propSelectedPriceBands,
   onCategoriesChange: propOnCategoriesChange,
@@ -484,7 +487,7 @@ export function PlacesListView({
 
   return (
     <>
-      <FloatingHeader visitorAuth onMapViewClick={onMapViewClick} />
+      <FloatingHeader visitorAuth onMapViewClick={onMapViewClick} mapTownSlug={mapTownSlug} />
       <style>{`
         /* Spacing scale: 8 / 12 / 16 / 24 */
         .places-discover {

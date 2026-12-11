@@ -95,9 +95,9 @@ export function FloatingHeader({
     location.pathname === homePath || location.pathname === `${homePath}/`;
   // List discovery: site name belongs in the page H1 ("Szeged felfedezése"), not as a left nav label.
   const isListDiscover = isOnSiteHome && !showMap && !landingMode && !isOverview && onPlatform;
+  /** Always land on this region's (or town's) map/list URL — never the bare region index. */
   const openExplore = (mode: "map" | "list") => {
     setIsMobileMenuOpen(false);
-    openSiteExplore(mode);
     const slug =
       mapTownSlug?.trim() ||
       townSlugFromPath(location.pathname, hostScope.status === "ready" ? hostScope : undefined);
@@ -106,9 +106,14 @@ export function FloatingHeader({
       siteKey: siteKey || DEFAULT_SITE_SLUG,
       path: slug ? townEntityPath(lang, slug, mode) : mode === "map" ? mapViewSegment(lang) : "",
     });
+    openSiteExplore(mode);
     if (location.pathname !== nextPath && location.pathname !== `${nextPath}/`) {
       navigate(nextPath);
+    } else if (mode === "map") {
+      // Already on the map URL (or same path): still force map chrome.
+      useViewStore.getState().setShowMap(true);
     }
+    onMapViewClick?.();
   };
   const menuButton = (primary: boolean, wide: boolean): CSSProperties => ({
     flex: wide ? 1 : undefined,
@@ -699,26 +704,10 @@ export function FloatingHeader({
               return (
                 <>
                   <button
+                    type="button"
                     onClick={() => {
-                    openSiteExplore("map");
-                    if (onMapViewClick) {
-                      onMapViewClick();
-                      return;
-                    }
-                    const slug =
-                      mapTownSlug?.trim() ||
-                      townSlugFromPath(
-                        location.pathname,
-                        hostScope.status === "ready" ? hostScope : undefined
-                      );
-                    const homePath = buildUrl({
-                      lang,
-                      siteKey: siteKey || undefined,
-                      path: slug ? townEntityPath(lang, slug, "map") : "",
-                    });
-                    if (location.pathname !== homePath && location.pathname !== `${homePath}/`) {
-                      navigate(homePath);
-                    }
+                      trackGtmSelectContent("map_view");
+                      openExplore("map");
                     }}
                     style={{
                       background: "var(--hl-nav-ghost-bg, rgba(242, 244, 251, 0.08))",
@@ -1304,28 +1293,10 @@ export function FloatingHeader({
 
               return (
                 <button
+                  type="button"
                   onClick={() => {
-                    setIsMobileMenuOpen(false);
                     trackGtmSelectContent("map_view");
-                    openSiteExplore("map");
-                    if (onMapViewClick) {
-                      onMapViewClick();
-                      return;
-                    }
-                    const slug =
-                      mapTownSlug?.trim() ||
-                      townSlugFromPath(
-                        location.pathname,
-                        hostScope.status === "ready" ? hostScope : undefined
-                      );
-                    const homePath = buildUrl({
-                      lang,
-                      siteKey: siteKey || undefined,
-                      path: slug ? townEntityPath(lang, slug, "map") : "",
-                    });
-                    if (location.pathname !== homePath && location.pathname !== `${homePath}/`) {
-                      navigate(homePath);
-                    }
+                    openExplore("map");
                   }}
                   style={{
                     margin: 0,
