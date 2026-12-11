@@ -76,7 +76,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   const location = useLocation();
   const {
     townSlug: townSlugParam,
-    placeSlug,
+    placeSlug: routePlaceSlug,
     exploreView,
     siteKey: siteKeyParam,
   } = useParams<{
@@ -97,10 +97,10 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   const onTownHost = hostScope.status === "ready" && hostScope.kind === "town";
   // `/:town/:placeOrMap` uses `placeSlug`; legacy explore routes used `exploreView`.
   const viewWord = onRegionHost
-    ? placeSlug || townSlugParam
+    ? routePlaceSlug || townSlugParam
     : onTownHost
       ? siteKeyParam
-      : placeSlug || exploreView;
+      : routePlaceSlug || exploreView;
   const pathTownFromParams = onRegionHost
     ? siteKeyParam
     : onTownHost
