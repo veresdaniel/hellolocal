@@ -1,6 +1,7 @@
 // src/app/site/SiteLayout.tsx
 import { Outlet, useParams, Navigate, useLocation } from "react-router-dom";
 import {
+  isMapViewSegment,
   isOverviewPathSegment,
   isReservedPublicSegment,
   legalKeyFromSegment,
@@ -61,7 +62,7 @@ export function SiteLayout() {
   // A town domain keeps the map at /:lang/terkep. The directory is /:lang.
   const viewOnTownHost =
     scope.status === "ready" && scope.kind === "town" && siteKeyParam === mapWord;
-  // A region domain keeps the region map at /:lang/terkep.
+  // Custom region host: /:lang/terkep is the region map. (Platform maps live at /:lang/:site/terkep.)
   const regionMap =
     scope.status === "ready" && scope.kind === "site" && siteKeyParam === mapWord;
 
@@ -139,6 +140,11 @@ export function SiteLayout() {
           <LegalPage pageKey={legalKey} />
         </PlatformGaShell>
       );
+    }
+    // Bare `/{lang}/terkep` on the platform is not a region map (needs /{lang}/{site}/terkep).
+    // Do not bounce to the marketing `/{lang}` — that looked like “map → nyitó”.
+    if (isMapViewSegment(siteKeyParam)) {
+      return <NotFoundPage />;
     }
     return <Navigate to={`/${lang}`} replace />;
   }

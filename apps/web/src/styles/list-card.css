@@ -148,6 +148,26 @@
   gap: 6px;
 }
 
+/* Town tag left, category tag right, one row on the card media. */
+.list-card__cat-row {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.list-card__cat-row .list-card__cat {
+  pointer-events: auto;
+  max-width: 48%;
+}
+
 .list-card__cat--town {
   text-transform: none;
   letter-spacing: 0.02em;

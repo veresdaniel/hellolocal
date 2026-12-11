@@ -317,7 +317,7 @@ function RegionSlugDispatcher() {
   if (isReservedPublicSegment(rawSlug)) return <NotFoundPage />;
 
   // Region-host `/:lang/:town` stays town explore (no resolve).
-  if (onRegionHost) return <HomePage />;
+  if (onRegionHost) return <HomePage townSlugFromRoute={rawSlug} />;
 
   return <ResolvedRegionSlug lang={safeLang} siteKey={siteKey} slug={rawSlug} />;
 }
@@ -363,7 +363,9 @@ function ResolvedRegionSlug({
     }
   }
   if (q.data.entityType === "place") return <PlaceDetailPage />;
-  if (q.data.entityType === "town") return <HomePage />;
+  if (q.data.entityType === "town") {
+    return <HomePage townSlugFromRoute={q.data.canonical?.slug || slug} />;
+  }
   return <NotFoundPage />;
 }
 
@@ -387,7 +389,9 @@ function TownPlaceDispatcher() {
 
   if (!townSlug || !placeSlug) return <NotFoundPage />;
   // Town map: `/{town}/terkep` (list lives on bare `/{town}`).
-  if (placeSlug === mapViewSegment(safeLang)) return <HomePage />;
+  if (placeSlug === mapViewSegment(safeLang)) {
+    return <HomePage townSlugFromRoute={townSlug} />;
+  }
   if (isReservedPublicSegment(placeSlug) || isReservedPublicSegment(townSlug)) {
     return <NotFoundPage />;
   }

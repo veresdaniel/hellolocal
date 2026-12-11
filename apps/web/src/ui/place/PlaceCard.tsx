@@ -78,9 +78,11 @@ interface PlaceCardProps {
   place: Place;
   /** Grid index — first cards are LCP candidates (eager + high priority). */
   index?: number;
+  /** Hide settlement tag when the list is already scoped to one town. */
+  showTownTag?: boolean;
 }
 
-export function PlaceCard({ place, index = 0 }: PlaceCardProps) {
+export function PlaceCard({ place, index = 0, showTownTag = true }: PlaceCardProps) {
   const { lang, siteKey } = useRouteCtx();
   const { t } = useTranslation();
   const categoryName = place.category || null;
@@ -137,14 +139,14 @@ export function PlaceCard({ place, index = 0 }: PlaceCardProps) {
             />
           </div>
         )}
-        {(place.townName || categoryName) && (
-          <div className="list-card__cat-wrap">
-            <div className="list-card__cat-stack">
-              {place.townName ? (
-                <span className="list-card__cat list-card__cat--town">{place.townName}</span>
-              ) : null}
-              {categoryName ? <span className="list-card__cat">{categoryName}</span> : null}
-            </div>
+        {((showTownTag && place.townName) || categoryName) && (
+          <div className="list-card__cat-row">
+            {showTownTag && place.townName ? (
+              <span className="list-card__cat list-card__cat--town">{place.townName}</span>
+            ) : (
+              <span />
+            )}
+            {categoryName ? <span className="list-card__cat">{categoryName}</span> : null}
           </div>
         )}
       </div>
