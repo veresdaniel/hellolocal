@@ -107,7 +107,11 @@
   border-color: var(--admin-danger, #dc2626) !important;
 }
 
-/* Label styling — bold muted gray on light surfaces only */
+/*
+ * Labels: default = on purple chrome (white). Muted gray only inside light
+ * surfaces. Previous rule forced muted on every label and crushed contrast
+ * for bare filters (e.g. Hatókör) sitting on the gradient.
+ */
 .admin-layout label {
   font-family:
     "Inter",
@@ -117,7 +121,36 @@
     "Segoe UI",
     sans-serif !important;
   font-weight: 600 !important;
+  color: var(--admin-on-chrome, #ffffff) !important;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+}
+
+.admin-layout .admin-surface label,
+.admin-layout .admin-list-filters label,
+.admin-layout .admin-flist label,
+.admin-layout .admin-flist__filters label,
+.admin-layout .admin-flist__card label,
+.admin-layout .admin-section-card label,
+.admin-layout .admin-pagination label,
+.admin-layout .admin-modal label,
+.admin-layout .admin-table-wrapper label,
+.admin-layout table.admin-table label,
+.admin-layout .admin-field__label,
+.admin-layout [style*="background: white"] label,
+.admin-layout [style*="background:white"] label,
+.admin-layout [style*="background: #fff"] label,
+.admin-layout [style*="background:#fff"] label,
+.admin-layout [style*="background: #ffffff"] label,
+.admin-layout [style*="background:#ffffff"] label,
+.admin-layout [style*="background: var(--admin-surface"] label,
+.admin-layout [style*="background-color: white"] label,
+.admin-layout [style*="background-color:white"] label,
+.admin-layout [style*="background-color: #fff"] label,
+.admin-layout [style*="background-color:#fff"] label,
+.admin-layout [style*="background-color: #ffffff"] label,
+.admin-layout [style*="background-color:#ffffff"] label {
   color: var(--admin-muted, #475569) !important;
+  text-shadow: none;
 }
 
 /* Saturated status fills: never grey text on red/green chrome */
@@ -127,6 +160,7 @@
 .admin-layout .admin-on-fill label,
 .admin-layout label.admin-on-fill {
   color: #ffffff !important;
+  text-shadow: none;
 }
 
 .admin-layout .admin-form-status,

@@ -502,23 +502,18 @@ body:has(.admin-layout) h4 {
   color: var(--admin-muted);
 }
 
-/* Form chrome on light cards — muted bold labels (see admin-inputs.css) */
+/*
+ * Labels on purple chrome default to white (see admin-inputs.css for the
+ * authoritative !important cascade). Light surfaces keep muted labels.
+ */
 .admin-layout label {
-  color: var(--admin-muted, #475569);
+  color: var(--admin-on-chrome);
   font-weight: 600;
 }
 
-/*
- * Labels sitting directly on the purple page shell (not inside a white card).
- * Prefer .admin-list-filters (light strip) for list filters; use this when a
- * bare label must remain on the gradient. Direct page-content labels are a
- * safety net for unmigrated filters.
- */
 .admin-chrome-label,
 .admin-list-filters--bare > label,
-.admin-list-filters--bare .admin-list-filters__label,
-.admin-page-content > label,
-.admin-page-content > form > label:first-child {
+.admin-list-filters--bare .admin-list-filters__label {
   color: var(--admin-on-chrome) !important;
   text-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
 }
