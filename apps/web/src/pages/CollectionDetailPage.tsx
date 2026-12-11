@@ -110,6 +110,10 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     enabled: !!slug || isDomainBased,
   });
   usePublicPixelOverride(collection?.metaPixelId ?? null, Boolean(collection));
+  useEffect(() => {
+    const early = document.getElementById("hl-lcp");
+    if (early) early.style.display = "none";
+  }, []);
   const pixelInsideSite = useHasPixelProvider();
 
   // Load platform settings for SEO + public theme (custom-domain collections skip SiteLayout)
@@ -328,25 +332,9 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
           className="places-list hl-public-width hl-public-pad-x"
           style={{ paddingBottom: "clamp(16px, 4vw, 24px)" }}
         >
-        {/* Title stays in #hl-lcp when the document already painted it. */}
-        {typeof document !== "undefined" && document.getElementById("hl-lcp") ? null : (
-        <div style={{ marginBottom: 32 }}>
+        <div className="collection-heading">
           <h1 className="hl-page-title collection-heading__title">{collection.title}</h1>
-          {collection.description && (
-            <div
-              className="hl-content-card"
-              style={{
-                fontSize: "1.1em",
-                lineHeight: 1.6,
-                padding: "clamp(16px, 4vw, 24px)",
-              }}
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(collection.description) }}
-            />
-          )}
-        </div>
-        )}
-        {collection.items.length > 0 && (
-          <div className="collection-heading" style={{ marginBottom: 24 }}>
+          {collection.items.length > 0 && (
             <PublicSearchField
               id="collection-item-search"
               className="collection-heading__search"
@@ -354,7 +342,19 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               onChange={setItemQuery}
               placeholder={t("public.collections.search")}
             />
-          </div>
+          )}
+        </div>
+        {collection.description && (
+          <div
+            className="hl-content-card"
+            style={{
+              fontSize: "1.1em",
+              lineHeight: 1.6,
+              padding: "clamp(16px, 4vw, 24px)",
+              marginBottom: 32,
+            }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(collection.description) }}
+          />
         )}
 
         {collection.items.length > 0 && (
