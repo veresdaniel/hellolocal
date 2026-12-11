@@ -60,6 +60,7 @@ import { MetaPixelField } from "../../components/MetaPixelField";
 import { FbAppIdField } from "../../components/FbAppIdField";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { isValidFbAppIdInput } from "../../lib/fbAppId";
+import { FbAppSecretField } from "../../components/FbAppSecretField";
 import { PlaceBillingSection } from "../../components/PlaceBillingSection";
 import { PlaceMembersPanel } from "../../components/PlaceMembersPanel";
 import { AdminImageField } from "../../components/AdminImageField";
@@ -99,6 +100,7 @@ interface Place {
   gtmContainerId?: string | null;
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   lat: number | null;
   lng: number | null;
   category: { translations: Array<{ lang: string; name: string }> };
@@ -330,6 +332,7 @@ export function PlacesPage() {
     gtmContainerId: "",
     metaPixelId: "",
     fbAppId: "",
+    fbAppSecret: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const previousPathnameRef = useRef<string>(location.pathname);
@@ -595,6 +598,7 @@ export function PlacesPage() {
           : null,
         metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -653,6 +657,7 @@ export function PlacesPage() {
             : null,
           metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -774,6 +779,7 @@ export function PlacesPage() {
       gtmContainerId: place.gtmContainerId || "",
       metaPixelId: place.metaPixelId || "",
       fbAppId: place.fbAppId || "",
+      fbAppSecret: place.fbAppSecret || "",
     });
     setFormData((current) =>
       mergeTranslations(current, place.translations, PLACE_LANG_FIELDS)
@@ -811,6 +817,7 @@ export function PlacesPage() {
       gtmContainerId: "",
     metaPixelId: "",
     fbAppId: "",
+    fbAppSecret: "",
     });
     setFormErrors({});
   };
@@ -904,6 +911,7 @@ export function PlacesPage() {
           gtmContainerId: "",
     metaPixelId: "",
     fbAppId: "",
+    fbAppSecret: "",
         });
         setFormErrors({});
       }
@@ -1570,6 +1578,10 @@ export function PlacesPage() {
                       value={formData.fbAppId}
                       onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
                       error={formErrors.fbAppId}
+                    />
+                    <FbAppSecretField
+                      value={formData.fbAppSecret}
+                      onChange={(fbAppSecret) => setFormData({ ...formData, fbAppSecret })}
                     />
                       </div>
                     </div>

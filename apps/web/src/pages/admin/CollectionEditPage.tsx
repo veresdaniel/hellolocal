@@ -5,6 +5,7 @@ import { MetaPixelField } from "../../components/MetaPixelField";
 import { FbAppIdField } from "../../components/FbAppIdField";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { isValidFbAppIdInput } from "../../lib/fbAppId";
+import { FbAppSecretField } from "../../components/FbAppSecretField";
 import { appendExtraLanguages, patchLang, readLang } from "../../utils/langFields";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate } from "react-router-dom";
@@ -136,6 +137,7 @@ export function CollectionEditPage() {
     seoKeywordsDe: "",
     metaPixelId: "",
     fbAppId: "",
+    fbAppSecret: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
@@ -271,6 +273,7 @@ export function CollectionEditPage() {
         domain: data.domain || "",
         metaPixelId: data.metaPixelId || "",
         fbAppId: data.fbAppId || "",
+        fbAppSecret: data.fbAppSecret || "",
         domainEnabled: !!data.domain,
         domainLang: data.domainLang || "hu",
         faviconUrl: data.faviconUrl || "",
@@ -359,6 +362,7 @@ export function CollectionEditPage() {
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -425,6 +429,7 @@ export function CollectionEditPage() {
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -472,6 +477,7 @@ export function CollectionEditPage() {
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -489,6 +495,7 @@ export function CollectionEditPage() {
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -1195,6 +1202,10 @@ function ContentTab({
                       value={formData.fbAppId}
                       onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
                       error={formErrors.fbAppId}
+                    />
+                    <FbAppSecretField
+                      value={formData.fbAppSecret}
+                      onChange={(fbAppSecret) => setFormData({ ...formData, fbAppSecret })}
                     />
                 </div>
               </div>

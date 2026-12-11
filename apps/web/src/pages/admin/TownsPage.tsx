@@ -31,6 +31,7 @@ import { MetaPixelField } from "../../components/MetaPixelField";
 import { FbAppIdField } from "../../components/FbAppIdField";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { isValidFbAppIdInput } from "../../lib/fbAppId";
+import { FbAppSecretField } from "../../components/FbAppSecretField";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { CrawlableToggle } from "../../components/CrawlableToggle";
@@ -51,6 +52,7 @@ interface Town {
   gtmContainerId?: string | null;
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   lat: number | null;
   lng: number | null;
   zoom?: number | null;
@@ -93,6 +95,7 @@ function emptyTownForm(siteId = "", languages: string[] = ["hu", "en", "de"]) {
     gtmContainerId: "",
     metaPixelId: "",
     fbAppId: "",
+    fbAppSecret: "",
   };
 }
 
@@ -238,6 +241,7 @@ export function TownsPage() {
           : null,
         metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -277,6 +281,7 @@ export function TownsPage() {
             : null,
           metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
         },
         undefined
       );
@@ -319,6 +324,7 @@ export function TownsPage() {
       gtmContainerId: town.gtmContainerId || "",
       metaPixelId: town.metaPixelId || "",
       fbAppId: town.fbAppId || "",
+      fbAppSecret: town.fbAppSecret || "",
     });
     setFormData((current) =>
       mergeTranslations(
@@ -679,6 +685,10 @@ export function TownsPage() {
                       value={formData.fbAppId}
                       onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
                       error={formErrors.fbAppId}
+                    />
+                    <FbAppSecretField
+                      value={formData.fbAppSecret}
+                      onChange={(fbAppSecret) => setFormData({ ...formData, fbAppSecret })}
                     />
                   </div>
                 </div>

@@ -51,6 +51,7 @@ import { findTranslation } from "../../utils/langHelpers";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { isValidFbAppIdInput } from "../../lib/fbAppId";
+import { FbAppSecretField } from "../../components/FbAppSecretField";
 import { MetaPixelField } from "../../components/MetaPixelField";
 import { FbAppIdField } from "../../components/FbAppIdField";
 import { GtmContainerField } from "../../components/GtmContainerField";
@@ -154,6 +155,7 @@ export function EventsPage() {
     gtmContainerId: "",
     metaPixelId: "",
     fbAppId: "",
+    fbAppSecret: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -382,6 +384,7 @@ export function EventsPage() {
           : null,
         metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -436,6 +439,7 @@ export function EventsPage() {
             : null,
           metaPixelId: formData.metaPixelId.trim() || null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -515,6 +519,7 @@ export function EventsPage() {
       gtmContainerId: event.gtmContainerId || "",
       metaPixelId: event.metaPixelId || "",
       fbAppId: event.fbAppId || "",
+      fbAppSecret: event.fbAppSecret || "",
     });
     setFormData((current) =>
       mergeTranslations(
@@ -557,6 +562,7 @@ export function EventsPage() {
       gtmContainerId: "",
     metaPixelId: "",
     fbAppId: "",
+    fbAppSecret: "",
     });
     setFormErrors({});
   };
@@ -1528,6 +1534,10 @@ export function EventsPage() {
                       value={formData.fbAppId}
                       onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
                       error={formErrors.fbAppId}
+                    />
+                    <FbAppSecretField
+                      value={formData.fbAppSecret}
+                      onChange={(fbAppSecret) => setFormData({ ...formData, fbAppSecret })}
                     />
                   </div>
                   </div>

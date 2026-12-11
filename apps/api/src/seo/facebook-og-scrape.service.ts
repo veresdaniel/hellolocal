@@ -74,29 +74,80 @@ export class FacebookOgScrapeService {
       };
     }
 
-    if (!creds) {
-      return {
-        configured: false,
-        ok: false,
-        results: urls.map((url) => ({
-          url,
-          status: "not_configured" as const,
-          message:
-            "Facebook scrape skipped: set this region's App ID and App Secret, or FACEBOOK_APP_ID and FACEBOOK_APP_SECRET on the API.",
-        })),
-      };
-    }
-
-    const token = `${creds.appId}|${creds.appSecret}`;
     const results: FacebookScrapeItemResult[] = [];
     for (const url of urls) {
-      results.push(await this.scrapeOne(url, token));
+      const credsForUrl = (await this.credentialsForHost(url)) ?? creds;
+      if (!credsForUrl) {
+        results.push({
+          url,
+          status: "not_configured",
+          message:
+            "Facebook scrape skipped: set this host's App ID and App Secret, or FACEBOOK_APP_ID and FACEBOOK_APP_SECRET on the API.",
+        });
+        continue;
+      }
+      results.push(await this.scrapeOne(url, `${credsForUrl.appId}|${credsForUrl.appSecret}`));
     }
     return {
-      configured: true,
-      ok: results.every((r) => r.status === "success"),
+      configured: results.some((row) => row.status !== "not_configured"),
+      ok: results.length > 0 && results.every((row) => row.status === "success"),
       results,
     };
+  }
+
+  /** Own Facebook app on the hostname wins over the region pair and the API env. */
+  private async credentialsForHost(pageUrl: string): Promise<GraphCredentials | null> {
+    let host = "";
+    try {
+      host = new URL(pageUrl).hostname.replace(/^www\./i, "").toLowerCase();
+    } catch {
+      return null;
+    }
+    if (!host) return null;
+    const hosts = [host, `www.${host}`];
+    const select = { fbAppId: true, fbAppSecret: true };
+    const place = await this.prisma.place.findFirst({
+      where: { customDomain: { in: hosts } },
+      select,
+    });
+    const placePair = this.pair(place?.fbAppId, place?.fbAppSecret);
+    if (placePair) return placePair;
+    const event = await this.prisma.event.findFirst({
+      where: { customDomain: { in: hosts } },
+      select,
+    });
+    const eventPair = this.pair(event?.fbAppId, event?.fbAppSecret);
+    if (eventPair) return eventPair;
+    const collection = await this.prisma.collection.findFirst({
+      where: { domain: { in: hosts } },
+      select,
+    });
+    const collectionPair = this.pair(collection?.fbAppId, collection?.fbAppSecret);
+    if (collectionPair) return collectionPair;
+    const town = await this.prisma.town.findFirst({
+      where: { customDomain: { in: hosts } },
+      select,
+    });
+    const townPair = this.pair(town?.fbAppId, town?.fbAppSecret);
+    if (townPair) return townPair;
+    const siteDomain = await this.prisma.siteDomain.findFirst({
+      where: { domain: { in: hosts } },
+      select,
+    });
+    const domainPair = this.pair(siteDomain?.fbAppId, siteDomain?.fbAppSecret);
+    if (domainPair) return domainPair;
+    const site = await this.prisma.site.findFirst({
+      where: { primaryDomain: { in: hosts } },
+      select,
+    });
+    return this.pair(site?.fbAppId, site?.fbAppSecret);
+  }
+
+  private pair(appId?: string | null, appSecret?: string | null): GraphCredentials | null {
+    const id = String(appId || "").trim();
+    const secret = String(appSecret || "").trim();
+    if (!id || !secret) return null;
+    return { appId: id, appSecret: secret };
   }
 
   /**

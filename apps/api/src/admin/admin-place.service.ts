@@ -36,7 +36,7 @@ import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { domainLanguage } from "../common/domain-lang";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
-import { fbAppIdOrThrow } from "../common/fb-app-id";
+import { fbAppIdOrThrow, fbAppSecretOrThrow } from "../common/fb-app-id";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
@@ -67,6 +67,7 @@ export interface CreatePlaceDto {
   /** Meta Pixel ID. Empty clears it so the place inherits the town or region. */
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   translations: Array<{
     lang: Lang;
     name: string;
@@ -117,6 +118,7 @@ export interface UpdatePlaceDto {
   /** Meta Pixel ID. Empty clears it so the place inherits the town or region. */
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   translations?: Array<{
     lang: Lang;
     name: string;
@@ -567,6 +569,7 @@ export class AdminPlaceService {
       gtmContainerId: gtmContainerIdRaw,
       metaPixelId: metaPixelIdRaw,
       fbAppId: fbAppIdRaw,
+      fbAppSecret: fbAppSecretRaw,
       tenantId: _tenantId,
       ...placeData
     } = dto as CreatePlaceDto & { tenantId?: string };
@@ -671,6 +674,7 @@ export class AdminPlaceService {
         gtmContainerId,
         metaPixelId: metaPixelIdRaw !== undefined ? metaPixelOrThrow(metaPixelIdRaw) : null,
         fbAppId: fbAppIdRaw !== undefined ? fbAppIdOrThrow(fbAppIdRaw) : null,
+        fbAppSecret: fbAppSecretRaw !== undefined ? fbAppSecretOrThrow(fbAppSecretRaw) : null,
         lat,
         lng,
         plan: dto.plan || "free",
@@ -840,6 +844,7 @@ export class AdminPlaceService {
       gtmContainerId: gtmContainerIdRaw,
       metaPixelId: metaPixelIdRaw,
       fbAppId: fbAppIdRaw,
+      fbAppSecret: fbAppSecretRaw,
       ...restData
     } = dto;
 
@@ -876,6 +881,9 @@ export class AdminPlaceService {
     }
     if (fbAppIdRaw !== undefined) {
       updateData.fbAppId = fbAppIdOrThrow(fbAppIdRaw);
+    }
+    if (fbAppSecretRaw !== undefined) {
+      updateData.fbAppSecret = fbAppSecretOrThrow(fbAppSecretRaw);
     }
     if (restData.parentPlaceId !== undefined) {
       if (restData.parentPlaceId && restData.parentPlaceId === id) {

@@ -57,6 +57,7 @@ export interface SiteDomainInput {
   gtmContainerId?: string | null;
   faviconUrl?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
 }
 
 export interface UpdateSiteDto {
@@ -176,6 +177,7 @@ export class AdminSiteService {
       const faviconUrl =
         entry.faviconUrl !== undefined ? String(entry.faviconUrl || "").trim() || null : undefined;
       const fbAppId = entry.fbAppId !== undefined ? fbAppIdOrThrow(entry.fbAppId) : undefined;
+      const fbAppSecret = entry.fbAppSecret !== undefined ? fbAppSecretOrThrow(entry.fbAppSecret) : undefined;
       normalized.push({
         domain,
         defaultLang,
@@ -183,6 +185,7 @@ export class AdminSiteService {
         gtmContainerId,
         faviconUrl,
         fbAppId,
+        fbAppSecret,
       });
     }
 
@@ -221,6 +224,7 @@ export class AdminSiteService {
             gtmContainerId: row.gtmContainerId,
             faviconUrl: row.faviconUrl ?? null,
             fbAppId: row.fbAppId ?? null,
+            fbAppSecret: row.fbAppSecret ?? null,
           },
           update: {
             siteId,
@@ -230,6 +234,7 @@ export class AdminSiteService {
             gtmContainerId: row.gtmContainerId,
             ...(row.faviconUrl !== undefined ? { faviconUrl: row.faviconUrl } : {}),
             ...(row.fbAppId !== undefined ? { fbAppId: row.fbAppId } : {}),
+            ...(row.fbAppSecret !== undefined ? { fbAppSecret: row.fbAppSecret } : {}),
           },
         });
       }

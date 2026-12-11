@@ -5,7 +5,16 @@ import {
   rebasePublicUrl,
 } from "../../apps/api/src/seo/public-path.util";
 
-function serviceWithPrisma(prisma: unknown = { site: { findUnique: vi.fn() } }) {
+function serviceWithPrisma(
+  prisma: unknown = {
+    site: { findUnique: vi.fn(), findFirst: vi.fn().mockResolvedValue(null) },
+    place: { findFirst: vi.fn().mockResolvedValue(null) },
+    event: { findFirst: vi.fn().mockResolvedValue(null) },
+    collection: { findFirst: vi.fn().mockResolvedValue(null) },
+    town: { findFirst: vi.fn().mockResolvedValue(null) },
+    siteDomain: { findFirst: vi.fn().mockResolvedValue(null) },
+  }
+) {
   return new FacebookOgScrapeService(prisma as never);
 }
 
@@ -92,13 +101,21 @@ describe("FacebookOgScrapeService", () => {
       siteDomains: [],
       translations: [{ lang: "hu" }],
     });
+    const findFirst = vi.fn().mockResolvedValue(null);
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ url: "https://helloetyek.hu/hu" }),
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await serviceWithPrisma({ site: { findUnique } }).scrapeSite("site-1");
+    const result = await serviceWithPrisma({
+      site: { findUnique, findFirst },
+      place: { findFirst },
+      event: { findFirst },
+      collection: { findFirst },
+      town: { findFirst },
+      siteDomain: { findFirst },
+    }).scrapeSite("site-1");
     expect(result.configured).toBe(true);
     expect(result.ok).toBe(true);
     const calledUrl = String(fetchMock.mock.calls[0]?.[0] || "");
