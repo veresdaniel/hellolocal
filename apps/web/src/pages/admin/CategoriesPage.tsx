@@ -58,7 +58,6 @@ type CategoryScope = "global" | string;
 
 export function CategoriesPage() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   usePageTitle("admin.categories");
   const { selectedSiteId, sites, isLoading: isSiteLoading } = useAdminSite();
   const { showToast } = useToast();
