@@ -39,7 +39,7 @@
   color: var(--hl-ink, #1b1730) !important;
 }
 
-/* Label styling - unified Inter font */
+/* Label styling - unified Inter font, bold muted gray across admin */
 .admin-layout label {
   font-family:
     "Inter",
@@ -48,6 +48,17 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif !important;
+  font-weight: 600 !important;
+  color: var(--admin-muted, #475569) !important;
+}
+
+/* Native selects must keep room for the value + chevron (no clipped text) */
+.admin-layout select {
+  min-width: 10rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 2rem 0.5rem 0.75rem !important;
+  line-height: 1.4 !important;
+  box-sizing: border-box;
 }
 
 /* Placeholder styling - lighter than entered text so empty fields stay obvious */

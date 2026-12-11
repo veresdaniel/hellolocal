@@ -26,7 +26,7 @@ import {
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
-import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
+import { AiAssistantPanel } from "../../components/AiAssistantPanel";
 import { findTranslation } from "../../utils/langHelpers";
 import type { Lang} from "../../types/enums";
 
@@ -336,10 +336,14 @@ export function CategoriesPage() {
       onChange={(e) => onChange(e.target.value)}
       style={{
         width: "100%",
-        padding: 8,
+        minWidth: "10rem",
+        minHeight: "2.5rem",
+        padding: "8px 32px 8px 12px",
         fontSize: 16,
+        lineHeight: 1.4,
         border: "1px solid #ddd",
         borderRadius: 4,
+        boxSizing: "border-box",
         fontFamily:
           "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       }}
@@ -427,46 +431,88 @@ export function CategoriesPage() {
             {editingId ? t("admin.forms.editCategory") : t("admin.forms.newCategory")}
           </h2>
 
-          <div style={{ marginBottom: 16 }}>
-            <label
-              htmlFor="category-scope-form"
-              style={{
-                display: "block",
-                marginBottom: 4,
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              }}
-            >
-              {t("admin.categoryScope")} *
-            </label>
-            {scopeSelect(
-              formData.siteId,
-              (next) => {
-                const nextScope: CategoryScope = next.trim() ? next : "global";
-                setFormData({ ...formData, siteId: next, parentId: "" });
-                // Keep list parents aligned with the form scope.
-                setScopeFilter(nextScope);
-                setPagination((prev) => ({ ...prev, page: 1 }));
-              },
-              "category-scope-form"
+          <LanguageAwareForm
+            header={(languageSelect) => (
+              <div
+                className="admin-grid-2"
+                style={{
+                  marginBottom: 16,
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                  gap: 16,
+                  alignItems: "start",
+                }}
+              >
+                <div>
+                  <label
+                    htmlFor="category-scope-form"
+                    style={{
+                      display: "block",
+                      marginBottom: 4,
+                      fontFamily:
+                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    }}
+                  >
+                    {t("admin.categoryScope")} *
+                  </label>
+                  {scopeSelect(
+                    formData.siteId,
+                    (next) => {
+                      const nextScope: CategoryScope = next.trim() ? next : "global";
+                      setFormData({ ...formData, siteId: next, parentId: "" });
+                      setScopeFilter(nextScope);
+                      setPagination((prev) => ({ ...prev, page: 1 }));
+                    },
+                    "category-scope-form"
+                  )}
+                  <p
+                    style={{
+                      color: "var(--hl-muted, #665d78)",
+                      fontSize: 12,
+                      marginTop: 4,
+                      fontFamily:
+                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    }}
+                  >
+                    {t("admin.categoryScopeHint")}
+                  </p>
+                </div>
+                <div>
+                  <label
+                    style={{
+                      display: "block",
+                      marginBottom: 4,
+                      fontFamily:
+                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    }}
+                  >
+                    {t("admin.language")}
+                  </label>
+                  {languageSelect}
+                </div>
+              </div>
             )}
-            <p
-              style={{
-                color: "var(--hl-muted, #665d78)",
-                fontSize: 12,
-                marginTop: 4,
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              }}
-            >
-              {t("admin.categoryScopeHint")}
-            </p>
-          </div>
-
-          <LanguageAwareForm>
-            {(selectedLang) => (
+          >
+            {(selectedLang) => {
+              const categorySiteId = formData.siteId.trim() || undefined;
+              return (
               <>
-                <div style={{ marginBottom: 16 }}>
+                <AiAssistantPanel
+                  kind="category"
+                  lang={selectedLang}
+                  siteId={categorySiteId}
+                  name={readLang(formData, "name", selectedLang)}
+                  storageKey={`hl-ai-assistant:category:${editingId || "new"}`}
+                  values={{
+                    name: readLang(formData, "name", selectedLang),
+                    description: readLang(formData, "description", selectedLang),
+                  }}
+                  onApply={(field, text) => {
+                    if (field !== "description") return;
+                    setFormData((prev) => patchLang(prev, "description", selectedLang, text));
+                  }}
+                />
+                <div className="admin-field admin-field--lg">
                   <label
                     style={{
                       display: "block",
@@ -477,19 +523,6 @@ export function CategoriesPage() {
                   >
                     {t("common.name")} ({selectedLang.toUpperCase()}) *
                   </label>
-                  <AiPostfixField
-                    draft={{
-                      kind: "category",
-                      field: "name",
-                      lang: selectedLang,
-                      siteId: selectedSiteId || undefined,
-                      name: readLang(formData, "name", selectedLang),
-                    }}
-                    value={readLang(formData, "name", selectedLang)}
-                    onApply={(text) =>
-                      setFormData(patchLang(formData, "name", selectedLang, text))
-                    }
-                  >
                   <input
                     type="text"
                     value={
@@ -507,9 +540,9 @@ export function CategoriesPage() {
                           ? "1px solid #dc3545"
                           : "1px solid #ddd",
                       borderRadius: 4,
+                      boxSizing: "border-box",
                     }}
                   />
-                  </AiPostfixField>
                   {readLang(formErrors, "name", selectedLang) ? (
                     <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
                       {readLang(formErrors, "name", selectedLang)}
@@ -542,13 +575,14 @@ export function CategoriesPage() {
                       kind: "category",
                       field: "description",
                       lang: selectedLang,
-                      siteId: selectedSiteId || undefined,
+                      siteId: categorySiteId,
                       name: readLang(formData, "name", selectedLang),
                     }}
                   />
                 </div>
               </>
-            )}
+              );
+            }}
           </LanguageAwareForm>
 
           <div style={{ marginBottom: 16 }}>
@@ -591,7 +625,7 @@ export function CategoriesPage() {
             {t("admin.categoryKindService")}
           </label>
 
-          <div style={{ marginBottom: 16 }}>
+          <div className="admin-field admin-field--xs">
             <label style={{ display: "block", marginBottom: 4 }}>
               {t("admin.order") || "Sorrend"}
             </label>
@@ -605,6 +639,7 @@ export function CategoriesPage() {
                 fontSize: 16,
                 border: "1px solid #ddd",
                 borderRadius: 4,
+                boxSizing: "border-box",
               }}
               min={0}
             />

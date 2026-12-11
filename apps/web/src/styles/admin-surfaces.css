@@ -439,9 +439,10 @@ body:has(.admin-layout) h4 {
   color: var(--admin-muted);
 }
 
-/* Form chrome on light cards */
+/* Form chrome on light cards — muted bold labels (see admin-inputs.css) */
 .admin-layout label {
-  color: var(--admin-ink);
+  color: var(--admin-muted, #475569);
+  font-weight: 600;
 }
 
 .admin-layout input::placeholder,
@@ -735,13 +736,14 @@ body:has(.admin-layout) h4 {
 .admin-field {
   display: block;
   margin-bottom: 16px;
+  min-width: 0;
 }
 
 .admin-field__label {
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
-  color: var(--admin-ink);
+  color: var(--admin-muted, #475569);
 }
 
 .admin-field__control {
@@ -765,6 +767,71 @@ body:has(.admin-layout) h4 {
 
 .admin-field__control--full {
   max-width: none;
+}
+
+/* Sensible widths — short values should not span the whole form */
+.admin-field--xs {
+  max-width: 8rem;
+}
+
+.admin-field--sm {
+  max-width: 14rem;
+}
+
+.admin-field--md {
+  max-width: 28rem;
+}
+
+.admin-field--lg {
+  max-width: 36rem;
+}
+
+.admin-field--full {
+  max-width: none;
+}
+
+/* Name + slug (or similar) side by side on wide screens */
+.admin-field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 0.75fr);
+  gap: 16px;
+  align-items: start;
+  width: 100%;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.admin-field-row > .admin-field,
+.admin-field-row > .admin-slug-field {
+  margin-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .admin-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-slug-field {
+  max-width: min(100%, 28rem);
+  min-width: 0;
+}
+
+.admin-slug-field input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Compact numeric / short controls across admin forms */
+.admin-layout input[type="number"] {
+  max-width: 10rem;
+}
+
+.admin-layout input[type="color"] {
+  max-width: 4.5rem;
+  min-height: 2.5rem;
+  padding: 0.25rem;
 }
 
 .admin-image-field__upload {

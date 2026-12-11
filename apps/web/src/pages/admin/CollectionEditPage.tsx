@@ -11,7 +11,6 @@ import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
-import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { SlugInput } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminImageField } from "../../components/AdminImageField";
@@ -865,94 +864,82 @@ function ContentTab({
       <LanguageAwareForm>
         {(selectedLang) => (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Title - FIRST */}
-            <div>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: 8,
-                  fontWeight: 600,
-                  fontSize: "clamp(14px, 3.5vw, 16px)",
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  color:
-                    readLang(formErrors, "title", selectedLang)
-                      ? "#dc3545"
-                      : "#374151",
-                }}
-              >
-                {t("admin.collections.title")} ({selectedLang.toUpperCase()}) *
-              </label>
-              <AiPostfixField
-                draft={{
-                  kind: "collection",
-                  field: "title",
-                  lang: selectedLang,
-                  name: readLang(formData, "title", selectedLang),
-                }}
-                value={readLang(formData, "title", selectedLang)}
-                onApply={(text) =>
-                  setFormData(patchLang(formData, "title", selectedLang, text))
-                }
-              >
-              <input
-                type="text"
-                value={
-                  readLang(formData, "title", selectedLang)
-                }
-                onChange={(e) => {
-                  setFormData(patchLang(formData, "title", selectedLang, e.target.value));
-                }}
-                style={{
-                  width: "100%",
-                  padding: "10px 14px",
-                  border:
-                    readLang(formErrors, "title", selectedLang)
-                      ? "1px solid #dc3545"
-                      : "1px solid #d1d5db",
-                  borderRadius: 6,
-                  fontSize: "clamp(14px, 3.5vw, 16px)",
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  transition: "border-color 0.2s ease",
-                }}
-                onFocus={(e) => {
-                  if (
-                    !(
-                      readLang(formErrors, "title", selectedLang)
-                    )
-                  ) {
-                    e.currentTarget.style.borderColor = "var(--admin-primary)";
-                  }
-                }}
-                onBlur={(e) => {
-                  if (
-                    !(
-                      readLang(formErrors, "title", selectedLang)
-                    )
-                  ) {
-                    e.currentTarget.style.borderColor = "#d1d5db";
-                  }
-                }}
-              />
-              </AiPostfixField>
-              {(readLang(formErrors, "title", selectedLang)) && (
-                <div
+            {/* Title + slug share a row */}
+            <div className="admin-field-row">
+              <div className="admin-field">
+                <label
                   style={{
-                    color: "#dc3545",
-                    fontSize: 14,
-                    marginTop: 6,
+                    display: "block",
+                    marginBottom: 8,
+                    fontWeight: 600,
+                    fontSize: "clamp(14px, 3.5vw, 16px)",
                     fontFamily:
                       "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    color:
+                      readLang(formErrors, "title", selectedLang)
+                        ? "#dc3545"
+                        : "var(--admin-muted, #475569)",
                   }}
                 >
-                  {readLang(formErrors, "title", selectedLang)}
-                </div>
-              )}
-            </div>
+                  {t("admin.collections.title")} ({selectedLang.toUpperCase()}) *
+                </label>
+                <input
+                  type="text"
+                  value={
+                    readLang(formData, "title", selectedLang)
+                  }
+                  onChange={(e) => {
+                    setFormData(patchLang(formData, "title", selectedLang, e.target.value));
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "10px 14px",
+                    border:
+                      readLang(formErrors, "title", selectedLang)
+                        ? "1px solid #dc3545"
+                        : "1px solid #d1d5db",
+                    borderRadius: 6,
+                    fontSize: "clamp(14px, 3.5vw, 16px)",
+                    fontFamily:
+                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    transition: "border-color 0.2s ease",
+                    boxSizing: "border-box",
+                  }}
+                  onFocus={(e) => {
+                    if (
+                      !(
+                        readLang(formErrors, "title", selectedLang)
+                      )
+                    ) {
+                      e.currentTarget.style.borderColor = "var(--admin-primary)";
+                    }
+                  }}
+                  onBlur={(e) => {
+                    if (
+                      !(
+                        readLang(formErrors, "title", selectedLang)
+                      )
+                    ) {
+                      e.currentTarget.style.borderColor = "#d1d5db";
+                    }
+                  }}
+                />
 
-            {/* Slug - right after Title */}
-            <div>
+                {(readLang(formErrors, "title", selectedLang)) && (
+                  <div
+                    style={{
+                      color: "#dc3545",
+                      fontSize: 14,
+                      marginTop: 6,
+                      fontFamily:
+                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                    }}
+                  >
+                    {readLang(formErrors, "title", selectedLang)}
+                  </div>
+                )}
+              </div>
+
               <SlugInput
                 value={formData.slug}
                 onChange={(value) => setFormData({ ...formData, slug: value })}

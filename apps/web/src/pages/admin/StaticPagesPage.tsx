@@ -534,18 +534,6 @@ export function StaticPagesPage() {
                   >
                     {t("common.title")} ({selectedLang.toUpperCase()}) *
                   </label>
-                  <AiPostfixField
-                    draft={{
-                      kind: "staticPage",
-                      field: "title",
-                      lang: selectedLang,
-                      name: readLang(formData, "title", selectedLang),
-                    }}
-                    value={readLang(formData, "title", selectedLang)}
-                    onApply={(text) =>
-                      setFormData(patchLang(formData, "title", selectedLang, text))
-                    }
-                  >
                   <input
                     type="text"
                     value={
@@ -565,7 +553,7 @@ export function StaticPagesPage() {
                       borderRadius: 4,
                     }}
                   />
-                  </AiPostfixField>
+
                   {readLang(formErrors, "title", selectedLang) ? (
                     <div
                       style={{

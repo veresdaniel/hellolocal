@@ -31,7 +31,7 @@ type AdminAutocompleteProps = {
 const labelStyle: CSSProperties = {
   display: "block",
   marginBottom: 8,
-  color: "var(--admin-primary)",
+  color: "var(--admin-muted, #475569)",
   fontWeight: 600,
   fontSize: "clamp(14px, 3.5vw, 16px)",
   fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",

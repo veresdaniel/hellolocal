@@ -319,26 +319,7 @@ export function ProductsAdminPage() {
 
           <div className="catalog-admin__field">
             <label htmlFor="catalog-name">{t("admin.catalog.name")}</label>
-            <AiPostfixField
-              draft={{
-                kind: "product",
-                field: "name",
-                lang: langTab,
-                siteId: selectedSiteId || undefined,
-                placeId: draft.placeId || undefined,
-                name: draft.names[langTab],
-                contextHints: draft.category || undefined,
-              }}
-              value={draft.names[langTab]}
-              onApply={(text) => {
-                setFormErrors((current) => ({ ...current, name: undefined }));
-                setDraft({
-                  ...draft,
-                  names: { ...draft.names, [langTab]: text },
-                });
-              }}
-            >
-            <input
+                  <input
               id="catalog-name"
               value={draft.names[langTab]}
               aria-invalid={Boolean(formErrors.name)}
@@ -350,7 +331,7 @@ export function ProductsAdminPage() {
                 });
               }}
             />
-            </AiPostfixField>
+
             {formErrors.name ? <p className="catalog-admin__error">{formErrors.name}</p> : null}
           </div>
 

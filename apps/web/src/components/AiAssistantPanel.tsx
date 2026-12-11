@@ -27,9 +27,9 @@ export type AiAssistantAction = {
   labelKey: string;
 };
 
+/** Per-form dock actions. Name/title are typed by hand — never in the dock. */
 const DEFAULT_ACTIONS: Record<string, AiAssistantAction[]> = {
   site: [
-    { id: "name", field: "name", icon: "💡", labelKey: "admin.contentDraft.actions.suggestName" },
     {
       id: "shortDescription",
       field: "shortDescription",
@@ -46,7 +46,6 @@ const DEFAULT_ACTIONS: Record<string, AiAssistantAction[]> = {
     { id: "seoScore", icon: "📊", labelKey: "admin.contentDraft.actions.seoScore" },
   ],
   place: [
-    { id: "name", field: "name", icon: "💡", labelKey: "admin.contentDraft.actions.suggestName" },
     {
       id: "seoTitle",
       field: "seoTitle",
@@ -81,12 +80,6 @@ const DEFAULT_ACTIONS: Record<string, AiAssistantAction[]> = {
   ],
   event: [
     {
-      id: "title",
-      field: "title",
-      icon: "💡",
-      labelKey: "admin.contentDraft.actions.suggestTitle",
-    },
-    {
       id: "shortDescription",
       field: "shortDescription",
       icon: "📝",
@@ -101,7 +94,6 @@ const DEFAULT_ACTIONS: Record<string, AiAssistantAction[]> = {
     { id: "seoScore", icon: "📊", labelKey: "admin.contentDraft.actions.seoScore" },
   ],
   town: [
-    { id: "name", field: "name", icon: "💡", labelKey: "admin.contentDraft.actions.suggestName" },
     {
       id: "shortDescription",
       field: "shortDescription",
@@ -117,11 +109,22 @@ const DEFAULT_ACTIONS: Record<string, AiAssistantAction[]> = {
   ],
   collection: [
     {
-      id: "title",
-      field: "title",
-      icon: "💡",
-      labelKey: "admin.contentDraft.actions.suggestTitle",
+      id: "description",
+      field: "description",
+      icon: "📄",
+      labelKey: "admin.contentDraft.actions.description",
     },
+  ],
+  /** Catalog category: description only — no SEO score / name suggest. */
+  category: [
+    {
+      id: "description",
+      field: "description",
+      icon: "📄",
+      labelKey: "admin.contentDraft.actions.description",
+    },
+  ],
+  tag: [
     {
       id: "description",
       field: "description",
@@ -130,7 +133,6 @@ const DEFAULT_ACTIONS: Record<string, AiAssistantAction[]> = {
     },
   ],
   default: [
-    { id: "name", field: "name", icon: "💡", labelKey: "admin.contentDraft.actions.suggestName" },
     {
       id: "shortDescription",
       field: "shortDescription",
