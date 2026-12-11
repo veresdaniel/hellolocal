@@ -1049,7 +1049,7 @@ export function PlaceDetailPage() {
             )}
           </div>
 
-          {place.location?.lat != null && place.location.lng != null && (
+          {Number.isFinite(place.location?.lat) && Number.isFinite(place.location?.lng) && (
             (() => {
               // Mobile: ~2/3 of desktop height; map stays locked and centered on the place.
               const mapHeight = isMobile ? 312 : 468;

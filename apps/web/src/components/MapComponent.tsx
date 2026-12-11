@@ -1684,8 +1684,8 @@ export function MapComponent({
             </Marker>
           )}
 
-        {/* Main marker (editable location) — custom damped drag for fine placement */}
-        {currentLat && currentLng && onLocationChange && (
+        {/* Pin only after one is placed. A null lat/lng must not fall back to the map center. */}
+        {latitude != null && longitude != null && Number.isFinite(latitude) && Number.isFinite(longitude) && onLocationChange && (
           <Marker longitude={currentLng} latitude={currentLat} anchor="center">
             <div
               onPointerDown={handlePinPointerDown}

@@ -40,7 +40,7 @@ export function CoordinateSuggestion({ query, filled, onApply }: CoordinateSugge
   useEffect(() => {
     if (filled || trimmed.length < 3) return;
     const timer = window.setTimeout(() => {
-      void lookup(true);
+      void lookup(false);
     }, 700);
     return () => window.clearTimeout(timer);
   }, [trimmed, filled]);
