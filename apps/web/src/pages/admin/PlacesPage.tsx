@@ -1051,129 +1051,131 @@ export function PlacesPage() {
                       setFormData((prev) => patchLang(prev, field, selectedLang, text));
                     }}
                   />
-                  {/* Name - only editable by owner/manager (affects slugs) */}
-                  {canModifySeo() ? (
-                    <div>
-                      <label
+                  {/* Name + slug share a row — slug stays compact */}
+                  <div className="admin-field-row">
+                    {canModifySeo() ? (
+                      <div className="admin-field">
+                        <label
+                          style={{
+                            display: "block",
+                            marginBottom: 8,
+                            color:
+                              readLang(formErrors, "name", selectedLang)
+                                ? "#dc2626"
+                                : "var(--admin-muted, #475569)",
+                            fontWeight: 600,
+                            fontSize: "clamp(13px, 3vw, 14px)",
+                          }}
+                        >
+                          {t("common.name")} ({selectedLang.toUpperCase()}) *
+                        </label>
+                        <input
+                          type="text"
+                          value={
+                            readLang(formData, "name", selectedLang)
+                          }
+                          onChange={(e) => {
+                            setFormData(patchLang(formData, "name", selectedLang, e.target.value));
+                          }}
+                          style={{
+                            width: "100%",
+                            padding: "12px 16px",
+                            fontSize: 15,
+                            border:
+                              readLang(formErrors, "name", selectedLang)
+                                ? "2px solid #fca5a5"
+                                : "2px solid var(--admin-primary-border)",
+                            borderRadius: 8,
+                            outline: "none",
+                            transition: "all 0.3s ease",
+                            fontFamily:
+                              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            background:
+                              readLang(formErrors, "name", selectedLang)
+                                ? "#fef2f2"
+                                : "white",
+                            boxSizing: "border-box",
+                          }}
+                          onFocus={(e) => {
+                            const hasError =
+                              readLang(formErrors, "name", selectedLang);
+                            if (!hasError) {
+                              e.target.style.borderColor = "var(--admin-primary)";
+                              e.target.style.boxShadow = "0 0 0 3px rgba(37, 99, 235, 0.1)";
+                            }
+                          }}
+                          onBlur={(e) => {
+                            const hasError =
+                              readLang(formErrors, "name", selectedLang);
+                            e.target.style.borderColor = hasError ? "#fca5a5" : "var(--admin-primary-border)";
+                            e.target.style.boxShadow = "none";
+                          }}
+                        />
+
+                        {(readLang(formErrors, "name", selectedLang)) && (
+                          <div
+                            style={{
+                              color: "#dc2626",
+                              fontSize: "clamp(14px, 3.5vw, 16px)",
+                              marginTop: 6,
+                              fontWeight: 500,
+                              fontFamily:
+                                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                            }}
+                          >
+                            {readLang(formErrors, "name", selectedLang)}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div
+                        className="admin-field"
                         style={{
-                          display: "block",
-                          marginBottom: 8,
-                          color:
-                            readLang(formErrors, "name", selectedLang)
-                              ? "#dc2626"
-                              : "#333",
-                          fontWeight: 600,
-                          fontSize: "clamp(13px, 3vw, 14px)",
-                        }}
-                      >
-                        {t("common.name")} ({selectedLang.toUpperCase()}) *
-                      </label>
-                  <input
-                        type="text"
-                        value={
-                          readLang(formData, "name", selectedLang)
-                        }
-                        onChange={(e) => {
-                          setFormData(patchLang(formData, "name", selectedLang, e.target.value));
-                        }}
-                        style={{
-                          width: "100%",
-                          padding: "12px 16px",
-                          fontSize: 15,
-                          border:
-                            readLang(formErrors, "name", selectedLang)
-                              ? "2px solid #fca5a5"
-                              : "2px solid var(--admin-primary-border)",
+                          padding: 12,
+                          background: "#f3f4f6",
                           borderRadius: 8,
-                          outline: "none",
-                          transition: "all 0.3s ease",
+                          color: "#6b7280",
+                          fontSize: "clamp(14px, 3.5vw, 16px)",
                           fontFamily:
                             "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          background:
-                            readLang(formErrors, "name", selectedLang)
-                              ? "#fef2f2"
-                              : "white",
-                          boxSizing: "border-box",
                         }}
-                        onFocus={(e) => {
-                          const hasError =
-                            readLang(formErrors, "name", selectedLang);
-                          if (!hasError) {
-                            e.target.style.borderColor = "var(--admin-primary)";
-                            e.target.style.boxShadow = "0 0 0 3px rgba(37, 99, 235, 0.1)";
-                          }
-                        }}
-                        onBlur={(e) => {
-                          const hasError =
-                            readLang(formErrors, "name", selectedLang);
-                          e.target.style.borderColor = hasError ? "#fca5a5" : "var(--admin-primary-border)";
-                          e.target.style.boxShadow = "none";
-                        }}
-                      />
-
-                      {(readLang(formErrors, "name", selectedLang)) && (
+                      >
+                        {t("common.name")}:{" "}
+                        {readLang(formData, "name", selectedLang)}
                         <div
                           style={{
-                            color: "#dc2626",
-                            fontSize: "clamp(14px, 3.5vw, 16px)",
-                            marginTop: 6,
-                            fontWeight: 500,
+                            marginTop: 4,
+                            fontSize: "clamp(13px, 3vw, 15px)",
+                            fontStyle: "italic",
                             fontFamily:
                               "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                           }}
                         >
-                          {readLang(formErrors, "name", selectedLang)}
+                          {t("admin.readOnlyEditor")}
                         </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        padding: 12,
-                        background: "#f3f4f6",
-                        borderRadius: 8,
-                        color: "#6b7280",
-                        fontSize: "clamp(14px, 3.5vw, 16px)",
-                        fontFamily:
-                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      }}
-                    >
-                      {t("common.name")}:{" "}
-                      {readLang(formData, "name", selectedLang)}
-                      <div
-                        style={{
-                          marginTop: 4,
-                          fontSize: "clamp(13px, 3vw, 15px)",
-                          fontStyle: "italic",
-                          fontFamily:
-                            "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                        }}
-                      >
-                        {t("admin.readOnlyEditor")}
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* Slug - right after Name */}
-                  {canModifySeo() ? (
-                    <SlugInput
-                      value={
-                        readLang(formData, "slug", selectedLang)
-                      }
-                      onChange={(value) => {
-                        setFormData(patchLang(formData, "slug", selectedLang, value));
-                      }}
-                      sourceName={
-                        readLang(formData, "name", selectedLang)
-                      }
-                      lang={selectedLang}
-                      label={t("admin.slug")}
-                      placeholder="auto-generated-from-name"
-                      error={
-                        readLang(formErrors, "slug", selectedLang)
-                      }
-                    />
-                  ) : null}
+                    {canModifySeo() ? (
+                      <SlugInput
+                        value={
+                          readLang(formData, "slug", selectedLang)
+                        }
+                        onChange={(value) => {
+                          setFormData(patchLang(formData, "slug", selectedLang, value));
+                        }}
+                        sourceName={
+                          readLang(formData, "name", selectedLang)
+                        }
+                        lang={selectedLang}
+                        label={t("admin.slug")}
+                        placeholder="auto-generated-from-name"
+                        error={
+                          readLang(formErrors, "slug", selectedLang)
+                        }
+                      />
+                    ) : null}
+                  </div>
 
                   {/* Description - right after Slug */}
                   <div style={{ marginBottom: 16 }}>

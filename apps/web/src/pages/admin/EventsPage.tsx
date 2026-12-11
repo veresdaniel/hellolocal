@@ -800,92 +800,93 @@ export function EventsPage() {
                       setFormData((prev) => patchLang(prev, field, selectedLang, text));
                     }}
                   />
-                  {/* Title */}
-                  <div>
-                    <label
-                      style={{
-                        display: "block",
-                        marginBottom: 8,
-                        color:
-                          readLang(formErrors, "title", selectedLang)
-                            ? "#dc2626"
-                            : "var(--admin-primary)",
-                        fontWeight: 600,
-                        fontSize: "clamp(13px, 3vw, 14px)",
-                      }}
-                    >
-                      {t("common.title")} ({selectedLang.toUpperCase()}) *
-                    </label>
-                  <input
-                      type="text"
+                  {/* Title + slug share a row */}
+                  <div className="admin-field-row">
+                    <div className="admin-field">
+                      <label
+                        style={{
+                          display: "block",
+                          marginBottom: 8,
+                          color:
+                            readLang(formErrors, "title", selectedLang)
+                              ? "#dc2626"
+                              : "var(--admin-muted, #475569)",
+                          fontWeight: 600,
+                          fontSize: "clamp(13px, 3vw, 14px)",
+                        }}
+                      >
+                        {t("common.title")} ({selectedLang.toUpperCase()}) *
+                      </label>
+                      <input
+                        type="text"
+                        value={
+                          readLang(formData, "title", selectedLang)
+                        }
+                        onChange={(e) => {
+                          setFormData(patchLang(formData, "title", selectedLang, e.target.value));
+                        }}
+                        style={{
+                          width: "100%",
+                          padding: "12px 16px",
+                          fontSize: 15,
+                          border:
+                            readLang(formErrors, "title", selectedLang)
+                              ? "2px solid #fca5a5"
+                              : "2px solid var(--admin-primary-border)",
+                          borderRadius: 8,
+                          outline: "none",
+                          transition: "all 0.3s ease",
+                          fontFamily:
+                            "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                          background:
+                            readLang(formErrors, "title", selectedLang)
+                              ? "#fef2f2"
+                              : "white",
+                          boxSizing: "border-box",
+                        }}
+                        onFocus={(e) => {
+                          const hasError =
+                            readLang(formErrors, "title", selectedLang);
+                          if (!hasError) {
+                            e.target.style.borderColor = "var(--admin-primary)";
+                            e.target.style.boxShadow = "0 0 0 3px rgba(37, 99, 235, 0.1)";
+                          }
+                        }}
+                        onBlur={(e) => {
+                          const hasError =
+                            readLang(formErrors, "title", selectedLang);
+                          e.target.style.borderColor = hasError ? "#fca5a5" : "var(--admin-primary-border)";
+                          e.target.style.boxShadow = "none";
+                        }}
+                      />
+
+                      {(readLang(formErrors, "title", selectedLang)) && (
+                        <div
+                          style={{ color: "#dc2626", fontSize: 13, marginTop: 6, fontWeight: 500 }}
+                        >
+                          {readLang(formErrors, "title", selectedLang)}
+                        </div>
+                      )}
+                    </div>
+
+                    <SlugInput
                       value={
+                        readLang(formData, "slug", selectedLang)
+                      }
+                      onChange={(value) => {
+                        setFormData(patchLang(formData, "slug", selectedLang, value));
+                      }}
+                      sourceName={
                         readLang(formData, "title", selectedLang)
                       }
-                      onChange={(e) => {
-                        setFormData(patchLang(formData, "title", selectedLang, e.target.value));
-                      }}
-                      style={{
-                        width: "100%",
-                        padding: "12px 16px",
-                        fontSize: 15,
-                        border:
-                          readLang(formErrors, "title", selectedLang)
-                            ? "2px solid #fca5a5"
-                            : "2px solid var(--admin-primary-border)",
-                        borderRadius: 8,
-                        outline: "none",
-                        transition: "all 0.3s ease",
-                        fontFamily:
-                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                        background:
-                          readLang(formErrors, "title", selectedLang)
-                            ? "#fef2f2"
-                            : "white",
-                        boxSizing: "border-box",
-                      }}
-                      onFocus={(e) => {
-                        const hasError =
-                          readLang(formErrors, "title", selectedLang);
-                        if (!hasError) {
-                          e.target.style.borderColor = "var(--admin-primary)";
-                          e.target.style.boxShadow = "0 0 0 3px rgba(37, 99, 235, 0.1)";
-                        }
-                      }}
-                      onBlur={(e) => {
-                        const hasError =
-                          readLang(formErrors, "title", selectedLang);
-                        e.target.style.borderColor = hasError ? "#fca5a5" : "var(--admin-primary-border)";
-                        e.target.style.boxShadow = "none";
-                      }}
+                      lang={selectedLang}
+                      label={t("admin.slug") || "Slug"}
+                      placeholder="auto-generated-from-title"
+                      error={
+                        readLang(formErrors, "slug", selectedLang)
+                      }
                     />
-
-                    {(readLang(formErrors, "title", selectedLang)) && (
-                      <div
-                        style={{ color: "#dc2626", fontSize: 13, marginTop: 6, fontWeight: 500 }}
-                      >
-                        {readLang(formErrors, "title", selectedLang)}
-                      </div>
-                    )}
                   </div>
-
-                  {/* Slug - right after Title */}
-                  <SlugInput
-                    value={
-                      readLang(formData, "slug", selectedLang)
-                    }
-                    onChange={(value) => {
-                      setFormData(patchLang(formData, "slug", selectedLang, value));
-                    }}
-                    sourceName={
-                      readLang(formData, "title", selectedLang)
-                    }
-                    lang={selectedLang}
-                    label={t("admin.slug") || "Slug"}
-                    placeholder="auto-generated-from-title"
-                    error={
-                      readLang(formErrors, "slug", selectedLang)
-                    }
-                  />
 
                   {/* Description - right after Slug */}
                   <div>

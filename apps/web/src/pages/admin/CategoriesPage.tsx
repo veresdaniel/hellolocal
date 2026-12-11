@@ -512,7 +512,7 @@ export function CategoriesPage() {
                     setFormData((prev) => patchLang(prev, "description", selectedLang, text));
                   }}
                 />
-                <div style={{ marginBottom: 16 }}>
+                <div className="admin-field admin-field--lg">
                   <label
                     style={{
                       display: "block",
@@ -540,6 +540,7 @@ export function CategoriesPage() {
                           ? "1px solid #dc3545"
                           : "1px solid #ddd",
                       borderRadius: 4,
+                      boxSizing: "border-box",
                     }}
                   />
                   {readLang(formErrors, "name", selectedLang) ? (
@@ -624,7 +625,7 @@ export function CategoriesPage() {
             {t("admin.categoryKindService")}
           </label>
 
-          <div style={{ marginBottom: 16 }}>
+          <div className="admin-field admin-field--xs">
             <label style={{ display: "block", marginBottom: 4 }}>
               {t("admin.order") || "Sorrend"}
             </label>
@@ -638,6 +639,7 @@ export function CategoriesPage() {
                 fontSize: 16,
                 border: "1px solid #ddd",
                 borderRadius: 4,
+                boxSizing: "border-box",
               }}
               min={0}
             />

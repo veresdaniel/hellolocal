@@ -163,25 +163,27 @@ export function SlugInput({
 
   const baseStyle: React.CSSProperties = {
     width: "100%",
+    maxWidth: "100%",
     padding: "8px 12px",
     border: hasError ? "1px solid #dc3545" : "1px solid #d1d5db",
     borderRadius: 6,
     fontSize: "clamp(14px, 3.5vw, 16px)",
     fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     backgroundColor: disabled ? "#f3f4f6" : "white",
+    boxSizing: "border-box",
     ...style,
   };
 
   return (
-    <div>
+    <div className="admin-field admin-slug-field admin-field--md">
       {label && (
         <label
           style={{
             display: "block",
             marginBottom: 8,
-            fontWeight: hasError ? 600 : 500,
+            fontWeight: 600,
             fontSize: "clamp(14px, 3.5vw, 16px)",
-            color: hasError ? "#dc2626" : "#374151",
+            color: hasError ? "#dc2626" : "var(--admin-muted, #475569)",
             fontFamily:
               "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
           }}
@@ -200,6 +202,9 @@ export function SlugInput({
         required={required}
         disabled={disabled}
         style={baseStyle}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoCorrect="off"
       />
       {error && <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>{error}</div>}
     </div>

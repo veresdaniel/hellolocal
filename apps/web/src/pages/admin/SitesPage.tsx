@@ -398,26 +398,28 @@ export function SitesPage() {
           </h2>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <SlugInput
-              value={formData.slug}
-              onChange={(value) => setFormData({ ...formData, slug: value })}
-              sourceName={formData.nameHu}
-              lang="hu"
-              label={t("admin.slug")}
-              placeholder="csongrad-megye"
-              required
-              error={formErrors.slug}
-            />
-            <AdminAutocomplete
-              label={t("admin.domain")}
-              required
-              value={formData.brandId}
-              options={brands.map((brand) => ({ value: brand.id, label: brand.name }))}
-              placeholder={t("admin.selectDomain")}
-              clearOptionLabel={t("admin.selectDomain")}
-              error={formErrors.brandId}
-              onChange={(brandId) => setFormData({ ...formData, brandId })}
-            />
+            <div className="admin-field-row">
+              <AdminAutocomplete
+                label={t("admin.domain")}
+                required
+                value={formData.brandId}
+                options={brands.map((brand) => ({ value: brand.id, label: brand.name }))}
+                placeholder={t("admin.selectDomain")}
+                clearOptionLabel={t("admin.selectDomain")}
+                error={formErrors.brandId}
+                onChange={(brandId) => setFormData({ ...formData, brandId })}
+              />
+              <SlugInput
+                value={formData.slug}
+                onChange={(value) => setFormData({ ...formData, slug: value })}
+                sourceName={formData.nameHu}
+                lang="hu"
+                label={t("admin.slug")}
+                placeholder="csongrad-megye"
+                required
+                error={formErrors.slug}
+              />
+            </div>
 
             {/* Name and translated content */}
             <LanguageAwareForm>

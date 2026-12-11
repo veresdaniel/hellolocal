@@ -119,6 +119,8 @@ in prose as used in the product.
 - Admin form labels are bold dark gray across the admin UI (not near-black).
 - Category create/edit: **Hatókör** and **Nyelv** share one row; language and
   scope selects keep readable padding so values are not clipped.
+- Admin forms use tighter field widths: slug stays compact (≤28rem) and shares
+  a row with name/title; number/order/color inputs no longer span full width.
 - Admin name/title fields no longer show an inline AI button; the AI Asszisztens
   dock is form-aware (categories: description only, no SEO score).
 - Category AI drafts stay generic for global categories (no region town list
