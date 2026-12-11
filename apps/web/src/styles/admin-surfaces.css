@@ -1036,6 +1036,101 @@ body:has(.admin-layout) h4 {
   font-style: italic;
 }
 
+/*
+ * Compact label help (ⓘ). Prefer this over wrapping .admin-field__hint under
+ * short controls in dense rows (scope, order, language, …).
+ */
+.admin-field-info {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+
+.admin-field > label:has(.admin-field-info),
+.admin-field__label:has(.admin-field-info) {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.admin-field > label .admin-field-info,
+.admin-field__label .admin-field-info {
+  margin-left: 0;
+}
+
+.admin-field-info__btn {
+  width: 1.1rem;
+  height: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--admin-border, #cbd5e1);
+  border-radius: 999px;
+  background: var(--admin-surface-subtle, #f8fafc);
+  color: var(--admin-muted-strong, #334155);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--admin-font, Inter, system-ui, sans-serif);
+  font-style: normal;
+  line-height: 1;
+  cursor: help;
+  flex-shrink: 0;
+}
+
+.admin-field-info__btn:hover,
+.admin-field-info__btn:focus-visible,
+.admin-field-info.is-open .admin-field-info__btn {
+  border-color: var(--admin-primary, #4338ca);
+  color: var(--admin-primary, #4338ca);
+  background: #eef2ff;
+  outline: none;
+}
+
+.admin-field-info__tip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  min-width: 12rem;
+  max-width: min(20rem, 70vw);
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--admin-border, #cbd5e1);
+  background: var(--admin-surface, #fff);
+  color: var(--admin-ink, #0f172a);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  font-size: 12px;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s;
+}
+
+.admin-field-info:hover .admin-field-info__tip,
+.admin-field-info:focus-within .admin-field-info__tip,
+.admin-field-info.is-open .admin-field-info__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* In compact rows, keep the tip from escaping the left edge of the viewport. */
+.admin-form-compact-row .admin-field-info__tip,
+.admin-form-meta .admin-field-info__tip {
+  left: auto;
+  right: 0;
+}
+
 .admin-field__error {
   margin-top: 6px;
   font-size: 13px;

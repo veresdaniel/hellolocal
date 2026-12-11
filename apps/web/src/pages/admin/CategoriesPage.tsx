@@ -28,6 +28,7 @@ import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiAssistantPanel } from "../../components/AiAssistantPanel";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
+import { AdminFieldInfo } from "../../components/AdminFieldInfo";
 import { findTranslation } from "../../utils/langHelpers";
 import type { Lang} from "../../types/enums";
 
@@ -454,7 +455,10 @@ export function CategoriesPage() {
                 </div>
 
                 <div className="admin-field admin-field--sm">
-                  <label htmlFor="category-scope-form">{t("admin.categoryScope")} *</label>
+                  <label htmlFor="category-scope-form">
+                    {t("admin.categoryScope")} *
+                    <AdminFieldInfo text={t("admin.categoryScopeHint")} />
+                  </label>
                   {scopeSelect(
                     formData.siteId,
                     (next) => {
@@ -465,7 +469,6 @@ export function CategoriesPage() {
                     },
                     "category-scope-form"
                   )}
-                  <p className="admin-field__hint">{t("admin.categoryScopeHint")}</p>
                 </div>
 
                 <div className="admin-field admin-field--xs">
@@ -561,6 +564,12 @@ export function CategoriesPage() {
             <div className="admin-field">
               <label style={{ display: "block", marginBottom: 8, fontWeight: 600 }}>
                 {t("admin.categoryColor") || "Kategória színe (kártya alján)"}
+                <AdminFieldInfo
+                  text={
+                    t("admin.categoryColorDescription") ||
+                    "Ez a szín jelenik meg a kártya alján. Hex formátum (pl. var(--admin-primary))"
+                  }
+                />
               </label>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <input
@@ -591,24 +600,17 @@ export function CategoriesPage() {
                   }}
                 />
               </div>
-              <p
-                style={{
-                  color: "var(--hl-muted, #665d78)",
-                  fontSize: 12,
-                  marginTop: 4,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                }}
-              >
-                {t("admin.categoryColorDescription") ||
-                  "Ez a szín jelenik meg a kártya alján. Hex formátum (pl. var(--admin-primary))"}
-              </p>
             </div>
           </div>
 
           <div className="admin-form-meta">
             <div className="admin-field admin-field--xs">
-              <label htmlFor="category-order-form">{t("admin.order") || "Sorrend"}</label>
+              <label htmlFor="category-order-form">
+                {t("admin.order") || "Sorrend"}
+                <AdminFieldInfo
+                  text={t("admin.orderDescription") || "Kisebb szám = előrébb a listában"}
+                />
+              </label>
               <input
                 id="category-order-form"
                 type="number"
@@ -616,9 +618,6 @@ export function CategoriesPage() {
                 onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
                 min={0}
               />
-              <p className="admin-field__hint">
-                {t("admin.orderDescription") || "Kisebb szám = előrébb a listában"}
-              </p>
             </div>
 
             <div className="admin-toggles-row">
