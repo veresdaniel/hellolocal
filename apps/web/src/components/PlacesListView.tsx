@@ -99,7 +99,7 @@ export function PlacesListView({
       : null;
   const setSection = (value: "places" | "services" | "events" | null) => {
     const next = new URLSearchParams(searchParams);
-    if (value && value !== "places") next.set("section", value);
+    if (value) next.set("section", value);
     else next.delete("section");
     setSearchParams(next, { replace: true });
   };
