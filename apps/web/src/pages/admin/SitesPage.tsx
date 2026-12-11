@@ -29,6 +29,7 @@ import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { SlugInput, generateSlug } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
 import { FbAppIdField } from "../../components/FbAppIdField";
+import { FbAppSecretField } from "../../components/FbAppSecretField";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminImageField } from "../../components/AdminImageField";
 import { findTranslation } from "../../utils/langHelpers";
@@ -75,6 +76,7 @@ export function SitesPage() {
     primaryDomainEnabled: false,
     faviconUrl: "",
     fbAppId: "",
+    fbAppSecret: "",
     isActive: true,
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -182,6 +184,7 @@ export function SitesPage() {
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
         faviconUrl: formData.primaryDomainEnabled ? formData.faviconUrl || null : null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -242,6 +245,7 @@ export function SitesPage() {
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
         faviconUrl: formData.primaryDomainEnabled ? formData.faviconUrl || null : null,
         fbAppId: formData.fbAppId.trim() || null,
+        fbAppSecret: formData.fbAppSecret.trim() || null,
       });
       setEditingId(null);
       resetForm();
@@ -297,6 +301,7 @@ export function SitesPage() {
       primaryDomainEnabled: !!site.primaryDomain,
       faviconUrl: site.siteDomains?.find((row) => row.isPrimary)?.faviconUrl || "",
       fbAppId: site.fbAppId || "",
+      fbAppSecret: site.fbAppSecret || "",
       isActive: site.isActive,
     });
   };
@@ -321,6 +326,7 @@ export function SitesPage() {
       primaryDomainEnabled: false,
       faviconUrl: "",
       fbAppId: "",
+    fbAppSecret: "",
       isActive: true,
     });
     setFormErrors({});
@@ -636,6 +642,10 @@ export function SitesPage() {
                 <FbAppIdField
                   value={formData.fbAppId}
                   onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
+                />
+                <FbAppSecretField
+                  value={formData.fbAppSecret}
+                  onChange={(fbAppSecret) => setFormData({ ...formData, fbAppSecret })}
                 />
                 <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>
                   {t("admin.siteEdit.domain.severalDomains")}

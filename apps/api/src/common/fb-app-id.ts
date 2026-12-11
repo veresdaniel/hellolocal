@@ -23,6 +23,24 @@ export function fbAppIdOrThrow(raw: string | null | undefined): string | null {
   }
 }
 
+/** Facebook App Secret is a private hex/token string. Empty clears it. */
+export function normalizeFbAppSecret(raw: string | null | undefined): string | null {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return null;
+  if (trimmed.length < 8 || trimmed.length > 200 || /\s/.test(trimmed)) {
+    throw new Error("INVALID_FB_APP_SECRET");
+  }
+  return trimmed;
+}
+
+export function fbAppSecretOrThrow(raw: string | null | undefined): string | null {
+  try {
+    return normalizeFbAppSecret(raw);
+  } catch {
+    throw new BadRequestException("Érvénytelen Facebook App Secret.");
+  }
+}
+
 export function isValidFbAppIdInput(raw: string | null | undefined): boolean {
   const trimmed = (raw ?? "").trim();
   if (!trimmed) return true;

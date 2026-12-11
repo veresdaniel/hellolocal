@@ -12,7 +12,7 @@ import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { isMissingColumn } from "../common/prisma-column";
 import { normalizeGaMeasurementId } from "../common/ga-measurement-id";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
-import { fbAppIdOrThrow } from "../common/fb-app-id";
+import { fbAppIdOrThrow, fbAppSecretOrThrow } from "../common/fb-app-id";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
 import { sanitizeSiteTheme } from "../common/public-theme-colors";
 import { SitemapService } from "../seo/sitemap.service";
@@ -42,6 +42,7 @@ export interface CreateSiteDto {
   /** Favicon for the primary host set from the region list form. */
   faviconUrl?: string | null;
   fbAppId?: string | null;
+  fbAppSecret?: string | null;
   countryId?: string;
   languages?: string[];
   domains?: SiteDomainInput[];
@@ -96,6 +97,8 @@ export interface UpdateSiteDto {
   /** Meta Pixel ID. Empty string or null disables the region pixel. */
   metaPixelId?: string | null;
   fbAppId?: string | null;
+  /** Graph API secret for this region's Facebook app. Empty string clears it. */
+  fbAppSecret?: string | null;
   /** Public theme colors JSON. Null clears site override (falls back to Brand). */
   theme?: Record<string, unknown> | null;
 }
@@ -678,6 +681,7 @@ export class AdminSiteService {
       countryId,
       isActive: dto.isActive ?? true,
       fbAppId: dto.fbAppId !== undefined ? fbAppIdOrThrow(dto.fbAppId) : null,
+      fbAppSecret: dto.fbAppSecret !== undefined ? fbAppSecretOrThrow(dto.fbAppSecret) : null,
       primaryDomain: null as string | null,
       languages,
       translations: { create: translationRows },
@@ -1000,6 +1004,9 @@ export class AdminSiteService {
     }
     if (dto.fbAppId !== undefined) {
       updateData.fbAppId = fbAppIdOrThrow(dto.fbAppId);
+    }
+    if (dto.fbAppSecret !== undefined) {
+      updateData.fbAppSecret = fbAppSecretOrThrow(dto.fbAppSecret);
     }
 
     if (dto.theme !== undefined) {

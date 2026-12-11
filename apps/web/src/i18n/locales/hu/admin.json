@@ -660,6 +660,10 @@
     "hint": "A developers.facebook.com App ID-ja. Üresen hagyva a tágabb beállítás érvényes, ha van. Csak szám, például 123456789012345.",
     "invalid": "A Facebook App ID csak számjegy lehet."
   },
+  "fbAppSecret": {
+    "label": "Facebook App Secret",
+    "hint": "Ennek a régiónak a saját Facebook-alkalmazásához. A megosztási címkébe nem kerül bele. Üresen a szerver közös FACEBOOK_APP_SECRET értéke érvényes, ha az be van állítva."
+  },
   "seoTitlePlaceholder": "SEO cím (ha üres, automatikus)",
   "seoDescription": "SEO leírás",
   "seoDescriptionPlaceholder": "SEO leírás (ha üres, automatikus)",
@@ -764,8 +768,8 @@
       "uploadListIntroImage": "Bevezető kép feltöltése",
       "seoHint": "Social megosztás (Facebook, WhatsApp stb.). Üres mezőnél automatikus: cím = név, leírás = rövid leírás, kép = hero (majd platform alapkép).",
       "refreshSocialPreview": "Social előnézet frissítése",
-      "refreshSocialPreviewHint": "A Facebook újra beolvassa a régió nyilvános URL-jét (Graph API). Kell FACEBOOK_APP_ID és FACEBOOK_APP_SECRET az API-n; ha nincs, használd manuálisan a Sharing Debuggert.",
-      "facebookScrapeNotConfigured": "A Facebook scrape nincs beállítva. Állítsd be a FACEBOOK_APP_ID és FACEBOOK_APP_SECRET változókat az API-n, vagy használd a Facebook Sharing Debugger → Scrape Again gombot.",
+      "refreshSocialPreviewHint": "A Facebook újra beolvassa a régió nyilvános URL-jét. Kell a régió App ID-ja és App Secretje, vagy a szerver FACEBOOK_APP_ID és FACEBOOK_APP_SECRET párja.",
+      "facebookScrapeNotConfigured": "A Facebook scrape nincs beállítva ehhez a régióhoz. Add meg az App ID-t és az App Secretet, vagy használd a Sharing Debugger Scrape Again gombját.",
       "facebookScrapeOk": "A Facebook frissítette az előnézetet: {{url}}",
       "facebookScrapeOkGeneric": "A Facebook frissítette a social előnézetet",
       "facebookScrapeFailed": "A Facebook nem tudta frissíteni a social előnézetet"

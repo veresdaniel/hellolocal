@@ -576,6 +576,10 @@
     "hint": "The App ID from developers.facebook.com. Leave empty to use a broader setting when one exists. Digits only, for example 123456789012345.",
     "invalid": "A Facebook App ID can contain digits only."
   },
+  "fbAppSecret": {
+    "label": "Facebook App Secret",
+    "hint": "This region's own Facebook app. It is not written into the public page. Leave empty to use the server FACEBOOK_APP_SECRET when that is set."
+  },
   "seoTitlePlaceholder": "SEO title (leave empty for auto)",
   "seoDescription": "SEO Description",
   "seoDescriptionPlaceholder": "SEO description (leave empty for auto)",
@@ -647,8 +651,8 @@
       "uploadListIntroImage": "Upload intro image",
       "seoHint": "Social share (Facebook, WhatsApp, etc.). Empty fields cascade automatically: title = name, description = short description, image = hero (then platform default).",
       "refreshSocialPreview": "Refresh social preview",
-      "refreshSocialPreviewHint": "Asks Facebook to re-scrape this region’s public URL (Graph API). Needs FACEBOOK_APP_ID and FACEBOOK_APP_SECRET on the API; otherwise use Sharing Debugger manually.",
-      "facebookScrapeNotConfigured": "Facebook scrape is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET on the API, or use Facebook Sharing Debugger → Scrape Again.",
+      "refreshSocialPreviewHint": "Asks Facebook to re-scrape this region’s public URL. Needs this region’s App ID and App Secret, or the server FACEBOOK_APP_ID and FACEBOOK_APP_SECRET pair.",
+      "facebookScrapeNotConfigured": "Facebook scrape is not configured for this region. Add the App ID and App Secret, or use Sharing Debugger → Scrape Again.",
       "facebookScrapeOk": "Facebook refreshed the preview for {{url}}",
       "facebookScrapeOkGeneric": "Facebook refreshed the social preview",
       "facebookScrapeFailed": "Facebook could not refresh the social preview"

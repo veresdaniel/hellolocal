@@ -2,6 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { frontendOrigin, asPublicLang } from "./public-path.util";
 
+type GraphCredentials = { appId: string; appSecret: string };
+
 const GRAPH_VERSION = "v21.0";
 const MAX_URLS = 10;
 
@@ -52,11 +54,15 @@ export class FacebookOgScrapeService {
    * Side effect: outbound POSTs to Graph API. Never reports `ok` when credentials are missing.
    * @param rawUrls Absolute http(s) URLs; http is upgraded to https except localhost.
    */
-  async scrapeUrls(rawUrls: string[]): Promise<FacebookScrapeBatchResult> {
+  async scrapeUrls(
+    rawUrls: string[],
+    credentials?: GraphCredentials | null
+  ): Promise<FacebookScrapeBatchResult> {
     const urls = this.normalizeUrls(rawUrls);
+    const creds = credentials ?? this.envCredentials();
     if (!urls.length) {
       return {
-        configured: this.isConfigured(),
+        configured: Boolean(creds),
         ok: false,
         results: [
           {
@@ -68,7 +74,7 @@ export class FacebookOgScrapeService {
       };
     }
 
-    if (!this.isConfigured()) {
+    if (!creds) {
       return {
         configured: false,
         ok: false,
@@ -76,12 +82,12 @@ export class FacebookOgScrapeService {
           url,
           status: "not_configured" as const,
           message:
-            "Facebook scrape skipped: set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET on the API. Use Sharing Debugger manually until then.",
+            "Facebook scrape skipped: set this region's App ID and App Secret, or FACEBOOK_APP_ID and FACEBOOK_APP_SECRET on the API.",
         })),
       };
     }
 
-    const token = `${this.appId()}|${this.appSecret()}`;
+    const token = `${creds.appId}|${creds.appSecret}`;
     const results: FacebookScrapeItemResult[] = [];
     for (const url of urls) {
       results.push(await this.scrapeOne(url, token));
@@ -103,6 +109,8 @@ export class FacebookOgScrapeService {
       select: {
         slug: true,
         primaryDomain: true,
+        fbAppId: true,
+        fbAppSecret: true,
         siteDomains: { select: { domain: true, isPrimary: true }, take: 20 },
         translations: { select: { lang: true }, take: 20 },
       },
@@ -133,10 +141,15 @@ export class FacebookOgScrapeService {
    * Missing Graph credentials → `not_configured` results (never fake success).
    */
   async scrapeSite(siteId: string): Promise<FacebookScrapeBatchResult> {
+    const site = await this.prisma.site.findUnique({
+      where: { id: siteId },
+      select: { fbAppId: true, fbAppSecret: true },
+    });
     const urls = await this.urlsForSite(siteId);
+    const creds = this.credentialsForSite(site);
     if (!urls.length) {
       return {
-        configured: this.isConfigured(),
+        configured: Boolean(creds),
         ok: false,
         results: [
           {
@@ -147,7 +160,24 @@ export class FacebookOgScrapeService {
         ],
       };
     }
-    return this.scrapeUrls(urls);
+    return this.scrapeUrls(urls, creds);
+  }
+
+  /** Region pair wins. Otherwise the single API env pair. Never mix the two. */
+  private credentialsForSite(
+    site: { fbAppId?: string | null; fbAppSecret?: string | null } | null
+  ): GraphCredentials | null {
+    const appId = String(site?.fbAppId || "").trim();
+    const appSecret = String(site?.fbAppSecret || "").trim();
+    if (appId && appSecret) return { appId, appSecret };
+    return this.envCredentials();
+  }
+
+  private envCredentials(): GraphCredentials | null {
+    const appId = this.appId();
+    const appSecret = this.appSecret();
+    if (!appId || !appSecret) return null;
+    return { appId, appSecret };
   }
 
   private appId(): string {

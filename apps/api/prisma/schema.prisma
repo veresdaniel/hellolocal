@@ -232,6 +232,9 @@ model Site {
   metaPixelId String?
   // Facebook App ID (developers.facebook.com). Null = inherit a more general one, or none.
   fbAppId String?
+  // App secret for this region's own Facebook app (Graph scrape). Never sent on public pages.
+  // Null = use FACEBOOK_APP_ID / FACEBOOK_APP_SECRET on the API, if those are set.
+  fbAppSecret String?
 
   // Region map frame. Null zoom lets the public map fit the towns.
   // A town zoom overrides this when the map opens on that town.
