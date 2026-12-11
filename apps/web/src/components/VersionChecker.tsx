@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { TIMING } from "../app/config";
+import { clearCachesSoft } from "../services/version.service";
 
 interface VersionInfo {
   version: string;
@@ -68,14 +69,8 @@ export function VersionChecker() {
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-
-    // Clear all caches
-    if ("caches" in window) {
-      const cacheNames = await caches.keys();
-      await Promise.all(cacheNames.map((name) => caches.delete(name)));
-    }
-
-    // Force reload from server (bypass cache)
+    // Soft update: drop SW/asset caches, keep auth/session, then reload.
+    await clearCachesSoft();
     window.location.reload();
   };
 

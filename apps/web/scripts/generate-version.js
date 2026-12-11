@@ -22,6 +22,7 @@ const versionInfo = {
   version,
   buildHash,
   timestamp: Date.now(),
+  forceSessionReset: false,
 };
 
 // Write to public directory

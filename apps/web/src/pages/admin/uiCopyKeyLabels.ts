@@ -59,6 +59,11 @@ export const UI_COPY_KEY_LABELS: Record<string, LabelSet> = {
   "common.uploading": { hu: "Feltöltés folyamatban", en: "Upload in progress", de: "Upload läuft" },
   "common.remove": { hu: "Eltávolítás", en: "Remove", de: "Entfernen" },
   "common.newVersionAvailable": { hu: "Új verzió elérhető", en: "New version available", de: "Neue Version verfügbar" },
+  "common.newVersionRequiresRelogin": {
+    hu: "Új verzió – újra bejelentkezés",
+    en: "New version – sign in again",
+    de: "Neue Version – erneut anmelden",
+  },
   "common.back": { hu: "Vissza", en: "Back", de: "Zurück" },
   "common.goBack": { hu: "Vissza (alternatív)", en: "Go back (alt)", de: "Zurück (alt)" },
   "common.premiumFeature": { hu: "Prémium funkció jelölés", en: "Premium feature badge", de: "Premium-Funktion" },

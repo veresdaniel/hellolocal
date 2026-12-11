@@ -19,6 +19,8 @@ function generateVersionJson() {
       version,
       buildHash,
       timestamp: Date.now(),
+      // Flip to true only for breaking client/auth migrations that need a forced re-login.
+      forceSessionReset: false,
     };
 
     writeFileSync(

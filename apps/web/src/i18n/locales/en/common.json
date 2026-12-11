@@ -43,7 +43,8 @@
   "no": "No",
   "language": "Language",
   "optional": "Optional",
-  "newVersionAvailable": "New version available. The page will refresh...",
+  "newVersionAvailable": "New version available. The page will refresh; you stay signed in...",
+  "newVersionRequiresRelogin": "New version available. For safety you need to sign in again...",
   "back": "Back",
   "goBack": "Back",
   "premiumFeature": "Premium Feature"

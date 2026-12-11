@@ -1,30 +1,93 @@
 // src/services/version.service.ts
 import { APP_VERSION } from "../app/config";
+import {
+  ACCESS_TOKEN_KEY,
+  REFRESH_TOKEN_KEY,
+  USER_KEY,
+  clearAuthStorage,
+} from "../constants/authStorage";
 
 export interface VersionInfo {
   version: string;
   buildHash: string;
   timestamp: number;
+  /** When true, soft reload is not enough — drop local session. */
+  forceSessionReset?: boolean;
 }
 
+export type VersionUpdateMode = "soft" | "hard";
+
 const VERSION_STORAGE_KEY = "hellolocal_app_version";
-const VERSION_CHECK_INTERVAL = 15 * 60 * 1000; // Check every 15 minutes (reduced frequency)
 const VERSION_JSON_PATH = "/version.json";
 
+/** Prefs / session keys preserved on soft updates (cache+reload only). */
+const SOFT_KEEP_PREFIXES = ["publicAuthBadgePosition"];
+
+const SOFT_KEEP_KEYS = new Set([
+  VERSION_STORAGE_KEY,
+  "i18nextLng",
+  ACCESS_TOKEN_KEY,
+  REFRESH_TOKEN_KEY,
+  USER_KEY,
+  "auth-store",
+  "admin-site-store",
+  "adminSelectedSiteId",
+  "home-filters-storage",
+  "home-view-storage",
+  "auth_token", // legacy
+  "refresh_token", // legacy
+]);
+
 /**
- * Get current stored version from localStorage
+ * Get current stored version fingerprint from localStorage.
+ * Format: `version` (legacy) or `version|buildHash`.
  */
 export function getStoredVersion(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem(VERSION_STORAGE_KEY);
 }
 
-/**
- * Store current version in localStorage
- */
-export function storeVersion(version: string): void {
+export function storeVersion(versionOrFingerprint: string): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(VERSION_STORAGE_KEY, version);
+  localStorage.setItem(VERSION_STORAGE_KEY, versionOrFingerprint);
+}
+
+export function versionFingerprint(info: Pick<VersionInfo, "version" | "buildHash">): string {
+  return info.buildHash ? `${info.version}|${info.buildHash}` : info.version;
+}
+
+export function parseStoredVersion(raw: string | null | undefined): {
+  version: string;
+  buildHash?: string;
+} {
+  const value = String(raw || "").trim();
+  if (!value) return { version: "" };
+  const pipe = value.indexOf("|");
+  if (pipe === -1) return { version: value };
+  return {
+    version: value.slice(0, pipe),
+    buildHash: value.slice(pipe + 1) || undefined,
+  };
+}
+
+function majorOf(version: string): number {
+  const n = parseInt(String(version).split(".")[0] || "0", 10);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Soft (default): keep session, clear asset caches, reload.
+ * Hard: major bump or explicit forceSessionReset — clear auth and most local state.
+ */
+export function resolveVersionUpdateMode(
+  previousFingerprint: string | null | undefined,
+  next: VersionInfo
+): VersionUpdateMode {
+  if (next.forceSessionReset) return "hard";
+  const prev = parseStoredVersion(previousFingerprint).version;
+  if (!prev) return "soft";
+  if (majorOf(prev) !== majorOf(next.version)) return "hard";
+  return "soft";
 }
 
 // Throttle version.json requests - cache last fetch time
@@ -38,13 +101,11 @@ const FETCH_THROTTLE = 60 * 1000; // Max 1 request per minute
 export async function fetchVersionInfo(forceRefresh = false): Promise<VersionInfo | null> {
   const now = Date.now();
 
-  // Return cached version if we fetched recently and not forcing refresh
   if (!forceRefresh && cachedVersion && now - lastFetchTime < FETCH_THROTTLE) {
     return cachedVersion;
   }
 
   try {
-    // Only use cache-busting on first fetch or forced refresh
     const cacheBust = forceRefresh || !cachedVersion ? `?t=${Date.now()}` : "";
     const response = await fetch(`${VERSION_JSON_PATH}${cacheBust}`, {
       cache: cachedVersion ? "default" : "no-store",
@@ -56,75 +117,61 @@ export async function fetchVersionInfo(forceRefresh = false): Promise<VersionInf
     });
     if (!response.ok) {
       console.warn("[VersionService] Failed to fetch version.json:", response.status);
-      return cachedVersion; // Return cached version on error
+      return cachedVersion;
     }
     const data = await response.json();
     const versionInfo: VersionInfo = {
       version: data.version || APP_VERSION,
       buildHash: data.buildHash || "",
       timestamp: data.timestamp || Date.now(),
+      forceSessionReset: Boolean(data.forceSessionReset),
     };
 
-    // Cache the result
     cachedVersion = versionInfo;
     lastFetchTime = now;
 
     return versionInfo;
   } catch (error) {
     console.warn("[VersionService] Error fetching version info:", error);
-    return cachedVersion; // Return cached version on error
+    return cachedVersion;
   }
 }
 
 /**
- * Check if version has changed
+ * Check if deployed app version/build changed vs local fingerprint.
  */
 export async function checkVersionChange(): Promise<boolean> {
-  const storedVersion = getStoredVersion();
+  const storedRaw = getStoredVersion();
+  const stored = parseStoredVersion(storedRaw);
   const serverVersionInfo = await fetchVersionInfo();
 
   if (!serverVersionInfo) {
-    // If we can't fetch version, assume no change
     return false;
   }
 
-  // If no stored version, this is first load - store it and return false
-  if (!storedVersion) {
-    storeVersion(serverVersionInfo.version);
+  if (!stored.version) {
+    storeVersion(versionFingerprint(serverVersionInfo));
     return false;
   }
 
-  // Check if version changed
-  if (storedVersion !== serverVersionInfo.version) {
+  // Legacy version-only storage: same package version → adopt buildHash, no reload.
+  if (!stored.buildHash && stored.version === serverVersionInfo.version) {
+    storeVersion(versionFingerprint(serverVersionInfo));
+    return false;
+  }
+
+  if (stored.version !== serverVersionInfo.version) {
+    return true;
+  }
+
+  if (stored.buildHash && serverVersionInfo.buildHash && stored.buildHash !== serverVersionInfo.buildHash) {
     return true;
   }
 
   return false;
 }
 
-/**
- * Clear all caches (localStorage, sessionStorage, service worker, browser cache)
- */
-export async function clearAllCaches(): Promise<void> {
-  // Clear localStorage (except version and auth-related data)
-  const keysToKeep = [
-    VERSION_STORAGE_KEY,
-    "i18nextLng",
-    "auth_token",
-    "refresh_token",
-    "publicAuthBadgePosition",
-  ];
-  const allKeys = Object.keys(localStorage);
-  allKeys.forEach((key) => {
-    if (!keysToKeep.includes(key)) {
-      localStorage.removeItem(key);
-    }
-  });
-
-  // Clear sessionStorage
-  sessionStorage.clear();
-
-  // Clear service worker caches
+async function clearServiceWorkerAndCaches(): Promise<void> {
   if ("caches" in window) {
     try {
       const cacheNames = await caches.keys();
@@ -134,7 +181,6 @@ export async function clearAllCaches(): Promise<void> {
     }
   }
 
-  // Unregister service worker to force reload
   if ("serviceWorker" in navigator) {
     try {
       const registrations = await navigator.serviceWorker.getRegistrations();
@@ -143,29 +189,64 @@ export async function clearAllCaches(): Promise<void> {
       console.warn("[VersionService] Error unregistering service workers:", error);
     }
   }
+}
 
-  // Clear browser cache hints (this is best effort)
-  if ("storage" in navigator && "estimate" in navigator.storage) {
-    try {
-      await navigator.storage.estimate();
-    } catch (error) {
-      console.warn("[VersionService] Error estimating storage:", error);
-    }
-  }
+function shouldKeepOnSoft(key: string): boolean {
+  if (SOFT_KEEP_KEYS.has(key)) return true;
+  return SOFT_KEEP_PREFIXES.some((prefix) => key === prefix || key.startsWith(`${prefix}_`));
 }
 
 /**
- * Handle version update - clear caches and reload
+ * Soft update: drop SW/asset caches only. Session and admin prefs stay.
  */
-export async function handleVersionUpdate(newVersion: string): Promise<void> {
-  // Store new version
-  storeVersion(newVersion);
+export async function clearCachesSoft(): Promise<void> {
+  await clearServiceWorkerAndCaches();
+}
 
-  // Clear all caches
-  await clearAllCaches();
+/**
+ * Hard update: clear auth + most localStorage/sessionStorage + SW caches.
+ */
+export async function clearCachesHard(): Promise<void> {
+  clearAuthStorage();
 
-  // Reload the page after a short delay to allow toast to be visible
+  const allKeys = Object.keys(localStorage);
+  allKeys.forEach((key) => {
+    if (key === VERSION_STORAGE_KEY || key === "i18nextLng") return;
+    localStorage.removeItem(key);
+  });
+
+  sessionStorage.clear();
+  await clearServiceWorkerAndCaches();
+}
+
+/** @deprecated Prefer clearCachesSoft / clearCachesHard. */
+export async function clearAllCaches(): Promise<void> {
+  await clearCachesHard();
+}
+
+/**
+ * Apply version update: soft (default) keeps login; hard forces re-auth.
+ */
+export async function handleVersionUpdate(
+  newVersion: VersionInfo | string,
+  mode: VersionUpdateMode = "soft"
+): Promise<VersionUpdateMode> {
+  const info: VersionInfo =
+    typeof newVersion === "string"
+      ? { version: newVersion, buildHash: "", timestamp: Date.now() }
+      : newVersion;
+
+  storeVersion(versionFingerprint(info));
+
+  if (mode === "hard") {
+    await clearCachesHard();
+  } else {
+    await clearCachesSoft();
+  }
+
   setTimeout(() => {
     window.location.reload();
   }, 2000);
+
+  return mode;
 }

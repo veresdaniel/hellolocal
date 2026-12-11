@@ -46,7 +46,8 @@
   "selectSite": "Válassz egy régiót",
   "uploading": "Feltöltés...",
   "remove": "Eltávolítás",
-  "newVersionAvailable": "Új verzió érhető el. Az oldal frissül...",
+  "newVersionAvailable": "Új verzió érhető el. Az oldal frissül, a bejelentkezés megmarad...",
+  "newVersionRequiresRelogin": "Új verzió érhető el. A biztonság miatt újra be kell jelentkezned...",
   "back": "Vissza",
   "goBack": "Vissza",
   "premiumFeature": "Prémium funkció"

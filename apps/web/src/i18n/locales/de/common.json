@@ -43,7 +43,8 @@
   "no": "Nein",
   "language": "Sprache",
   "optional": "Optional",
-  "newVersionAvailable": "Neue Version verfügbar. Die Seite wird aktualisiert...",
+  "newVersionAvailable": "Neue Version verfügbar. Die Seite wird aktualisiert; du bleibst angemeldet...",
+  "newVersionRequiresRelogin": "Neue Version verfügbar. Aus Sicherheitsgründen musst du dich erneut anmelden...",
   "back": "Zurück",
   "goBack": "Zurück",
   "premiumFeature": "Premium-Funktion"
