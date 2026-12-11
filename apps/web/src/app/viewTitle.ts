@@ -14,12 +14,11 @@ import {
   collectionSlugFromPath,
   eventSlugFromPath,
   placeSlugFromPath,
-  townEntityPath,
   townSlugFromPath,
 } from "./entityPaths";
 import { useHostScope } from "./hostScope";
 import { useRouteCtx } from "./useRouteCtx";
-import { buildUrl } from "./urls";
+import { buildUrl, townExploreHref } from "./urls";
 
 export type ViewCrumb = { label: string; to?: string };
 
@@ -164,14 +163,11 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
         to: regionHome,
       });
     }
-    if (townKey && townLabel) {
+    if (townKey && townLabel && crumbSiteKey) {
       crumbs.push({
         label: townLabel,
-        to: buildUrl({
-          lang,
-          siteKey: crumbSiteKey || undefined,
-          path: townEntityPath(lang, townKey, "list"),
-        }),
+        // Never go through buildUrl host-shortening — that collapsed town → /{lang}.
+        to: townExploreHref(lang, crumbSiteKey, townKey),
       });
     }
     crumbs.push({ label: pageName });
