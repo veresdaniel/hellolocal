@@ -1269,6 +1269,7 @@ function ItemsTab({
   t: any;
   loadCollection?: (showLoading?: boolean) => Promise<void>;
 }) {
+  const isMobile = useIsMobileAdmin();
   const [draggedSiteId, setDraggedSiteId] = useState<string | null>(null);
   const [dragOverCollectionPanel, setDragOverCollectionPanel] = useState<boolean>(false);
   const [dragOverCollectionItemId, setDragOverCollectionItemId] = useState<string | null>(null);
