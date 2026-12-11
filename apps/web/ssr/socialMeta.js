@@ -1051,12 +1051,26 @@ function removeMeta(html, attr, name) {
 /**
  * Inject / replace title, canonical, description, OG, and Twitter tags in the HTML shell.
  * Empty fields remove stale tags; `meta.notFound` forces robots noindex,nofollow.
- * SSR titles stay bare (no ` - siteName`); CSR `useSeo` adds the tab suffix.
+ * The document title stays bare (CSR `useSeo` adds the tab suffix).
+ * og:title and twitter:title also name the current host (hellolocal.hu, or the custom domain).
  */
+function shareTitleWithDomain(title, pageUrl) {
+  let host = "";
+  try {
+    host = new URL(String(pageUrl || "")).hostname.replace(/^www\./i, "");
+  } catch {
+    return title;
+  }
+  if (!host || host === "localhost" || host === "127.0.0.1") return title;
+  if (title.toLowerCase().includes(host.toLowerCase())) return title;
+  return clip(`${title} | ${host}`, 140);
+}
+
 export function applySocialMeta(html, meta) {
   const lang = LOCALES[meta.lang] ? meta.lang : "hu";
   const locale = LOCALES[lang];
   const title = clip(meta.title, 140) || "HelloLocal";
+  const shareTitle = shareTitleWithDomain(title, meta.origin || meta.url);
   const description = clip(meta.description, 300);
   const origin = meta.origin || publicOrigin(meta.url);
   const image = absoluteShareImage(origin, meta.image);
@@ -1076,7 +1090,7 @@ export function applySocialMeta(html, meta) {
   const specs = [
     ["name", "description", description],
     ["name", "keywords", keywords],
-    ["property", "og:title", title],
+    ["property", "og:title", shareTitle],
     ["property", "og:description", description],
     ["property", "og:url", url],
     ["property", "og:type", type],
@@ -1084,7 +1098,7 @@ export function applySocialMeta(html, meta) {
     ["property", "og:site_name", siteName],
     ["property", "fb:app_id", String(meta.fbAppId || "").trim()],
     ["name", "twitter:card", "summary_large_image"],
-    ["name", "twitter:title", title],
+    ["name", "twitter:title", shareTitle],
     ["name", "twitter:description", description],
     ["name", "twitter:image", imageUrls[0] || imageUrl],
   ];
