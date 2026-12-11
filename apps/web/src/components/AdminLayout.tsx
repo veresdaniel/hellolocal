@@ -24,6 +24,7 @@ import { resetMobileViewportZoom } from "../utils/resetMobileViewportZoom";
 import { useAdminLocale } from "../i18n/useAdminLocale";
 import type { UserRole } from "../types/enums";
 import "../styles/sessionWarning.css";
+import "../styles/admin-surfaces.css";
 import "../styles/admin-inputs.css";
 
 

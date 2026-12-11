@@ -120,20 +120,6 @@ export function PlaceDetailPage() {
     (hostScope.status === "ready" && hostScope.kind === "place" ? hostScope.entitySlug : "");
   const { isAuthenticated, user } = useAuth();
   const [mapReady, setMapReady] = useState(false);
-  useEffect(() => {
-    let idle = 0;
-    let timer = 0;
-    const go = () => setMapReady(true);
-    if (typeof window.requestIdleCallback === "function") {
-      idle = window.requestIdleCallback(go, { timeout: 4000 });
-    } else {
-      timer = window.setTimeout(go, 2500);
-    }
-    return () => {
-      if (idle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
-      if (timer) window.clearTimeout(timer);
-    };
-  }, []);
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [isMobile, setIsMobile] = useState(false);

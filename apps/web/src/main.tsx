@@ -13,11 +13,10 @@ import { HostScopeProvider } from "./app/hostScope";
 import "./styles/public-tokens.css";
 import "./styles/public-surfaces.css";
 import "./styles/public-theme-atelier.css";
-import "./styles/admin-surfaces.css";
 import "./styles/fonts.css";
 /** Eager: keep landing/pricing styles in the blocking main CSS (not a lazy chunk). */
 import "./styles/overview.css";
-import "./i18n/config";
+import { i18nReady } from "./i18n/config";
 import "./i18n/loadUiCopy";
 import { useDefaultLanguage } from "./hooks/useDefaultLanguage";
 import { NotificationService } from "./services/notification.service";
@@ -106,6 +105,7 @@ const queryClient = new QueryClient({
   },
 });
 
+void i18nReady.then(() => {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>
@@ -128,3 +128,4 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </ErrorBoundary>
   </StrictMode>
 );
+});
