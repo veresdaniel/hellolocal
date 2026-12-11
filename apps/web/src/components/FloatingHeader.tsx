@@ -1391,19 +1391,19 @@ export function FloatingHeader({
                 [
                   {
                     key: "imprint",
-                    to: buildUrl({ lang, siteKey, path: legalSegment(lang, "imprint") }),
+                    to: buildUrl({ lang, path: legalSegment(lang, "imprint") }),
                     label: t("public.legal.imprint.title"),
                     active: pathnameHasLegal(location.pathname, "imprint"),
                   },
                   {
                     key: "terms",
-                    to: buildUrl({ lang, siteKey, path: legalSegment(lang, "terms") }),
+                    to: buildUrl({ lang, path: legalSegment(lang, "terms") }),
                     label: t("public.legal.terms.title"),
                     active: pathnameHasLegal(location.pathname, "terms"),
                   },
                   {
                     key: "privacy",
-                    to: buildUrl({ lang, siteKey, path: legalSegment(lang, "privacy") }),
+                    to: buildUrl({ lang, path: legalSegment(lang, "privacy") }),
                     label: t("public.legal.privacy.title"),
                     active: pathnameHasLegal(location.pathname, "privacy"),
                   },

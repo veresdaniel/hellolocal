@@ -526,18 +526,13 @@ const townExploreRoutes = [
 function LegalPath({ pageKey }: { pageKey: LegalPageKey }) {
   const params = useParams();
   const location = useLocation();
-  const canonical = legalSegment(params.lang || "hu", pageKey);
-  const parts = location.pathname.split("/");
-  let changed = false;
-  const next = parts.map((part) => {
-    if (legalKeyFromSegment(part) === pageKey && part !== canonical) {
-      changed = true;
-      return canonical;
-    }
-    return part;
-  });
-  if (changed) {
-    return <Navigate to={`${next.join("/")}${location.search}${location.hash}`} replace />;
+  const lang = params.lang || "hu";
+  const canonical = legalSegment(lang, pageKey);
+  // Legal pages are not region-scoped in the URL: /hu/adatvedelem, not /hu/{region}/adatvedelem.
+  const target = `/${lang}/${canonical}`;
+  const current = location.pathname.replace(/\/$/, "") || "/";
+  if (current !== target) {
+    return <Navigate to={`${target}${location.search}${location.hash}`} replace />;
   }
   return <LegalPage pageKey={pageKey} />;
 }
@@ -552,6 +547,7 @@ function legalPageRoutes() {
 /** Guide or place under `/:lang/:segment/:slug` for any UiLanguage path word. */
 function PlatformSegmentDispatcher() {
   const params = useParams<{ lang?: string; segment?: string; slug?: string }>();
+  const location = useLocation();
   const segment = params.segment ?? "";
   const slug = params.slug ?? "";
   const lang: Lang = isLang(params.lang) ? params.lang : "hu";
@@ -573,6 +569,15 @@ function PlatformSegmentDispatcher() {
       <SiteLayout>
         <HomePage />
       </SiteLayout>
+    );
+  }
+  const legalKey = legalKeyFromSegment(slug);
+  if (legalKey) {
+    return (
+      <Navigate
+        to={`/${lang}/${legalSegment(lang, legalKey)}${location.search}${location.hash}`}
+        replace
+      />
     );
   }
   return (

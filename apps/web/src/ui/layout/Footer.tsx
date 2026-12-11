@@ -182,7 +182,7 @@ export function Footer({
                 </Link>
               ) : null}
               <Link
-                to={buildUrl({ lang, siteKey: effectiveSiteSlug, path: legalSegment(lang, "imprint") })}
+                to={buildUrl({ lang, path: legalSegment(lang, "imprint") })}
                 style={{
                   color: "white",
                   textDecoration: "none",
@@ -203,7 +203,7 @@ export function Footer({
                 {t("public.legal.imprint.title")}
               </Link>
               <Link
-                to={buildUrl({ lang, siteKey: effectiveSiteSlug, path: legalSegment(lang, "terms") })}
+                to={buildUrl({ lang, path: legalSegment(lang, "terms") })}
                 style={{
                   color: "white",
                   textDecoration: "none",
@@ -224,7 +224,7 @@ export function Footer({
                 {t("public.legal.terms.title")}
               </Link>
               <Link
-                to={buildUrl({ lang, siteKey: effectiveSiteSlug, path: legalSegment(lang, "privacy") })}
+                to={buildUrl({ lang, path: legalSegment(lang, "privacy") })}
                 style={{
                   color: "white",
                   textDecoration: "none",
@@ -330,9 +330,9 @@ export function Footer({
   }
 
   // Full version for other pages
-  const imprint = buildUrl({ lang, siteKey: effectiveSiteSlug, path: legalSegment(lang, "imprint") });
-  const terms = buildUrl({ lang, siteKey: effectiveSiteSlug, path: legalSegment(lang, "terms") });
-  const privacy = buildUrl({ lang, siteKey: effectiveSiteSlug, path: legalSegment(lang, "privacy") });
+  const imprint = buildUrl({ lang, path: legalSegment(lang, "imprint") });
+  const terms = buildUrl({ lang, path: legalSegment(lang, "terms") });
+  const privacy = buildUrl({ lang, path: legalSegment(lang, "privacy") });
   const home = buildUrl({ lang, siteKey: effectiveSiteSlug });
   const overview = platformLandingHref(lang);
   const staticPagesPath = buildUrl({ lang, siteKey: effectiveSiteSlug, path: "static-pages" });

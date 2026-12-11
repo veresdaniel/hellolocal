@@ -55,6 +55,23 @@ const LEGAL_PAGE_BY_SEGMENT = {
   privacy: "privacy",
   datenschutz: "privacy",
 };
+const LEGAL_SEGMENT_BY_LANG = {
+  hu: { imprint: "impresszum", terms: "aszf", privacy: "adatvedelem" },
+  en: { imprint: "imprint", terms: "terms", privacy: "privacy" },
+  de: { imprint: "impressum", terms: "agb", privacy: "datenschutz" },
+};
+
+function legalPublicRoute(lang, segment) {
+  const page = LEGAL_PAGE_BY_SEGMENT[segment];
+  if (!page) return null;
+  const canonical = LEGAL_SEGMENT_BY_LANG[lang]?.[page] || segment;
+  return {
+    kind: "legal",
+    lang,
+    page,
+    ...(segment === canonical ? {} : { redirectPath: `/${lang}/${canonical}` }),
+  };
+}
 const PLACE_SEGMENT_BY_LANG = { hu: "hely", en: "place", de: "ort" };
 const OVERVIEW_SEGMENTS = new Set(["attekintes", "overview", "ueberblick"]);
 const RESERVED = new Set([
@@ -409,7 +426,8 @@ export function parsePublicPath(pathname) {
   if (second === "admin") return { kind: "admin", lang };
   if (OVERVIEW_SEGMENTS.has(second)) return { kind: "overview", lang };
   if (second === "pricing" || second === "tarife" || second === "preise") return { kind: "pricing", lang };
-  if (LEGAL_PAGE_BY_SEGMENT[second]) return { kind: "legal", lang, page: LEGAL_PAGE_BY_SEGMENT[second] };
+  const legalAtRoot = legalPublicRoute(lang, second);
+  if (legalAtRoot) return legalAtRoot;
   if (REGION_LIST_SEGMENTS.has(second)) return { kind: "sites", lang };
   if (second === "collections") {
     if (parts[2]) {
@@ -449,12 +467,16 @@ export function parsePublicPath(pathname) {
   ) {
     return { kind: "place", lang, siteKey, townSlug: route, slug };
   }
+  const legalPage = LEGAL_PAGE_BY_SEGMENT[route];
+  if (legalPage && !slug) {
+    const canonical = LEGAL_SEGMENT_BY_LANG[lang]?.[legalPage] || route;
+    return { kind: "legal", lang, page: legalPage, redirectPath: `/${lang}/${canonical}` };
+  }
   if (route && !RESERVED.has(route) && (!slug || VIEW_SEGMENTS.has(slug))) {
     return { kind: "town", lang, siteKey, slug: route };
   }
   if (OVERVIEW_SEGMENTS.has(route)) return { kind: "overview", lang };
   if (route === "pricing" || route === "tarife" || route === "preise") return { kind: "pricing", lang };
-  if (LEGAL_PAGE_BY_SEGMENT[route]) return { kind: "legal", lang, page: LEGAL_PAGE_BY_SEGMENT[route] };
   if (route === "products") return { kind: "products", lang, siteKey };
   if (route === "collections") {
     if (slug) return { kind: "collection", lang, siteKey, slug };
