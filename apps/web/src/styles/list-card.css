@@ -342,7 +342,7 @@
   min-height: 2.9em;
   height: auto;
   max-height: 3.1em;
-  margin: 8px 0 0;
+  margin: 8px 0 20px;
   overflow: hidden;
   font-family: var(--font-body);
   font-size: clamp(16px, 0.95vw, 18px);
