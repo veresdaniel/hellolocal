@@ -5,6 +5,7 @@
  * a full-list blank void.
  */
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -31,7 +32,7 @@ import { SafeHtml } from "./SafeHtml";
 import { useFiltersStore } from "../stores/useFiltersStore";
 import { hasVisibleHtml } from "../utils/hasVisibleHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
-import { buildUrl, townExploreHref } from "../app/urls";
+import { buildUrl, categorySelected, townExploreHref } from "../app/urls";
 
 interface PlacesListViewProps {
   onMapViewClick: () => void;
@@ -90,7 +91,18 @@ export function PlacesListView({
   const setRainSafe = propOnRainSafeChange ?? storeFilters.setRainSafe;
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [section, setSection] = useState<"places" | "services" | "events" | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sectionParam = searchParams.get("section");
+  const section: "places" | "services" | "events" | null =
+    sectionParam === "events" || sectionParam === "services" || sectionParam === "places"
+      ? sectionParam
+      : null;
+  const setSection = (value: "places" | "services" | "events" | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (value && value !== "places") next.set("section", value);
+    else next.delete("section");
+    setSearchParams(next, { replace: true });
+  };
   const observerTarget = useRef<HTMLDivElement>(null);
 
   // Fetch places with infinite scroll
@@ -272,13 +284,12 @@ export function PlacesListView({
   // Filter places based on context filters. Category/price are also applied
   // client-side so a stale page cache cannot mix other categories into the list.
   const places = useMemo(() => {
-    const categorySet = new Set(selectedCategories.map((name) => name.toLowerCase()));
     const priceSet = new Set(selectedPriceBands.map((id) => id.toLowerCase()));
     return allPlaces.filter((place) => {
       if (
         section !== "services" &&
-        categorySet.size > 0 &&
-        !categorySet.has((place.category || "").toLowerCase())
+        section !== "events" &&
+        !categorySelected(selectedCategories, place.category)
       ) {
         return false;
       }
@@ -376,6 +387,10 @@ export function PlacesListView({
       if (eventIds.has(event.id)) {
         return false; // Skip duplicate
       }
+      if (mapTownSlug && event.townSlug !== mapTownSlug) return false;
+      if (section === "events" && !categorySelected(selectedCategories, event.category)) {
+        return false;
+      }
       eventIds.add(event.id);
       return true;
     });
@@ -437,7 +452,7 @@ export function PlacesListView({
       })),
       ...items,
     ];
-  }, [places, events, section, selectedCategories]);
+  }, [places, events, section, selectedCategories, mapTownSlug]);
 
   const listIntroHtml = platformSettings?.site?.listIntroHtml;
   const listIntroImage = sanitizeImageUrl(platformSettings?.site?.listIntroImage);
@@ -981,6 +996,7 @@ export function PlacesListView({
                         place={place}
                         index={index}
                         showTownTag={!mapTownSlug}
+                        listTownSlug={mapTownSlug}
                       />
                     );
                   } else {
@@ -991,6 +1007,8 @@ export function PlacesListView({
                         event={event}
                         index={index}
                         placeholderImage={platformSettings?.defaultEventPlaceholderCardImage}
+                        showTownTag={!mapTownSlug}
+                        listTownSlug={mapTownSlug}
                       />
                     );
                   }

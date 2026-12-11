@@ -13,6 +13,7 @@ import { ImageWithSkeleton } from "../../components/ImageWithSkeleton";
 import { StarRating } from "../../components/StarRating";
 import { visitorPriceLabel } from "../../utils/priceLabel";
 import { trackGtmSelectItem } from "../../lib/gtmEvents";
+import { ListScopeTags } from "../../components/ListScopeTags";
 import "../../styles/list-card.css";
 
 // Function to get color for category
@@ -80,9 +81,16 @@ interface PlaceCardProps {
   index?: number;
   /** Hide settlement tag when the list is already scoped to one town. */
   showTownTag?: boolean;
+  /** Town the surrounding list is scoped to. Category links stay inside it. */
+  listTownSlug?: string | null;
 }
 
-export function PlaceCard({ place, index = 0, showTownTag = true }: PlaceCardProps) {
+export function PlaceCard({
+  place,
+  index = 0,
+  showTownTag = true,
+  listTownSlug,
+}: PlaceCardProps) {
   const { lang, siteKey } = useRouteCtx();
   const { t } = useTranslation();
   const categoryName = place.category || null;
@@ -137,16 +145,6 @@ export function PlaceCard({ place, index = 0, showTownTag = true }: PlaceCardPro
                 borderRadius: 0,
               }}
             />
-          </div>
-        )}
-        {((showTownTag && place.townName) || categoryName) && (
-          <div className="list-card__cat-row">
-            {showTownTag && place.townName ? (
-              <span className="list-card__cat list-card__cat--town">{place.townName}</span>
-            ) : (
-              <span />
-            )}
-            {categoryName ? <span className="list-card__cat">{categoryName}</span> : null}
           </div>
         )}
       </div>
@@ -247,6 +245,18 @@ export function PlaceCard({ place, index = 0, showTownTag = true }: PlaceCardPro
   // reserves empty grid holes while later items "wait" to animate in.
   // Hover arrow nudge lives in list-card.css (do not inject <style> into the
   // grid: flex/grid children make style tag text visible and steal slots).
+  const scopeTags = (
+    <ListScopeTags
+      lang={lang}
+      siteKey={place.siteKey || siteKey}
+      townLabel={place.townName}
+      townSlug={place.townSlug}
+      showTownTag={showTownTag}
+      listTownSlug={listTownSlug}
+      categoryLabel={categoryName}
+    />
+  );
+
   if (!hasSlug) {
     return (
       <article
@@ -258,39 +268,49 @@ export function PlaceCard({ place, index = 0, showTownTag = true }: PlaceCardPro
         }}
       >
         {articleContent}
+        {scopeTags}
       </article>
     );
   }
 
+  const placeHref = buildUrl({
+    lang,
+    siteKey,
+    path: placeEntityPath(lang, place.slug, place.townSlug),
+  });
+
   return (
-    <Link
-      to={buildUrl({ lang, siteKey, path: placeEntityPath(lang, place.slug, place.townSlug) })}
-      onClick={() =>
-        trackGtmSelectItem({
-          itemId: place.id,
-          itemName: place.name,
-          itemCategory: place.category || undefined,
-          itemType: "place",
-          listName: "places_list",
-        })
-      }
-      style={{
-        textDecoration: "none",
-        color: "inherit",
-        display: "flex",
-        flex: 1,
-        minWidth: 0,
-      }}
-    >
-      <article
-        className="list-card"
+    <div className="list-card-wrap">
+      <Link
+        to={placeHref}
+        onClick={() =>
+          trackGtmSelectItem({
+            itemId: place.id,
+            itemName: place.name,
+            itemCategory: place.category || undefined,
+            itemType: "place",
+            listName: "places_list",
+          })
+        }
         style={{
-          cursor: "pointer",
-          ["--list-accent" as string]: categoryColor,
+          textDecoration: "none",
+          color: "inherit",
+          display: "flex",
+          flex: 1,
+          minWidth: 0,
         }}
       >
-        {articleContent}
-      </article>
-    </Link>
+        <article
+          className="list-card"
+          style={{
+            cursor: "pointer",
+            ["--list-accent" as string]: categoryColor,
+          }}
+        >
+          {articleContent}
+        </article>
+      </Link>
+      {scopeTags}
+    </div>
   );
 }

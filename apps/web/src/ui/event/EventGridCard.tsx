@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Event } from "../../api/places.api";
 import { buildUrl } from "../../app/urls";
+import { ListScopeTags } from "../../components/ListScopeTags";
 import { useRouteCtx } from "../../app/useRouteCtx";
 import { ImageWithSkeleton } from "../../components/ImageWithSkeleton";
 import { sanitizeImageUrl } from "../../utils/urlValidation";
@@ -12,11 +13,15 @@ export function EventGridCard({
   event,
   placeholderImage,
   index = 0,
+  showTownTag = true,
+  listTownSlug,
 }: {
   event: Event;
   placeholderImage?: string | null;
   /** Grid index — first cards are LCP candidates. */
   index?: number;
+  showTownTag?: boolean;
+  listTownSlug?: string | null;
 }) {
   const { lang, siteKey } = useRouteCtx();
   const { t } = useTranslation();
@@ -53,9 +58,6 @@ export function EventGridCard({
             />
           </div>
         ) : null}
-        <div className="list-card__cat-wrap list-card__cat-wrap--start">
-          <span className="list-card__cat">{t("public.events")}</span>
-        </div>
       </div>
       <div className="list-card__body">
         <h3 className="list-card__title">
@@ -76,14 +78,37 @@ export function EventGridCard({
     </article>
   );
 
-  if (!hasValidSlug) return card;
+  const scopeTags = (
+    <ListScopeTags
+      lang={lang}
+      siteKey={event.siteKey || siteKey}
+      townLabel={event.townName}
+      townSlug={event.townSlug}
+      showTownTag={showTownTag}
+      listTownSlug={listTownSlug}
+      categoryLabel={event.category}
+      section="events"
+    />
+  );
+
+  if (!hasValidSlug) {
+    return (
+      <div className="list-card-wrap">
+        {card}
+        {scopeTags}
+      </div>
+    );
+  }
 
   return (
-    <Link
-      to={buildUrl({ lang, siteKey, path: `event/${event.slug}` })}
-      style={{ display: "flex", flex: 1, minWidth: 0, textDecoration: "none", color: "inherit" }}
-    >
-      {card}
-    </Link>
+    <div className="list-card-wrap">
+      <Link
+        to={buildUrl({ lang, siteKey, path: `event/${event.slug}` })}
+        style={{ display: "flex", flex: 1, minWidth: 0, textDecoration: "none", color: "inherit" }}
+      >
+        {card}
+      </Link>
+      {scopeTags}
+    </div>
   );
 }

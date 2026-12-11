@@ -24,7 +24,7 @@ import { usePublishedLanguages } from "../hooks/useContentLanguages";
 import { MapDock } from "../components/MapDock";
 import { PlacesListView } from "../components/PlacesListView";
 import { Header } from "../ui/layout/Header";
-import { buildUrl } from "../app/urls";
+import { buildUrl, categorySelected } from "../app/urls";
 import {
   isExploreViewSegment,
   isMapViewSegment,
@@ -86,7 +86,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     siteKey?: string;
   }>();
   const hostScope = useHostScope();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   // Region domain: /:lang/:town. Platform: /:lang/:region/:town. A town domain has no slug.
   const onRegionHost =
     hostScope.status === "ready" &&
@@ -154,6 +154,22 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     setRainSafe,
     setUserLocation,
   } = useFiltersStore();
+
+  const categoryQuery = searchParams.get("category") || "";
+  useEffect(() => {
+    const next = categoryQuery
+      ? categoryQuery.split(",").map((item) => item.trim()).filter(Boolean)
+      : [];
+    setSelectedCategories(next);
+  }, [categoryQuery, setSelectedCategories]);
+
+  const onCategoriesChange = (categories: string[]) => {
+    setSelectedCategories(categories);
+    const next = new URLSearchParams(searchParams);
+    if (categories.length) next.set("category", categories.join(","));
+    else next.delete("category");
+    setSearchParams(next, { replace: true });
+  };
 
   const { showMap, mapHeight, mapCenter, setShowMap, setMapHeight, setMapCenter } = useViewStore();
 
@@ -609,7 +625,6 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   const filteredPlaces = useMemo(() => {
     const source = mapPanel === "services" ? servicePlaces : placesData;
     if (!source || !Array.isArray(source)) return [];
-    const categorySet = new Set(selectedCategories.map((name) => name.toLowerCase()));
     const priceSet = new Set(selectedPriceBands.map((id) => id.toLowerCase()));
     return source.filter((place) => {
       const kind = place.categoryKind ?? "place";
@@ -618,11 +633,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
       } else if (kind === "service") {
         return false;
       }
-      if (
-        mapPanel !== "services" &&
-        categorySet.size > 0 &&
-        !categorySet.has((place.category || "").toLowerCase())
-      ) {
+      if (mapPanel !== "services" && !categorySelected(selectedCategories, place.category)) {
         return false;
       }
       if (priceSet.size > 0) {
@@ -1122,7 +1133,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
               selectedCategories={selectedCategories}
               selectedPriceBands={selectedPriceBands}
               onPanelChange={setMapPanel}
-              onCategoriesChange={setSelectedCategories}
+              onCategoriesChange={onCategoriesChange}
               onPriceBandsChange={setSelectedPriceBands}
               isOpenNow={isOpenNow}
               hasEventToday={hasEventToday}
@@ -1144,7 +1155,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
             }}
             selectedCategories={selectedCategories}
             selectedPriceBands={selectedPriceBands}
-            onCategoriesChange={setSelectedCategories}
+            onCategoriesChange={onCategoriesChange}
             onPriceBandsChange={setSelectedPriceBands}
             isOpenNow={isOpenNow}
             hasEventToday={hasEventToday}

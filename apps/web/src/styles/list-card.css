@@ -12,16 +12,27 @@
   height: 100%;
 }
 
-.places-grid > a {
+.places-grid > a,
+.list-card-wrap {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
   height: 100%;
+  position: relative;
+}
+
+.list-card-wrap > a {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
 }
 
 .places-grid > a:focus-visible .list-card,
-.places-grid > a:focus-visible {
+.places-grid > a:focus-visible,
+.list-card-wrap > a:focus-visible .list-card {
   outline: 3px solid var(--hl-accent, #c45c26);
   outline-offset: 3px;
   border-radius: 16px;
@@ -102,6 +113,7 @@
 
 .list-card__cat {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   gap: 7px;
   max-width: 100%;
@@ -166,6 +178,8 @@
 .list-card__cat-row .list-card__cat {
   pointer-events: auto;
   max-width: 48%;
+  border: 0;
+  cursor: pointer;
 }
 
 .list-card__cat--town {
@@ -207,7 +221,8 @@
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.places-grid > a:hover .list-card__media img {
+.places-grid > a:hover .list-card__media img,
+.list-card-wrap:hover .list-card__media img {
   transform: scale(1.045);
 }
 
@@ -254,11 +269,12 @@
 }
 
 .list-card__copy {
-  /* Desktop: reserve 2 lines for equal card bodies. */
+  /* Desktop: reserve 2 lines for equal card bodies. Bottom margin keeps the
+     footer rule below the second line when the tag row under the copy is empty. */
   min-height: 2.9em;
   height: auto;
-  max-height: 2.9em;
-  margin: 10px 0 0;
+  max-height: 3.1em;
+  margin: 10px 0 16px;
   overflow: hidden;
   font-family: var(--font-body);
   font-size: clamp(16px, 0.95vw, 18px);
@@ -357,7 +373,8 @@
   font-size: clamp(16px, 0.95vw, 18px) !important;
 }
 
-.places-grid > a:hover .list-card {
+.places-grid > a:hover .list-card,
+.list-card-wrap:hover .list-card {
   transform: translateY(-6px);
   box-shadow: 0 22px 44px rgba(0, 0, 0, 0.28);
 }

@@ -188,6 +188,58 @@ export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
  * `/{lang}/{siteKey}/{townSlug}` so crumbs never collapse to the marketing `/{lang}`.
  * Custom region host → `/{lang}/{townSlug}`; town host for that town → `/{lang}`.
  */
+/** Stable filter id for a category label (`Templomok` → `templomok`). */
+export function categoryKey(name: string | null | undefined): string {
+  return String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}
+
+/** True when a selected filter id matches a category label or its key. */
+export function categorySelected(
+  selected: string[],
+  name: string | null | undefined
+): boolean {
+  if (!selected.length) return true;
+  const key = categoryKey(name);
+  const lower = String(name || "").trim().toLowerCase();
+  return selected.some((item) => {
+    const value = item.trim().toLowerCase();
+    return value === lower || value === key || categoryKey(item) === key;
+  });
+}
+
+/**
+ * Place, event, or service list for a region or town, optionally narrowed to one category.
+ * Region: `/{lang}/{region}`. Town: `/{lang}/{region}/{town}`.
+ * Category and section live in the query so the same list page is the filtered view.
+ */
+export function scopedListHref({
+  lang,
+  siteKey,
+  townSlug,
+  category,
+  section,
+}: {
+  lang: string;
+  siteKey: string;
+  townSlug?: string | null;
+  category?: string | null;
+  section?: "events" | "services" | "places" | null;
+}): string {
+  const town = String(townSlug || "").replace(/^\/+|\/+$/g, "");
+  const base = town
+    ? townExploreHref(lang, siteKey, town)
+    : buildUrl({ lang, siteKey, path: "" });
+  const params = new URLSearchParams();
+  const key = categoryKey(category);
+  if (key) params.set("category", key);
+  if (section && section !== "places") params.set("section", section);
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
 export function townExploreHref(lang: string, siteKey: string, townSlug: string): string {
   const town = String(townSlug || "").replace(/^\/+|\/+$/g, "");
   const region = String(siteKey || "").replace(/^\/+|\/+$/g, "");

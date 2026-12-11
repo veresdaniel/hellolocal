@@ -136,6 +136,15 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
     siteKey ||
     "";
   const regionHome = buildUrl({ lang, siteKey: crumbSiteKey || undefined, path: "" });
+  const categoryParam = new URLSearchParams(location.search).get("category") || "";
+  const sectionParam = new URLSearchParams(location.search).get("section") || "";
+  const filterLabel = categoryParam
+    ? categoryParam.replace(/-/g, " ")
+    : sectionParam === "events"
+      ? t("public.events")
+      : sectionParam === "services"
+        ? t("public.services", { defaultValue: "Szolgáltatások" })
+        : "";
   const named = (title: string) => ({ title, crumbs: null as ViewCrumb[] | null });
 
   /**
@@ -210,6 +219,9 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
   if (townSlug) {
     const town = towns.data?.towns.find((item) => item.slug === townSlug);
     if (town?.name) {
+      if (filterLabel) {
+        return trail(filterLabel, { townSlug, townLabel: town.name });
+      }
       // Település page: region step-back when the region has a name.
       if (regionName) {
         return trail(town.name, { includeRegion: true });
@@ -220,5 +232,6 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
     return named(regionName);
   }
 
+  if (filterLabel && regionName) return trail(filterLabel);
   return named(regionName);
 }

@@ -103,6 +103,7 @@ export class EventsService {
         place: {
           include: {
             translations: true,
+            town: { select: { id: true, translations: true } },
           },
         },
         category: {
@@ -147,6 +148,27 @@ export class EventsService {
     };
 
     const globalOn = await this.crawlability.isGlobalOn();
+    const townIds = Array.from(
+      new Set(
+        events
+          .map((event) => event.place?.town?.id)
+          .filter((id): id is string => !!id)
+      )
+    );
+    const townSlugRows = townIds.length
+      ? await this.prisma.slug.findMany({
+          where: {
+            siteId: site.siteId,
+            lang: site.lang,
+            entityType: SlugEntityType.town,
+            entityId: { in: townIds },
+            isPrimary: true,
+            isActive: true,
+          },
+          select: { entityId: true, slug: true },
+        })
+      : [];
+    const townSlugById = new Map(townSlugRows.map((row) => [row.entityId, row.slug]));
 
     // Resolve slugs for events
     const eventsWithSlugs = await Promise.all(
@@ -249,6 +271,12 @@ export class EventsService {
           placeId: event.placeId,
           placeSlug,
           placeName,
+          townSlug: event.place?.town?.id
+            ? (townSlugById.get(event.place.town.id) ?? null)
+            : null,
+          townName: event.place?.town
+            ? getTranslation(event.place.town.translations, "name")
+            : null,
           startDate: event.startDate.toISOString(),
           endDate: event.endDate?.toISOString() ?? null,
           isPinned: event.isPinned,

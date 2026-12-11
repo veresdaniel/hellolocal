@@ -440,6 +440,8 @@ export interface Event {
   placeId: string | null;
   placeSlug: string | null;
   placeName: string | null;
+  townSlug?: string | null;
+  townName?: string | null;
   startDate: string;
   endDate: string | null;
   isPinned: boolean;
