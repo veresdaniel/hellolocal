@@ -22,6 +22,7 @@ import { buildUrl } from "../app/urls";
 import { useHostScope } from "../app/hostScope";
 import { placeEntityPath } from "../app/entityPaths";
 import { FloatingHeader } from "../components/FloatingHeader";
+import { useFooterBrand } from "../ui/layout/footerBrand";
 import { SocialShareButtons } from "../components/SocialShareButtons";
 import { PublicPageSkeleton, PublicSkeletonBlock } from "../components/PublicSkeleton";
 import { ErrorState } from "../components/ErrorState";
@@ -107,6 +108,15 @@ export function EventDetailPage() {
     queryFn: () => getPlatformSettings(lang, siteKey),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
+
+  const { setLabel: setFooterBrand } = useFooterBrand();
+  useEffect(() => {
+    const region = platformSettings?.site?.name || "";
+    const town = event?.townName || "";
+    const label = [region, town].filter(Boolean).join(", ");
+    setFooterBrand(label);
+    return () => setFooterBrand(null);
+  }, [event?.townName, platformSettings?.site?.name, setFooterBrand]);
 
   // Load user's rating if authenticated
   const { data: myRating, refetch: refetchMyRating } = useQuery({
