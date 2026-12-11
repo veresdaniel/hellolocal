@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   requestContentDraft,
@@ -10,6 +10,7 @@ import { useContentDraftStatus } from "../hooks/useContentDraftStatus";
 import { useToast } from "../contexts/ToastContext";
 import { useAuth } from "../contexts/useAuth";
 import { hasVisibleHtml } from "../utils/hasVisibleHtml";
+import { enqueueContentDraft, waitForDraftApply } from "./contentDraftQueue";
 
 export type AiDraftTarget = {
   kind: ContentDraftKind;
@@ -66,6 +67,17 @@ export function AiGeneratePostfixButton({
   const { visible, enabled } = useContentDraftStatus(draft.siteId, draft.placeId);
   const [busy, setBusy] = useState(false);
   const userAiEnabled = Boolean(auth?.user?.aiAssistantEnabled);
+  const valueRef = useRef(value);
+  const onApplyRef = useRef(onApply);
+  valueRef.current = value;
+  onApplyRef.current = onApply;
+  const draftKey = [
+    draft.kind,
+    draft.field,
+    draft.lang,
+    draft.placeId ?? "",
+    draft.siteId ?? "",
+  ].join(":");
 
   // Same per-user gate as the floating AI Assistant dock.
   if (!visible || !userAiEnabled) return null;
@@ -87,43 +99,50 @@ export function AiGeneratePostfixButton({
       return;
     }
 
-    if (hasVisibleHtml(value)) {
-      const ok = await confirm({
-        title: t("admin.contentDraft.confirmReplaceTitle"),
-        message: t("admin.contentDraft.confirmReplaceField"),
-        confirmLabel: t("admin.contentDraft.replace"),
-        cancelLabel: t("common.cancel"),
-        confirmVariant: "primary",
-      });
-      if (!ok) return;
-    }
+    if (busy) return;
 
-    try {
+    const queued = enqueueContentDraft(draftKey, async () => {
       setBusy(true);
-      const result = await requestContentDraft({
-        kind: draft.kind,
-        field: draft.field,
-        siteId: draft.siteId,
-        placeId: draft.placeId,
-        lang: draft.lang,
-        name: draft.name,
-        contextHints: draft.contextHints,
-        categoryId: draft.categoryId,
-        townId: draft.townId,
-        existingValue: value,
-      });
-      const text = (result.text || "").trim();
-      if (!text) {
-        showToast(t("admin.contentDraft.failed"), "error");
-        return;
+      try {
+        const current = valueRef.current;
+        if (hasVisibleHtml(current)) {
+          const ok = await confirm({
+            title: t("admin.contentDraft.confirmReplaceTitle"),
+            message: t("admin.contentDraft.confirmReplaceField"),
+            confirmLabel: t("admin.contentDraft.replace"),
+            cancelLabel: t("common.cancel"),
+            confirmVariant: "primary",
+          });
+          if (!ok) return;
+        }
+
+        const result = await requestContentDraft({
+          kind: draft.kind,
+          field: draft.field,
+          siteId: draft.siteId,
+          placeId: draft.placeId,
+          lang: draft.lang,
+          name: draft.name,
+          contextHints: draft.contextHints,
+          categoryId: draft.categoryId,
+          townId: draft.townId,
+          existingValue: valueRef.current,
+        });
+        const text = (result.text || "").trim();
+        if (!text) {
+          showToast(t("admin.contentDraft.failed"), "error");
+          return;
+        }
+        onApplyRef.current(text);
+        await waitForDraftApply();
+        showToast(t("admin.contentDraft.applied"), "success");
+      } catch (err) {
+        showToast(draftErrorMessage(err, t), "error");
+      } finally {
+        setBusy(false);
       }
-      onApply(text);
-      showToast(t("admin.contentDraft.applied"), "success");
-    } catch (err) {
-      showToast(draftErrorMessage(err, t), "error");
-    } finally {
-      setBusy(false);
-    }
+    });
+    if (queued) setBusy(true);
   };
 
   const title = !enabled

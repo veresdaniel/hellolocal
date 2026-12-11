@@ -1136,7 +1136,7 @@ export function PlacesPage() {
                         readLang(formData, "description", selectedLang)
                       }
                       onChange={(value) => {
-                        setFormData(patchLang(formData, "description", selectedLang, value));
+                        setFormData((prev) => patchLang(prev, "description", selectedLang, value));
                       }}
                       placeholder={t("common.description")}
                       height={200}
@@ -1162,7 +1162,9 @@ export function PlacesPage() {
                         readLang(formData, "shortDescription", selectedLang)
                       }
                       onChange={(value) => {
-                        setFormData(patchLang(formData, "shortDescription", selectedLang, value));
+                        setFormData((prev) =>
+                          patchLang(prev, "shortDescription", selectedLang, value)
+                        );
                       }}
                       placeholder={t("admin.shortDescriptionPlaceholder")}
                       height={150}
@@ -1199,7 +1201,7 @@ export function PlacesPage() {
                         readLang(formData, "accessibility", selectedLang)
                       }
                       onChange={(value) => {
-                        setFormData(patchLang(formData, "accessibility", selectedLang, value));
+                        setFormData((prev) => patchLang(prev, "accessibility", selectedLang, value));
                       }}
                       placeholder={t("public.accessibility")}
                       height={150}

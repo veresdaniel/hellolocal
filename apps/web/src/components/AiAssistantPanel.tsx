@@ -16,6 +16,7 @@ import {
   type ContentDraftField,
   type ContentDraftKind,
 } from "../api/admin.api";
+import { enqueueContentDraft, waitForDraftApply } from "./contentDraftQueue";
 import { AuthContext } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { useConfirm } from "../hooks/useConfirm";
@@ -356,7 +357,16 @@ export function AiAssistantPanel({
   });
   const [dragging, setDragging] = useState(false);
   const [guidelines, setGuidelines] = useState("");
-  const [busyId, setBusyId] = useState<AiAssistantActionId | null>(null);
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const pendingRef = useRef(new Set<string>());
+  const valuesRef = useRef(values);
+  const onApplyRef = useRef(onApply);
+  const nameRef = useRef(name);
+  const guidelinesRef = useRef(guidelines);
+  valuesRef.current = values;
+  onApplyRef.current = onApply;
+  nameRef.current = name;
+  guidelinesRef.current = guidelines;
   const [seoReport, setSeoReport] = useState<{ score: number; tips: string[] } | null>(null);
 
   const dockRef = useRef<HTMLElement>(null);
@@ -524,61 +534,91 @@ export function AiAssistantPanel({
       return;
     }
 
-    const applyKey: ContentDraftField | "seoKeywords" =
-      action.id === "seoKeywords" ? "seoKeywords" : field;
-    const existing =
-      action.id === "seoKeywords" ? values.seoKeywords || "" : values[field] || "";
+    if (pendingRef.current.has(action.id)) return;
 
-    if (hasVisibleHtml(existing) || (existing && !/<[a-z]/i.test(existing) && existing.trim())) {
-      const ok = await confirm({
-        title: t("admin.contentDraft.confirmReplaceTitle"),
-        message: t("admin.contentDraft.confirmReplaceField"),
-        confirmLabel: t("admin.contentDraft.replace"),
-        cancelLabel: t("common.cancel"),
-        confirmVariant: "primary",
-      });
-      if (!ok) return;
-    }
+    const queued = enqueueContentDraft(
+      `assistant:${kind}:${action.id}:${placeId ?? ""}:${lang}`,
+      async () => {
+        const mark = (on: boolean) => {
+          const next = new Set(pendingRef.current);
+          if (on) next.add(action.id);
+          else next.delete(action.id);
+          pendingRef.current = next;
+          setPendingIds([...next]);
+        };
+        mark(true);
+        try {
+          const currentValues = valuesRef.current;
+          const currentName = nameRef.current;
+          const currentGuidelines = guidelinesRef.current;
+          const applyKey: ContentDraftField | "seoKeywords" =
+            action.id === "seoKeywords" ? "seoKeywords" : field;
+          const existing =
+            action.id === "seoKeywords"
+              ? currentValues.seoKeywords || ""
+              : currentValues[field] || "";
 
-    const keywordHint =
-      action.id === "seoKeywords"
-        ? "Return 5 to 8 short SEO keywords as a single comma-separated list only. No sentences."
-        : undefined;
+          if (
+            hasVisibleHtml(existing) ||
+            (existing && !/<[a-z]/i.test(existing) && existing.trim())
+          ) {
+            const ok = await confirm({
+              title: t("admin.contentDraft.confirmReplaceTitle"),
+              message: t("admin.contentDraft.confirmReplaceField"),
+              confirmLabel: t("admin.contentDraft.replace"),
+              cancelLabel: t("common.cancel"),
+              confirmVariant: "primary",
+            });
+            if (!ok) return;
+          }
 
-    try {
-      setBusyId(action.id);
-      const result = await requestContentDraft({
-        kind,
-        field: action.id === "seoKeywords" ? "seoDescription" : field,
-        siteId,
-        placeId,
-        lang,
-        name,
-        contextHints: [guidelines.trim(), keywordHint].filter(Boolean).join("\n") || undefined,
-        categoryId,
-        townId,
-        existingValue: existing,
-      });
-      let text = (result.text || "").trim();
-      if (!text) {
-        showToast(t("admin.contentDraft.failed"), "error");
-        return;
+          const keywordHint =
+            action.id === "seoKeywords"
+              ? "Return 5 to 8 short SEO keywords as a single comma-separated list only. No sentences."
+              : undefined;
+
+          const result = await requestContentDraft({
+            kind,
+            field: action.id === "seoKeywords" ? "seoDescription" : field,
+            siteId,
+            placeId,
+            lang,
+            name: currentName,
+            contextHints:
+              [currentGuidelines.trim(), keywordHint].filter(Boolean).join("\n") || undefined,
+            categoryId,
+            townId,
+            existingValue: existing,
+          });
+          let text = (result.text || "").trim();
+          if (!text) {
+            showToast(t("admin.contentDraft.failed"), "error");
+            return;
+          }
+          if (action.id === "seoKeywords") {
+            text = stripHtml(text)
+              .replace(/^["']|["']$/g, "")
+              .split(/[,;\n]/)
+              .map((part) => part.trim())
+              .filter(Boolean)
+              .slice(0, 12)
+              .join(", ");
+          }
+          onApplyRef.current(applyKey, text);
+          await waitForDraftApply();
+          showToast(t("admin.contentDraft.applied"), "success");
+        } catch (err) {
+          showToast(draftErrorMessage(err, t), "error");
+        } finally {
+          mark(false);
+        }
       }
-      if (action.id === "seoKeywords") {
-        text = stripHtml(text)
-          .replace(/^["']|["']$/g, "")
-          .split(/[,;\n]/)
-          .map((part) => part.trim())
-          .filter(Boolean)
-          .slice(0, 12)
-          .join(", ");
-      }
-      onApply(applyKey, text);
-      showToast(t("admin.contentDraft.applied"), "success");
-    } catch (err) {
-      showToast(draftErrorMessage(err, t), "error");
-    } finally {
-      setBusyId(null);
+    );
+    if (queued) {
+      const next = new Set(pendingRef.current);
+      next.add(action.id);
+      pendingRef.current = next;
+      setPendingIds([...next]);
     }
   };
 
@@ -733,7 +773,6 @@ export function AiAssistantPanel({
                 onChange={(e) => setGuidelines(e.target.value)}
                 placeholder={t("admin.contentDraft.guidelinesPlaceholder")}
                 rows={2}
-                disabled={Boolean(busyId)}
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
@@ -751,13 +790,13 @@ export function AiAssistantPanel({
 
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {actions.map((action) => {
-                const busy = busyId === action.id;
+                const busy = pendingIds.includes(action.id);
                 return (
                   <button
                     key={action.id}
                     type="button"
                     onClick={() => void runAction(action)}
-                    disabled={Boolean(busyId) && !busy}
+                    disabled={busy}
                     aria-busy={busy}
                     style={{
                       width: "100%",
@@ -772,7 +811,7 @@ export function AiAssistantPanel({
                         gated && action.id !== "seoScore"
                           ? "#94a3b8"
                           : "var(--admin-ink, #0f172a)",
-                      cursor: busyId && !busy ? "wait" : "pointer",
+                      cursor: busy ? "wait" : "pointer",
                       fontSize: 13,
                       fontWeight: 600,
                       fontFamily: "inherit",
