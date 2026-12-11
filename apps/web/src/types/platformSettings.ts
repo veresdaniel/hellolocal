@@ -9,6 +9,8 @@ export type PlatformSettingsDto = {
   lang: Lang;
   languages?: string[];
   siteKey: string;
+  /** True when the requested URL siteKey should redirect to `siteKey`. */
+  siteKeyRedirected?: boolean;
 
   site: {
     id: string;

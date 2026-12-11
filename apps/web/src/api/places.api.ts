@@ -541,6 +541,8 @@ export function getSite(lang: string, slug: string, siteKey: string) {
 export interface CollectionView {
   id: string;
   slug: string;
+  /** True when the requested slug was a former slug after admin rename. */
+  needsRedirect?: boolean;
   domain?: string | null;
   isCrawlable: boolean;
   title: string;

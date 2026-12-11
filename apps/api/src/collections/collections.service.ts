@@ -54,12 +54,17 @@ export class CollectionsService {
       }
     }
 
-    // Fallback to slug
+    // Fallback to slug (current or a former slug after admin rename)
     if (args.slug) {
-      const collection = await this.prisma.collection.findUnique({
-        where: { slug: args.slug },
-        include: includeOptions,
-      });
+      const collection =
+        (await this.prisma.collection.findUnique({
+          where: { slug: args.slug },
+          include: includeOptions,
+        })) ||
+        (await this.prisma.collection.findFirst({
+          where: { formerSlugs: { has: args.slug }, isActive: true },
+          include: includeOptions,
+        }));
 
       if (collection && collection.isActive) {
         return collection;
@@ -122,6 +127,11 @@ export class CollectionsService {
       };
     });
 
+    const requestedSlug = args.slug || null;
+    const needsRedirect = Boolean(
+      requestedSlug && requestedSlug !== collection.slug && !args.domain
+    );
+
     return {
       id: collection.id,
       slug: collection.slug,
@@ -130,6 +140,7 @@ export class CollectionsService {
       title: collectionTranslation.title,
       description: collectionTranslation.description ?? null,
       heroImage: collectionTranslation.heroImage ?? null,
+      needsRedirect,
       // Keep seo* null when unset so CSR/SSR can cascade from title / description / hero.
       seo: {
         title: collectionTranslation.seoTitle ?? null,

@@ -1436,6 +1436,8 @@ model ProductClickDaily {
 model Collection {
   id          String  @id @default(cuid())
   slug        String  @unique // URL path (domain nélkül)
+  /** Previous public slugs kept for redirects after admin rename. */
+  formerSlugs String[] @default([])
   domain      String? @unique // opcionális custom domain
   domainLang  String? @db.VarChar(8)
   // GTM container when this collection domain is served (GTM-…). Null = none.
@@ -1557,6 +1559,8 @@ model PlaceFloorplan {
 model PlatformGuide {
   id          String   @id @default(cuid())
   slug        String   @unique
+  /** Previous public / translation slugs kept for redirects after admin rename. */
+  formerSlugs String[] @default([])
   sortOrder   Int      @default(0)
   isPublished Boolean  @default(true)
   createdAt   DateTime @default(now())

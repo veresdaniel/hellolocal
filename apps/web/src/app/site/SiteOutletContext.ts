@@ -3,6 +3,8 @@ import type { Lang } from "../config";
 export type PlatformSettings = {
   lang: Lang;
   siteKey: string;
+  /** True when the requested URL siteKey should redirect to `siteKey`. */
+  siteKeyRedirected?: boolean;
 
   site: {
     id: string;

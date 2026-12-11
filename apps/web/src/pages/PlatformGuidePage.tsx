@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { Footer } from "../ui/layout/Footer";
@@ -7,6 +7,7 @@ import { LandingHtml } from "../components/LandingHtml";
 import { useSeo } from "../seo/useSeo";
 import { getPlatformGuide, type PlatformGuidePublic } from "../api/platformGuides";
 import { guideCanonical } from "../app/guideCanonical";
+import { platformGuidePath } from "../app/guidePaths";
 import {
   armPublicSsrRevealFallback,
   isPublicSsrPending,
@@ -31,6 +32,7 @@ function readGuideSsr(slug: string, lang: string): PlatformGuidePublic | undefin
 
 export function PlatformGuidePage() {
   const { lang: langParam, slug = "" } = useParams<{ lang: string; slug: string }>();
+  const location = useLocation();
   const lang: Lang = isLang(langParam) ? langParam : "hu";
   const origin = typeof window === "undefined" ? "https://hellolocal.hu" : window.location.origin;
   const [ssrGuide] = useState(() => readGuideSsr(slug, lang));
@@ -41,6 +43,16 @@ export function PlatformGuidePage() {
     initialData: ssrGuide,
     staleTime: 60_000,
   });
+
+  // Admin slug rename → always the latest public guide slug.
+  if (data?.needsRedirect && data.slug && data.slug !== slug) {
+    return (
+      <Navigate
+        to={`${platformGuidePath(lang, data.slug)}${location.search}${location.hash}`}
+        replace
+      />
+    );
+  }
 
   useLayoutEffect(() => {
     if (!isPublicSsrPending()) return;

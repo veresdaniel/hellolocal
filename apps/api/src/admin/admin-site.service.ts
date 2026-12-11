@@ -336,6 +336,71 @@ export class AdminSiteService {
     }
   }
 
+  /**
+   * When a region slug is renamed, keep old SiteKeys as redirects to the new primary.
+   * Public /:lang/:oldSlug then resolves to the latest slug (SPA + API).
+   */
+  private async rekeySiteKeysWithRedirect(
+    siteId: string,
+    oldSlug: string,
+    newSlug: string,
+    languages: string[]
+  ) {
+    if (!oldSlug || !newSlug || oldSlug === newSlug) return;
+
+    for (const lang of languages) {
+      const oldKey =
+        (await this.prisma.siteKey.findFirst({
+          where: { siteId, lang, slug: oldSlug, isActive: true },
+        })) ||
+        (await this.prisma.siteKey.findFirst({
+          where: { siteId, lang, isPrimary: true, isActive: true },
+        }));
+
+      let newKey = await this.prisma.siteKey.findFirst({
+        where: { siteId, lang, slug: newSlug },
+      });
+
+      if (!newKey) {
+        newKey = await this.prisma.siteKey.create({
+          data: {
+            siteId,
+            lang,
+            slug: newSlug,
+            isPrimary: true,
+            isActive: true,
+          },
+        });
+      } else {
+        await this.prisma.siteKey.update({
+          where: { id: newKey.id },
+          data: { isPrimary: true, isActive: true, redirectToId: null },
+        });
+      }
+
+      await this.prisma.siteKey.updateMany({
+        where: { siteId, lang, isPrimary: true, NOT: { id: newKey.id } },
+        data: { isPrimary: false },
+      });
+
+      if (oldKey && oldKey.id !== newKey.id) {
+        await this.prisma.siteKey.update({
+          where: { id: oldKey.id },
+          data: {
+            isPrimary: false,
+            isActive: true,
+            redirectToId: newKey.id,
+          },
+        });
+        // Chain older aliases that pointed at the previous primary onto the latest.
+        await this.prisma.siteKey.updateMany({
+          where: { redirectToId: oldKey.id },
+          data: { redirectToId: newKey.id },
+        });
+      }
+    }
+  }
+
   async findAll() {
     const sortDomains = <T extends { siteDomains?: Array<{ isPrimary: boolean; domain: string }> }>(
       sites: T[]
@@ -803,6 +868,8 @@ export class AdminSiteService {
 
   async update(id: string, dto: UpdateSiteDto) {
     const site = await this.findOne(id);
+    const previousSlug = site.slug;
+    let slugRenamed = false;
 
     // Check if slug is being changed and if new slug already exists
     if (dto.slug && dto.slug !== site.slug) {
@@ -822,6 +889,7 @@ export class AdminSiteService {
 
       // Update dto.slug to normalized version
       dto.slug = normalizedSlug;
+      slugRenamed = normalizedSlug !== previousSlug;
     }
 
     // Check if brand exists (if brandId is being updated)
@@ -944,7 +1012,7 @@ export class AdminSiteService {
       });
     }
 
-    if (updateData.languages) {
+    if (updateData.languages && !slugRenamed) {
       const siteSlug = dto.slug ? generateSlug(dto.slug) : generateSlug(site.slug);
       await this.ensureSiteKeys(id, siteSlug, updateData.languages);
     }
@@ -1098,8 +1166,24 @@ export class AdminSiteService {
         if (published.join() !== current.join()) {
           await this.prisma.site.update({ where: { id }, data: { languages: published } });
         }
-        await this.ensureSiteKeys(id, siteSlug, published);
+        if (!slugRenamed) {
+          await this.ensureSiteKeys(id, siteSlug, published);
+        }
       }
+    }
+
+    if (slugRenamed && dto.slug) {
+      const stored = await this.prisma.site.findUnique({
+        where: { id },
+        select: { languages: true },
+      });
+      const langs = normalizeLanguageList(stored?.languages ?? languageList);
+      await this.rekeySiteKeysWithRedirect(
+        id,
+        previousSlug,
+        dto.slug,
+        langs.length ? langs : ["hu"]
+      );
     }
 
     this.sitemapService.invalidate();
