@@ -299,6 +299,8 @@
   flex-direction: column;
   padding: clamp(16px, 1.2vw, 22px);
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   gap: 0;
 }
 
@@ -352,9 +354,14 @@
 }
 
 .list-card__copy > * {
+  display: inline;
   margin: 0;
   font-size: inherit;
   line-height: inherit;
+}
+
+.list-card__copy > * + *::before {
+  content: " ";
 }
 
 /* Empty rating/tag rows give their height to the description so the card stays
@@ -365,21 +372,21 @@
 }
 
 .list-card__body:not(:has(.list-card__meta:not(:empty))):not(:has(.list-card__extra:not(:empty))) .list-card__copy {
-  -webkit-line-clamp: 8;
-  min-height: calc(3.1em + 78px);
-  max-height: calc(3.1em + 78px);
+  -webkit-line-clamp: 6;
+  min-height: calc(1.45em * 6);
+  max-height: calc(1.45em * 6);
 }
 
 .list-card__body:not(:has(.list-card__meta:not(:empty))):has(.list-card__extra:not(:empty)) .list-card__copy {
-  -webkit-line-clamp: 6;
-  min-height: calc(3.1em + 34px);
-  max-height: calc(3.1em + 34px);
+  -webkit-line-clamp: 5;
+  min-height: calc(1.45em * 5);
+  max-height: calc(1.45em * 5);
 }
 
 .list-card__body:has(.list-card__meta:not(:empty)):not(:has(.list-card__extra:not(:empty))) .list-card__copy {
-  -webkit-line-clamp: 6;
-  min-height: calc(3.1em + 44px);
-  max-height: calc(3.1em + 44px);
+  -webkit-line-clamp: 5;
+  min-height: calc(1.45em * 5);
+  max-height: calc(1.45em * 5);
 }
 
 .list-card__extra {
