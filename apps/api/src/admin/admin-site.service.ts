@@ -588,6 +588,15 @@ export class AdminSiteService {
         include: { translations: true, brand: true },
       });
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/duplicate region name/i.test(message)) {
+        throw new BadRequestException(message.replace(/^.*duplicate region name:\s*/i, "Már van ilyen nevű régió ebben az országban: ").trim());
+      }
+      if ((error as { code?: string })?.code === "P2002") {
+        throw new BadRequestException(
+          `Site with slug "${normalizedSlug}" already exists`
+        );
+      }
       const optionalMissing =
         isMissingColumn(error, "landingHtml") ||
         isMissingColumn(error, "listIntroHtml") ||
