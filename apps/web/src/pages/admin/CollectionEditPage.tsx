@@ -1970,18 +1970,6 @@ function ItemsTab({
                   <th
                     style={{
                       padding: 12,
-                      textAlign: "left",
-                      borderBottom: "2px solid #e5e7eb",
-                      fontSize: "clamp(12px, 3vw, 14px)",
-                      fontWeight: 600,
-                      color: "#374151",
-                    }}
-                  >
-                    {t("admin.collectionEdit.status") || "Státusz"}
-                  </th>
-                  <th
-                    style={{
-                      padding: 12,
                       textAlign: "right",
                       borderBottom: "2px solid #e5e7eb",
                       width: "1%",
@@ -2086,23 +2074,6 @@ function ItemsTab({
                         <div style={{ fontSize: "clamp(13px, 3vw, 14px)", color: "#6b7280" }}>
                           {kindLabel}
                         </div>
-                      </td>
-                      <td style={{ padding: 12 }}>
-                        {item.isHighlighted && (
-                          <span
-                            style={{
-                              display: "inline-block",
-                              padding: "4px 10px",
-                              borderRadius: 4,
-                              fontSize: "clamp(11px, 2.5vw, 12px)",
-                              backgroundColor: "#fef3c7",
-                              color: "#92400e",
-                              fontWeight: 500,
-                            }}
-                          >
-                            {t("admin.collectionEdit.highlighted")}
-                          </span>
-                        )}
                       </td>
                       <td style={{ padding: 12, textAlign: "right" }}>
                         <button

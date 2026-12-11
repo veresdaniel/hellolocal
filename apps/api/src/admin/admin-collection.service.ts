@@ -183,6 +183,7 @@ export class AdminCollectionService {
     const [places, events, towns] = await Promise.all([
       this.prisma.place.findMany({
         where: {
+          isActive: true,
           ...(siteId ? { siteId } : {}),
           ...(townId ? { townId } : {}),
         },
@@ -196,6 +197,7 @@ export class AdminCollectionService {
       }),
       this.prisma.event.findMany({
         where: {
+          isActive: true,
           ...(siteId ? { siteId } : {}),
           ...(townId ? { place: { townId } } : {}),
         },

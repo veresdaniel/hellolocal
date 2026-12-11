@@ -33,6 +33,7 @@ export class CollectionsService {
             select: {
               id: true,
               siteId: true,
+              isActive: true,
               heroImage: true,
               translations: { select: { lang: true, name: true, shortDescription: true } },
               site: { select: { slug: true } },
@@ -42,6 +43,7 @@ export class CollectionsService {
             select: {
               id: true,
               siteId: true,
+              isActive: true,
               heroImage: true,
               translations: { select: { lang: true, title: true, shortDescription: true } },
               site: { select: { slug: true } },
@@ -127,6 +129,8 @@ export class CollectionsService {
       const place = item.place;
       const event = item.event;
       if (!place && !event) return [];
+      if (place && !place.isActive) return [];
+      if (event && !event.isActive) return [];
       const contentTranslations = place
         ? place.translations
         : (event?.translations || []).map((row) => ({
