@@ -28,6 +28,7 @@ import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { SlugInput, generateSlug } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
+import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminImageField } from "../../components/AdminImageField";
 import { findTranslation } from "../../utils/langHelpers";
 import { regionAddress } from "../../app/urls";
@@ -623,38 +624,10 @@ export function SitesPage() {
               </p>
             </div>
 
-            {/* Active Checkbox */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 12,
-                padding: "16px 20px",
-                background: "var(--admin-surface-subtle, #f8fafc)",
-                borderRadius: 12,
-                border: "2px solid var(--admin-primary-border)",
-              }}
-            >
-              <label
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  cursor: "pointer",
-                  fontSize: "clamp(14px, 3.5vw, 16px)",
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={formData.isActive}
-                  onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                  style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-                />
-                <span style={{ color: "#333", fontWeight: 500 }}>{t("common.active")}</span>
-              </label>
-            </div>
+            <AdminActiveToggle
+              checked={formData.isActive}
+              onChange={(isActive) => setFormData({ ...formData, isActive })}
+            />
 
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
               <button

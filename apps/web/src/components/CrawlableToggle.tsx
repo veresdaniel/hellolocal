@@ -9,25 +9,17 @@ export function CrawlableToggle({
 }) {
   const { t } = useTranslation();
   return (
-    <div style={{ marginBottom: 16 }}>
-      <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer" }}>
+    <div className="admin-toggle">
+      <label className="admin-toggle__label">
         <input
           type="checkbox"
+          className="admin-toggle__input"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          style={{
-            width: 20,
-            height: 20,
-            marginTop: 2,
-            cursor: "pointer",
-            accentColor: "var(--admin-primary)",
-          }}
         />
-        <span>
-          <span style={{ color: "#333", fontWeight: 500 }}>{t("admin.isCrawlable")}</span>
-          <div style={{ fontSize: 12, color: "#6b7280", marginTop: 4 }}>
-            {t("admin.isCrawlableDescription")}
-          </div>
+        <span className="admin-toggle__text">
+          <span className="admin-toggle__title">{t("admin.isCrawlable")}</span>
+          <span className="admin-toggle__hint">{t("admin.isCrawlableDescription")}</span>
         </span>
       </label>
     </div>

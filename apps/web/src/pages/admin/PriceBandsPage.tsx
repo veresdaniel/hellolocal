@@ -15,6 +15,7 @@ import {
   deletePriceBand,
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
+import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { Pagination } from "../../components/Pagination";
@@ -326,34 +327,10 @@ export function PriceBandsPage() {
             {editingId ? t("admin.forms.editPriceBand") : t("admin.forms.newPriceBand")}
           </h2>
 
-          {/* Active Checkbox - moved to top */}
-          <div
-            style={{
-              marginBottom: 16,
-              padding: "16px 20px",
-              background: "var(--admin-surface-subtle, #f8fafc)",
-              borderRadius: 12,
-              border: "2px solid var(--admin-primary-border)",
-            }}
-          >
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                cursor: "pointer",
-                fontSize: 15,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-              />
-              <span style={{ color: "#333", fontWeight: 500 }}>{t("common.active")}</span>
-            </label>
-          </div>
+          <AdminActiveToggle
+            checked={formData.isActive}
+            onChange={(isActive) => setFormData({ ...formData, isActive })}
+          />
 
           <LanguageAwareForm>
             {(selectedLang) => (

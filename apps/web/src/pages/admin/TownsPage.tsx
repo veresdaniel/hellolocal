@@ -28,6 +28,7 @@ import { ScopedEventsList } from "../../components/ScopedEventsList";
 import { CoordinateSuggestion } from "../../components/CoordinateSuggestion";
 import { GtmContainerField } from "../../components/GtmContainerField";
 import { DomainInput } from "../../components/DomainInput";
+import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { CrawlableToggle } from "../../components/CrawlableToggle";
 import { AdminImageField } from "../../components/AdminImageField";
 import { findTranslation } from "../../utils/langHelpers";
@@ -650,41 +651,15 @@ export function TownsPage() {
             )}
           </LanguageAwareForm>
 
-          {/* Active Checkbox - moved before location */}
-          <div
-            style={{
-              marginBottom: 16,
-              padding: "16px 20px",
-              background: "var(--admin-surface-subtle, #f8fafc)",
-              borderRadius: 12,
-              border: "2px solid var(--admin-primary-border)",
-            }}
-          >
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                cursor: "pointer",
-                fontSize: 15,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                style={{ width: 20, height: 20, cursor: "pointer", accentColor: "var(--admin-primary)" }}
-              />
-              <span style={{ color: "#333", fontWeight: 500 }}>{t("common.active")}</span>
-            </label>
-          </div>
-
-          <CrawlableToggle
-            checked={formData.isCrawlable}
-            onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
-          />
-
-          <div style={{ marginBottom: 16 }}>
+          <div className="admin-toggle-stack">
+            <AdminActiveToggle
+              checked={formData.isActive}
+              onChange={(isActive) => setFormData({ ...formData, isActive })}
+            />
+            <CrawlableToggle
+              checked={formData.isCrawlable}
+              onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
+            />
             <DomainInput
               value={formData.customDomain}
               onChange={(value) => setFormData({ ...formData, customDomain: value })}
@@ -696,14 +671,7 @@ export function TownsPage() {
               onLangChange={(domainLang) => setFormData({ ...formData, domainLang })}
               label={t("admin.customDomain")}
             />
-            <p
-              style={{
-                margin: "8px 0 0",
-                color: "#64748b",
-                fontSize: 12,
-                lineHeight: 1.45,
-              }}
-            >
+            <p className="admin-field__hint" style={{ marginTop: 0 }}>
               {t("admin.customDomainHierarchyHint")}
             </p>
           </div>
