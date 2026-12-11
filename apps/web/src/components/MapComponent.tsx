@@ -258,6 +258,69 @@ const getZoomLevel = (zoom: number): ZoomLevel => {
   return "veryFar";
 };
 
+/** Pixel nudge so close-zoom name chips do not cover each other. */
+function labelNudge(
+  pins: Array<{ id: string; x: number; y: number; w: number; h: number }>
+): Map<string, { x: number; y: number }> {
+  const placed: Array<{ l: number; t: number; r: number; b: number }> = [];
+  const nudges = new Map<string, { x: number; y: number }>();
+  const pinHeight = 36;
+  const gap = 8;
+  const ordered = [...pins].sort((a, b) => a.y - b.y || a.x - b.x);
+  for (const pin of ordered) {
+    const baseLeft = pin.x - pin.w / 2;
+    const baseTop = pin.y - pinHeight - gap - pin.h;
+    const shifts: Array<[number, number]> = [
+      [0, 0],
+      [0, -(pin.h + gap)],
+      [-(pin.w / 2 + gap), 0],
+      [pin.w / 2 + gap, 0],
+      [-(pin.w + gap), 0],
+      [pin.w + gap, 0],
+      [-(pin.w / 2 + gap), -(pin.h + gap)],
+      [pin.w / 2 + gap, -(pin.h + gap)],
+      [0, -2 * (pin.h + gap)],
+    ];
+    let dx = 0;
+    let dy = 0;
+    let parked = false;
+    for (const [sx, sy] of shifts) {
+      const box = {
+        l: baseLeft + sx - gap,
+        t: baseTop + sy - gap,
+        r: baseLeft + sx + pin.w + gap,
+        b: baseTop + sy + pin.h + gap,
+      };
+      const hits = placed.some((other) => box.l < other.r && box.r > other.l && box.t < other.b && box.b > other.t);
+      if (!hits) {
+        dx = sx;
+        dy = sy;
+        placed.push({
+          l: baseLeft + sx,
+          t: baseTop + sy,
+          r: baseLeft + sx + pin.w,
+          b: baseTop + sy + pin.h,
+        });
+        parked = true;
+        break;
+      }
+    }
+    if (!parked) {
+      const last = shifts[shifts.length - 1];
+      dx = last[0];
+      dy = last[1];
+      placed.push({
+        l: baseLeft + dx,
+        t: baseTop + dy,
+        r: baseLeft + dx + pin.w,
+        b: baseTop + dy + pin.h,
+      });
+    }
+    if (dx !== 0 || dy !== 0) nudges.set(pin.id, { x: dx, y: dy });
+  }
+  return nudges;
+}
+
 /** Pin stays small; zoom only nudges it, it does not grow into a teardrop. */
 function markerScale(zoom: number): number {
   return Math.min(1.08, Math.max(0.82, 0.48 + zoom * 0.038));
@@ -1193,6 +1256,35 @@ export function MapComponent({
     [visibleMarkers, viewState.zoom, viewState.latitude]
   );
 
+  const labelNudges = useMemo(() => {
+    if (getZoomLevel(viewState.zoom) !== "close") return new Map<string, { x: number; y: number }>();
+    const map = getMap();
+    if (!map) return new Map<string, { x: number; y: number }>();
+    const pins: Array<{ id: string; x: number; y: number; w: number; h: number }> = [];
+    for (const group of spotGroups) {
+      const marker = group.anchor;
+      const selected = group.members.some((member) => member.id === selectedMarkerId);
+      if (!marker.name || selected) continue;
+      let point: { x: number; y: number };
+      try {
+        point = map.project([marker.lng, marker.lat]);
+      } catch {
+        continue;
+      }
+      const width = Math.min(220, Math.max(96, marker.name.length * 7.2 + 28));
+      const height = group.members.length === 1 && marker.category ? 54 : 36;
+      pins.push({ id: marker.id, x: point.x, y: point.y, w: width, h: height });
+    }
+    return labelNudge(pins);
+  }, [
+    spotGroups,
+    selectedMarkerId,
+    viewState.zoom,
+    viewState.latitude,
+    viewState.longitude,
+    getMap,
+  ]);
+
   // First click opens the side card. Clicking the same pin again closes it.
   // The card's Open button goes to the place or event page.
   const handleMarkerClick = useCallback(
@@ -1838,7 +1930,16 @@ export function MapComponent({
                       suppressNextMapClick();
                       handleMarkerClick(marker, e as any);
                     }}
-                    style={{ pointerEvents: "auto", cursor: "pointer" }}
+                    style={{
+                      pointerEvents: "auto",
+                      cursor: "pointer",
+                      ...(labelNudges.get(marker.id)
+                        ? {
+                            transform: `translate(calc(-50% + ${labelNudges.get(marker.id)!.x}px), ${labelNudges.get(marker.id)!.y}px)`,
+                            zIndex: 3,
+                          }
+                        : null),
+                    }}
                   >
                     <div className="hl-map-marker-card__body">
                       {marker.name && (
