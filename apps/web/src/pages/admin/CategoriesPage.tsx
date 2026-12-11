@@ -427,20 +427,34 @@ export function CategoriesPage() {
           </h2>
 
           <LanguageAwareForm
-            header={(languageSelect) => (
-              <div className="admin-grid-2" style={{ marginBottom: 16 }}>
-                <div>
-                  <label
-                    htmlFor="category-scope-form"
-                    style={{
-                      display: "block",
-                      marginBottom: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("admin.categoryScope")} *
+            header={(languageSelect, selectedLang) => (
+              <div className="admin-form-compact-row">
+                <div className="admin-field admin-field--md">
+                  <label htmlFor="category-name-form">
+                    {t("common.name")} ({selectedLang.toUpperCase()}) *
                   </label>
+                  <input
+                    id="category-name-form"
+                    type="text"
+                    value={readLang(formData, "name", selectedLang)}
+                    onChange={(e) => {
+                      setFormData(patchLang(formData, "name", selectedLang, e.target.value));
+                    }}
+                    style={{
+                      border: readLang(formErrors, "name", selectedLang)
+                        ? "1px solid #dc3545"
+                        : undefined,
+                    }}
+                  />
+                  {readLang(formErrors, "name", selectedLang) ? (
+                    <div className="admin-field__error">
+                      {readLang(formErrors, "name", selectedLang)}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="admin-field admin-field--sm">
+                  <label htmlFor="category-scope-form">{t("admin.categoryScope")} *</label>
                   {scopeSelect(
                     formData.siteId,
                     (next) => {
@@ -451,30 +465,12 @@ export function CategoriesPage() {
                     },
                     "category-scope-form"
                   )}
-                  <p
-                    style={{
-                      color: "var(--hl-muted, #665d78)",
-                      fontSize: 12,
-                      marginTop: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("admin.categoryScopeHint")}
-                  </p>
+                  <p className="admin-field__hint">{t("admin.categoryScopeHint")}</p>
                 </div>
-                <div>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("admin.language")}
-                  </label>
-                  {languageSelect}
+
+                <div className="admin-field admin-field--xs">
+                  <label htmlFor="category-lang-form">{t("admin.language")}</label>
+                  <div id="category-lang-form">{languageSelect}</div>
                 </div>
               </div>
             )}
@@ -498,43 +494,6 @@ export function CategoriesPage() {
                     setFormData((prev) => patchLang(prev, "description", selectedLang, text));
                   }}
                 />
-                <div className="admin-field admin-field--full">
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("common.name")} ({selectedLang.toUpperCase()}) *
-                  </label>
-                  <input
-                    type="text"
-                    value={
-                      readLang(formData, "name", selectedLang)
-                    }
-                    onChange={(e) => {
-                      setFormData(patchLang(formData, "name", selectedLang, e.target.value));
-                    }}
-                    style={{
-                      width: "100%",
-                      padding: 8,
-                      fontSize: 16,
-                      border:
-                        readLang(formErrors, "name", selectedLang)
-                          ? "1px solid #dc3545"
-                          : "1px solid #ddd",
-                      borderRadius: 4,
-                      boxSizing: "border-box",
-                    }}
-                  />
-                  {readLang(formErrors, "name", selectedLang) ? (
-                    <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
-                      {readLang(formErrors, "name", selectedLang)}
-                    </div>
-                  ) : null}
-                </div>
 
                 <div style={{ marginBottom: 16 }}>
                   <label
@@ -649,51 +608,35 @@ export function CategoriesPage() {
 
           <div className="admin-form-meta">
             <div className="admin-field admin-field--xs">
-              <label style={{ display: "block", marginBottom: 4 }}>
-                {t("admin.order") || "Sorrend"}
-              </label>
+              <label htmlFor="category-order-form">{t("admin.order") || "Sorrend"}</label>
               <input
+                id="category-order-form"
                 type="number"
                 value={formData.order}
                 onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
-                style={{
-                  width: "100%",
-                  padding: 8,
-                  fontSize: 16,
-                  border: "1px solid #ddd",
-                  borderRadius: 4,
-                  boxSizing: "border-box",
-                }}
                 min={0}
               />
-              <p
-                style={{
-                  color: "var(--hl-muted, #665d78)",
-                  fontSize: 12,
-                  marginTop: 4,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                }}
-              >
+              <p className="admin-field__hint">
                 {t("admin.orderDescription") || "Kisebb szám = előrébb a listában"}
               </p>
             </div>
 
-            <AdminActiveToggle
-              checked={formData.isActive}
-              onChange={(isActive) => setFormData({ ...formData, isActive })}
-            />
-
-            <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40 }}>
-              <input
-                type="checkbox"
-                checked={formData.kind === "service"}
-                onChange={(e) =>
-                  setFormData({ ...formData, kind: e.target.checked ? "service" : "place" })
-                }
+            <div className="admin-toggles-row">
+              <AdminActiveToggle
+                checked={formData.isActive}
+                onChange={(isActive) => setFormData({ ...formData, isActive })}
               />
-              {t("admin.categoryKindService")}
-            </label>
+              <label className="admin-check">
+                <input
+                  type="checkbox"
+                  checked={formData.kind === "service"}
+                  onChange={(e) =>
+                    setFormData({ ...formData, kind: e.target.checked ? "service" : "place" })
+                  }
+                />
+                {t("admin.categoryKindService")}
+              </label>
+            </div>
           </div>
         </div>
       )}

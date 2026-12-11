@@ -185,14 +185,78 @@ body:has(.admin-layout) h4 {
 }
 
 /*
- * Compact meta row for short controls (order, active, checkboxes, color).
- * Packs side-by-side on wide screens; stacks when a cell would be < 11rem.
+ * Compact identity row: name + scope + language (and similar short selects).
+ * Packs tightly — no 1fr stretch that leaves a huge gap between fields.
+ */
+.admin-form-compact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  width: 100%;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.admin-form-compact-row > .admin-field,
+.admin-form-compact-row > .admin-toggle,
+.admin-form-compact-row > .admin-toggles-row,
+.admin-form-compact-row > label {
+  margin-bottom: 0;
+  max-width: none;
+  min-width: 0;
+}
+
+.admin-form-compact-row > .admin-field {
+  flex: 0 1 auto;
+  width: auto;
+}
+
+.admin-form-compact-row > .admin-field > input,
+.admin-form-compact-row > .admin-field > select,
+.admin-form-compact-row > .admin-field > .admin-autocomplete {
+  width: auto;
+  max-width: 100%;
+}
+
+.admin-form-compact-row > .admin-field--md {
+  flex: 1 1 14rem;
+  min-width: min(100%, 12rem);
+  max-width: 22rem;
+}
+
+.admin-form-compact-row > .admin-field--md > input {
+  width: 100%;
+}
+
+.admin-form-compact-row > .admin-field--sm {
+  flex: 0 1 12rem;
+  max-width: 16rem;
+}
+
+.admin-form-compact-row > .admin-field--xs {
+  flex: 0 1 9rem;
+  max-width: 12rem;
+}
+
+/* Toggles in a compact row sit beside labeled inputs (under the label line). */
+.admin-form-compact-row > .admin-toggle,
+.admin-form-compact-row > .admin-toggles-row,
+.admin-form-compact-row > .admin-check {
+  flex: 0 0 auto;
+  padding-top: 1.7rem;
+  align-self: flex-start;
+}
+
+/*
+ * Compact meta row for short controls (order, active, checkboxes).
+ * Flex pack — no 1fr stretch; toggles align to each other beside the input.
  */
 .admin-form-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: 16px 20px;
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
   width: 100%;
   margin-bottom: 16px;
   box-sizing: border-box;
@@ -201,21 +265,40 @@ body:has(.admin-layout) h4 {
 .admin-form-meta > .admin-field,
 .admin-form-meta > .admin-toggle,
 .admin-form-meta > .admin-toggle-stack,
-.admin-form-meta > label {
+.admin-form-meta > .admin-toggles-row,
+.admin-form-meta > label,
+.admin-form-meta > .admin-check {
   margin-bottom: 0;
   max-width: none;
 }
 
 .admin-form-meta > .admin-field {
-  width: 100%;
+  flex: 0 1 8rem;
+  width: auto;
+  max-width: 10rem;
 }
 
-/* Medium pairs (parent + color, start + end, category + crawlable). */
+.admin-form-meta > .admin-toggle,
+.admin-form-meta > .admin-toggles-row,
+.admin-form-meta > .admin-check,
+.admin-form-meta > label.admin-check {
+  flex: 0 0 auto;
+  padding-top: 1.7rem;
+  align-self: flex-start;
+}
+
+.admin-form-meta > .admin-toggles-row {
+  width: auto;
+  margin-bottom: 0;
+  padding-top: 1.7rem;
+}
+
+/* Medium pairs (parent + color, start + end). Still packs; does not stretch forever. */
 .admin-form-pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 16px;
-  align-items: start;
   width: 100%;
   margin-bottom: 16px;
   box-sizing: border-box;
@@ -224,26 +307,61 @@ body:has(.admin-layout) h4 {
 .admin-form-pair > * {
   margin-bottom: 0;
   min-width: 0;
+  flex: 1 1 16rem;
+  max-width: 28rem;
 }
 
 .admin-form-pair > .admin-field {
-  max-width: none;
+  max-width: 28rem;
 }
 
-/* Horizontal wrap for related toggles instead of a tall stack. */
+.admin-form-pair > .admin-toggle,
+.admin-form-pair > .admin-toggles-row,
+.admin-form-pair > .admin-check {
+  flex: 0 0 auto;
+  max-width: none;
+  padding-top: 1.7rem;
+}
+
+/* Horizontal wrap for related toggles — aligned on one baseline. */
 .admin-toggles-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
+  gap: 10px 20px;
   width: 100%;
   margin-bottom: 16px;
   box-sizing: border-box;
 }
 
 .admin-toggles-row > .admin-toggle,
-.admin-toggles-row > label {
+.admin-toggles-row > label,
+.admin-toggles-row > .admin-check {
   margin-bottom: 0;
+  margin-top: 0;
+}
+
+/* Checkbox + text on one line (same baseline as AdminActiveToggle). */
+.admin-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.5rem;
+  margin: 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-check > input[type="checkbox"] {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  accent-color: var(--admin-primary, #4338ca);
+  flex-shrink: 0;
 }
 
 /* Mobile: keep every admin surface inside the viewport */
@@ -1216,12 +1334,23 @@ body:has(.admin-layout) h4 {
   margin-bottom: 12px;
 }
 
+.admin-form-meta .admin-toggle,
+.admin-form-compact-row .admin-toggle,
+.admin-form-pair .admin-toggle,
+.admin-toggles-row .admin-toggle {
+  margin-bottom: 0;
+}
+
 .admin-toggle__label {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   cursor: pointer;
   margin: 0;
+}
+
+.admin-toggle__label:has(.admin-toggle__hint) {
+  align-items: flex-start;
 }
 
 .admin-toggle__label--disabled {
@@ -1235,11 +1364,15 @@ body:has(.admin-layout) h4 {
   min-height: 0 !important;
   min-width: 0 !important;
   max-width: none !important;
-  margin-top: 0.15rem;
+  margin: 0 !important;
   padding: 0 !important;
   accent-color: var(--admin-primary, #4338ca);
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.admin-toggle__label:has(.admin-toggle__hint) .admin-toggle__input {
+  margin-top: 0.15rem !important;
 }
 
 .admin-toggle__text {

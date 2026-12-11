@@ -327,83 +327,70 @@ export function PriceBandsPage() {
             {editingId ? t("admin.forms.editPriceBand") : t("admin.forms.newPriceBand")}
           </h2>
 
-          <LanguageAwareForm>
-            {(selectedLang) => (
-              <>
-                <div className="admin-form-pair">
-                  <div className="admin-field admin-field--md">
-                    <label
-                      style={{
-                        display: "block",
-                        marginBottom: 4,
-                        fontFamily:
-                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      }}
-                    >
-                      {t("common.name")} ({selectedLang.toUpperCase()}) *
-                    </label>
-                    <input
-                      type="text"
-                      value={
-                        readLang(formData, "name", selectedLang)
-                      }
-                      onChange={(e) => {
-                        setFormData(patchLang(formData, "name", selectedLang, e.target.value));
-                      }}
-                      style={{
-                        width: "100%",
-                        padding: 8,
-                        fontSize: 16,
-                        border:
-                          readLang(formErrors, "name", selectedLang)
-                            ? "1px solid #dc3545"
-                            : "1px solid #ddd",
-                        borderRadius: 4,
-                      }}
-                    />
-
+          <LanguageAwareForm
+            header={(languageSelect, selectedLang) => (
+              <div className="admin-form-compact-row">
+                <div className="admin-field admin-field--md">
+                  <label>
+                    {t("common.name")} ({selectedLang.toUpperCase()}) *
+                  </label>
+                  <input
+                    type="text"
+                    value={readLang(formData, "name", selectedLang)}
+                    onChange={(e) => {
+                      setFormData(patchLang(formData, "name", selectedLang, e.target.value));
+                    }}
+                    style={{
+                      border: readLang(formErrors, "name", selectedLang)
+                        ? "1px solid #dc3545"
+                        : undefined,
+                    }}
+                  />
                   {readLang(formErrors, "name", selectedLang) ? (
-                    <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
+                    <div className="admin-field__error">
                       {readLang(formErrors, "name", selectedLang)}
                     </div>
                   ) : null}
-                  </div>
-                  <AdminActiveToggle
-                    checked={formData.isActive}
-                    onChange={(isActive) => setFormData({ ...formData, isActive })}
-                  />
                 </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("common.description")}
-                  </label>
-                  <TipTapEditorWithUpload
-                    value={
-                      readLang(formData, "description", selectedLang)
-                    }
-                    onChange={(value) => {
-                      setFormData(patchLang(formData, "description", selectedLang, value));
-                    }}
-                    placeholder={t("common.description")}
-                    height={200}
-                    uploadFolder="editor/price-bands"
-                    aiDraft={{
-                      kind: "priceBand",
-                      field: "description",
-                      lang: selectedLang,
-                      name: readLang(formData, "name", selectedLang),
-                    }}
-                  />
+                <div className="admin-field admin-field--xs">
+                  <label>{t("admin.language")}</label>
+                  {languageSelect}
                 </div>
-              </>
+                <AdminActiveToggle
+                  checked={formData.isActive}
+                  onChange={(isActive) => setFormData({ ...formData, isActive })}
+                />
+              </div>
+            )}
+          >
+            {(selectedLang) => (
+              <div style={{ marginBottom: 16 }}>
+                <label
+                  style={{
+                    display: "block",
+                    marginBottom: 4,
+                    fontFamily:
+                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                  }}
+                >
+                  {t("common.description")}
+                </label>
+                <TipTapEditorWithUpload
+                  value={readLang(formData, "description", selectedLang)}
+                  onChange={(value) => {
+                    setFormData(patchLang(formData, "description", selectedLang, value));
+                  }}
+                  placeholder={t("common.description")}
+                  height={200}
+                  uploadFolder="editor/price-bands"
+                  aiDraft={{
+                    kind: "priceBand",
+                    field: "description",
+                    lang: selectedLang,
+                    name: readLang(formData, "name", selectedLang),
+                  }}
+                />
+              </div>
             )}
           </LanguageAwareForm>
         </div>

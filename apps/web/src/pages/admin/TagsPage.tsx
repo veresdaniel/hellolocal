@@ -308,73 +308,66 @@ export function TagsPage() {
             {editingId ? t("admin.forms.editTag") : t("admin.forms.newTag")}
           </h2>
 
-          <LanguageAwareForm>
-            {(selectedLang) => (
-              <>
-                <div className="admin-form-pair">
-                  <div className="admin-field admin-field--md">
-                    <label
-                      style={{
-                        display: "block",
-                        marginBottom: 4,
-                        fontFamily:
-                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      }}
-                    >
-                      {t("common.name")} ({selectedLang.toUpperCase()}) *
-                    </label>
-                    <input
-                      type="text"
-                      value={
-                        readLang(formData, "name", selectedLang)
-                      }
-                      onChange={(e) => {
-                        setFormData(patchLang(formData, "name", selectedLang, e.target.value));
-                      }}
-                    />
-                    {readLang(formErrors, "name", selectedLang) ? (
-                      <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
-                        {readLang(formErrors, "name", selectedLang)}
-                      </div>
-                    ) : null}
-                  </div>
-                  <AdminActiveToggle
-                    checked={formData.isActive}
-                    onChange={(isActive) => setFormData({ ...formData, isActive })}
-                  />
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 4,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("common.description")}
+          <LanguageAwareForm
+            header={(languageSelect, selectedLang) => (
+              <div className="admin-form-compact-row">
+                <div className="admin-field admin-field--md">
+                  <label>
+                    {t("common.name")} ({selectedLang.toUpperCase()}) *
                   </label>
-                  <TipTapEditorWithUpload
-                    value={
-                      readLang(formData, "description", selectedLang)
-                    }
-                    onChange={(value) => {
-                      setFormData(patchLang(formData, "description", selectedLang, value));
-                    }}
-                    placeholder={t("common.description")}
-                    height={200}
-                    uploadFolder="editor/tags"
-                    aiDraft={{
-                      kind: "tag",
-                      field: "description",
-                      lang: selectedLang,
-                      siteId: selectedSiteId || undefined,
-                      name: readLang(formData, "name", selectedLang),
+                  <input
+                    type="text"
+                    value={readLang(formData, "name", selectedLang)}
+                    onChange={(e) => {
+                      setFormData(patchLang(formData, "name", selectedLang, e.target.value));
                     }}
                   />
+                  {readLang(formErrors, "name", selectedLang) ? (
+                    <div className="admin-field__error">
+                      {readLang(formErrors, "name", selectedLang)}
+                    </div>
+                  ) : null}
                 </div>
-              </>
+                <div className="admin-field admin-field--xs">
+                  <label>{t("admin.language")}</label>
+                  {languageSelect}
+                </div>
+                <AdminActiveToggle
+                  checked={formData.isActive}
+                  onChange={(isActive) => setFormData({ ...formData, isActive })}
+                />
+              </div>
+            )}
+          >
+            {(selectedLang) => (
+              <div style={{ marginBottom: 16 }}>
+                <label
+                  style={{
+                    display: "block",
+                    marginBottom: 4,
+                    fontFamily:
+                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                  }}
+                >
+                  {t("common.description")}
+                </label>
+                <TipTapEditorWithUpload
+                  value={readLang(formData, "description", selectedLang)}
+                  onChange={(value) => {
+                    setFormData(patchLang(formData, "description", selectedLang, value));
+                  }}
+                  placeholder={t("common.description")}
+                  height={200}
+                  uploadFolder="editor/tags"
+                  aiDraft={{
+                    kind: "tag",
+                    field: "description",
+                    lang: selectedLang,
+                    siteId: selectedSiteId || undefined,
+                    name: readLang(formData, "name", selectedLang),
+                  }}
+                />
+              </div>
             )}
           </LanguageAwareForm>
         </div>
