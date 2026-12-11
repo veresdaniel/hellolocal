@@ -93,7 +93,7 @@ export function EventGridCard({
 
   if (!hasValidSlug) {
     return (
-      <div className="list-card-wrap">
+      <div className="list-card-wrap" style={{ ["--list-accent" as string]: "#c45c26" }}>
         {card}
         {scopeTags}
       </div>
@@ -101,7 +101,7 @@ export function EventGridCard({
   }
 
   return (
-    <div className="list-card-wrap">
+    <div className="list-card-wrap" style={{ ["--list-accent" as string]: "#c45c26" }}>
       <Link
         to={buildUrl({ lang, siteKey, path: `event/${event.slug}` })}
         style={{ display: "flex", flex: 1, minWidth: 0, textDecoration: "none", color: "inherit" }}

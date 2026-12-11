@@ -279,7 +279,7 @@ export function PlaceCard({
   });
 
   return (
-    <div className="list-card-wrap">
+    <div className="list-card-wrap" style={{ ["--list-accent" as string]: categoryColor }}>
       <Link
         to={placeHref}
         onClick={() =>

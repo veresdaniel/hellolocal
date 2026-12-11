@@ -103,23 +103,6 @@
   background: rgba(27, 23, 48, 0.06);
 }
 
-/* Category color runs down the photo edge when there is no badge. */
-.list-card__media::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 5px;
-  background: var(--list-accent, transparent);
-  pointer-events: none;
-}
-
-.list-card:has(.list-card__cat) .list-card__media::after {
-  content: none;
-}
-
 .list-card__cat {
   display: inline-flex;
   text-decoration: none;
