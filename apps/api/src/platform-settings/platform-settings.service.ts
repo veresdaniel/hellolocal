@@ -7,6 +7,7 @@ import { langOrDefault } from "../common/lang";
 import { sanitizeImageUrl } from "../common/url-validation";
 import { isMissingColumn } from "../common/prisma-column";
 import { normalizeGaMeasurementId } from "../common/ga-measurement-id";
+import { resolveMetaPixelId } from "../common/meta-pixel-id";
 import { UiCopyService } from "../ui-copy/ui-copy.service";
 import { alignPlanMatrixAndPublicPlans } from "./plan-matrix-sync";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
@@ -251,12 +252,15 @@ export class PlatformSettingsService {
     if (!site.brand) throw new NotFoundException("Site has no brand assigned");
 
     let siteGaMeasurementId: string | null = null;
+    let siteMetaPixelId: string | null = null;
     try {
       const gaRow = await this.prisma.site.findUnique({
         where: { id: siteId },
-        select: { gaMeasurementId: true } as any,
+        select: { gaMeasurementId: true, metaPixelId: true } as any,
       });
       const raw = (gaRow as { gaMeasurementId?: string | null } | null)?.gaMeasurementId;
+      const pixelRaw = (gaRow as { metaPixelId?: string | null } | null)?.metaPixelId;
+      siteMetaPixelId = resolveMetaPixelId(pixelRaw);
       if (raw) {
         try {
           siteGaMeasurementId = normalizeGaMeasurementId(raw);
@@ -430,6 +434,7 @@ export class PlatformSettingsService {
       platform: await this.getPlatformLocaleSettings(),
       analytics: {
         gaMeasurementId: siteGaMeasurementId,
+        metaPixelId: siteMetaPixelId,
       },
     };
   }

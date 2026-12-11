@@ -6,6 +6,7 @@ import { Lang } from "../common/language-code";
 import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { domainLanguage } from "../common/domain-lang";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
+import { metaPixelOrThrow } from "../common/meta-pixel-id";
 import { generateSlug } from "../slug/slug.helper";
 import { EntitlementsService } from "../entitlements/entitlements.service";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
@@ -33,6 +34,8 @@ export interface CreateTownDto {
   faviconUrl?: string | null;
   /** GTM container ID (GTM-…). Empty string or null disables on this custom domain. */
   gtmContainerId?: string | null;
+  /** Meta Pixel ID. Empty inherits the region pixel. */
+  metaPixelId?: string | null;
   translations: Array<{
     lang: Lang;
     name: string;
@@ -61,6 +64,8 @@ export interface UpdateTownDto {
   faviconUrl?: string | null;
   /** GTM container ID (GTM-…). Empty string or null clears / disables on this custom domain. */
   gtmContainerId?: string | null;
+  /** Meta Pixel ID. Empty inherits the region pixel. */
+  metaPixelId?: string | null;
   translations?: Array<{
     lang: Lang;
     name: string;
@@ -237,6 +242,7 @@ export class AdminTownService {
         domainLang: domainLanguage(dto.domainLang, Boolean(customDomain)),
         faviconUrl: customDomain ? String(dto.faviconUrl || "").trim() || null : null,
         gtmContainerId,
+        metaPixelId: dto.metaPixelId !== undefined ? metaPixelOrThrow(dto.metaPixelId) : null,
         isActive: dto.isActive ?? true,
         isCrawlable: dto.isCrawlable ?? true,
         lat: dto.lat ?? null,
@@ -285,6 +291,7 @@ export class AdminTownService {
       customDomain?: string | null;
       domainLang?: string | null;
       gtmContainerId?: string | null;
+      metaPixelId?: string | null;
     } = {};
 
     if (dto.isActive !== undefined) {
@@ -310,6 +317,9 @@ export class AdminTownService {
           "Invalid Google Tag Manager container ID. Expected format: GTM-XXXXXXX"
         );
       }
+    }
+    if (dto.metaPixelId !== undefined) {
+      updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
     }
     if (dto.siteId !== undefined) {
       if (dto.siteId) {

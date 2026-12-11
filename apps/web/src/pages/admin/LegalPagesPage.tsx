@@ -13,6 +13,7 @@ import {
   deleteLegalPage,
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
+import { MetaPixelField } from "../../components/MetaPixelField";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
@@ -36,6 +37,7 @@ interface LegalPage {
   key: "imprint" | "terms" | "privacy";
   isActive: boolean;
   isCrawlable?: boolean;
+  metaPixelId?: string | null;
   translations: Array<{
     id: string;
     lang: string;
@@ -91,6 +93,7 @@ export function LegalPagesPage() {
     seoKeywordsHu: "",
     seoKeywordsEn: "",
     seoKeywordsDe: "",
+    metaPixelId: "",
     isActive: true,
     isCrawlable: true,
   });
@@ -221,6 +224,7 @@ export function LegalPagesPage() {
         })(),
         isActive: formData.isActive,
         isCrawlable: formData.isCrawlable,
+        metaPixelId: formData.metaPixelId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -303,6 +307,7 @@ export function LegalPagesPage() {
           })(),
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
+        metaPixelId: formData.metaPixelId.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -357,6 +362,7 @@ export function LegalPagesPage() {
       seoKeywordsHu: hu?.seoKeywords?.join(", ") || "",
       seoKeywordsEn: en?.seoKeywords?.join(", ") || "",
       seoKeywordsDe: de?.seoKeywords?.join(", ") || "",
+      metaPixelId: legalPage.metaPixelId || "",
       isActive: legalPage.isActive,
       isCrawlable: legalPage.isCrawlable !== false,
     });
@@ -386,6 +392,7 @@ export function LegalPagesPage() {
       seoKeywordsHu: "",
       seoKeywordsEn: "",
       seoKeywordsDe: "",
+      metaPixelId: "",
       isActive: true,
       isCrawlable: true,
     });
@@ -859,6 +866,11 @@ export function LegalPagesPage() {
                     >
                       {t("admin.seoKeywordsHint") || "Comma-separated keywords for search engines"}
                     </small>
+                    <MetaPixelField
+                      value={formData.metaPixelId}
+                      onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
+                      error={formErrors.metaPixelId}
+                    />
                   </div>
                 </div>
               </>

@@ -43,6 +43,7 @@ import { getPlaceMemberships, getSiteMemberships } from "../api/admin.api";
 import { isSuperadmin, isAdmin, canEdit } from "../utils/roleHelpers";
 import { GalleryViewer } from "../components/GalleryViewer";
 import { usePublicGaOverride } from "../context/PublicGaOverrideContext";
+import { usePublicPixelOverride } from "../context/PublicPixelContext";
 import { trackGtmViewItem } from "../lib/gtmEvents";
 import { formatEventWhen } from "../utils/formatDateTime";
 
@@ -90,6 +91,7 @@ export function EventDetailPage() {
   });
 
   usePublicGaOverride(event?.gaMeasurementId);
+  usePublicPixelOverride(event?.metaPixelId);
 
   useEffect(() => {
     if (!event?.id) return;

@@ -58,6 +58,7 @@ const MapComponent = lazy(() =>
 import { track } from "../lib/analytics/track";
 import { trackGtmContactClick, trackGtmViewItem } from "../lib/gtmEvents";
 import { usePublicGaOverride } from "../context/PublicGaOverrideContext";
+import { usePublicPixelOverride } from "../context/PublicPixelContext";
 import { intlLocaleForLang } from "../utils/intlLocale";
 import {
   armPublicSsrRevealFallback,
@@ -134,6 +135,7 @@ export function PlaceDetailPage() {
   });
 
   usePublicGaOverride(place?.gaMeasurementId);
+  usePublicPixelOverride(place?.metaPixelId);
 
   useEffect(() => {
     if (!place?.id) return;

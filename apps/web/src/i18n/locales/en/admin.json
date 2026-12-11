@@ -566,6 +566,11 @@
   "siteDescription": "Region Description",
   "siteDescriptionPlaceholder": "Short description about the region",
   "seoTitle": "SEO Title",
+  "metaPixel": {
+    "label": "Meta Pixel",
+    "hint": "Measures visits for Facebook and Instagram. Leave empty to skip a pixel on this page. The ID is digits only, for example 123456789012345.",
+    "invalid": "A Meta Pixel ID can contain digits only."
+  },
   "seoTitlePlaceholder": "SEO title (leave empty for auto)",
   "seoDescription": "SEO Description",
   "seoDescriptionPlaceholder": "SEO description (leave empty for auto)",

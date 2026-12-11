@@ -35,6 +35,7 @@ import { EntitlementsService } from "../entitlements/entitlements.service";
 import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { domainLanguage } from "../common/domain-lang";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
+import { metaPixelOrThrow } from "../common/meta-pixel-id";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
@@ -62,6 +63,8 @@ export interface CreatePlaceDto {
   domainLang?: string | null;
   /** GTM container ID (GTM-…). Empty string or null disables on this custom domain. */
   gtmContainerId?: string | null;
+  /** Meta Pixel ID. Empty clears it so the place inherits the town or region. */
+  metaPixelId?: string | null;
   translations: Array<{
     lang: Lang;
     name: string;
@@ -109,6 +112,8 @@ export interface UpdatePlaceDto {
   domainLang?: string | null;
   /** GTM container ID (GTM-…). Empty string or null clears / disables on this custom domain. */
   gtmContainerId?: string | null;
+  /** Meta Pixel ID. Empty clears it so the place inherits the town or region. */
+  metaPixelId?: string | null;
   translations?: Array<{
     lang: Lang;
     name: string;
@@ -557,6 +562,7 @@ export class AdminPlaceService {
       customDomain: customDomainRaw,
       domainLang: domainLangRaw,
       gtmContainerId: gtmContainerIdRaw,
+      metaPixelId: metaPixelIdRaw,
       tenantId: _tenantId,
       ...placeData
     } = dto as CreatePlaceDto & { tenantId?: string };
@@ -659,6 +665,7 @@ export class AdminPlaceService {
         domainLang: domainLanguage(domainLangRaw, Boolean(customDomain)),
         faviconUrl: customDomain ? String(dto.faviconUrl || "").trim() || null : null,
         gtmContainerId,
+        metaPixelId: metaPixelIdRaw !== undefined ? metaPixelOrThrow(metaPixelIdRaw) : null,
         lat,
         lng,
         plan: dto.plan || "free",
@@ -826,6 +833,7 @@ export class AdminPlaceService {
       domainLang: domainLangRaw,
       faviconUrl: faviconUrlRaw,
       gtmContainerId: gtmContainerIdRaw,
+      metaPixelId: metaPixelIdRaw,
       ...restData
     } = dto;
 
@@ -856,6 +864,9 @@ export class AdminPlaceService {
           "Invalid Google Tag Manager container ID. Expected format: GTM-XXXXXXX"
         );
       }
+    }
+    if (metaPixelIdRaw !== undefined) {
+      updateData.metaPixelId = metaPixelOrThrow(metaPixelIdRaw);
     }
     if (restData.parentPlaceId !== undefined) {
       if (restData.parentPlaceId && restData.parentPlaceId === id) {

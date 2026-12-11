@@ -59,6 +59,8 @@ import {
 import { SiteAnalyticsPage } from "./SiteAnalyticsPage";
 import { regionAddress } from "../../app/urls";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
+import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
+import { MetaPixelField } from "../../components/MetaPixelField";
 import {
   DEFAULT_PUBLIC_THEME_COLORS,
   DEFAULT_PUBLIC_THEME_PRESET,
@@ -190,6 +192,7 @@ export function SiteEditPage() {
     allowPublicRegistration: true,
     showAdvanced: false,
     gaMeasurementId: "",
+    metaPixelId: "",
     themePresetId: DEFAULT_PUBLIC_THEME_PRESET as PublicThemePresetId,
     themeColors: { ...DEFAULT_PUBLIC_THEME_COLORS } as PublicThemeColors,
     // Domain tab - will be handled separately
@@ -275,6 +278,7 @@ export function SiteEditPage() {
         allowPublicRegistration: data.allowPublicRegistration ?? true,
         showAdvanced: false,
         gaMeasurementId: data.gaMeasurementId ?? "",
+        metaPixelId: data.metaPixelId ?? "",
         themePresetId: resolvePublicThemePreset(data.theme, data.brand?.theme),
         themeColors: resolvePublicThemeColors(data.theme, data.brand?.theme),
       }, data.translations.map((row) => ({
@@ -331,6 +335,12 @@ export function SiteEditPage() {
     setFormErrors({});
 
     try {
+      if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
+        setFormErrors({ metaPixelId: t("admin.metaPixel.invalid") });
+        showToast(t("admin.metaPixel.invalid"), "error");
+        setIsSaving(false);
+        return;
+      }
       if (false && formData.gaMeasurementId) {
         setFormErrors({ gaMeasurementId: t("admin.googleAnalytics.invalidId") });
         showToast(t("admin.googleAnalytics.invalidId"), "error");
@@ -367,6 +377,7 @@ export function SiteEditPage() {
         gaMeasurementId: formData.gaMeasurementId.trim()
           ? formData.gaMeasurementId.trim().toUpperCase()
           : null,
+        metaPixelId: formData.metaPixelId.trim() || null,
         theme: {
           presetId: formData.themePresetId || DEFAULT_PUBLIC_THEME_PRESET,
           colors,
@@ -1125,6 +1136,11 @@ function OverviewTab({
                   >
                     {t("admin.seoKeywordsHint") || "Comma-separated keywords for search engines"}
                   </p>
+                  <MetaPixelField
+                    value={formData.metaPixelId}
+                    onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
+                    error={formErrors.metaPixelId}
+                  />
                 </div>
                 <div
                   style={{

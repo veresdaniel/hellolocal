@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { Lang } from "../common/language-code";
 import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { domainLanguage } from "../common/domain-lang";
+import { metaPixelOrThrow } from "../common/meta-pixel-id";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
@@ -13,6 +14,8 @@ export interface CreateCollectionDto {
   domain?: string | null;
   domainLang?: string | null;
   faviconUrl?: string | null;
+  /** Meta Pixel ID. Empty disables the pixel on this curator page. */
+  metaPixelId?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -34,6 +37,8 @@ export interface UpdateCollectionDto {
   domain?: string | null;
   domainLang?: string | null;
   faviconUrl?: string | null;
+  /** Meta Pixel ID. Empty disables the pixel on this curator page. */
+  metaPixelId?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -321,6 +326,7 @@ export class AdminCollectionService {
         domain,
         domainLang: domainLanguage(dto.domainLang, Boolean(domain)),
         faviconUrl: domain ? String(dto.faviconUrl || "").trim() || null : null,
+        metaPixelId: dto.metaPixelId !== undefined ? metaPixelOrThrow(dto.metaPixelId) : null,
         isActive: dto.isActive ?? false,
         isCrawlable: dto.isCrawlable ?? true,
         order: dto.order ?? 0,
@@ -394,6 +400,7 @@ export class AdminCollectionService {
     if (dto.isActive !== undefined) updateData.isActive = dto.isActive;
     if (dto.isCrawlable !== undefined) updateData.isCrawlable = dto.isCrawlable;
     if (dto.order !== undefined) updateData.order = dto.order;
+    if (dto.metaPixelId !== undefined) updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
 
     // Update translations if provided
     if (dto.translations) {

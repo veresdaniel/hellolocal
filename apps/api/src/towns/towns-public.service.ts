@@ -4,6 +4,7 @@ import { requireLang } from "../common/lang";
 import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
+import { resolveMetaPixelId } from "../common/meta-pixel-id";
 import { assignMissingSlugs, generateSlug } from "../slug/slug.helper";
 import { allowsCrawl } from "../seo/crawlability";
 import { CrawlabilityService } from "../seo/crawlability.service";
@@ -93,12 +94,14 @@ export class TownsPublicService {
     }
 
     let siteGaMeasurementId: string | null = null;
+    let siteMetaPixelId: string | null = null;
     try {
       const siteRow = await this.prisma.site.findUnique({
         where: { id: site.siteId },
-        select: { gaMeasurementId: true },
+        select: { gaMeasurementId: true, metaPixelId: true },
       });
       siteGaMeasurementId = siteRow?.gaMeasurementId ?? null;
+      siteMetaPixelId = siteRow?.metaPixelId ?? null;
     } catch {
       siteGaMeasurementId = null;
     }
@@ -128,6 +131,7 @@ export class TownsPublicService {
         isCrawlable: allowsCrawl(globalOn, town.isCrawlable),
         // Town > Site for town explore pages (no platform fallback).
         gaMeasurementId: resolveGaMeasurementId(town.gaMeasurementId, siteGaMeasurementId),
+        metaPixelId: resolveMetaPixelId(town.metaPixelId, siteMetaPixelId),
       };
     });
 

@@ -27,6 +27,8 @@ import { TownMembersPanel } from "../../components/TownMembersPanel";
 import { ScopedEventsList } from "../../components/ScopedEventsList";
 import { CoordinateSuggestion } from "../../components/CoordinateSuggestion";
 import { GtmContainerField } from "../../components/GtmContainerField";
+import { MetaPixelField } from "../../components/MetaPixelField";
+import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { CrawlableToggle } from "../../components/CrawlableToggle";
@@ -45,6 +47,7 @@ interface Town {
   domainLang?: string | null;
   faviconUrl?: string | null;
   gtmContainerId?: string | null;
+  metaPixelId?: string | null;
   lat: number | null;
   lng: number | null;
   zoom?: number | null;
@@ -85,6 +88,7 @@ function emptyTownForm(siteId = "", languages: string[] = ["hu", "en", "de"]) {
     customDomainEnabled: false,
     domainLang: "hu",
     gtmContainerId: "",
+    metaPixelId: "",
   };
 }
 
@@ -189,6 +193,9 @@ export function TownsPage() {
     const errors: Record<string, string> = {};
     const missingNameKey = requirePrimaryLangName(formData, contentLanguages, "name");
     if (missingNameKey) errors[missingNameKey] = t("admin.validation.hungarianNameRequired");
+    if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
+      errors.metaPixelId = t("admin.metaPixel.invalid");
+    }
     if (!isValidGtmContainerIdInput(formData.gtmContainerId)) {
       errors.gtmContainerId = t("admin.googleAnalytics.invalidGtmId");
     }
@@ -222,6 +229,7 @@ export function TownsPage() {
         gtmContainerId: formData.gtmContainerId.trim()
           ? formData.gtmContainerId.trim().toUpperCase()
           : null,
+        metaPixelId: formData.metaPixelId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -259,6 +267,7 @@ export function TownsPage() {
           gtmContainerId: formData.gtmContainerId.trim()
             ? formData.gtmContainerId.trim().toUpperCase()
             : null,
+          metaPixelId: formData.metaPixelId.trim() || null,
         },
         undefined
       );
@@ -299,6 +308,7 @@ export function TownsPage() {
       customDomainEnabled: !!town.customDomain,
       domainLang: town.domainLang || "hu",
       gtmContainerId: town.gtmContainerId || "",
+      metaPixelId: town.metaPixelId || "",
     });
     setFormData((current) =>
       mergeTranslations(
@@ -650,6 +660,11 @@ export function TownsPage() {
                     <small style={{ color: "#665d78", fontSize: 12, marginTop: 4, display: "block" }}>
                       {t("admin.seoKeywordsHint") || "Comma-separated keywords for search engines"}
                     </small>
+                    <MetaPixelField
+                      value={formData.metaPixelId}
+                      onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
+                      error={formErrors.metaPixelId}
+                    />
                   </div>
                 </div>
               </>

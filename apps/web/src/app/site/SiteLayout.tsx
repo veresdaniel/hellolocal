@@ -31,6 +31,8 @@ import { resolvePublicThemePreset } from "../../styles/publicThemeColors";
 import { isPublicSsrPending, revealPublicSpa } from "../../lib/publicSsrHold";
 import { InsideSiteChrome, PlatformGaShell } from "../../components/PlatformGaShell";
 import { PublicGaOverrideProvider } from "../../context/PublicGaOverrideContext";
+import { PublicPixelProvider, usePublicPixelOverrideState } from "../../context/PublicPixelContext";
+import { MetaPixel } from "../../components/MetaPixel";
 
 const LegalPage = lazy(() =>
   import("../../pages/LegalPage").then((m) => ({ default: m.LegalPage }))
@@ -276,9 +278,11 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
   return (
     <PlatformSettingsProvider value={platform}>
       <PublicGaOverrideProvider>
-        <SiteLayoutContent lang={lang} siteKey={siteKey} platform={platform}>
-          {children}
-        </SiteLayoutContent>
+        <PublicPixelProvider>
+          <SiteLayoutContent lang={lang} siteKey={siteKey} platform={platform}>
+            {children}
+          </SiteLayoutContent>
+        </PublicPixelProvider>
       </PublicGaOverrideProvider>
     </PlatformSettingsProvider>
   );
@@ -300,6 +304,10 @@ function SiteLayoutContent({
   const [footerBrand, setFooterBrand] = useState<string | null>(null);
   // Update favicon dynamically based on site settings (now inside provider)
   useFavicon();
+  const pixelOverride = usePublicPixelOverrideState();
+  const pixelId = pixelOverride.active
+    ? pixelOverride.id
+    : platform.analytics?.metaPixelId || null;
   useApplyPublicFonts(platform.brand?.theme);
   useApplyPublicTheme(platform.siteTheme, platform.brand?.theme);
 
@@ -319,6 +327,7 @@ function SiteLayoutContent({
       }}
     >
       {/* Landmark <main> covers WCAG bypass-blocks; no skip-link chip in the header. */}
+      <MetaPixel pixelId={pixelId} />
       <main id="public-main" style={{ flex: "1 0 auto" }}>
         <InsideSiteChrome.Provider value={true}>
           <Suspense
