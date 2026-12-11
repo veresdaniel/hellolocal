@@ -5,7 +5,7 @@ const labelStyle: CSSProperties = {
   marginBottom: 4,
   fontSize: "clamp(15px, 3.5vw, 16px)",
   fontWeight: 600,
-  color: "var(--admin-ink, #0f172a)",
+  color: "var(--admin-muted, #475569)",
   fontFamily: "var(--admin-font)",
 };
 

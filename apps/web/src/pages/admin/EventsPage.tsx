@@ -1567,25 +1567,16 @@ export function EventsPage() {
 
             {/* isActive checkbox - prominent at the bottom - visible to everyone */}
             <div
-              style={{
-                marginBottom: 24,
-                padding: 20,
-                background: formData.isActive
-                  ? "linear-gradient(135deg, #10b981 0%, #059669 100%)"
-                  : "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
-                borderRadius: 12,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                border: "2px solid",
-                borderColor: formData.isActive ? "#10b981" : "#ef4444",
-              }}
+              className={`admin-form-status ${formData.isActive ? "admin-form-status--active" : "admin-form-status--inactive"}`}
+              style={{ marginBottom: 24 }}
             >
               <label
+                className="admin-on-fill"
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: 12,
                   cursor: "pointer",
-                  color: "var(--hl-on-dark-strong, #ffffff)",
                 }}
               >
                 <input
