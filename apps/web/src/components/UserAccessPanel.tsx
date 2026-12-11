@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { AdminDataTable } from "./AdminDataTable";
 import { AdminRoleSelect } from "./AdminRoleSelect";
 import { AdminAutocomplete } from "./AdminAutocomplete";
-import {
 import { formatPersonName } from "../utils/personName";
+import {
   createAccessGrant,
   deleteAccessGrant,
   getAccessGrants,

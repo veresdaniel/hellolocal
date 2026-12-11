@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AdminDataTable } from "./AdminDataTable";
 import { AdminRoleSelect } from "./AdminRoleSelect";
-import {
 import { formatPersonName } from "../utils/personName";
+import {
   deletePlaceMembership,
   getPlaceMemberships,
   invitePlaceMember,
