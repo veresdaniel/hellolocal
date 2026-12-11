@@ -226,7 +226,7 @@ Meta still allows forcing a re-scrape via Graph API (access token required; unau
 POST https://graph.facebook.com/v21.0/?id={url}&scrape=true&access_token={app-id}|{app-secret}
 ```
 
-Admin **Refresh social preview** (Site edit → SEO / Social) and a best-effort post-save hook call `POST /api/admin/seo/facebook-scrape` when `FACEBOOK_APP_ID` + `FACEBOOK_APP_SECRET` are set on the API. If unset, the UI toasts clearly and does not claim success — use Sharing Debugger manually:
+Admin **Refresh social preview** (Site edit → SEO / Social) and a best-effort post-save hook call `POST /api/admin/seo/facebook-scrape` when the host has its own App ID and App Secret, or the platform pair is saved in platform settings. If neither pair is complete, the UI toasts clearly and does not claim success — use Sharing Debugger manually:
 
 1. Nyisd meg: https://developers.facebook.com/tools/debug/
 2. Add meg a linket: `https://your-domain.com/hu/place/borostyan-pince`

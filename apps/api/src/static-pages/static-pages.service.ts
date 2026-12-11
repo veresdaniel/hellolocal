@@ -4,7 +4,7 @@ import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { langOrDefault } from "../common/lang";
 import { CrawlabilityService } from "../seo/crawlability.service";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
-import { resolveFbAppId } from "../common/fb-app-id";
+import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 
 @Injectable()
 export class StaticPagesService {
@@ -152,7 +152,7 @@ export class StaticPagesService {
         twitter: { card: "summary_large_image", title: null, description: null, image: null },
       },
       metaPixelId: resolveMetaPixelId(staticPage.metaPixelId, staticPage.site?.metaPixelId),
-      fbAppId: resolveFbAppId(staticPage.fbAppId, staticPage.site?.fbAppId),
+      fbAppId: await resolvePublicFbAppId(this.prisma, staticPage.fbAppId, staticPage.site?.fbAppId),
       createdAt: staticPage.createdAt,
       updatedAt: staticPage.updatedAt,
     };

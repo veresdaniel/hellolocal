@@ -8,7 +8,7 @@ import { sanitizeImageUrl } from "../common/url-validation";
 import { isMissingColumn } from "../common/prisma-column";
 import { normalizeGaMeasurementId } from "../common/ga-measurement-id";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
-import { resolveFbAppId } from "../common/fb-app-id";
+import { resolvePublicFbAppId, readPlatformFbAppId } from "../common/platform-facebook-app";
 import { UiCopyService } from "../ui-copy/ui-copy.service";
 import { alignPlanMatrixAndPublicPlans } from "./plan-matrix-sync";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
@@ -263,7 +263,10 @@ export class PlatformSettingsService {
       const raw = (gaRow as { gaMeasurementId?: string | null } | null)?.gaMeasurementId;
       const pixelRaw = (gaRow as { metaPixelId?: string | null } | null)?.metaPixelId;
       siteMetaPixelId = resolveMetaPixelId(pixelRaw);
-      siteFbAppId = resolveFbAppId((gaRow as { fbAppId?: string | null } | null)?.fbAppId);
+      siteFbAppId = await resolvePublicFbAppId(
+        this.prisma,
+        (gaRow as { fbAppId?: string | null } | null)?.fbAppId
+      );
       if (raw) {
         try {
           siteGaMeasurementId = normalizeGaMeasurementId(raw);
@@ -482,6 +485,7 @@ export class PlatformSettingsService {
     timeFormat: "24h" | "12h";
     weekStartsOn: number;
     defaultShareImage: string | null;
+    fbAppId: string | null;
     landingImages: LandingImagesByLang;
     freeTrialDays: number;
     currencies: Array<{ code: string; name: string; plural: string; symbol: string | null }>;
@@ -530,7 +534,9 @@ export class PlatformSettingsService {
 
     const currencyByLang = parseCurrencyByLang(currencyByLangSetting?.value);
     const configuredShare = normalizeShareImageUrl(shareImageSetting?.value);
+    const platformFbAppId = await readPlatformFbAppId(this.prisma);
     return {
+      fbAppId: platformFbAppId,
       locale: localeSetting?.value || "hu-HU",
       currency: currencySetting?.value || "HUF",
       timeFormat: (timeFormatSetting?.value === "12h" ? "12h" : "24h") as "24h" | "12h",

@@ -10,7 +10,7 @@ import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { assignMissingSlugs, fallbackSlug } from "../slug/slug.helper";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
-import { resolveFbAppId } from "../common/fb-app-id";
+import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 import { SlugResolverService } from "../slug/slug-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import {
@@ -791,7 +791,12 @@ export class PlacesService {
         place.town?.metaPixelId,
         place.site?.metaPixelId
       ),
-      fbAppId: resolveFbAppId(place.fbAppId, place.town?.fbAppId, place.site?.fbAppId),
+      fbAppId: await resolvePublicFbAppId(
+        this.prisma,
+        place.fbAppId,
+        place.town?.fbAppId,
+        place.site?.fbAppId
+      ),
       seo: {
         title: placeTranslation?.seoTitle ?? null,
         description: placeTranslation?.seoDescription

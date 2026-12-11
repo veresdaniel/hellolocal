@@ -1917,6 +1917,20 @@ export class AdminController {
   // ==================== App Settings ====================
 
   // Specific routes must come before parameterized routes
+  @Get("/app-settings/platform-facebook")
+  @Roles(UserRole.superadmin)
+  getPlatformFacebook() {
+    return this.appSettingsService.getPlatformFacebook();
+  }
+
+  @Put("/app-settings/platform-facebook")
+  @Roles(UserRole.superadmin)
+  setPlatformFacebook(
+    @Body() body: { appId?: string | null; appSecret?: string | null; clearSecret?: boolean }
+  ) {
+    return this.appSettingsService.setPlatformFacebook(body || {});
+  }
+
   @Get("/app-settings/collection-footer")
   @Roles(UserRole.superadmin)
   async getCollectionFooterFallback() {
@@ -2841,8 +2855,8 @@ export class AdminController {
   // ==================== Facebook / social OG scrape ====================
 
   /**
-   * Whether FACEBOOK_APP_ID + FACEBOOK_APP_SECRET are set (Graph API scrape).
-   * Unauthenticated scrape is not allowed by Meta; missing env → UI no-ops with a clear toast.
+   * Whether the platform Facebook App ID and App Secret are set.
+   * Unauthenticated scrape is not allowed by Meta; a missing pair → UI no-ops with a clear toast.
    */
   @Get("/seo/facebook-scrape/status")
   @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor)
@@ -2891,7 +2905,7 @@ export class AdminController {
           entityId: body?.siteId || result.results[0]?.url || "urls",
           description: result.configured
             ? `Facebook OG scrape: ok=${result.ok} (${result.results.length} URL(s))`
-            : "Facebook OG scrape skipped (FACEBOOK_APP_ID/SECRET unset)",
+            : "Facebook OG scrape skipped (platform App ID/Secret unset)",
         })
         .catch((err) => console.error("Failed to log facebook scrape:", err));
     }

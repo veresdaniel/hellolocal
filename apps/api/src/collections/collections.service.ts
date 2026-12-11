@@ -5,7 +5,7 @@ import { Lang } from "../common/language-code";
 import { langOrDefault } from "../common/lang";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
-import { resolveFbAppId } from "../common/fb-app-id";
+import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 import {
   COLLECTION_FOOTER_KEY,
   footerFallbackText,
@@ -279,7 +279,7 @@ export class CollectionsService {
       domain: collection.domain,
       isCrawlable: collection.isCrawlable,
       metaPixelId: resolveMetaPixelId(collection.metaPixelId),
-      fbAppId: resolveFbAppId(collection.fbAppId),
+      fbAppId: await resolvePublicFbAppId(this.prisma, collection.fbAppId),
       title: collectionTranslation.title,
       description: collectionTranslation.description ?? null,
       heroImage: collectionTranslation.heroImage ?? null,

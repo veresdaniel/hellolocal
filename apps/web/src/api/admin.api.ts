@@ -2366,9 +2366,26 @@ export type FacebookScrapeConfigStatus = {
   appSecretPresent: boolean;
 };
 
-/** Whether FACEBOOK_APP_ID + FACEBOOK_APP_SECRET are set on the API. */
+/** Whether the platform Facebook pair is saved in platform settings. */
 export function getFacebookScrapeStatus() {
   return apiGet<FacebookScrapeConfigStatus>("/admin/seo/facebook-scrape/status");
+}
+
+export type PlatformFacebookSettings = {
+  appId: string;
+  secretConfigured: boolean;
+};
+
+export function getPlatformFacebook() {
+  return apiGet<PlatformFacebookSettings>("/admin/app-settings/platform-facebook");
+}
+
+export function savePlatformFacebook(body: {
+  appId: string;
+  appSecret?: string;
+  clearSecret?: boolean;
+}) {
+  return apiPut<PlatformFacebookSettings>("/admin/app-settings/platform-facebook", body);
 }
 
 /**

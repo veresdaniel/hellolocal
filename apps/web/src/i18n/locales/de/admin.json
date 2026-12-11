@@ -577,7 +577,7 @@
   },
   "fbAppSecret": {
     "label": "Facebook App Secret",
-    "hint": "Die eigene Facebook-App dieser Region. Steht nicht auf der öffentlichen Seite. Leer lassen, um das FACEBOOK_APP_SECRET des Servers zu nutzen, falls gesetzt."
+    "hint": "Die eigene Facebook-App dieser Region. Steht nicht auf der öffentlichen Seite. Leer lassen, dann gilt das vollständige Paar aus den Plattformeinstellungen."
   },
   "seoTitlePlaceholder": "SEO-Titel (leer lassen für automatisch)",
   "seoDescription": "SEO-Beschreibung",
@@ -646,7 +646,7 @@
       "uploadListIntroImage": "Intro-Bild hochladen",
       "seoHint": "Social Sharing (Facebook, WhatsApp usw.). Leere Felder fallen automatisch zurück: Titel = Name, Beschreibung = Kurzbeschreibung, Bild = Hero (dann Plattform-Standard).",
       "refreshSocialPreview": "Social-Vorschau aktualisieren",
-      "refreshSocialPreviewHint": "Facebook liest die öffentliche Regions-URL erneut. Braucht App-ID und App Secret dieser Region, oder das FACEBOOK_APP_ID- und FACEBOOK_APP_SECRET-Paar des Servers.",
+      "refreshSocialPreviewHint": "Facebook liest die öffentliche Regions-URL erneut. Braucht App-ID und App Secret dieser Domain, oder das Paar in den Plattformeinstellungen.",
       "facebookScrapeNotConfigured": "Facebook-Scrape ist für diese Region nicht konfiguriert. Trag App-ID und App Secret ein, oder nutze Sharing Debugger → Scrape Again.",
       "facebookScrapeOk": "Facebook hat die Vorschau aktualisiert: {{url}}",
       "facebookScrapeOkGeneric": "Facebook hat die Social-Vorschau aktualisiert",
@@ -1948,7 +1948,9 @@
     "add": "Domain hinzufügen",
     "remove": "Domain entfernen",
     "save": "Plattformadressen speichern",
-    "saved": "Plattformadressen gespeichert"
+    "saved": "Plattformadressen gespeichert",
+    "facebookHelp": "Eine Facebook App-ID und ein App Secret für alle Plattformadressen (hellolocal.hu, hellolocal.eu), wenn die Domain kein eigenes Paar hat. Das eigene Paar der Domain gewinnt. Ein leeres Secret lässt das gespeicherte stehen.",
+    "facebookSecretKept": "Das App Secret ist gespeichert. Nur ein neues Wert eintragen, wenn du es ersetzen willst."
   },
   "liveDemo": {
     "title": "Live-Demo",

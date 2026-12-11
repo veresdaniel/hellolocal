@@ -18,6 +18,8 @@ import {
   setFeatureMatrix,
   getAppSetting,
   createAppSetting,
+  getPlatformFacebook,
+  savePlatformFacebook,
   getContentDraftStatus,
   saveContentDraftSettings,
   getBrands,
@@ -62,6 +64,9 @@ import { PublicThemeColorsEditor } from "../../components/PublicThemeColorsEdito
 import { AdminSettingsCollapsible } from "../../components/AdminSettingsCollapsible";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
 import { GtmContainerField } from "../../components/GtmContainerField";
+import { FbAppIdField } from "../../components/FbAppIdField";
+import { FbAppSecretField } from "../../components/FbAppSecretField";
+import { isValidFbAppIdInput } from "../../lib/fbAppId";
 import { AdminImageField } from "../../components/AdminImageField";
 import { LandingImagesEditor } from "../../components/LandingImagesEditor";
 
@@ -149,6 +154,9 @@ export function AppSettingsPage() {
     nextPlatformHostRow(),
   ]);
   const [isSavingPlatformHost, setIsSavingPlatformHost] = useState(false);
+  const [platformFbAppId, setPlatformFbAppId] = useState("");
+  const [platformFbAppSecret, setPlatformFbAppSecret] = useState("");
+  const [platformFbSecretConfigured, setPlatformFbSecretConfigured] = useState(false);
   const [liveDemoUrl, setLiveDemoUrl] = useState("");
   const [isSavingLiveDemo, setIsSavingLiveDemo] = useState(false);
   const [defaultShareImage, setDefaultShareImage] = useState("");
@@ -230,6 +238,18 @@ export function AppSettingsPage() {
       })
       .catch(() => {
         if (!cancelled) setPlatformHostRows([nextPlatformHostRow()]);
+      });
+    getPlatformFacebook()
+      .then((row) => {
+        if (cancelled) return;
+        setPlatformFbAppId(row?.appId ?? "");
+        setPlatformFbSecretConfigured(Boolean(row?.secretConfigured));
+        setPlatformFbAppSecret("");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPlatformFbAppId("");
+        setPlatformFbSecretConfigured(false);
       });
     getAppSetting(LIVE_DEMO_URL_KEY)
       .then((row) => {
@@ -386,6 +406,10 @@ export function AppSettingsPage() {
         return;
       }
     }
+    if (!isValidFbAppIdInput(platformFbAppId)) {
+      showToast(t("admin.fbAppId.invalid"), "error");
+      return;
+    }
     try {
       setIsSavingPlatformHost(true);
       const value = platformHostValueFromRows(platformHostRows);
@@ -396,6 +420,13 @@ export function AppSettingsPage() {
         description: t("admin.platformHost.title"),
       });
       setPlatformHostRows(platformHostRowsFromValue(saved?.value ?? value));
+      const facebook = await savePlatformFacebook({
+        appId: platformFbAppId.trim(),
+        ...(platformFbAppSecret.trim() ? { appSecret: platformFbAppSecret.trim() } : {}),
+      });
+      setPlatformFbAppId(facebook.appId);
+      setPlatformFbSecretConfigured(facebook.secretConfigured);
+      setPlatformFbAppSecret("");
       showToast(t("admin.platformHost.saved"), "success");
     } catch (err) {
       showToast(err instanceof Error ? err.message : t("admin.errors.updateFailed"), "error");
@@ -1394,6 +1425,18 @@ export function AppSettingsPage() {
             >
               {t("admin.platformHost.add")}
             </button>
+          </div>
+          <div style={{ marginTop: 20, maxWidth: 480 }}>
+            <p style={{ margin: "0 0 8px", color: "var(--admin-muted)", fontSize: 14 }}>
+              {t("admin.platformHost.facebookHelp")}
+            </p>
+            <FbAppIdField value={platformFbAppId} onChange={setPlatformFbAppId} />
+            <FbAppSecretField value={platformFbAppSecret} onChange={setPlatformFbAppSecret} />
+            {platformFbSecretConfigured ? (
+              <p style={{ margin: "8px 0 0", color: "var(--admin-muted)", fontSize: 13 }}>
+                {t("admin.platformHost.facebookSecretKept")}
+              </p>
+            ) : null}
           </div>
           <div style={{ marginTop: 12 }}>
             <button

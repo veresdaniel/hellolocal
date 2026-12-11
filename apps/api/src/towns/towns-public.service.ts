@@ -5,6 +5,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { readPlatformFbAppId } from "../common/platform-facebook-app";
 import { resolveFbAppId } from "../common/fb-app-id";
 import { assignMissingSlugs, generateSlug } from "../slug/slug.helper";
 import { allowsCrawl } from "../seo/crawlability";
@@ -110,6 +111,7 @@ export class TownsPublicService {
     }
 
     const globalOn = await this.crawlability.isGlobalOn();
+    const platformFbAppId = await readPlatformFbAppId(this.prisma);
     const items = towns.map((town) => {
       const tr =
         town.translations.find((t) => t.lang === site.lang) ||
@@ -135,7 +137,7 @@ export class TownsPublicService {
         // Town > Site for town explore pages (no platform fallback).
         gaMeasurementId: resolveGaMeasurementId(town.gaMeasurementId, siteGaMeasurementId),
         metaPixelId: resolveMetaPixelId(town.metaPixelId, siteMetaPixelId),
-        fbAppId: resolveFbAppId(town.fbAppId, siteFbAppId),
+        fbAppId: resolveFbAppId(town.fbAppId, siteFbAppId, platformFbAppId),
       };
     });
 
