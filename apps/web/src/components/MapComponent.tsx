@@ -1263,8 +1263,7 @@ export function MapComponent({
     const pins: Array<{ id: string; x: number; y: number; w: number; h: number }> = [];
     for (const group of spotGroups) {
       const marker = group.anchor;
-      const selected = group.members.some((member) => member.id === selectedMarkerId);
-      if (!marker.name || selected) continue;
+      if (!marker.name) continue;
       let point: { x: number; y: number };
       try {
         point = map.project([marker.lng, marker.lat]);
@@ -1278,7 +1277,6 @@ export function MapComponent({
     return labelNudge(pins);
   }, [
     spotGroups,
-    selectedMarkerId,
     viewState.zoom,
     viewState.latitude,
     viewState.longitude,
@@ -1849,8 +1847,7 @@ export function MapComponent({
         {spotGroups.map(({ anchor: marker, members }) => {
           const zoomLevel = getZoomLevel(viewState.zoom);
           const groupSelected = members.some((member) => member.id === selectedMarkerId);
-          const showLabel =
-            zoomLevel === "close" && !!marker.name && !groupSelected;
+          const showLabel = zoomLevel === "close" && !!marker.name;
           const isClickable = members.some((member) => member.onClick);
           const isSelected = groupSelected;
           const isHovered = members.some((member) => member.id === hoveredMarkerId);
