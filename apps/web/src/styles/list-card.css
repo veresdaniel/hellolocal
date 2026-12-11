@@ -40,11 +40,13 @@
 
 .list-card .card-read-more {
   color: #3d4150;
-  transition: color 0.25s ease;
+  transition: color 0.25s ease, transform 0.25s ease;
 }
 
-.list-card:hover .card-read-more {
+.list-card:hover .card-read-more,
+.list-card-wrap:hover .card-read-more {
   color: #1b1730;
+  transform: translateX(4px);
 }
 
 @keyframes list-card-in {
@@ -326,6 +328,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   font-family: var(--font-body);
   font-size: clamp(16px, 0.95vw, 18px);
   font-weight: 650;

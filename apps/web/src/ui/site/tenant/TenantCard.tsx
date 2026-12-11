@@ -54,6 +54,10 @@ export function TenantCard({ tenant, index = 0 }: TenantCardProps) {
       }}
     >
       <style>{`
+        .tenant-card:hover .card-read-more {
+          color: #1b1730;
+          transform: translateX(4px);
+        }
         .tenant-card:hover .card-image {
           transform: scale(1.05);
         }
@@ -218,6 +222,8 @@ export function TenantCard({ tenant, index = 0 }: TenantCardProps) {
                 marginTop: "auto",
                 paddingTop: 16,
                 borderTop: "1px solid #f0f0f0",
+                display: "flex",
+                justifyContent: "flex-end",
               }}
             >
               <div
@@ -229,7 +235,7 @@ export function TenantCard({ tenant, index = 0 }: TenantCardProps) {
                   color: "#3d4150",
                   fontSize: 15,
                   fontWeight: 600,
-                  transition: "color 0.25s ease",
+                  transition: "color 0.25s ease, transform 0.25s ease",
                   fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
                 }}
               >
