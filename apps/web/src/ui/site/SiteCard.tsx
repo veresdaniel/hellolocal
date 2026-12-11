@@ -56,9 +56,23 @@ export function SiteCard({ site, index = 0 }: SiteCardProps) {
       }}
     >
       <style>{`
+        .site-card .card-read-more::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: -3px;
+          height: 1px;
+          background: currentColor;
+          transform: scaleX(0);
+          transform-origin: left center;
+          transition: transform 0.25s ease;
+        }
         .site-card:hover .card-read-more {
           color: #1b1730;
-          transform: translateX(4px);
+        }
+        .site-card:hover .card-read-more::after {
+          transform: scaleX(1);
         }
         .site-card:hover .card-image {
           transform: scale(1.05);
@@ -237,7 +251,8 @@ export function SiteCard({ site, index = 0 }: SiteCardProps) {
                   color: "#3d4150",
                   fontSize: 15,
                   fontWeight: 600,
-                  transition: "color 0.25s ease, transform 0.25s ease",
+                  position: "relative",
+                  transition: "color 0.25s ease",
                   fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
                 }}
               >

@@ -39,14 +39,32 @@
 }
 
 .list-card .card-read-more {
+  position: relative;
   color: #3d4150;
-  transition: color 0.25s ease, transform 0.25s ease;
+  transition: color 0.25s ease;
+}
+
+.list-card .card-read-more::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s ease;
 }
 
 .list-card:hover .card-read-more,
 .list-card-wrap:hover .card-read-more {
   color: #1b1730;
-  transform: translateX(4px);
+}
+
+.list-card:hover .card-read-more::after,
+.list-card-wrap:hover .card-read-more::after {
+  transform: scaleX(1);
 }
 
 @keyframes list-card-in {
