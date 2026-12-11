@@ -4,6 +4,7 @@ import { Link, useParams, useLocation } from "react-router-dom";
 import { forgotPassword } from "../../api/auth.api";
 import { publicFormErrorMessage, usePublicFormShield } from "../../components/PublicFormShield";
 import { useTranslation } from "react-i18next";
+import { useAdminLocale } from "../../i18n/useAdminLocale";
 import {  DEFAULT_LANG, type Lang, isLang} from "../../app/config";
 import { useSeo } from "../../seo/useSeo";
 import { isVisitorAuthPath, visitorAuthPath } from "../../auth/visitorAuth";
@@ -14,6 +15,7 @@ export function ForgotPasswordPage() {
   const location = useLocation();
   const visitor = isVisitorAuthPath(location.pathname);
   const { t, i18n } = useTranslation();
+  const adminCopyReady = useAdminLocale();
 
   // Get language from URL or use current i18n language or default
   const lang: Lang = isLang(langParam)
@@ -87,6 +89,8 @@ export function ForgotPasswordPage() {
       setIsLoading(false);
     }
   };
+
+  if (!adminCopyReady) return null;
 
   return (
     <div

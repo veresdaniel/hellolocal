@@ -15,10 +15,14 @@ if (
 }
 
 type LocaleModule = Record<string, unknown>;
-const localeModules = import.meta.glob("./locales/*/*.json", {
-  eager: true,
-  import: "default",
-}) as Record<string, LocaleModule>;
+// Admin copy (~300KB) stays out of the public boot graph. AdminLayout loads it.
+const localeModules = import.meta.glob(
+  "./locales/*/{public,common,cookieConsent,error,offline,validation,underConstruction}.json",
+  {
+    eager: true,
+    import: "default",
+  },
+) as Record<string, LocaleModule>;
 
 const resources: Record<string, { translation: Record<string, LocaleModule> }> = {};
 for (const [path, data] of Object.entries(localeModules)) {

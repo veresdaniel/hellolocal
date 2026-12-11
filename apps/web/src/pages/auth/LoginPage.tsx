@@ -12,6 +12,7 @@ import { publicFormErrorMessage, usePublicFormShield } from "../../components/Pu
 import { isVisitorAuthPath, visitorAuthPath } from "../../auth/visitorAuth";
 import { googleAuthHref } from "../../auth/googleOAuth";
 import { canAccessAdminShell } from "../../utils/roleHelpers";
+import { useAdminLocale } from "../../i18n/useAdminLocale";
 
 
 export function LoginPage() {
@@ -32,6 +33,7 @@ export function LoginPage() {
   const twoFactorInputRef = useRef<HTMLInputElement>(null);
   const googleAuthHandledRef = useRef(false);
   const { t, i18n } = useTranslation();
+  const adminCopyReady = useAdminLocale();
   const { lang: langParam } = useParams<{ lang?: string }>();
 
   // Get language from URL or use current i18n language or default
@@ -293,6 +295,8 @@ export function LoginPage() {
 
   // Platform landing (Áttekintés) — not a region explore URL.
   const publicPagePath = platformLandingPath(lang);
+
+  if (!adminCopyReady) return null;
 
   return (
     <div className="admin-login">

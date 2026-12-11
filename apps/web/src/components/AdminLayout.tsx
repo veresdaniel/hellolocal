@@ -21,6 +21,7 @@ import { AdminPageSkeleton } from "./AdminPageSkeleton";
 import { isAdminDashboardPath } from "../utils/adminBackPath";
 import { isSuperadmin } from "../utils/roleHelpers";
 import { resetMobileViewportZoom } from "../utils/resetMobileViewportZoom";
+import { useAdminLocale } from "../i18n/useAdminLocale";
 import type { UserRole } from "../types/enums";
 import "../styles/sessionWarning.css";
 import "../styles/admin-inputs.css";
@@ -35,6 +36,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const isUnmountingRef = useRef(false);
 
   const { t, i18n } = useTranslation();
+  const adminCopyReady = useAdminLocale();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [toolbarActionsEl, setToolbarActionsEl] = useState<HTMLElement | null>(
@@ -239,6 +241,18 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const userRole = (user?.role ?? null) as UserRole | null;
   const userIsSuperadmin = userRole ? isSuperadmin(userRole) : false;
   useDemoLeadLoginToast(userIsSuperadmin);
+
+  if (!adminCopyReady) {
+    return (
+      <div
+        className="admin-layout"
+        style={{
+          minHeight: "100vh",
+          background: "var(--admin-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%))",
+        }}
+      />
+    );
+  }
 
   return (
     <div
