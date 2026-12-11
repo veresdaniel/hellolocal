@@ -379,9 +379,10 @@ function groupSameSpot<T extends { id: string; lat: number; lng: number; kind?: 
 
 /** Screen-pixel damping for admin pin drag. Closer zoom → smaller steps; Shift ≈ 35%. */
 function pinDragSensitivity(zoom: number, fine: boolean): number {
-  // ~0.14 at z12, ~0.08 at z15, ~0.045 at z18 (clamped).
-  const base = Math.min(0.14, Math.max(0.04, 0.14 * Math.pow(0.82, Math.max(0, zoom - 12))));
-  return fine ? base * 0.35 : base;
+  // Falls off quickly with zoom: ~0.12 at z12, ~0.02 at z15, ~0.004 at z18.
+  const steps = Math.max(0, zoom - 12);
+  const base = Math.min(0.12, Math.max(0.003, 0.12 * Math.pow(0.55, steps)));
+  return fine ? base * 0.3 : base;
 }
 
 /**
