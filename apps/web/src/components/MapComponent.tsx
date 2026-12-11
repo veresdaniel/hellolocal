@@ -378,13 +378,9 @@ function groupSameSpot<T extends { id: string; lat: number; lng: number; kind?: 
   });
 }
 
-/** Screen-pixel damping for admin pin drag. Closer zoom → slightly smaller steps; Shift is finer. */
-function pinDragSensitivity(zoom: number, fine: boolean): number {
-  // Fraction of the pointer. A long drag used to outlive the click-suppress
-  // window, so pointerup dropped the pin on the finger instead of the damped spot.
-  const steps = Math.max(0, zoom - 12);
-  const base = Math.min(0.28, Math.max(0.18, 0.28 * Math.pow(0.94, steps)));
-  return fine ? base * 0.45 : base;
+/** Screen-pixel scale for admin pin drag. The pin stays under the cursor; Shift is finer. */
+function pinDragSensitivity(_zoom: number, fine: boolean): number {
+  return fine ? 0.35 : 1;
 }
 
 /**
@@ -822,8 +818,8 @@ export function MapComponent({
     [interactive, onLocationChange, selectedMarkerId, pinnedMarkerId, hoveredMarkerId]
   );
 
-  // Native Marker.draggable is 1:1 with the pointer — too fast for placing a pin.
-  // Screen deltas are heavily damped; closer zoom → smaller steps. Shift = finer.
+  // The pin follows the pointer 1:1. Shift drag is finer. Map pan stays off
+  // for the gesture so the pin does not slip away from the cursor.
   const endPinDrag = useCallback(
     (lat: number, lng: number) => {
       if (pinDragRafRef.current != null) {
