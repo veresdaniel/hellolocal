@@ -424,19 +424,6 @@ export function TownsPage() {
                   >
                     {t("common.name")} ({selectedLang.toUpperCase()}) *
                   </label>
-                  <AiPostfixField
-                    draft={{
-                      kind: "town",
-                      field: "name",
-                      lang: selectedLang,
-                      siteId: selectedSiteId || undefined,
-                      name: readLang(formData, "name", selectedLang),
-                    }}
-                    value={readLang(formData, "name", selectedLang)}
-                    onApply={(text) =>
-                      setFormData(patchLang(formData, "name", selectedLang, text))
-                    }
-                  >
                   <input
                     type="text"
                     value={
@@ -456,7 +443,7 @@ export function TownsPage() {
                       borderRadius: 4,
                     }}
                   />
-                  </AiPostfixField>
+
                   {readLang(formErrors, "name", selectedLang) ? (
                     <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
                       {readLang(formErrors, "name", selectedLang)}

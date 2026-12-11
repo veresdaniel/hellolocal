@@ -11,7 +11,6 @@ import { useToast } from "../../contexts/ToastContext";
 import { getTags, createTag, updateTag, deleteTag } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
-import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { Pagination } from "../../components/Pagination";
 import {
@@ -351,19 +350,6 @@ export function TagsPage() {
                   >
                     {t("common.name")} ({selectedLang.toUpperCase()}) *
                   </label>
-                  <AiPostfixField
-                    draft={{
-                      kind: "tag",
-                      field: "name",
-                      lang: selectedLang,
-                      siteId: selectedSiteId || undefined,
-                      name: readLang(formData, "name", selectedLang),
-                    }}
-                    value={readLang(formData, "name", selectedLang)}
-                    onApply={(text) =>
-                      setFormData(patchLang(formData, "name", selectedLang, text))
-                    }
-                  >
                   <input
                     type="text"
                     value={
@@ -383,7 +369,7 @@ export function TagsPage() {
                       borderRadius: 4,
                     }}
                   />
-                  </AiPostfixField>
+
                   {readLang(formErrors, "name", selectedLang) ? (
                     <div style={{ color: "#dc3545", fontSize: 12, marginTop: 4 }}>
                       {readLang(formErrors, "name", selectedLang)}

@@ -496,20 +496,7 @@ export function GalleriesPage() {
             <label style={{ display: "block", marginBottom: "8px", fontWeight: "500" }}>
               {t("admin.galleries.name")} ({t("admin.common.optional")})
             </label>
-            <AiPostfixField
-              draft={{
-                kind: "gallery",
-                field: "name",
-                lang: "hu",
-                siteId: selectedSiteId || undefined,
-                placeId: linkedPlaceId || undefined,
-                name: formData.name,
-                contextHints: "Photo gallery name",
-              }}
-              value={formData.name}
-              onApply={(text) => setFormData((prev) => ({ ...prev, name: text }))}
-            >
-            <input
+                  <input
               type="text"
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
@@ -521,7 +508,7 @@ export function GalleriesPage() {
               }}
               placeholder={t("admin.galleries.namePlaceholder")}
             />
-            </AiPostfixField>
+
           </div>
 
           <div style={{ marginBottom: "16px" }}>

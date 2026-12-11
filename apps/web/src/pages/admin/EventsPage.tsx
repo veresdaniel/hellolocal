@@ -816,21 +816,7 @@ export function EventsPage() {
                     >
                       {t("common.title")} ({selectedLang.toUpperCase()}) *
                     </label>
-                    <AiPostfixField
-                      draft={{
-                        kind: "event",
-                        field: "title",
-                        lang: selectedLang,
-                        siteId: selectedSiteId || undefined,
-                        placeId: formData.placeId || undefined,
-                        name: readLang(formData, "title", selectedLang),
-                      }}
-                      value={readLang(formData, "title", selectedLang)}
-                      onApply={(text) =>
-                        setFormData((prev) => patchLang(prev, "title", selectedLang, text))
-                      }
-                    >
-                    <input
+                  <input
                       type="text"
                       value={
                         readLang(formData, "title", selectedLang)
@@ -872,7 +858,7 @@ export function EventsPage() {
                         e.target.style.boxShadow = "none";
                       }}
                     />
-                    </AiPostfixField>
+
                     {(readLang(formErrors, "title", selectedLang)) && (
                       <div
                         style={{ color: "#dc2626", fontSize: 13, marginTop: 6, fontWeight: 500 }}
@@ -1075,7 +1061,7 @@ export function EventsPage() {
                   />
                 </div>
 
-                
+
 
                 {/* Checkboxes */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

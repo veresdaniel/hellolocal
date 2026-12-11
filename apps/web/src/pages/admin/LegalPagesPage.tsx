@@ -581,18 +581,6 @@ export function LegalPagesPage() {
                   >
                     {t("common.title")} ({selectedLang.toUpperCase()}) *
                   </label>
-                  <AiPostfixField
-                    draft={{
-                      kind: "legalPage",
-                      field: "title",
-                      lang: selectedLang,
-                      name: readLang(formData, "title", selectedLang),
-                    }}
-                    value={readLang(formData, "title", selectedLang)}
-                    onApply={(text) =>
-                      setFormData(patchLang(formData, "title", selectedLang, text))
-                    }
-                  >
                   <input
                     type="text"
                     value={
@@ -612,7 +600,7 @@ export function LegalPagesPage() {
                       borderRadius: 4,
                     }}
                   />
-                  </AiPostfixField>
+
                   {readLang(formErrors, "title", selectedLang) ? (
                     <div
                       style={{

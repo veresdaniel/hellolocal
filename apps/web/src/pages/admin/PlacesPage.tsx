@@ -887,14 +887,14 @@ export function PlacesPage() {
     return <div style={{ padding: 24 }}>{t("admin.table.pleaseSelectSite")}</div>;
   }
 
-  // Common label style for better contrast on admin
+  // Common label style — bold muted gray (matches admin-inputs.css)
   const labelStyle: React.CSSProperties = {
     fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     display: "block",
     marginBottom: 4,
     fontSize: "clamp(14px, 3.5vw, 16px)",
     fontWeight: 600,
-    color: "var(--hl-ink, #1b1730)",
+    color: "var(--admin-muted, #475569)",
   };
 
   return (
@@ -1068,23 +1068,7 @@ export function PlacesPage() {
                       >
                         {t("common.name")} ({selectedLang.toUpperCase()}) *
                       </label>
-                      <AiPostfixField
-                        draft={{
-                          kind: "place",
-                          field: "name",
-                          lang: selectedLang,
-                          siteId: selectedSiteId || undefined,
-                          placeId: editingId || undefined,
-                          name: readLang(formData, "name", selectedLang),
-                          categoryId: formData.categoryId || undefined,
-                          townId: formData.townId || undefined,
-                        }}
-                        value={readLang(formData, "name", selectedLang)}
-                        onApply={(text) =>
-                          setFormData((prev) => patchLang(prev, "name", selectedLang, text))
-                        }
-                      >
-                      <input
+                  <input
                         type="text"
                         value={
                           readLang(formData, "name", selectedLang)
@@ -1126,7 +1110,7 @@ export function PlacesPage() {
                           e.target.style.boxShadow = "none";
                         }}
                       />
-                      </AiPostfixField>
+
                       {(readLang(formErrors, "name", selectedLang)) && (
                         <div
                           style={{
@@ -1620,7 +1604,7 @@ export function PlacesPage() {
 
                       <div style={{ marginBottom: 0 }}>
                         <label style={labelStyle}>{t("admin.seoKeywords")}</label>
-                        <input
+                  <input
                           type="text"
                           value={
                             readLangList(formData, "seoKeywords", selectedLang).join(", ")

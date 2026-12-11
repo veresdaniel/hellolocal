@@ -40,13 +40,13 @@ export function SitesPage() {
   const authContext = useContext(AuthContext);
   const currentUser = authContext?.user ?? null;
   const { reloadSites, setSelectedSiteId, selectedSiteId } = useAdminSite();
-  
+
   // Use Zustand store for sites data - no need for local state
   const storeState = useAdminSiteStore();
   const sites = storeState.sites;
   const isLoadingSites = storeState.isLoading;
   const storeError = storeState.error;
-  
+
   usePageTitle("admin.sites");
   const [brands, setBrands] = useState<Brand[]>([]);
   const [isLoadingBrands, setIsLoadingBrands] = useState(true);
@@ -441,20 +441,7 @@ export function SitesPage() {
                     >
                       {t("common.name")} ({selectedLang.toUpperCase()}) *
                     </label>
-                    <AiPostfixField
-                      draft={{
-                        kind: "site",
-                        field: "name",
-                        lang: selectedLang,
-                        siteId: editingId || undefined,
-                        name: readLang(formData, "name", selectedLang),
-                      }}
-                      value={readLang(formData, "name", selectedLang)}
-                      onApply={(text) =>
-                        setFormData(patchLang(formData, "name", selectedLang, text))
-                      }
-                    >
-                    <input
+                  <input
                       type="text"
                       value={
                         readLang(formData, "name", selectedLang)
@@ -496,7 +483,7 @@ export function SitesPage() {
                         e.target.style.boxShadow = "none";
                       }}
                     />
-                    </AiPostfixField>
+
                     {(readLang(formErrors, "name", selectedLang)) && (
                       <div
                         style={{ color: "#dc2626", fontSize: 13, marginTop: 6, fontWeight: 500 }}

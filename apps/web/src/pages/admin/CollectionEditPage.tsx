@@ -11,7 +11,6 @@ import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
-import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { SlugInput } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminImageField } from "../../components/AdminImageField";
@@ -883,19 +882,7 @@ function ContentTab({
               >
                 {t("admin.collections.title")} ({selectedLang.toUpperCase()}) *
               </label>
-              <AiPostfixField
-                draft={{
-                  kind: "collection",
-                  field: "title",
-                  lang: selectedLang,
-                  name: readLang(formData, "title", selectedLang),
-                }}
-                value={readLang(formData, "title", selectedLang)}
-                onApply={(text) =>
-                  setFormData(patchLang(formData, "title", selectedLang, text))
-                }
-              >
-              <input
+                  <input
                 type="text"
                 value={
                   readLang(formData, "title", selectedLang)
@@ -935,7 +922,7 @@ function ContentTab({
                   }
                 }}
               />
-              </AiPostfixField>
+
               {(readLang(formErrors, "title", selectedLang)) && (
                 <div
                   style={{

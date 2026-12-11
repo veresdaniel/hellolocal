@@ -28,7 +28,6 @@ import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { SiteLanguagesEditor } from "../../components/SiteLanguagesEditor";
 import { LanguageSelectOptions } from "../../components/LanguageSelectOptions";
-import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { AiAssistantPanel } from "../../components/AiAssistantPanel";
 import { LANG_VALUES, type Lang } from "../../types/enums";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
@@ -740,20 +739,7 @@ function OverviewTab({
               >
                 {t("common.name")} ({selectedLang.toUpperCase()}) *
               </label>
-              <AiPostfixField
-                draft={{
-                  kind: "site",
-                  field: "name",
-                  lang: selectedLang,
-                  siteId: site.id,
-                  name: readLang(formData, "name", selectedLang),
-                }}
-                value={readLang(formData, "name", selectedLang)}
-                onApply={(text) =>
-                  setFormData((prev) => patchLang(prev, "name", selectedLang, text))
-                }
-              >
-              <input
+                  <input
                 type="text"
                 value={
                   readLang(formData, "name", selectedLang)
@@ -771,7 +757,7 @@ function OverviewTab({
                     "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
                 }}
               />
-              </AiPostfixField>
+
             </div>
 
             <div>

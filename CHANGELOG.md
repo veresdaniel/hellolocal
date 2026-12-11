@@ -116,6 +116,13 @@ in prose as used in the product.
 - Image uploads: client-side optimize before Cloudinary — long edge ≤1920px and
   WebP (JPEG fallback). Floorplans keep a higher 4096px / q0.9 cap; pass
   `skipOptimize` to bypass.
+- Admin form labels are bold dark gray across the admin UI (not near-black).
+- Category create/edit: **Hatókör** and **Nyelv** share one row; language and
+  scope selects keep readable padding so values are not clipped.
+- Admin name/title fields no longer show an inline AI button; the AI Asszisztens
+  dock is form-aware (categories: description only, no SEO score).
+- Category AI drafts stay generic for global categories (no region town list
+  injected); Gemini content-draft retries briefly on 429/503.
 
 ### Fixed
 

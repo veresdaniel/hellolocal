@@ -389,7 +389,10 @@ export class ContentDraftService {
       });
       if (!site) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN_CONTENT_DRAFT);
       if (dto.kind === "site") name = named(site.translations, lang);
-      towns = await this.siteTownNames(siteId, lang);
+      // Town lists are region-local; only inject them for site drafts.
+      if (dto.kind === "site") {
+        towns = await this.siteTownNames(siteId, lang);
+      }
     }
 
     if (dto.kind === "place" && placeId) {
@@ -641,18 +644,40 @@ export class ContentDraftService {
   private async callGemini(apiKey: string, prompt: string): Promise<string> {
     // Prefer Google Search grounding so place/town copy can draw on public pages,
     // then fall back to plain JSON-mode generation if search/tools are unavailable.
-    const searchAttempt = await this.postGemini(apiKey, prompt, { withSearch: true });
+    const searchAttempt = await this.postGeminiWithRetry(apiKey, prompt, { withSearch: true });
     if (searchAttempt.ok) {
       return this.readGeminiText(searchAttempt);
     }
     await searchAttempt.arrayBuffer().catch(() => undefined);
 
-    const withThinking = await this.postGemini(apiKey, prompt, { withThinking: true });
+    const withThinking = await this.postGeminiWithRetry(apiKey, prompt, { withThinking: true });
     if (withThinking.status === 400) {
       await withThinking.arrayBuffer().catch(() => undefined);
-      return this.readGeminiText(await this.postGemini(apiKey, prompt, {}));
+      return this.readGeminiText(await this.postGeminiWithRetry(apiKey, prompt, {}));
     }
     return this.readGeminiText(withThinking);
+  }
+
+  /** Retry transient Gemini overload (429/503) with short backoff. */
+  private async postGeminiWithRetry(
+    apiKey: string,
+    prompt: string,
+    opts: { withThinking?: boolean; withSearch?: boolean } = {},
+    attempts = 3
+  ): Promise<Response> {
+    let last: Response | null = null;
+    for (let i = 0; i < attempts; i++) {
+      last = await this.postGemini(apiKey, prompt, opts);
+      if (last.ok || (last.status !== 429 && last.status !== 503)) {
+        return last;
+      }
+      console.warn(`[content-draft] gemini ${last.status}; retry ${i + 1}/${attempts - 1}`);
+      await last.arrayBuffer().catch(() => undefined);
+      if (i < attempts - 1) {
+        await new Promise((r) => setTimeout(r, 400 * 2 ** i));
+      }
+    }
+    return last!;
   }
 
   private postGemini(
@@ -923,7 +948,14 @@ function buildFieldPrompt(input: {
   ];
   if (input.category) lines.push(`Category: ${input.category}`);
   if (input.town) lines.push(`Town: ${input.town}`);
-  if (input.towns) lines.push(`Towns already on this site: ${input.towns}`);
+  if (input.towns && input.kind === "site") {
+    lines.push(`Towns already on this site: ${input.towns}`);
+  }
+  if (input.kind === "category" && !input.town && !input.towns) {
+    lines.push(
+      "This is a catalog category label used across towns/regions. Keep the copy generic — do not localize to a specific town or region unless the name itself names one."
+    );
+  }
   if (input.hints) lines.push(`Hints: ${input.hints}`);
   if (input.existingValue) lines.push(`Existing text (revise, do not copy): ${input.existingValue}`);
   return lines.join("\n");

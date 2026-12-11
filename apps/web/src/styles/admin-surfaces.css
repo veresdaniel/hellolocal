@@ -439,9 +439,10 @@ body:has(.admin-layout) h4 {
   color: var(--admin-muted);
 }
 
-/* Form chrome on light cards */
+/* Form chrome on light cards — muted bold labels (see admin-inputs.css) */
 .admin-layout label {
-  color: var(--admin-ink);
+  color: var(--admin-muted, #475569);
+  font-weight: 600;
 }
 
 .admin-layout input::placeholder,
