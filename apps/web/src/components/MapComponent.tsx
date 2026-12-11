@@ -258,6 +258,14 @@ const getZoomLevel = (zoom: number): ZoomLevel => {
   return "veryFar";
 };
 
+/** Label plate grows with zoom: compact when names first appear, readable when close. */
+function labelMetrics(zoom: number) {
+  const t = Math.min(1, Math.max(0, (zoom - ZOOM_CLOSE_THRESHOLD) / 4));
+  const font = 11 + t * 3;
+  const max = 150 + t * 70;
+  return { font, max, char: font * 0.54, pad: 16 };
+}
+
 /**
  * Plain names, centered above their pins. Names that would cover each other
  * stay hidden together until the zoom gives that whole group enough room.
@@ -1248,8 +1256,10 @@ export function MapComponent({
       } catch {
         continue;
       }
-      const width = Math.min(200, Math.max(72, marker.name.length * 7.2 + 16));
-      const height = marker.name.length * 7.2 + 16 > 200 ? 42 : 26;
+      const metrics = labelMetrics(viewState.zoom);
+      const natural = marker.name.length * metrics.char + metrics.pad;
+      const width = Math.min(metrics.max, Math.max(64, natural));
+      const height = natural > metrics.max ? metrics.font * 1.25 * 2 + 10 : metrics.font * 1.25 + 10;
       pins.push({
         id: marker.id,
         x: point.x,
@@ -1904,6 +1914,10 @@ export function MapComponent({
                 {showLabel && !labelLayouts.get(marker.id)?.hidden && (
                   <span
                     className="hl-map-pin-label"
+                    style={{
+                      ["--hl-label-font" as string]: `${labelMetrics(viewState.zoom).font}px`,
+                      ["--hl-label-max" as string]: `${labelMetrics(viewState.zoom).max}px`,
+                    }}
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       suppressNextMapClick();
