@@ -443,6 +443,8 @@
     "notFound": "Collection not found",
     "notFoundDescription": "The requested collection does not exist or has been removed.",
     "items": "Items",
+    "search": "Search by title or description",
+    "noMatches": "No matches",
     "noItems": "No items in this list yet",
     "highlighted": "Highlighted"
   },

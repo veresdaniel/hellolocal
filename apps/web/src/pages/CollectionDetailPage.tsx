@@ -3,7 +3,7 @@
  * On a collection custom domain loads by host; otherwise by `/collections/:slug`.
  */
 // src/pages/CollectionDetailPage.tsx
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFooterBrand } from "../ui/layout/footerBrand";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -146,6 +146,40 @@ export function CollectionDetailPage() {
     setFooterBrand(collection?.scopeLabel ?? "");
     return () => setFooterBrand(null);
   }, [collection?.scopeLabel, setFooterBrand]);
+
+  const [itemQuery, setItemQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(12);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const filteredItems = useMemo(() => {
+    const items = collection?.items || [];
+    const query = itemQuery.trim().toLowerCase();
+    if (!query) return items;
+    return items.filter((item) => {
+      const title = item.title.toLowerCase();
+      const description = stripHtml(item.description || "").toLowerCase();
+      return title.includes(query) || description.includes(query);
+    });
+  }, [collection?.items, itemQuery]);
+  const shownItems = filteredItems.slice(0, visibleCount);
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [itemQuery, collection?.id]);
+
+  useEffect(() => {
+    const node = loadMoreRef.current;
+    if (!node || shownItems.length >= filteredItems.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((count) => count + 12);
+        }
+      },
+      { rootMargin: "240px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shownItems.length, filteredItems.length]);
 
   const languages = usePublishedLanguages();
 
@@ -309,9 +343,35 @@ export function CollectionDetailPage() {
           )}
         </div>
 
-        {/* Items grid */}
         {collection.items.length > 0 && (
           <div>
+            <label htmlFor="collection-item-search" className="hl-visually-hidden">
+              {t("public.collections.search")}
+            </label>
+            <div style={{ position: "relative", maxWidth: 420, marginBottom: 24 }}>
+              <input
+                id="collection-item-search"
+                type="search"
+                value={itemQuery}
+                onChange={(event) => setItemQuery(event.target.value)}
+                placeholder={t("public.collections.search")}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  minHeight: 40,
+                  padding: "8px 14px",
+                  fontSize: 16,
+                  border: "1px solid rgba(27, 23, 48, 0.1)",
+                  borderRadius: 8,
+                  background: "#fff",
+                  color: "var(--hl-ink-on-card, #1b1730)",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+            {filteredItems.length === 0 ? (
+              <p className="hl-page-muted">{t("public.collections.noMatches")}</p>
+            ) : null}
             <div
               style={{
                 display: "grid",
@@ -319,7 +379,7 @@ export function CollectionDetailPage() {
                 gap: 24,
               }}
             >
-              {collection.items.map((item) => {
+              {shownItems.map((item) => {
                 const siteUrl = item.contentSlug
                   ? buildPublicUrl({
                       lang,
@@ -414,6 +474,9 @@ export function CollectionDetailPage() {
                 );
               })}
             </div>
+            {shownItems.length < filteredItems.length ? (
+              <div ref={loadMoreRef} style={{ height: 1 }} />
+            ) : null}
           </div>
         )}
 

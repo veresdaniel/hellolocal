@@ -443,6 +443,8 @@
     "notFound": "Kurátori lista nem található",
     "notFoundDescription": "A keresett kurátori lista nem létezik vagy el lett távolítva.",
     "items": "Elemek",
+    "search": "Keresés címre vagy leírásra",
+    "noMatches": "Nincs találat",
     "noItems": "Még nincs elem ebben a listában",
     "highlighted": "Kiemelt"
   },
