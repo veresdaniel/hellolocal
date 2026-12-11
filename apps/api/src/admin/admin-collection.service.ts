@@ -76,6 +76,21 @@ export interface UpdateCollectionItemDto {
  * Admin CRUD for collections and their site items.
  * Hostname changes go through {@link assertHostnameAvailable}; writes invalidate the sitemap cache.
  */
+/** Region fields the collection editor shows. Avoids loading landing HTML and columns that may not be migrated yet. */
+const COLLECTION_ITEM_SITE = {
+  id: true,
+  slug: true,
+  translations: {
+    select: {
+      id: true,
+      lang: true,
+      name: true,
+      shortDescription: true,
+      heroImage: true,
+    },
+  },
+} as const;
+
 @Injectable()
 export class AdminCollectionService {
   constructor(
@@ -164,11 +179,7 @@ export class AdminCollectionService {
         items: {
           include: {
             site: {
-              select: {
-                id: true,
-                slug: true,
-                translations: true,
-              },
+              select: COLLECTION_ITEM_SITE,
             },
             translations: true,
           },
@@ -309,11 +320,7 @@ export class AdminCollectionService {
         items: {
           include: {
             site: {
-              select: {
-                id: true,
-                slug: true,
-                translations: true,
-              },
+              select: COLLECTION_ITEM_SITE,
             },
             translations: true,
           },
@@ -377,11 +384,7 @@ export class AdminCollectionService {
       },
       include: {
         site: {
-          select: {
-            id: true,
-            slug: true,
-            translations: true,
-          },
+          select: COLLECTION_ITEM_SITE,
         },
         translations: true,
       },
@@ -423,11 +426,7 @@ export class AdminCollectionService {
       data: updateData,
       include: {
         site: {
-          select: {
-            id: true,
-            slug: true,
-            translations: true,
-          },
+          select: COLLECTION_ITEM_SITE,
         },
         translations: true,
       },
