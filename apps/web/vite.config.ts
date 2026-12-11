@@ -139,6 +139,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
+      // Lighthouse asks for a map on the large entry file. The .map sits next to the script.
+      sourcemap: true,
       // Remove all console statements in production build
       esbuild: {
         drop: mode === "production" ? ["console", "debugger"] : [],
