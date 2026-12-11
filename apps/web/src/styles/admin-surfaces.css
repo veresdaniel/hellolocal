@@ -1064,24 +1064,38 @@ body:has(.admin-layout) h4 {
 }
 
 .admin-field__label {
-  display: block;
-  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0 0.4em;
+  /* padding (not margin) so gap never collapses vs flex ⓘ labels */
+  margin-bottom: 0;
+  padding-bottom: 8px;
   font-size: 15px;
   line-height: 1.35;
   font-weight: 600;
   color: var(--admin-muted, #475569);
+  min-height: 1.35em;
+  box-sizing: content-box;
 }
 
 .admin-field__label--error {
   color: var(--admin-danger, #dc2626) !important;
 }
 
-/* Stacked label → control: keep 8px even when pages use tiny inline margins. */
+/* Stacked label → control: same 8px band as ⓘ labels (padding, not margin). */
 .admin-field > label,
 .admin-form-compact-row .admin-field > label,
 .admin-form-meta .admin-field > label,
 .admin-form-pair .admin-field > label {
-  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0 0.4em;
+  margin-bottom: 0;
+  padding-bottom: 8px;
+  min-height: 1.35em;
+  box-sizing: content-box;
 }
 
 .admin-field__hint {
@@ -1123,6 +1137,8 @@ body:has(.admin-layout) h4 {
   min-height: 1.35em;
   line-height: 1.35;
   box-sizing: content-box;
+  margin-bottom: 0;
+  padding-bottom: 8px;
 }
 
 .admin-layout label:has(> .admin-field-info) > .admin-field-info,
@@ -1299,7 +1315,8 @@ body:has(.admin-layout) h4 {
   flex-wrap: nowrap;
   gap: 0 0.4em;
   min-height: 1.35em !important;
-  margin-bottom: 8px !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 8px !important;
   font-size: 15px !important;
   line-height: 1.35 !important;
   box-sizing: content-box;
@@ -1347,8 +1364,11 @@ body:has(.admin-layout) h4 {
 .admin-field-row > .admin-slug-field > label {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
+  gap: 0 0.4em;
   min-height: 1.35em;
-  margin-bottom: 8px;
+  margin-bottom: 0;
+  padding-bottom: 8px;
   font-size: 15px;
   line-height: 1.35;
   font-weight: 600;
