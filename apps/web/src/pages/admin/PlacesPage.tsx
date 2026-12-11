@@ -551,7 +551,6 @@ export function PlacesPage() {
       const townForCreate = towns.find((town) => town.id === formData.townId);
       await createPlace({
         siteId: townForCreate?.siteId || selectedSiteId,
-        tenantId: townForCreate?.siteId || selectedSiteId,
         categoryId: formData.categoryId,
         parentPlaceId: formData.parentPlaceId || null,
         townId: formData.townId || null,
