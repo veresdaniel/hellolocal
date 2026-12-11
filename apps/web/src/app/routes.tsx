@@ -542,7 +542,10 @@ function legalPageRoutes() {
 
 /** Guide or place under `/:lang/:segment/:slug` for any UiLanguage path word. */
 function PlatformSegmentDispatcher() {
-  const { segment = "" } = useParams<{ segment: string }>();
+  const params = useParams<{ lang?: string; segment?: string; slug?: string }>();
+  const segment = params.segment ?? "";
+  const slug = params.slug ?? "";
+  const lang: Lang = isLang(params.lang) ? params.lang : "hu";
   if (isGuidePathSegment(segment)) {
     return (
       <Suspense fallback={<PublicBootShell />}>
@@ -551,7 +554,23 @@ function PlatformSegmentDispatcher() {
     );
   }
   if (isPlacePathSegment(segment)) return <HostPlaceRoute />;
-  return <Navigate to=".." replace />;
+  // Same shape as `/:lang/:region/:town` (and `/:region/terkep`). `..` resolved to
+  // `/:lang` and sent Szeged (and every town URL) to the platform opener.
+  if (!segment || !slug || isReservedPublicSegment(segment)) {
+    return <Navigate to=".." replace />;
+  }
+  if (slug === mapViewSegment(lang)) {
+    return (
+      <SiteLayout>
+        <HomePage />
+      </SiteLayout>
+    );
+  }
+  return (
+    <SiteLayout>
+      <ResolvedRegionSlug lang={lang} siteKey={segment} slug={slug} />
+    </SiteLayout>
+  );
 }
 
 /** Legacy `/attekintes|overview|ueberblick` → language root landing. */

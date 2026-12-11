@@ -10,7 +10,7 @@ import {
 } from "../entityPaths";
 import { canonicalHostPath, useHostScope } from "../hostScope";
 import { isPlatformHost } from "../urls";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { DEFAULT_LANG, DEFAULT_SITE_SLUG, HAS_MULTIPLE_SITES, type Lang, isLang } from "../config";
 import { Footer } from "../../ui/layout/Footer";
 import { usePlatformSettings } from "./usePlatformSettings";
@@ -37,13 +37,19 @@ const LegalPage = lazy(() =>
 const PublicPricingPage = lazy(() =>
   import("../../pages/PublicPricingPage").then((m) => ({ default: m.PublicPricingPage }))
 );
-export function SiteLayout() {
+export function SiteLayout({ children }: { children?: ReactNode } = {}) {
   const params = useParams();
   const location = useLocation();
   const { t } = useTranslation();
 
   const langParam = params.lang;
-  const siteKeyParam = params.siteKey;
+  // `/:lang/:segment/:slug` is the platform catch-all (guide/place words and region/town).
+  // Region URLs have no `siteKey` param — the region slug is `segment`.
+  const segmentAsSite =
+    !params.siteKey && params.segment && !isReservedPublicSegment(params.segment)
+      ? params.segment
+      : undefined;
+  const siteKeyParam = params.siteKey || segmentAsSite;
   const scope = useHostScope();
 
   const lang: Lang = isLang(langParam) ? langParam : DEFAULT_LANG;
@@ -238,7 +244,9 @@ export function SiteLayout() {
   return (
     <PlatformSettingsProvider value={platform}>
       <PublicGaOverrideProvider>
-        <SiteLayoutContent lang={lang} siteKey={siteKey} platform={platform} />
+        <SiteLayoutContent lang={lang} siteKey={siteKey} platform={platform}>
+          {children}
+        </SiteLayoutContent>
       </PublicGaOverrideProvider>
     </PlatformSettingsProvider>
   );
@@ -249,10 +257,12 @@ function SiteLayoutContent({
   lang,
   siteKey,
   platform,
+  children,
 }: {
   lang: Lang;
   siteKey: string;
   platform: PlatformSettings;
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   // Update favicon dynamically based on site settings (now inside provider)
@@ -282,7 +292,7 @@ function SiteLayoutContent({
               isPublicSsrPending() ? null : <PublicListSkeleton label={t("common.loading")} />
             }
           >
-            <Outlet context={{ lang, siteKey, platform }} />
+            {children ?? <Outlet context={{ lang, siteKey, platform }} />}
           </Suspense>
         </InsideSiteChrome.Provider>
       </main>

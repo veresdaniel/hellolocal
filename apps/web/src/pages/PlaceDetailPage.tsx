@@ -27,7 +27,7 @@ import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
 import { buildUrl, townExploreHref } from "../app/urls";
 import { useHostScope } from "../app/hostScope";
-import { placeEntityPath } from "../app/entityPaths";
+import { isReservedPublicSegment, placeEntityPath } from "../app/entityPaths";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { SocialShareButtons } from "../components/SocialShareButtons";
 import { PublicPageSkeleton, PublicSkeletonBlock } from "../components/PublicSkeleton";
@@ -70,6 +70,7 @@ export function PlaceDetailPage() {
   const params = useParams<{
     lang: string;
     siteKey: string;
+    segment?: string;
     slug?: string;
     townSlug?: string;
     placeSlug?: string;
@@ -78,6 +79,7 @@ export function PlaceDetailPage() {
   const lang = params.lang;
   const siteKey =
     params.siteKey ||
+    (params.segment && !isReservedPublicSegment(params.segment) ? params.segment : "") ||
     (hostScope.status === "ready" && hostScope.kind !== "platform" && hostScope.kind !== "collection"
       ? hostScope.siteSlug
       : "");
