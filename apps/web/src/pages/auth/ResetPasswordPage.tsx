@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams, Link, useParams, useLocation } from "reac
 import { resetPassword } from "../../api/auth.api";
 import { publicFormErrorMessage, usePublicFormShield } from "../../components/PublicFormShield";
 import { useTranslation } from "react-i18next";
+import { useAdminLocale } from "../../i18n/useAdminLocale";
 import {  DEFAULT_LANG, type Lang, isLang} from "../../app/config";
 import { useSeo } from "../../seo/useSeo";
 import { isVisitorAuthPath, visitorAuthPath } from "../../auth/visitorAuth";
@@ -26,6 +27,7 @@ export function ResetPasswordPage() {
   const visitor = isVisitorAuthPath(location.pathname);
   const { lang: langParam } = useParams<{ lang?: string }>();
   const { t, i18n } = useTranslation();
+  const adminCopyReady = useAdminLocale();
   const shield = usePublicFormShield("reset_password", { recaptcha: false });
 
   // Get language from URL or use current i18n language or default
@@ -116,6 +118,8 @@ export function ResetPasswordPage() {
       setIsLoading(false);
     }
   };
+
+  if (!adminCopyReady) return null;
 
   if (success) {
     return (

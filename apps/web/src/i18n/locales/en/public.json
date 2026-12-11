@@ -547,5 +547,10 @@
     "subtitle": "Click on the points to view the rooms",
     "openFullscreen": "Open in Fullscreen"
   },
-  "location": "Location"
+  "location": "Location",
+  "placeDetail": {
+    "floorplans": "Floorplans",
+    "priceList": "Price List",
+    "customPrice": "Custom Pricing"
+  }
 }

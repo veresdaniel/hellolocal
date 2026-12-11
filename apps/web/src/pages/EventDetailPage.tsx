@@ -3,7 +3,7 @@
  * Resolves slug → canonical redirect via {@link useResolvedSlugRedirect}.
  */
 // src/pages/EventDetailPage.tsx
-import { useMemo, useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState, lazy, Suspense } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -41,11 +41,15 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { getPlaceMemberships, getSiteMemberships } from "../api/admin.api";
 import { isSuperadmin, isAdmin, canEdit } from "../utils/roleHelpers";
-import { GalleryViewer } from "../components/GalleryViewer";
+import { WhenNear } from "../components/WhenNear";
 import { usePublicGaOverride } from "../context/PublicGaOverrideContext";
 import { usePublicPixelOverride } from "../context/PublicPixelContext";
 import { trackGtmViewItem } from "../lib/gtmEvents";
 import { formatEventWhen } from "../utils/formatDateTime";
+
+const GalleryViewer = lazy(() =>
+  import("../components/GalleryViewer").then((mod) => ({ default: mod.GalleryViewer })),
+);
 
 /** Route page for a single public event (lazy-loaded from the router). */
 export function EventDetailPage() {
@@ -885,20 +889,24 @@ export function EventDetailPage() {
                   <PublicSkeletonBlock style={{ display: "block", aspectRatio: "4 / 3", borderRadius: 8 }} />
                 </div>
               ) : (
-                galleryIds.map((galleryId) => {
-                  const gallery = galleries[galleryId];
-                  if (!gallery || !gallery.images || gallery.images.length === 0) return null;
-                  return (
-                    <GalleryViewer
-                      key={galleryId}
-                      images={gallery.images}
-                      name={gallery.name}
-                      layout={gallery.layout}
-                      aspect={gallery.aspect}
-                      compact={true}
-                    />
-                  );
-                })
+                <WhenNear minHeight={220}>
+                  <Suspense fallback={null}>
+                    {galleryIds.map((galleryId) => {
+                      const gallery = galleries[galleryId];
+                      if (!gallery || !gallery.images || gallery.images.length === 0) return null;
+                      return (
+                        <GalleryViewer
+                          key={galleryId}
+                          images={gallery.images}
+                          name={gallery.name}
+                          layout={gallery.layout}
+                          aspect={gallery.aspect}
+                          compact={true}
+                        />
+                      );
+                    })}
+                  </Suspense>
+                </WhenNear>
               )}
             </div>
           )}

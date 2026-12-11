@@ -547,5 +547,10 @@
       "description": "Möchten Sie den kostenlosen Plan wirklich aktivieren?",
       "confirm": "Aktivieren"
     }
+  },
+  "placeDetail": {
+    "floorplans": "Grundrisse",
+    "priceList": "Preisliste",
+    "customPrice": "Individuelle Preisgestaltung"
   }
 }

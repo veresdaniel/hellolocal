@@ -90,33 +90,27 @@ export function OverviewPage() {
   }, []);
 
   const foldSentinel = useRef<HTMLDivElement>(null);
-  const [showBelow, setShowBelow] = useState(false);
+  const [showBelow, setShowBelow] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const hash = window.location.hash;
+    return hash === "#how" || hash === "#demo-request";
+  });
   const [pendingTarget, setPendingTarget] = useState<string | null>(null);
 
   useEffect(() => {
     if (showBelow) return;
     const reveal = () => setShowBelow(true);
-    let idleId = 0;
-    let timeoutId = 0;
-    if (typeof window.requestIdleCallback === "function") {
-      idleId = window.requestIdleCallback(reveal, { timeout: 1200 });
-    } else {
-      timeoutId = window.setTimeout(reveal, 400);
-    }
     const node = foldSentinel.current;
     let observer: IntersectionObserver | undefined;
     if (node && typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) reveal();
-        },
-        { rootMargin: "480px 0px" }
-      );
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) reveal();
+      });
       observer.observe(node);
     }
+    window.addEventListener("pointerdown", reveal, { once: true, passive: true });
     return () => {
-      if (idleId && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
-      if (timeoutId) window.clearTimeout(timeoutId);
+      window.removeEventListener("pointerdown", reveal);
       observer?.disconnect();
     };
   }, [showBelow]);

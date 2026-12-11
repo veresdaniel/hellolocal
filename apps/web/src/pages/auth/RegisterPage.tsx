@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link, useParams, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
+import { useAdminLocale } from "../../i18n/useAdminLocale";
 import {  DEFAULT_LANG, type Lang, isLang} from "../../app/config";
 import { useSeo } from "../../seo/useSeo";
 import { publicFormErrorMessage, usePublicFormShield } from "../../components/PublicFormShield";
@@ -40,6 +41,7 @@ export function RegisterPage() {
   const location = useLocation();
   const visitor = isVisitorAuthPath(location.pathname);
   const { t, i18n } = useTranslation();
+  const adminCopyReady = useAdminLocale();
   const { lang: langParam } = useParams<{ lang?: string }>();
 
   // Get language from URL or use current i18n language or default
@@ -194,6 +196,8 @@ export function RegisterPage() {
       setUsernameError(null);
     }
   };
+
+  if (!adminCopyReady) return null;
 
   if (needCard) {
     return (

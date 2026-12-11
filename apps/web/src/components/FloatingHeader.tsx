@@ -18,6 +18,7 @@ import { isGuidePathSegment } from "../app/guidePaths";
 import { useRouteCtx } from "../app/useRouteCtx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePlatformSettingsContextOptional } from "../context/PlatformSettingsContext";
+import { loadAdminLocale } from "../i18n/loadAdminLocale";
 import { LanguageSelector } from "./LanguageSelector";
 import { AuthContext } from "../contexts/AuthContext";
 import { useAdminSite } from "../contexts/useAdminSite";
@@ -57,12 +58,16 @@ export function FloatingHeader({
   visitorAuth = false,
   mapTownSlug = null,
 }: FloatingHeaderProps = {}) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { lang, siteKey, siteKeyParam } = useRouteCtx();
   const location = useLocation();
   const navigate = useNavigate();
   const authContext = useContext(AuthContext);
   const user = authContext?.user ?? null;
+  useEffect(() => {
+    if (!user) return;
+    void loadAdminLocale(i18n.language);
+  }, [user, i18n.language]);
   const isLoading = authContext?.isLoading ?? false;
   const { reloadSites } = useAdminSite();
   const { showToast } = useToast();
@@ -1172,7 +1177,7 @@ export function FloatingHeader({
                       marginTop: 4,
                     }}
                   >
-                    {t("admin.login")}
+                    {t("public.visitorAuth.login")}
                   </Link>
                 ) : null}
               </>

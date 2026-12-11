@@ -547,5 +547,10 @@
     "subtitle": "Kattints a pontokra a helyiségek megtekintéséhez",
     "openFullscreen": "Megnyitás teljes képernyőn"
   },
-  "location": "Helyszín"
+  "location": "Helyszín",
+  "placeDetail": {
+    "floorplans": "Alaprajzok",
+    "priceList": "Árlap",
+    "customPrice": "Egyedi árazás"
+  }
 }

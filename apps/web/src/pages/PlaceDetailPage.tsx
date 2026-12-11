@@ -17,7 +17,7 @@ import {
   type PublicPriceList,
   type PublicFloorplan,
 } from "../api/places.api";
-import { GalleryViewer } from "../components/GalleryViewer";
+import { WhenNear } from "../components/WhenNear";
 import { FloorplanViewer } from "../components/FloorplanViewer";
 import { FloorplanFullscreenModal } from "../components/FloorplanFullscreenModal";
 import { FloorplanImageViewer, type FloorplanPin } from "../components/FloorplanImageViewer";
@@ -54,6 +54,9 @@ import { PlaceProductStrip } from "../components/PlaceProductStrip";
 import { getPlaceMemberships, getSiteMemberships } from "../api/admin.api";
 import { isSuperadmin, isAdmin, canEdit } from "../utils/roleHelpers";
 
+const GalleryViewer = lazy(() =>
+  import("../components/GalleryViewer").then((mod) => ({ default: mod.GalleryViewer })),
+);
 const MapComponent = lazy(() =>
   import("../components/MapComponent").then((module) => ({ default: module.MapComponent }))
 );
@@ -1098,6 +1101,7 @@ export function PlaceDetailPage() {
                 background: "rgba(27, 23, 48, 0.06)",
               }}
             >
+              <WhenNear minHeight={mapHeight}>
               <Suspense
                 fallback={
                   <PublicSkeletonBlock
@@ -1122,6 +1126,7 @@ export function PlaceDetailPage() {
                   ]}
                 />
               </Suspense>
+              </WhenNear>
             </div>
               );
             })()
@@ -1801,20 +1806,24 @@ export function PlaceDetailPage() {
                         <PublicSkeletonBlock style={{ display: "block", aspectRatio: "4 / 3", borderRadius: 8 }} />
                       </div>
                     ) : (
-                      galleryIds.map((galleryId) => {
-                        const gallery = galleries[galleryId];
-                        if (!gallery || !gallery.images || gallery.images.length === 0) return null;
-                        return (
-                          <GalleryViewer
-                            key={galleryId}
-                            images={gallery.images}
-                            name={gallery.name}
-                            layout={gallery.layout}
-                            aspect={gallery.aspect}
-                            compact={true}
-                          />
-                        );
-                      })
+                      <WhenNear minHeight={220}>
+                        <Suspense fallback={null}>
+                          {galleryIds.map((galleryId) => {
+                            const gallery = galleries[galleryId];
+                            if (!gallery || !gallery.images || gallery.images.length === 0) return null;
+                            return (
+                              <GalleryViewer
+                                key={galleryId}
+                                images={gallery.images}
+                                name={gallery.name}
+                                layout={gallery.layout}
+                                aspect={gallery.aspect}
+                                compact={true}
+                              />
+                            );
+                          })}
+                        </Suspense>
+                      </WhenNear>
                     )}
                   </div>
                 ) : null}
@@ -1864,7 +1873,7 @@ export function PlaceDetailPage() {
                           margin: 0,
                         }}
                       >
-                        {t("admin.floorplans") || "Alaprajzok"}
+                        {t("public.placeDetail.floorplans")}
                       </h3>
                       {/* Premium circle icon */}
                       <div
@@ -2108,7 +2117,7 @@ export function PlaceDetailPage() {
                       margin: 0,
                     }}
                   >
-                    {t("admin.floorplans") || "Alaprajzok"}
+                    {t("public.placeDetail.floorplans")}
                   </h3>
                   {/* Premium circle icon */}
                   <div
@@ -2355,7 +2364,7 @@ export function PlaceDetailPage() {
                 }}
               >
                 <span style={{ fontSize: 24 }}>💰</span>
-                {t("admin.priceList")}
+                {t("public.placeDetail.priceList")}
               </h3>
               <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
                 {priceList.blocks.map((block, blockIndex) => (
@@ -2434,7 +2443,7 @@ export function PlaceDetailPage() {
                                 textAlign: "right",
                               }}
                             >
-                              {t("admin.customPrice") || "Egyedi árazás"}
+                              {t("public.placeDetail.customPrice")}
                             </span>
                           )}
                         </div>
