@@ -147,7 +147,7 @@ export function MapDock(
     const place = () => {
       const dock = dockRef.current;
       const parent = dock?.parentElement;
-      if (!dock || !parent) return;
+      if (!dock || !parent || dragRef.current) return;
       const isMobile = window.matchMedia(MOBILE_MQ).matches;
       const crossed = placed && isMobile !== lastMobile;
       lastMobile = isMobile;
@@ -158,20 +158,26 @@ export function MapDock(
         setPos(null);
         return;
       }
+      const saved = readPosition(false);
+      // No saved drag: CSS keeps the bar in the top-right as its width changes.
+      if (!saved || crossed) {
+        setPos(null);
+        return;
+      }
       const parentBox = parent.getBoundingClientRect();
       const width = dock.offsetWidth || 360;
       const height = dock.offsetHeight || 56;
-      const fallback = { left: Math.max(8, parentBox.width - width - 16), top: 16 };
-      setPos((current) => {
-        const saved = readPosition(false);
-        // A saved drag stays put. Otherwise the bar sits in the top-right corner.
-        const base = saved && !crossed && current ? current : (saved ?? fallback);
-        return clampPosition(base, parentBox.width, parentBox.height, width, height);
-      });
+      setPos(clampPosition(saved, parentBox.width, parentBox.height, width, height));
     };
     place();
     window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
+    const dock = dockRef.current;
+    const observer = dock ? new ResizeObserver(place) : null;
+    if (dock) observer?.observe(dock);
+    return () => {
+      window.removeEventListener("resize", place);
+      observer?.disconnect();
+    };
   }, []);
 
   useLayoutEffect(() => {
