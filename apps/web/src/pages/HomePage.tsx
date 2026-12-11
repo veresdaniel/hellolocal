@@ -21,7 +21,6 @@ import {
   robotsDirective,
 } from "../seo/schemaOrg";
 import { usePublishedLanguages } from "../hooks/useContentLanguages";
-import { MapDock } from "../components/MapDock";
 import { PlacesListView } from "../components/PlacesListView";
 import { Header } from "../ui/layout/Header";
 import { buildUrl, categorySelected } from "../app/urls";
@@ -43,8 +42,15 @@ import { ErrorState } from "../components/ErrorState";
 import { formatDate } from "../utils/formatDateTime";
 import { useFiltersStore } from "../stores/useFiltersStore";
 import { useViewStore } from "../stores/useViewStore";
-import { SiteLanding } from "../components/SiteLanding";
-import { RegionTownsIndex } from "../components/RegionTownsIndex";
+const MapDock = lazy(() =>
+  import("../components/MapDock").then((m) => ({ default: m.MapDock }))
+);
+const SiteLanding = lazy(() =>
+  import("../components/SiteLanding").then((m) => ({ default: m.SiteLanding }))
+);
+const RegionTownsIndex = lazy(() =>
+  import("../components/RegionTownsIndex").then((m) => ({ default: m.RegionTownsIndex }))
+);
 import {
   clearExploreRequest,
   openSiteExplore,
@@ -229,6 +235,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
       const result = await getMapSettings(lang, siteKey);
       return result;
     },
+    enabled: viewIsMap && !!siteKey,
     staleTime: 0, // Always consider stale to ensure fresh data on lang/tenant change
     refetchOnMount: true, // Refetch when component mounts
     refetchOnWindowFocus: false, // Don't refetch on window focus
@@ -996,6 +1003,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         );
       };
       return (
+        <Suspense fallback={<PublicListSkeleton label={t("common.loading")} />}>
         <RegionTownsIndex
           lang={lang}
           siteKey={siteKey || ""}
@@ -1004,10 +1012,15 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
           towns={townsPayload!.towns}
           onSelectTown={selectTown}
         />
+        </Suspense>
       );
     }
     if (landing) {
-      return <SiteLanding lang={lang} siteKey={siteKey || siteKeyParam || ""} landing={landing} />;
+      return (
+        <Suspense fallback={<PublicListSkeleton label={t("common.loading")} />}>
+          <SiteLanding lang={lang} siteKey={siteKey || siteKeyParam || ""} landing={landing} />
+        </Suspense>
+      );
     }
   }
 
@@ -1124,6 +1137,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
                 mapStyle="default"
               />
             </Suspense>
+            <Suspense fallback={null}>
             <MapDock
               lang={lang}
               panel={mapPanel}
@@ -1150,6 +1164,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
               onWithin30MinutesChange={setWithin30Minutes}
               onRainSafeChange={setRainSafe}
             />
+            </Suspense>
           </div>
         </>
       ) : (
