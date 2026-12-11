@@ -98,6 +98,26 @@ export class AdminCollectionService {
     private readonly sitemapService: SitemapService
   ) {}
 
+  /**
+   * Load regions in a second query. A required include throws 500 when an item
+   * points at a region row that is already gone.
+   */
+  private async attachItemSites<T extends { siteId: string }>(items: T[]) {
+    const siteIds = [...new Set(items.map((item) => item.siteId))];
+    const sites =
+      siteIds.length === 0
+        ? []
+        : await this.prisma.site.findMany({
+            where: { id: { in: siteIds } },
+            select: COLLECTION_ITEM_SITE,
+          });
+    const byId = new Map(sites.map((site) => [site.id, site]));
+    return items.flatMap((item) => {
+      const site = byId.get(item.siteId);
+      return site ? [{ ...item, site }] : [];
+    });
+  }
+
   /** All collections with translations, items, and `itemsCount` (null sites filtered out). */
   async findAll() {
     try {
@@ -105,62 +125,23 @@ export class AdminCollectionService {
         include: {
           translations: true,
           items: {
-            include: {
-              site: {
-                select: {
-                  id: true,
-                  slug: true,
-                  translations: {
-                    select: {
-                      id: true,
-                      lang: true,
-                      name: true,
-                      shortDescription: true,
-                      heroImage: true,
-                    },
-                  },
-                },
-              },
-              translations: true,
-            },
+            include: { translations: true },
             orderBy: { order: "asc" },
           },
         },
         orderBy: [{ order: "asc" }, { createdAt: "desc" }],
       });
 
-      // Filter out any items with null sites (shouldn't happen with cascade, but just in case)
-      type CollectionWithRelations = Prisma.CollectionGetPayload<{
-        include: {
-          translations: true;
-          items: {
-            include: {
-              site: {
-                select: {
-                  id: true;
-                  slug: true;
-                  translations: {
-                    select: {
-                      id: true;
-                      lang: true;
-                      name: true;
-                      shortDescription: true;
-                      heroImage: true;
-                    };
-                  };
-                };
-              };
-              translations: true;
-            };
+      const sanitizedCollections = await Promise.all(
+        collections.map(async (collection) => {
+          const items = await this.attachItemSites(collection.items);
+          return {
+            ...collection,
+            items,
+            itemsCount: items.length,
           };
-        };
-      }>;
-
-      const sanitizedCollections = collections.map((collection: CollectionWithRelations) => ({
-        ...collection,
-        items: collection.items.filter((item) => item.site !== null),
-        itemsCount: collection.items.filter((item) => item.site !== null).length,
-      }));
+        })
+      );
 
       return sanitizedCollections;
     } catch (error) {
@@ -177,12 +158,7 @@ export class AdminCollectionService {
       include: {
         translations: true,
         items: {
-          include: {
-            site: {
-              select: COLLECTION_ITEM_SITE,
-            },
-            translations: true,
-          },
+          include: { translations: true },
           orderBy: { order: "asc" },
         },
       },
@@ -192,7 +168,10 @@ export class AdminCollectionService {
       throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_COLLECTION);
     }
 
-    return collection;
+    return {
+      ...collection,
+      items: await this.attachItemSites(collection.items),
+    };
   }
 
   /**
@@ -318,18 +297,16 @@ export class AdminCollectionService {
       include: {
         translations: true,
         items: {
-          include: {
-            site: {
-              select: COLLECTION_ITEM_SITE,
-            },
-            translations: true,
-          },
+          include: { translations: true },
           orderBy: { order: "asc" },
         },
       },
     });
     this.sitemapService.invalidate();
-    return updated;
+    return {
+      ...updated,
+      items: await this.attachItemSites(updated.items),
+    };
   }
 
   /**
