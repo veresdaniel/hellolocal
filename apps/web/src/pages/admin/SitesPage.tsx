@@ -94,7 +94,17 @@ export function SitesPage() {
     if (!formData.brandId.trim()) errors.brandId = t("admin.validation.domainRequired");
     if (!formData.nameHu.trim()) errors.nameHu = t("admin.validation.hungarianNameRequired");
     setFormErrors(errors);
-    return Object.keys(errors).length === 0;
+    if (Object.keys(errors).length > 0) {
+      setError(Object.values(errors)[0] || t("admin.errors.createSiteFailed"));
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector<HTMLElement>(".admin-page-content [role='alert'], .admin-page-content")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return false;
+    }
+    setError(null);
+    return true;
   };
 
   const handleCreate = async () => {
@@ -322,6 +332,7 @@ export function SitesPage() {
 
       {error && (
         <div
+          role="alert"
           style={{
             padding: "clamp(12px, 3vw, 16px)",
             marginBottom: 24,
@@ -364,7 +375,7 @@ export function SitesPage() {
           </h2>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Name and Slug first - Language-aware */}
+            {/* Name first, then slug/domain, then the rest */}
             <LanguageAwareForm>
               {(selectedLang) => (
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -450,6 +461,31 @@ export function SitesPage() {
                       </div>
                     )}
                   </div>
+
+                  {selectedLang === "hu" ? (
+                    <>
+                      <SlugInput
+                        value={formData.slug}
+                        onChange={(value) => setFormData({ ...formData, slug: value })}
+                        sourceName={formData.nameHu}
+                        lang="hu"
+                        label={t("admin.slug")}
+                        placeholder="csongrad-megye"
+                        required
+                        error={formErrors.slug}
+                      />
+                      <AdminAutocomplete
+                        label={t("admin.domain")}
+                        required
+                        value={formData.brandId}
+                        options={brands.map((brand) => ({ value: brand.id, label: brand.name }))}
+                        placeholder={t("admin.selectDomain")}
+                        clearOptionLabel={t("admin.selectDomain")}
+                        error={formErrors.brandId}
+                        onChange={(brandId) => setFormData({ ...formData, brandId })}
+                      />
+                    </>
+                  ) : null}
 
                   {/* Short Description */}
                   <div>
@@ -564,40 +600,19 @@ export function SitesPage() {
               )}
             </LanguageAwareForm>
 
-            {/* Other fields - Domain, DNS Domain, Active - after Name, Slug, Description */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
-                gap: 16,
-              }}
-            >
-              <div>
-                <AdminAutocomplete
-                  label={t("admin.domain")}
-                  required
-                  value={formData.brandId}
-                  options={brands.map((brand) => ({ value: brand.id, label: brand.name }))}
-                  placeholder={t("admin.selectDomain")}
-                  clearOptionLabel={t("admin.selectDomain")}
-                  error={formErrors.brandId}
-                  onChange={(brandId) => setFormData({ ...formData, brandId })}
-                />
-              </div>
-              <div>
-                <DomainInput
-                  value={formData.primaryDomain}
-                  onChange={(value) => setFormData({ ...formData, primaryDomain: value })}
-                  checked={formData.primaryDomainEnabled}
-                  onCheckedChange={(checked) =>
-                    setFormData({ ...formData, primaryDomainEnabled: checked })
-                  }
-                  label={t("admin.primaryDomain")}
-                />
-                <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>
-                  {t("admin.siteEdit.domain.severalDomains")}
-                </p>
-              </div>
+            <div>
+              <DomainInput
+                value={formData.primaryDomain}
+                onChange={(value) => setFormData({ ...formData, primaryDomain: value })}
+                checked={formData.primaryDomainEnabled}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, primaryDomainEnabled: checked })
+                }
+                label={t("admin.primaryDomain")}
+              />
+              <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>
+                {t("admin.siteEdit.domain.severalDomains")}
+              </p>
             </div>
 
             {/* Active Checkbox */}
