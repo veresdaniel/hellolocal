@@ -640,17 +640,12 @@ export async function buildPublicContentHtml({
         forward
       );
       if (!data?.title && !data?.slug) return null;
-      const firstCard = String(data.items?.[0]?.image || "").trim();
-      const hero = String(data.heroImage || firstCard).trim();
       const title = escapeHtml(plainText(data.title || data.slug));
-      const img = hero
-        ? `<img alt="${title}" width="960" height="540" loading="eager" decoding="sync" fetchpriority="high" src="${escapeHtml(hero)}" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block" />`
-        : "";
       return wrap(
-        `<main class="hl-ssr hl-ssr-explore"><h1>${title}</h1>${img}</main>`,
-        hero || null,
+        `<main class="hl-ssr hl-ssr-explore"><h1>${title}</h1></main>`,
         null,
-        visibleLcpHtml(data.title || data.slug, data.description || "", hero)
+        null,
+        visibleLcpHtml(data.title || data.slug, data.description || "", "")
       );
     }
   } catch (error) {

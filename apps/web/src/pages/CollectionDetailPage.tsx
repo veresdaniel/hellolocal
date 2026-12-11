@@ -363,7 +363,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               <p className="hl-page-muted">{t("public.collections.noMatches")}</p>
             ) : null}
             <div className="places-grid">
-              {shownItems.map((item) => {
+              {shownItems.map((item, index) => {
                 const siteUrl = item.contentSlug
                   ? buildPublicUrl({
                       lang,
@@ -387,6 +387,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
                           <ImageWithSkeleton
                             src={itemImage}
                             alt={item.title}
+                            priority={index === 0}
                             width={500}
                             height={320}
                             sizes="(max-width: 680px) 92vw, (max-width: 1040px) 45vw, 30vw"
