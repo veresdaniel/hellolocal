@@ -976,7 +976,12 @@ export function PlacesListView({
                   if (item.type === "place") {
                     const place = item.data as Place;
                     return (
-                      <PlaceCard key={place.slug || place.id} place={place} index={index} />
+                      <PlaceCard
+                        key={place.slug || place.id}
+                        place={place}
+                        index={index}
+                        showTownTag={!mapTownSlug}
+                      />
                     );
                   } else {
                     const event = item.data as Event;
