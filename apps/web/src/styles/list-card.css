@@ -17,12 +17,20 @@
 }
 
 .collection-heading {
-  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  align-items: center;
+  gap: 16px 24px;
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
+  margin-bottom: 20px;
+  box-sizing: border-box;
 }
 
 .collection-heading__title {
   margin: 0;
+  min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
   font-size: clamp(1.75rem, 4vw, 3rem);
@@ -31,12 +39,10 @@
 }
 
 .collection-heading__search {
-  width: min(100%, 360px);
+  width: 100%;
   max-width: 100%;
   min-width: 0;
-  margin-left: auto;
-  margin-top: 16px;
-  margin-bottom: 20px;
+  margin: 0;
   box-sizing: border-box;
 }
 
@@ -53,11 +59,12 @@
   background: #fff;
   color: var(--hl-ink-on-card, #1b1730);
   box-sizing: border-box;
+  appearance: none;
 }
 
 @container places (max-width: 720px) {
-  .collection-heading__search {
-    width: 100%;
+  .collection-heading {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
