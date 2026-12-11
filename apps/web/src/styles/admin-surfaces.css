@@ -1102,19 +1102,27 @@ body:has(.admin-layout) h4 {
   align-items: center;
   gap: 6px;
   vertical-align: middle;
+  /* Always clear the label text — parent may be display:block (no flex gap). */
+  margin-left: 0.4em;
 }
 
+.admin-layout label:has(> .admin-field-info),
 .admin-field > label:has(.admin-field-info),
-.admin-field__label:has(.admin-field-info) {
-  display: inline-flex;
+.admin-field__label:has(.admin-field-info),
+.admin-collapsible__title:has(.admin-field-info),
+.admin-toggle__title:has(.admin-field-info) {
+  display: inline-flex !important;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 0 0.4em;
 }
 
+.admin-layout label:has(> .admin-field-info) > .admin-field-info,
 .admin-field > label .admin-field-info,
-.admin-field__label .admin-field-info {
-  margin-left: 0;
+.admin-field__label .admin-field-info,
+.admin-collapsible__title .admin-field-info,
+.admin-toggle__title .admin-field-info {
+  margin-left: 0; /* gap on the flex parent handles spacing */
 }
 
 .admin-field-info__btn {
