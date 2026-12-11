@@ -19,6 +19,7 @@ import {
   type CardField,
 } from "../../components/AdminResponsiveTable";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { findTranslation } from "../../utils/langHelpers";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
 import type { Lang } from "../../types/enums";
@@ -277,19 +278,21 @@ export function CollectionsPage() {
           <h2 className="admin-section-card__title">{t("admin.collections.footerTitle")}</h2>
           <p className="admin-section-card__help">{t("admin.collections.footerHint")}</p>
         </div>
-        {(["hu", "en", "de"] as const).map((lang) => (
-          <label key={lang} style={{ display: "grid", gap: 4 }}>
-            <span>{lang.toUpperCase()}</span>
-            <input
-              type="text"
-              value={footerText[lang]}
-              placeholder={t(`admin.collections.footerFallback.${lang}`)}
-              onChange={(event) =>
-                setFooterText((current) => ({ ...current, [lang]: event.target.value }))
-              }
-            />
-          </label>
-        ))}
+        <LanguageAwareForm>
+          {(lang) => {
+            const field = lang === "en" || lang === "de" ? lang : "hu";
+            return (
+              <input
+                type="text"
+                value={footerText[field]}
+                placeholder={t(`admin.collections.footerFallback.${field}`)}
+                onChange={(event) =>
+                  setFooterText((current) => ({ ...current, [field]: event.target.value }))
+                }
+              />
+            );
+          }}
+        </LanguageAwareForm>
         <button type="submit" className="admin-btn admin-btn--primary" disabled={savingFooter} style={{ justifySelf: "start" }}>
           {t("common.save")}
         </button>
