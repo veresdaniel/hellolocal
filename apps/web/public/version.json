@@ -1,5 +1,6 @@
 {
-  "version": "1.0.160-beta",
-  "buildHash": "f39a6945e9af96fd10e74d7647e6be00",
-  "timestamp": 1795870567418
+  "version": "1.0.190-beta",
+  "buildHash": "8dedca2db06273000d82b8503f71c23e",
+  "timestamp": 1796997902301,
+  "forceSessionReset": false
 }
