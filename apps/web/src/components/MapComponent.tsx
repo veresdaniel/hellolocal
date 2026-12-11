@@ -694,29 +694,28 @@ export function MapComponent({
 
   // Track if this is the initial mount to prevent unnecessary updates
   const isInitialMount = useRef(true);
-  // Track previous prop values to detect changes and force update on remount
-  const prevLatPropRef = useRef<number | null>(latitude);
-  const prevLngPropRef = useRef<number | null>(longitude);
-  const prevZoomPropRef = useRef<number | null>(defaultZoom);
 
   const isDraggingRef = useRef(false);
   const prevLatRef = useRef<number | null>(latitude);
   const prevLngRef = useRef<number | null>(longitude);
+  // Local pin while dragging — avoid parent re-renders mid-drag.
+  const [dragPosition, setDragPosition] = useState<{ lat: number; lng: number } | null>(null);
 
   // Track zoom separately to allow smooth transitions
-  const prevZoomRef = useRef<number | null>(null);
+  const prevZoomRef = useRef<number | null>(defaultZoom);
 
-  // Update view state when latitude/longitude props change (from input fields)
-  // Only update if the values are significantly different to avoid jumping during drag
+  // Sync map center from lat/lng props (inputs / click commit). Never reset zoom here —
+  // that caused the jump back to defaultZoom on every pin click/drag echo.
   useEffect(() => {
-    // Check if props changed from previous render (detects remount with different props)
-    const propsChanged =
-      prevLatPropRef.current !== latitude ||
-      prevLngPropRef.current !== longitude ||
-      prevZoomPropRef.current !== defaultZoom;
+    if (isDraggingRef.current) {
+      prevLatRef.current = latitude ?? prevLatRef.current;
+      prevLngRef.current = longitude ?? prevLngRef.current;
+      return;
+    }
 
-    // On initial mount, set the viewState from props
-    if (isInitialMount.current && latitude != null && longitude != null) {
+    if (latitude == null || longitude == null) return;
+
+    if (isInitialMount.current) {
       setViewState({
         longitude,
         latitude,
@@ -725,85 +724,35 @@ export function MapComponent({
       prevLatRef.current = latitude;
       prevLngRef.current = longitude;
       prevZoomRef.current = defaultZoom;
-      prevLatPropRef.current = latitude;
-      prevLngPropRef.current = longitude;
-      prevZoomPropRef.current = defaultZoom;
       isInitialMount.current = false;
       return;
     }
 
-    // If props changed (e.g., lang switch causing remount), force update
-    if (propsChanged && latitude != null && longitude != null) {
-      setViewState({
-        longitude,
-        latitude,
-        zoom: defaultZoom,
-      });
-      prevLatRef.current = latitude;
-      prevLngRef.current = longitude;
-      prevZoomRef.current = defaultZoom;
-      prevLatPropRef.current = latitude;
-      prevLngPropRef.current = longitude;
-      prevZoomPropRef.current = defaultZoom;
-      return;
-    }
-
-    if (isDraggingRef.current) {
-      prevLatRef.current = latitude;
-      prevLngRef.current = longitude;
-      return; // Don't update during drag
-    }
-
-    if (latitude != null && longitude != null) {
-      const prevLat = prevLatRef.current;
-      const prevLng = prevLngRef.current;
-
-      if (prevLat != null && prevLng != null) {
-        const latDiff = Math.abs(latitude - prevLat);
-        const lngDiff = Math.abs(longitude - prevLng);
-        // Update if difference is significant (more than 0.0001 degrees, ~10m)
-        // This allows updates when mapSettings change (lang/tenant switch) but prevents flickering during filter changes
-        if (latDiff > 0.0001 || lngDiff > 0.0001) {
-          setViewState((prev) => ({
-            ...prev,
-            latitude,
-            longitude,
-            zoom: defaultZoom, // Also update zoom when center changes
-          }));
-          prevZoomRef.current = defaultZoom;
-        }
-      } else {
-        // First time setting coordinates
-        setViewState((prev) => ({
-          ...prev,
-          latitude,
-          longitude,
-          zoom: defaultZoom,
-        }));
-        prevZoomRef.current = defaultZoom;
-      }
-
-      prevLatRef.current = latitude;
-      prevLngRef.current = longitude;
-    }
-
-    // Update prop refs
-    prevLatPropRef.current = latitude;
-    prevLngPropRef.current = longitude;
-    prevZoomPropRef.current = defaultZoom;
-    // Don't reset to default if coordinates become null - keep current position
-  }, [latitude, longitude, defaultZoom]);
-
-  // Update zoom separately with smooth transition
-  useEffect(() => {
-    if (defaultZoom != null && prevZoomRef.current !== defaultZoom) {
-      // Only update zoom if it actually changed
+    const prevLat = prevLatRef.current;
+    const prevLng = prevLngRef.current;
+    const latDiff = prevLat == null ? Infinity : Math.abs(latitude - prevLat);
+    const lngDiff = prevLng == null ? Infinity : Math.abs(longitude - prevLng);
+    // ~10m — ignore tiny float noise from form string round-trips
+    if (latDiff > 0.0001 || lngDiff > 0.0001) {
       setViewState((prev) => ({
         ...prev,
-        zoom: defaultZoom,
+        latitude,
+        longitude,
       }));
-      prevZoomRef.current = defaultZoom;
     }
+
+    prevLatRef.current = latitude;
+    prevLngRef.current = longitude;
+  }, [latitude, longitude, defaultZoom]);
+
+  // Apply zoom only when the defaultZoom prop itself changes (e.g. town zoom field).
+  useEffect(() => {
+    if (defaultZoom == null || prevZoomRef.current === defaultZoom) return;
+    setViewState((prev) => ({
+      ...prev,
+      zoom: defaultZoom,
+    }));
+    prevZoomRef.current = defaultZoom;
   }, [defaultZoom]);
 
   const handleMapClick = useCallback(
@@ -823,12 +772,12 @@ export function MapComponent({
 
       if (!interactive || !onLocationChange) return;
       const { lng, lat } = event.lngLat;
-      onLocationChange(lat, lng);
       setViewState((prev) => ({
         ...prev,
         longitude: lng,
         latitude: lat,
       }));
+      onLocationChange(lat, lng);
     },
     [interactive, onLocationChange, selectedMarkerId, pinnedMarkerId, hoveredMarkerId]
   );
@@ -837,32 +786,31 @@ export function MapComponent({
     isDraggingRef.current = true;
   }, []);
 
-  const handleDrag = useCallback(
-    (event: { lngLat: { lng: number; lat: number } }) => {
-      // Update position continuously during drag
-      if (!onLocationChange) return;
-      const { lng, lat } = event.lngLat;
-      onLocationChange(lat, lng);
-    },
-    [onLocationChange]
-  );
+  const handleDrag = useCallback((event: { lngLat: { lng: number; lat: number } }) => {
+    const { lng, lat } = event.lngLat;
+    setDragPosition({ lat, lng });
+  }, []);
 
   const handleDragEnd = useCallback(
     (event: { lngLat: { lng: number; lat: number } }) => {
-      isDraggingRef.current = false;
-      if (!onLocationChange) return;
       const { lng, lat } = event.lngLat;
-      // Final update when drag ends
-      onLocationChange(lat, lng);
+      setDragPosition(null);
+      isDraggingRef.current = false;
+      setViewState((prev) => ({
+        ...prev,
+        longitude: lng,
+        latitude: lat,
+      }));
+      prevLatRef.current = lat;
+      prevLngRef.current = lng;
+      onLocationChange?.(lat, lng);
     },
     [onLocationChange]
   );
 
-  // Use props if available, otherwise use viewState (for initial load)
-  // But only update from props if they're different from current viewState
-  // to avoid jumping during drag operations
-  const currentLat = latitude != null ? latitude : viewState.latitude;
-  const currentLng = longitude != null ? longitude : viewState.longitude;
+  // Prefer live drag position, then props, then viewState.
+  const currentLat = dragPosition?.lat ?? (latitude != null ? latitude : viewState.latitude);
+  const currentLng = dragPosition?.lng ?? (longitude != null ? longitude : viewState.longitude);
 
   const fitMapToRoute = useCallback((coordinates: number[][]) => {
     const map = getMap();
