@@ -9,7 +9,6 @@ import {
   escapeHtml,
   fetchPublicJson,
   parsePublicPath,
-  placePathSegment,
   plainText,
   resolveDomainHost,
 } from "./socialMeta.js";
@@ -83,8 +82,10 @@ function siteBase(lang, siteKey) {
   return siteKey ? `/${lang}/${siteKey}` : `/${lang}`;
 }
 
-function placeHref(lang, siteKey, slug) {
-  return `${siteBase(lang, siteKey)}/${placePathSegment(lang)}/${encodeURIComponent(slug)}`;
+function placeHref(lang, siteKey, slug, townSlug) {
+  const place = encodeURIComponent(slug);
+  const town = townSlug ? `${encodeURIComponent(townSlug)}/` : "";
+  return `${siteBase(lang, siteKey)}/${town}${place}`;
 }
 
 function eventHref(lang, siteKey, slug) {
@@ -199,7 +200,7 @@ function firstCardImage(places, platform) {
 function renderFirstListCard(lang, siteKey, places, platform) {
   const first = asList(places).find((p) => p?.slug && p?.name);
   if (!first) return { html: "", lcpImage: null };
-  const href = placeHref(lang, siteKey, first.slug);
+  const href = placeHref(lang, siteKey, first.slug, first.townSlug);
   const name = escapeHtml(plainText(first.name));
   const img = firstCardImage(places, platform);
   const imgEsc = escapeHtml(img);
@@ -236,7 +237,7 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
     .map((place) => {
       if (!place?.slug || !place?.name) return "";
       return linkItem(
-        placeHref(lang, siteKey, place.slug),
+        placeHref(lang, siteKey, place.slug, place.townSlug),
         place.name,
         place.shortDescription || place.description
       );
@@ -325,10 +326,11 @@ function renderEventBody(lang, siteKey, event, labels) {
   const when = formatWhen(event.startDate, event.endDate, lang);
   const venueName = plainText(event.placeName);
   const venueSlug = event.placeSlug;
+  const venueTownSlug = event.placeTownSlug || event.townSlug || null;
   const venueLink =
     venueName && venueSlug
       ? `<p>${escapeHtml(labels.atPlace)}: <a href="${escapeHtml(
-          placeHref(lang, site, venueSlug)
+          placeHref(lang, site, venueSlug, venueTownSlug)
         )}">${escapeHtml(venueName)}</a></p>`
       : venueName
         ? `<p>${escapeHtml(labels.atPlace)}: ${escapeHtml(venueName)}</p>`
@@ -419,6 +421,38 @@ export async function buildPublicContentHtml({
     const resolved =
       resolvedHost || (await resolveDomainHost(base, forward.host, forward));
     if (resolved) route = applyHostScope(route, resolved);
+  }
+
+  // Short place URLs look like town paths — resolve slug entity type.
+  if (route.kind === "town" && route.slug && route.siteKey) {
+    const parts = String(pathname || "/")
+      .split("?")[0]
+      .split("/")
+      .filter(Boolean);
+    const viewSeg = parts[3];
+    const isTownView =
+      viewSeg === "lista" ||
+      viewSeg === "list" ||
+      viewSeg === "liste" ||
+      viewSeg === "terkep" ||
+      viewSeg === "map" ||
+      viewSeg === "karte";
+    if (!isTownView) {
+      const key = encodeURIComponent(route.siteKey);
+      const resolved = await fetchPublicJson(
+        `${base}/api/public/${route.lang}/${key}/resolve/${encodeURIComponent(route.slug)}`,
+        1000,
+        forward
+      );
+      if (resolved?.entityType === "place") {
+        route = {
+          kind: "place",
+          lang: route.lang,
+          siteKey: route.siteKey,
+          slug: resolved.canonical?.slug || route.slug,
+        };
+      }
+    }
   }
 
   if (!CONTENT_KINDS.has(route.kind)) return null;

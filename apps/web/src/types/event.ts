@@ -5,6 +5,7 @@ export type Event = BaseEntity & {
   placeId?: string | null;
   placeSlug?: string | null;
   placeName?: string | null;
+  siteKey?: string | null;
   townSlug?: string | null;
   townName?: string | null;
   startDate: string; // ISO date string

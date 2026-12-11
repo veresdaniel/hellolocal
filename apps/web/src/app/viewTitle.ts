@@ -29,8 +29,9 @@ export function useViewTitle(): string {
 }
 
 /**
- * On a place or event page, the header trail is the town (or the region)
- * and then the page name. The page name has no link.
+ * Header trail: region → town (when present) → place/event.
+ * Each parent step links back so visitors can walk up one level at a time.
+ * Region list page itself only opens when the region has multiple towns.
  */
 export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } {
   const { t } = useTranslation();
@@ -55,7 +56,7 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
       ? hostScope.entitySlug
       : "");
   const entitySlug = eventSlug || placeSlug;
-  const townSlug =
+  const pathTownSlug =
     !entitySlug && !pathCollection
       ? townSlugFromPath(location.pathname, hostReady ? hostScope : undefined) ||
         (hostReady && hostScope.kind === "town" ? hostScope.entitySlug : "")
@@ -65,17 +66,22 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
     pathCollection ||
     (!entitySlug && hostReady && hostScope.kind === "collection" ? hostScope.slug : "");
 
+  // Ambiguous `/{site}/{slug}`: may be town or place-without-town — resolve to decide.
+  const ambiguousSlug =
+    !entitySlug && !collectionSlug && pathTownSlug ? pathTownSlug : "";
+
   const towns = useQuery({
     queryKey: ["publicTowns", lang, siteKey],
     queryFn: () => getPublicTowns(lang, siteKey || "default"),
-    enabled: !!townSlug && !collectionSlug,
+    enabled: (!!pathTownSlug || !!placeSlug || !!eventSlug || !!ambiguousSlug) && !collectionSlug,
     staleTime: 5 * 60 * 1000,
   });
 
   const resolved = useQuery({
-    queryKey: ["resolve", lang, siteKey, entitySlug],
-    queryFn: () => resolveSlug({ lang, siteKey: siteKey || "", slug: entitySlug }),
-    enabled: !!entitySlug && !!lang && !!siteKey,
+    queryKey: ["resolve", lang, siteKey, entitySlug || ambiguousSlug],
+    queryFn: () =>
+      resolveSlug({ lang, siteKey: siteKey || "", slug: entitySlug || ambiguousSlug }),
+    enabled: !!(entitySlug || ambiguousSlug) && !!lang && !!siteKey,
     staleTime: 60_000,
   });
   const resolvedId = resolved.data?.entityId;
@@ -105,60 +111,94 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
     staleTime: 5 * 60 * 1000,
   });
 
+  const effectivePlaceSlug =
+    placeSlug || (ambiguousSlug && resolvedType === "place" ? ambiguousSlug : "");
+  const effectiveEventSlug =
+    eventSlug || (ambiguousSlug && resolvedType === "event" ? ambiguousSlug : "");
+  const townSlug =
+    pathTownSlug && resolvedType !== "place" && resolvedType !== "event" ? pathTownSlug : "";
+
   const detailTownSlug =
-    (placeSlug && place.data?.townSlug) || (eventSlug && event.data?.townSlug) || "";
+    (effectivePlaceSlug && place.data?.townSlug) ||
+    (effectiveEventSlug && event.data?.townSlug) ||
+    "";
   const detailTownName =
-    (placeSlug && place.data?.townName) || (eventSlug && event.data?.townName) || "";
-  const detailTowns = useQuery({
-    queryKey: ["publicTowns", lang, siteKey],
-    queryFn: () => getPublicTowns(lang, siteKey || "default"),
-    enabled: !!detailTownSlug && !detailTownName,
-    staleTime: 5 * 60 * 1000,
-  });
+    (effectivePlaceSlug && place.data?.townName) ||
+    (effectiveEventSlug && event.data?.townName) ||
+    "";
 
   const regionName =
     platformSettings?.site.name || t("common.siteName", { defaultValue: "" });
+  // Prefer canonical/site from the resolved entity so crumbs keep the region key.
+  const crumbSiteKey =
+    (effectivePlaceSlug && place.data?.siteKey) ||
+    (effectiveEventSlug && event.data?.siteKey) ||
+    resolved.data?.canonical.siteKey ||
+    siteKey ||
+    "";
+  const regionHome = buildUrl({ lang, siteKey: crumbSiteKey || undefined, path: "" });
   const named = (title: string) => ({ title, crumbs: null as ViewCrumb[] | null });
 
-  const trail = (pageName: string): { title: string; crumbs: ViewCrumb[] | null } => {
+  /**
+   * Region → optional town → current page.
+   * Region step links to region home (towns index when multi-town, else explore).
+   * Town step must land on the town list, never the platform marketing `/{lang}` root.
+   */
+  const trail = (
+    pageName: string,
+    opts?: { townSlug?: string; townLabel?: string; includeRegion?: boolean }
+  ): { title: string; crumbs: ViewCrumb[] | null } => {
     if (!pageName) return named("");
+    const townKey = opts?.townSlug || "";
     const listed =
-      detailTownSlug &&
-      (towns.data ?? detailTowns.data)?.towns.find((item) => item.slug === detailTownSlug)?.name;
-    const townLabel = detailTownName || listed || "";
-    if (detailTownSlug && !townLabel && (detailTowns.isPending || towns.isPending)) {
+      townKey && towns.data?.towns.find((item) => item.slug === townKey)?.name;
+    const townLabel = opts?.townLabel || listed || "";
+    if (townKey && !townLabel && towns.isPending) {
       return named("");
     }
-    const parent: ViewCrumb | null =
-      detailTownSlug && townLabel
-        ? {
-            label: townLabel,
-            to: buildUrl({
-              lang,
-              siteKey: siteKey || undefined,
-              path: townEntityPath(lang, detailTownSlug),
-            }),
-          }
-        : regionName
-          ? {
-              label: regionName,
-              to: buildUrl({ lang, siteKey: siteKey || undefined, path: "" }),
-            }
-          : null;
-    if (!parent) return { title: pageName, crumbs: [{ label: pageName }] };
-    return { title: pageName, crumbs: [parent, { label: pageName }] };
+    const crumbs: ViewCrumb[] = [];
+    const showRegion = opts?.includeRegion !== false && !!regionName;
+    if (showRegion) {
+      crumbs.push({
+        label: regionName,
+        to: regionHome,
+      });
+    }
+    if (townKey && townLabel) {
+      crumbs.push({
+        label: townLabel,
+        to: buildUrl({
+          lang,
+          siteKey: crumbSiteKey || undefined,
+          path: townEntityPath(lang, townKey, "list"),
+        }),
+      });
+    }
+    crumbs.push({ label: pageName });
+    if (crumbs.length === 1) return { title: pageName, crumbs };
+    return { title: pageName, crumbs };
   };
 
-  if (eventSlug) {
-    if (resolvedType === "event" && event.data?.name) return trail(event.data.name);
+  if (effectiveEventSlug) {
+    if (resolvedType === "event" && event.data?.name) {
+      return trail(event.data.name, {
+        townSlug: detailTownSlug || undefined,
+        townLabel: detailTownName || undefined,
+      });
+    }
     if (resolved.isError || event.isError || (resolved.data && resolvedType !== "event")) {
       return named(regionName);
     }
     return named("");
   }
 
-  if (placeSlug) {
-    if (resolvedType === "place" && place.data?.name) return trail(place.data.name);
+  if (effectivePlaceSlug) {
+    if (resolvedType === "place" && place.data?.name) {
+      return trail(place.data.name, {
+        townSlug: detailTownSlug || undefined,
+        townLabel: detailTownName || undefined,
+      });
+    }
     if (resolved.isError || place.isError || (resolved.data && resolvedType !== "place")) {
       return named(regionName);
     }
@@ -173,8 +213,14 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
 
   if (townSlug) {
     const town = towns.data?.towns.find((item) => item.slug === townSlug);
-    if (town?.name) return named(town.name);
-    if (towns.isPending) return named("");
+    if (town?.name) {
+      // Település page: region step-back when the region has a name.
+      if (regionName) {
+        return trail(town.name, { includeRegion: true });
+      }
+      return named(town.name);
+    }
+    if (towns.isPending || (ambiguousSlug && resolved.isPending)) return named("");
     return named(regionName);
   }
 

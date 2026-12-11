@@ -742,7 +742,11 @@ export function EventDetailPage() {
                         to={buildUrl({
                           lang: lang as Lang,
                           siteKey,
-                          path: placeEntityPath(lang as Lang, event.placeSlug),
+                          path: placeEntityPath(
+                            lang as Lang,
+                            event.placeSlug,
+                            event.townSlug
+                          ),
                         })}
                       >
                         {event.placeName}

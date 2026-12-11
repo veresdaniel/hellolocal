@@ -98,9 +98,46 @@ const RESERVED = new Set([
   "static-page",
 ]);
 
-/** Localized place path segment (`hely` / `place` / `ort`). */
+/** Localized place path segment (`hely` / `place` / `ort`) — legacy only; public URLs are short. */
 export function placePathSegment(lang) {
   return PLACE_SEGMENT_BY_LANG[LANGS.includes(lang) ? lang : "hu"];
+}
+
+/**
+ * Bare `/{lang}/{site}/{slug}` may be a place or a town. Resolve via public API.
+ * Town map paths (`…/slug/terkep`) stay towns.
+ */
+async function refineTownOrPlaceRoute(route, pathname, apiUrl, forward) {
+  if (route.kind !== "town" || !route.slug || !route.siteKey) return route;
+  const parts = String(pathname || "/")
+    .split("?")[0]
+    .split("/")
+    .filter(Boolean);
+  if (parts.length >= 4 && VIEW_SEGMENTS.has(parts[3])) return route;
+  if (VIEW_SEGMENTS.has(route.slug) || RESERVED.has(route.slug)) return route;
+  const base = String(apiUrl || "").replace(/\/$/, "");
+  if (!base) return route;
+  const key = encodeURIComponent(route.siteKey);
+  const data = await fetchPublicJson(
+    `${base}/api/public/${route.lang}/${key}/resolve/${encodeURIComponent(route.slug)}`,
+    1000,
+    forward
+  );
+  if (data?.entityType === "place" || data?.entityType === "town") {
+    const lang = data.canonical?.lang || route.lang;
+    const siteKey = data.canonical?.siteKey || route.siteKey;
+    const slug = data.canonical?.slug || route.slug;
+    const next = { kind: data.entityType, lang, siteKey, slug };
+    // Admin slug rename: always land on the latest primary slug.
+    if (
+      data.needsRedirect &&
+      (slug !== route.slug || siteKey !== route.siteKey || lang !== route.lang)
+    ) {
+      next.redirectPath = `/${lang}/${siteKey}/${slug}`;
+    }
+    return next;
+  }
+  return route;
 }
 
 const copyCache = new Map();
@@ -339,6 +376,17 @@ export function parsePublicPath(pathname) {
   if (PLACE_SEGMENTS.has(route) && slug) return { kind: "place", lang, siteKey, slug };
   if (route === "event" && slug) return { kind: "event", lang, siteKey, slug };
   if (TOWN_SEGMENTS.has(route) && slug) return { kind: "town", lang, siteKey, slug };
+  // `/{lang}/{site}/{town}/{place}` — town segment replaces legacy hely/place/ort.
+  if (
+    route &&
+    slug &&
+    !RESERVED.has(route) &&
+    !VIEW_SEGMENTS.has(slug) &&
+    !PLACE_SEGMENTS.has(route) &&
+    route !== "event"
+  ) {
+    return { kind: "place", lang, siteKey, townSlug: route, slug };
+  }
   if (route && !RESERVED.has(route) && (!slug || VIEW_SEGMENTS.has(slug))) {
     return { kind: "town", lang, siteKey, slug: route };
   }
@@ -741,11 +789,17 @@ export async function resolvePublicShare({ pathname, apiUrl, requestOrigin, requ
     const resolved = await resolveDomainHost(apiUrl, forward.host, forward);
     if (resolved) route = applyHostScope(route, resolved);
   }
+  route = await refineTownOrPlaceRoute(route, pathname, apiUrl, forward);
   const rawPath = String(pathname || "/").split("?")[0];
   // Single canonical form: no trailing slash except site root.
   const path =
     rawPath !== "/" && rawPath.endsWith("/") ? rawPath.replace(/\/+$/, "") || "/" : rawPath;
-  const canonical = path === "/" ? `${origin}/` : `${origin}${path.startsWith("/") ? path : `/${path}`}`;
+  // Prefer latest slug when an admin rename left a redirect behind.
+  const canonicalPath = route.redirectPath || path;
+  const canonical =
+    canonicalPath === "/"
+      ? `${origin}/`
+      : `${origin}${canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`}`;
   const defaults = copyFor(route, loadCopy(route.lang));
   const platformDefaults = await loadPlatformShareDefaults(apiUrl, route.lang, forward);
   const image = absoluteShareImage(origin, platformDefaults?.shareImage || null);
@@ -761,6 +815,7 @@ export async function resolvePublicShare({ pathname, apiUrl, requestOrigin, requ
     siteName: platformDefaults?.siteName || "HelloLocal",
     origin,
     notFound: false,
+    redirectPath: route.redirectPath || null,
   };
   const patch = await enrich(
     route,

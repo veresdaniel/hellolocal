@@ -220,11 +220,27 @@ export function collectionSlugFromPath(pathname: string): string | null {
   return null;
 }
 
-/** Place slug from place-segment/:slug, if the path has one. */
+/** Place slug from place-segment/:slug or `/{site}/{town}/{place}`, if the path has one. */
 export function placeSlugFromPath(pathname: string): string | null {
   const parts = pathname.split("/").filter(Boolean);
   for (let i = 0; i < parts.length - 1; i += 1) {
     if (isPlacePathSegment(parts[i]) && parts[i + 1]) return parts[i + 1];
+  }
+  // `/{lang?}/{site}/{town}/{place}` — town stands where hely used to.
+  const start =
+    parts[0] && /^[a-z]{2,3}$/.test(parts[0]) && !isReservedPublicSegment(parts[0]) ? 1 : 0;
+  const body = parts.slice(start);
+  if (
+    body.length >= 3 &&
+    !isReservedPublicSegment(body[0]) &&
+    !isReservedPublicSegment(body[1]) &&
+    body[1] !== "event" &&
+    body[1] !== "collections" &&
+    !isPlacePathSegment(body[1]) &&
+    !isExploreViewSegment(body[body.length - 1])
+  ) {
+    const place = body[body.length - 1];
+    if (place && !isReservedPublicSegment(place)) return place;
   }
   return null;
 }
@@ -238,7 +254,8 @@ export function eventSlugFromPath(pathname: string): string | null {
 }
 
 /**
- * Town slug from `/etyek-budai/etyek` or `/etyek-budai/etyek/terkep`.
+ * Town slug from `/etyek-budai/etyek`, `/etyek-budai/etyek/terkep`,
+ * or the town segment of `/{site}/{town}/{place}`.
  */
 export function townSlugFromPath(
   pathname: string,
@@ -258,6 +275,14 @@ export function townSlugFromPath(
     )
   ) {
     return null;
+  }
+  // `/{site}/{town}/{place}` → town is the middle segment, not the place slug.
+  if (
+    body.length >= 3 &&
+    !isReservedPublicSegment(body[body.length - 1]) &&
+    !isReservedPublicSegment(body[body.length - 2])
+  ) {
+    return body[body.length - 2];
   }
   const town = body[body.length - 1];
   if (!town || isReservedPublicSegment(town)) {
@@ -279,6 +304,7 @@ export function exploreViewFromPath(pathname: string): "map" | "list" | null {
   const parts = pathname.split("/").filter(Boolean);
   const last = parts[parts.length - 1];
   if (isMapViewSegment(last)) return "map";
+  if (placeSlugFromPath(pathname)) return null;
   if (townSlugFromPath(pathname)) return "list";
   return null;
 }
@@ -287,9 +313,20 @@ export function isRegionListPathSegment(segment: string | undefined): boolean {
   return isPathSegmentForKey(segment, "regionList") || segment === "teruletek";
 }
 
-/** Relative path under `/:lang/:siteKey/` for a place detail URL. */
-export function placeEntityPath(lang: string, slug: string): string {
-  return `${placeSegment(lang)}/${slug}`;
+/**
+ * Relative path under `/:lang/:siteKey/` for a place detail URL.
+ * With town: `{townSlug}/{placeSlug}` (replaces the old `hely/` segment).
+ * Without town: just `{placeSlug}`.
+ */
+export function placeEntityPath(
+  _lang: string,
+  slug: string,
+  townSlug?: string | null
+): string {
+  const place = String(slug || "").replace(/^\/+|\/+$/g, "");
+  const town = townSlug ? String(townSlug).replace(/^\/+|\/+$/g, "") : "";
+  if (town && place) return `${town}/${place}`;
+  return place;
 }
 
 /**

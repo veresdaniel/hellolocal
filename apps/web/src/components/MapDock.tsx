@@ -432,7 +432,7 @@ export function MapDock(
                       to={buildUrl({
                         lang: props.lang,
                         siteKey,
-                        path: placeEntityPath(props.lang, place.slug),
+                        path: placeEntityPath(props.lang, place.slug, place.townSlug),
                       })}
                     >
                       {body}

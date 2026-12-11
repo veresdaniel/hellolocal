@@ -14,6 +14,8 @@ export type Place = {
   tenantRedirected?: boolean; // Whether the tenant key was redirected
 
   tenantSlug?: string | null; // tenantKey from API
+  /** Public region slug (same as route siteKey). */
+  siteKey?: string | null;
   townSlug?: string | null;
   townName?: string | null;
 
