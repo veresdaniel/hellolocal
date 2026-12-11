@@ -322,29 +322,12 @@ export function CollectionDetailPage() {
         {/* Title and description */}
         <div style={{ marginBottom: 32 }}>
           <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-              flexWrap: "wrap",
-              marginBottom: collection.description ? 20 : 0,
-            }}
+            className="collection-heading"
+            style={{ marginBottom: collection.description ? 20 : 0 }}
           >
-            <h1
-              className="hl-page-title"
-              style={{
-                fontSize: "clamp(2rem, 5vw, 3rem)",
-                fontWeight: 700,
-                margin: 0,
-                flex: "1 1 280px",
-                minWidth: 0,
-              }}
-            >
-              {collection.title}
-            </h1>
+            <h1 className="hl-page-title collection-heading__title">{collection.title}</h1>
             {collection.items.length > 0 && (
-              <div style={{ flex: "0 1 320px", width: "min(100%, 320px)" }}>
+              <div className="collection-heading__search">
                 <label htmlFor="collection-item-search" className="hl-visually-hidden">
                   {t("public.collections.search")}
                 </label>
@@ -354,18 +337,6 @@ export function CollectionDetailPage() {
                   value={itemQuery}
                   onChange={(event) => setItemQuery(event.target.value)}
                   placeholder={t("public.collections.search")}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    minHeight: 44,
-                    padding: "8px 14px",
-                    fontSize: 16,
-                    border: "1px solid rgba(27, 23, 48, 0.1)",
-                    borderRadius: 8,
-                    background: "#fff",
-                    color: "var(--hl-ink-on-card, #1b1730)",
-                    boxSizing: "border-box",
-                  }}
                 />
               </div>
             )}
