@@ -64,6 +64,22 @@ export function CoordinateSuggestion({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 8 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        {withAddressInput ? (
+          <input
+            type="text"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void lookup(true, address);
+              }
+            }}
+            placeholder={t("admin.geocode.addressPlaceholder")}
+            aria-label={t("admin.geocode.addressPlaceholder")}
+            style={{ flex: 1, minWidth: 0, height: 40 }}
+          />
+        ) : null}
         <button
           type="button"
           className="admin-btn"
@@ -87,22 +103,6 @@ export function CoordinateSuggestion({
         >
           {withAddressInput ? crosshair : t("admin.geocode.suggest")}
         </button>
-        {withAddressInput ? (
-          <input
-            type="text"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                void lookup(true, address);
-              }
-            }}
-            placeholder={t("admin.geocode.addressPlaceholder")}
-            aria-label={t("admin.geocode.addressPlaceholder")}
-            style={{ flex: 1, minWidth: 0, height: 40 }}
-          />
-        ) : null}
       </div>
       {hint ? <p style={{ margin: 0, color: "#166534", fontSize: 13 }}>{hint}</p> : null}
       {error ? <p style={{ margin: 0, color: "#991b1b", fontSize: 13 }}>{error}</p> : null}
