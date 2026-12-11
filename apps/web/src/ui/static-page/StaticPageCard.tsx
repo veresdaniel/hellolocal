@@ -56,7 +56,7 @@ export function StaticPageCard({ staticPage, index = 0 }: StaticPageCardProps) {
       </div>
       <div className="story-card__body">
         <p className="story__eyebrow">{categoryLabel(staticPage.category, t)}</p>
-        <h3>{staticPage.title}</h3>
+        <p className="story__title">{staticPage.title}</p>
         {plain ? <p>{plain}</p> : <p>&nbsp;</p>}
         <span className="story-card__more">{t("public.open")}</span>
       </div>

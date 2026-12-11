@@ -69,6 +69,18 @@ export class PlatformSettingsService {
    * Includes seo.defaultShareImage cascade, landingIndexable (platform.landingCrawlable only), and brand.
    * No auth — consumed by public API / SSR.
    */
+  /** Active curator list for this public slug, including a renamed former slug. */
+  private async matchPublicCollectionSlug(slug: string): Promise<string | null> {
+    const row = await this.prisma.collection.findFirst({
+      where: {
+        isActive: true,
+        OR: [{ slug }, { formerSlugs: { has: slug } }],
+      },
+      select: { slug: true },
+    });
+    return row?.slug ?? null;
+  }
+
   async getPlatformSettings(args: {
     lang: string;
     siteKey?: string;
@@ -133,7 +145,13 @@ export class PlatformSettingsService {
           where: { slug: siteKey },
           select: { id: true, slug: true },
         });
-        if (!site) throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_SITE);
+        if (!site) {
+          const collectionSlug = await this.matchPublicCollectionSlug(siteKey);
+          if (collectionSlug) {
+            return { kind: "collection", slug: collectionSlug } as unknown as PlatformSettingsDto;
+          }
+          throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_SITE);
+        }
         siteId = site.id;
         resolvedSiteKey = site.slug;
       } else if (sk.redirectToId && sk.redirectTo?.isActive) {

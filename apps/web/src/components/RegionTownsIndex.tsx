@@ -125,7 +125,7 @@ export function RegionTownsIndex({
                         ) : null}
                       </div>
                       <div className="region-towns__card-body">
-                        <h3>{town.name}</h3>
+                        <p>{town.name}</p>
                         <p>
                           {t("public.region.placeCount", { count: town.placeCount })}
                         </p>

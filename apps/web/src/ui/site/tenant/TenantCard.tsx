@@ -194,7 +194,7 @@ export function TenantCard({ tenant, index = 0 }: TenantCardProps) {
             }}
           >
             <div>
-              <h3
+              <p
                 style={{
                   margin: 0,
                   fontSize: "clamp(18px, 2vw, 22px)",
@@ -209,7 +209,7 @@ export function TenantCard({ tenant, index = 0 }: TenantCardProps) {
                 }}
               >
                 {tenant.name}
-              </h3>
+              </p>
               {tenant.shortDescription && (
                 <p
                   style={{

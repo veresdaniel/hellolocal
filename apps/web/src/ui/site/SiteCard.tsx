@@ -196,7 +196,7 @@ export function SiteCard({ site, index = 0 }: SiteCardProps) {
             }}
           >
             <div>
-              <h3
+              <p
                 style={{
                   margin: 0,
                   fontSize: "clamp(18px, 2vw, 22px)",
@@ -211,7 +211,7 @@ export function SiteCard({ site, index = 0 }: SiteCardProps) {
                 }}
               >
                 {site.name}
-              </h3>
+              </p>
               {site.shortDescription && (
                 <p
                   style={{

@@ -69,7 +69,11 @@ export function getPlatformSettings(
   return apiGetPublic<PlatformSettingsDto>(
     `/public/${lang}/${effectiveSiteKey}/platform`,
     options
-  ).then((dto) => ({
+  ).then((dto) => {
+    if (dto && (dto as { kind?: string }).kind === "collection") {
+      return dto as unknown as PlatformSettings;
+    }
+    return {
     ...dto, // Include all PlatformSettingsDto fields
     // Legacy fields for backward compatibility
     siteName: dto.site.name,
@@ -89,7 +93,8 @@ export function getPlatformSettings(
     globalIndexable: dto.seo.globalIndexable ?? dto.seo.indexable,
     landingIndexable: dto.seo.landingIndexable === true,
     featureMatrix: dto.featureMatrix,
-  }));
+  };
+  });
 }
 
 // Import new DTO type

@@ -150,7 +150,7 @@ export function PlaceCard({
       </div>
 
       <div className="list-card__body">
-        <h3 className="list-card__title">{place.name}</h3>
+        <p className="list-card__title">{place.name}</p>
 
         {place.shortDescription ? (
           <SafeHtml html={place.shortDescription} className="list-card__copy" />

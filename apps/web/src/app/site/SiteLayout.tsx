@@ -209,6 +209,16 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
 
   // Hiba esetén (pl. rossz siteKey): 404 → NotFoundPage, egyéb → 500 state.
   // isError boolean; a HTTP státusz a query error objektumon van.
+  if ((platform as { kind?: string } | undefined)?.kind === "collection") {
+    const collectionSlug =
+      (platform as { slug?: string }).slug || siteKeyParam || "";
+    return (
+      <Suspense fallback={<PublicListSkeleton label={t("common.loading")} />}>
+        <CollectionDetailPage slugOverride={collectionSlug} />
+      </Suspense>
+    );
+  }
+
   if (isError || !platform) {
     // Explore SSR parks #root as visibility:hidden — reveal so errors are visible.
     if (isPublicSsrPending()) revealPublicSpa();

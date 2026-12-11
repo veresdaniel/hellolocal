@@ -402,7 +402,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
                       ) : null}
                     </div>
                     <div className="list-card__body">
-                      <h3 className="list-card__title">{item.title}</h3>
+                      <p className="list-card__title">{item.title}</p>
                       {item.description ? (
                         <div
                           className="list-card__copy"

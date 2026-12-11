@@ -60,10 +60,10 @@ export function EventGridCard({
         ) : null}
       </div>
       <div className="list-card__body">
-        <h3 className="list-card__title">
+        <p className="list-card__title">
           {event.isPinned ? "📌 " : ""}
           {event.name}
-        </h3>
+        </p>
         <div className="list-card__meta">{when}</div>
         <p className="list-card__copy">{event.shortDescription || "\u00a0"}</p>
         <div className="list-card__extra">{event.placeName ? `📍 ${event.placeName}` : "\u00a0"}</div>
