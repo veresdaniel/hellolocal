@@ -7,7 +7,7 @@ const labelStyle: CSSProperties = {
   alignItems: "center",
   flexWrap: "wrap",
   gap: "4px 6px",
-  marginBottom: 4,
+  marginBottom: 8,
   fontSize: "clamp(15px, 3.5vw, 16px)",
   fontWeight: 600,
   color: "var(--admin-ink, #0f172a)",

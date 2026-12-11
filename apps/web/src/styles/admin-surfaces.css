@@ -674,10 +674,15 @@ body:has(.admin-layout) h4 {
 .admin-list-filters__field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   flex: 0 1 auto;
   min-width: 0;
   max-width: min(100%, 18rem);
+}
+
+/* Flex column gap already spaces label→control; avoid double margin. */
+.admin-list-filters__field > label {
+  margin-bottom: 0;
 }
 
 .admin-list-filters__field > label,
@@ -1026,6 +1031,14 @@ body:has(.admin-layout) h4 {
   margin-bottom: 8px;
   font-weight: 600;
   color: var(--admin-muted, #475569);
+}
+
+/* Stacked label → control: keep 8px even when pages use tiny inline margins. */
+.admin-field > label,
+.admin-form-compact-row .admin-field > label,
+.admin-form-meta .admin-field > label,
+.admin-form-pair .admin-field > label {
+  margin-bottom: 8px;
 }
 
 .admin-field__hint {

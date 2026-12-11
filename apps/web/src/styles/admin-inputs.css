@@ -125,6 +125,24 @@
   text-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
 }
 
+/*
+ * Stacked labels (above the control): uniform gap so the label never sits on
+ * the input. Inline marginBottom: 4 styles lose to this. Checkbox/toggle
+ * labels that wrap the control are excluded.
+ */
+.admin-layout
+  label:not(.admin-check):not(.admin-toggle__label):not(.admin-domain-field__lang):not(
+    :has(> input)
+  ):not(:has(> select)):not(:has(> textarea)):not(:has(> .admin-toggle__input)) {
+  margin-bottom: 8px !important;
+}
+
+/* Flex stacks already use gap — don't double-space those labels. */
+.admin-layout .admin-list-filters__field > label,
+.admin-layout .admin-flist__filter > label {
+  margin-bottom: 0 !important;
+}
+
 .admin-layout .admin-surface label,
 .admin-layout .admin-list-filters--in-surface label,
 .admin-layout .admin-flist label,

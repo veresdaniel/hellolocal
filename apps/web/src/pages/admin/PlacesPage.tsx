@@ -891,7 +891,7 @@ export function PlacesPage() {
   const labelStyle: React.CSSProperties = {
     fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     display: "block",
-    marginBottom: 4,
+    marginBottom: 8,
     fontSize: "clamp(14px, 3.5vw, 16px)",
     fontWeight: 600,
     color: "var(--admin-muted, #475569)",
