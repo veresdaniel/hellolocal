@@ -1,6 +1,7 @@
 // src/hooks/useFavicon.ts
 import { useEffect } from "react";
 import { usePlatformSettingsContext } from "../context/PlatformSettingsContext";
+import { getHostFaviconUrl, useHostScope } from "../app/hostScope";
 
 /**
  * Hook to dynamically update the favicon based on platform settings
@@ -8,9 +9,14 @@ import { usePlatformSettingsContext } from "../context/PlatformSettingsContext";
 export function useFavicon() {
   // Use platform settings from context (loaded once at TenantLayout level)
   const platformSettings = usePlatformSettingsContext();
+  const hostScope = useHostScope();
+  const faviconSource =
+    (hostScope.status === "ready" ? getHostFaviconUrl() : null) ||
+    platformSettings?.brand?.faviconUrl ||
+    "";
 
   useEffect(() => {
-    if (!platformSettings?.brand?.faviconUrl) {
+    if (!faviconSource) {
       // Remove any existing custom favicons if faviconUrl is cleared
       const existingFavicons = document.querySelectorAll(
         'link[rel="icon"][id="dynamic-favicon"], link[rel="apple-touch-icon"][id="dynamic-apple-touch-icon"]'
@@ -20,7 +26,7 @@ export function useFavicon() {
     }
 
     // Validate URL format
-    const faviconUrl = platformSettings.brand.faviconUrl;
+    const faviconUrl = faviconSource;
     if (!faviconUrl) return;
 
     let baseFaviconUrl: string;
@@ -65,5 +71,5 @@ export function useFavicon() {
     appleLink.id = "dynamic-apple-touch-icon";
     appleLink.href = faviconUrlWithCacheBusting;
     document.head.appendChild(appleLink);
-  }, [platformSettings?.brand?.faviconUrl]);
+  }, [faviconSource]);
 }

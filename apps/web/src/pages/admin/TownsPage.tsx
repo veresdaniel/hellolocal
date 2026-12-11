@@ -43,6 +43,7 @@ interface Town {
   isCrawlable?: boolean;
   customDomain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   gtmContainerId?: string | null;
   lat: number | null;
   lng: number | null;
@@ -80,6 +81,7 @@ function emptyTownForm(siteId = "", languages: string[] = ["hu", "en", "de"]) {
     isActive: true,
     isCrawlable: true,
     customDomain: "",
+    faviconUrl: "",
     customDomainEnabled: false,
     domainLang: "hu",
     gtmContainerId: "",
@@ -215,6 +217,7 @@ export function TownsPage() {
         isActive: formData.isActive,
         isCrawlable: formData.isCrawlable,
         customDomain: formData.customDomainEnabled ? formData.customDomain || null : null,
+        faviconUrl: formData.customDomainEnabled ? formData.faviconUrl || null : null,
         domainLang: formData.customDomainEnabled ? formData.domainLang || "hu" : null,
         gtmContainerId: formData.gtmContainerId.trim()
           ? formData.gtmContainerId.trim().toUpperCase()
@@ -251,6 +254,7 @@ export function TownsPage() {
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           customDomain: formData.customDomainEnabled ? formData.customDomain || null : null,
+        faviconUrl: formData.customDomainEnabled ? formData.faviconUrl || null : null,
         domainLang: formData.customDomainEnabled ? formData.domainLang || "hu" : null,
           gtmContainerId: formData.gtmContainerId.trim()
             ? formData.gtmContainerId.trim().toUpperCase()
@@ -291,6 +295,7 @@ export function TownsPage() {
       isActive: town.isActive,
       isCrawlable: town.isCrawlable !== false,
       customDomain: town.customDomain || "",
+      faviconUrl: town.faviconUrl || "",
       customDomainEnabled: !!town.customDomain,
       domainLang: town.domainLang || "hu",
       gtmContainerId: town.gtmContainerId || "",
@@ -671,6 +676,8 @@ export function TownsPage() {
               }
               lang={formData.domainLang}
               onLangChange={(domainLang) => setFormData({ ...formData, domainLang })}
+              faviconUrl={formData.faviconUrl}
+              onFaviconChange={(faviconUrl) => setFormData({ ...formData, faviconUrl })}
               label={t("admin.customDomain")}
               hint={t("admin.customDomainHierarchyHint")}
             />

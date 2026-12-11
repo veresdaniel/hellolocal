@@ -144,6 +144,7 @@ export function EventsPage() {
     isRainSafe: false,
     showOnMap: true,
     customDomain: "",
+    faviconUrl: "",
     customDomainEnabled: false,
     domainLang: "hu",
     gtmContainerId: "",
@@ -362,6 +363,7 @@ export function EventsPage() {
         lat: formData.lat ? parseFloat(formData.lat) : null,
         lng: formData.lng ? parseFloat(formData.lng) : null,
         customDomain: formData.customDomainEnabled ? formData.customDomain || null : null,
+        faviconUrl: formData.customDomainEnabled ? formData.faviconUrl || null : null,
         domainLang: formData.customDomainEnabled ? formData.domainLang || "hu" : null,
         gtmContainerId: formData.gtmContainerId.trim()
           ? formData.gtmContainerId.trim().toUpperCase()
@@ -413,6 +415,7 @@ export function EventsPage() {
           lat: formData.lat ? parseFloat(formData.lat) : null,
           lng: formData.lng ? parseFloat(formData.lng) : null,
           customDomain: formData.customDomainEnabled ? formData.customDomain || null : null,
+        faviconUrl: formData.customDomainEnabled ? formData.faviconUrl || null : null,
           domainLang: formData.customDomainEnabled ? formData.domainLang || "hu" : null,
           gtmContainerId: formData.gtmContainerId.trim()
             ? formData.gtmContainerId.trim().toUpperCase()
@@ -490,6 +493,7 @@ export function EventsPage() {
       isRainSafe: event.isRainSafe || false,
       showOnMap: event.showOnMap ?? true,
       customDomain: event.customDomain || "",
+      faviconUrl: event.faviconUrl || "",
       customDomainEnabled: !!event.customDomain,
       domainLang: event.domainLang || "hu",
       gtmContainerId: event.gtmContainerId || "",
@@ -529,6 +533,7 @@ export function EventsPage() {
       isRainSafe: false,
       showOnMap: true,
       customDomain: "",
+    faviconUrl: "",
       customDomainEnabled: false,
       domainLang: "hu",
       gtmContainerId: "",
@@ -1522,6 +1527,8 @@ export function EventsPage() {
                 }
                 lang={formData.domainLang}
                 onLangChange={(domainLang) => setFormData({ ...formData, domainLang })}
+                faviconUrl={formData.faviconUrl}
+                onFaviconChange={(faviconUrl) => setFormData({ ...formData, faviconUrl })}
                 label={t("admin.customDomain")}
               />
             </AdminCollapsibleSection>

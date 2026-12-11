@@ -30,6 +30,7 @@ export interface CreateTownDto {
   customDomain?: string | null;
   /** Language this hostname opens in. Ignored when customDomain is empty. */
   domainLang?: string | null;
+  faviconUrl?: string | null;
   /** GTM container ID (GTM-…). Empty string or null disables on this custom domain. */
   gtmContainerId?: string | null;
   translations: Array<{
@@ -57,6 +58,7 @@ export interface UpdateTownDto {
   customDomain?: string | null;
   /** Language this hostname opens in. Ignored when customDomain is empty. */
   domainLang?: string | null;
+  faviconUrl?: string | null;
   /** GTM container ID (GTM-…). Empty string or null clears / disables on this custom domain. */
   gtmContainerId?: string | null;
   translations?: Array<{
@@ -233,6 +235,7 @@ export class AdminTownService {
         siteId,
         customDomain,
         domainLang: domainLanguage(dto.domainLang, Boolean(customDomain)),
+        faviconUrl: customDomain ? String(dto.faviconUrl || "").trim() || null : null,
         gtmContainerId,
         isActive: dto.isActive ?? true,
         isCrawlable: dto.isCrawlable ?? true,
@@ -337,6 +340,10 @@ export class AdminTownService {
         townId: id,
       });
       updateData.domainLang = domainLanguage(dto.domainLang, Boolean(updateData.customDomain));
+      if (!updateData.customDomain) updateData.faviconUrl = null;
+    }
+    if (dto.faviconUrl !== undefined && updateData.faviconUrl === undefined) {
+      updateData.faviconUrl = String(dto.faviconUrl || "").trim() || null;
     }
     // Clearing the region also clears a domain that would no longer resolve.
     if (dto.siteId !== undefined && !nextSiteId && existing.customDomain) {

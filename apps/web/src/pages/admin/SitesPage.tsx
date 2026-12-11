@@ -72,6 +72,7 @@ export function SitesPage() {
     heroImageDe: "",
     primaryDomain: "",
     primaryDomainEnabled: false,
+    faviconUrl: "",
     isActive: true,
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -177,6 +178,7 @@ export function SitesPage() {
         translations,
         isActive: formData.isActive,
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
+        faviconUrl: formData.primaryDomainEnabled ? formData.faviconUrl || null : null,
       });
       setIsCreating(false);
       resetForm();
@@ -235,6 +237,7 @@ export function SitesPage() {
         translations,
         isActive: formData.isActive,
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
+        faviconUrl: formData.primaryDomainEnabled ? formData.faviconUrl || null : null,
       });
       setEditingId(null);
       resetForm();
@@ -288,6 +291,7 @@ export function SitesPage() {
       heroImageDe: de?.heroImage || "",
       primaryDomain: site.primaryDomain || "",
       primaryDomainEnabled: !!site.primaryDomain,
+      faviconUrl: site.siteDomains?.find((row) => row.isPrimary)?.faviconUrl || "",
       isActive: site.isActive,
     });
   };
@@ -310,6 +314,7 @@ export function SitesPage() {
       heroImageDe: "",
       primaryDomain: "",
       primaryDomainEnabled: false,
+      faviconUrl: "",
       isActive: true,
     });
     setFormErrors({});
@@ -618,6 +623,8 @@ export function SitesPage() {
                   onCheckedChange={(checked) =>
                     setFormData({ ...formData, primaryDomainEnabled: checked })
                   }
+                  faviconUrl={formData.faviconUrl}
+                  onFaviconChange={(faviconUrl) => setFormData({ ...formData, faviconUrl })}
                   label={t("admin.primaryDomain")}
                 />
                 <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>

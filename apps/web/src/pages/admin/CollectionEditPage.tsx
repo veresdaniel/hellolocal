@@ -104,6 +104,7 @@ export function CollectionEditPage() {
     slug: "",
     domain: "",
     domainEnabled: false,
+    faviconUrl: "",
     domainLang: "hu",
     isActive: true,
     isCrawlable: true,
@@ -264,6 +265,7 @@ export function CollectionEditPage() {
         domain: data.domain || "",
         domainEnabled: !!data.domain,
         domainLang: data.domainLang || "hu",
+        faviconUrl: data.faviconUrl || "",
         isActive: data.isActive,
         isCrawlable: data.isCrawlable ?? true,
         order: data.order,
@@ -339,6 +341,7 @@ export function CollectionEditPage() {
           slug: formData.slug,
           domain: formData.domainEnabled ? formData.domain || null : null,
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
+          faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -354,6 +357,7 @@ export function CollectionEditPage() {
           domain: newCollection.domain || "",
           domainEnabled: !!newCollection.domain,
           domainLang: newCollection.domainLang || "hu",
+          faviconUrl: newCollection.faviconUrl || "",
           isActive: newCollection.isActive,
           isCrawlable: newCollection.isCrawlable ?? true,
           order: newCollection.order,
@@ -401,6 +405,7 @@ export function CollectionEditPage() {
           slug: formData.slug,
           domain: formData.domainEnabled ? formData.domain || null : null,
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
+          faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -445,6 +450,7 @@ export function CollectionEditPage() {
           slug: formData.slug,
           domain: formData.domainEnabled ? formData.domain || null : null,
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
+          faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -459,6 +465,7 @@ export function CollectionEditPage() {
           slug: formData.slug,
           domain: formData.domainEnabled ? formData.domain || null : null,
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
+          faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -1173,6 +1180,8 @@ function ContentTab({
             onCheckedChange={(checked) => setFormData({ ...formData, domainEnabled: checked })}
             lang={formData.domainLang}
             onLangChange={(domainLang) => setFormData({ ...formData, domainLang })}
+            faviconUrl={formData.faviconUrl}
+            onFaviconChange={(faviconUrl) => setFormData({ ...formData, faviconUrl })}
             label={t("admin.collections.domain")}
           />
         </div>

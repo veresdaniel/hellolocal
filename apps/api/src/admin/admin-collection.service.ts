@@ -12,6 +12,7 @@ export interface CreateCollectionDto {
   slug: string;
   domain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -32,6 +33,7 @@ export interface UpdateCollectionDto {
   slug?: string;
   domain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -318,6 +320,7 @@ export class AdminCollectionService {
         slug: dto.slug,
         domain,
         domainLang: domainLanguage(dto.domainLang, Boolean(domain)),
+        faviconUrl: domain ? String(dto.faviconUrl || "").trim() || null : null,
         isActive: dto.isActive ?? false,
         isCrawlable: dto.isCrawlable ?? true,
         order: dto.order ?? 0,
@@ -383,6 +386,10 @@ export class AdminCollectionService {
         collectionId: id,
       });
       updateData.domainLang = domainLanguage(dto.domainLang, Boolean(updateData.domain));
+      if (!updateData.domain) updateData.faviconUrl = null;
+    }
+    if (dto.faviconUrl !== undefined && updateData.faviconUrl === undefined) {
+      updateData.faviconUrl = String(dto.faviconUrl || "").trim() || null;
     }
     if (dto.isActive !== undefined) updateData.isActive = dto.isActive;
     if (dto.isCrawlable !== undefined) updateData.isCrawlable = dto.isCrawlable;

@@ -906,6 +906,7 @@ export interface Site {
     isPrimary: boolean;
     defaultLang: Lang;
     gtmContainerId?: string | null;
+    faviconUrl?: string | null;
     createdAt: string;
     updatedAt: string;
   }>;
@@ -946,6 +947,7 @@ export interface CreateSiteDto {
   }>;
   isActive?: boolean;
   primaryDomain?: string | null;
+  faviconUrl?: string | null;
   domains?: SiteDomainInput[];
 }
 
@@ -968,6 +970,7 @@ export interface UpdateSiteDto {
   }>;
   isActive?: boolean;
   primaryDomain?: string | null;
+  faviconUrl?: string | null;
   plan?: "basic" | "pro" | "business" | "municipal";
   planStatus?: string;
   planValidUntil?: string | Date | null;
@@ -987,6 +990,7 @@ export interface SiteDomainInput {
   defaultLang?: string | null;
   isPrimary?: boolean;
   gtmContainerId?: string | null;
+  faviconUrl?: string | null;
 }
 
 // ——— Sites (regions) ———
@@ -1518,6 +1522,7 @@ export interface Event {
   lng: number | null;
   customDomain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   /** GA4 measurement ID (G-…). Null = inherit Place/Town/Site. */
   gaMeasurementId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
@@ -1564,6 +1569,7 @@ export interface CreateEventDto {
   tagIds?: string[];
   customDomain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   /** GA4 measurement ID (G-…). Empty/null inherits Place/Town/Site. */
   gaMeasurementId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
@@ -1598,6 +1604,7 @@ export interface UpdateEventDto {
   tagIds?: string[];
   customDomain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   /** GA4 measurement ID (G-…). Empty/null clears / inherits Place/Town/Site. */
   gaMeasurementId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
@@ -2362,6 +2369,7 @@ export interface Collection {
   slug: string;
   domain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   isActive: boolean;
   isCrawlable: boolean;
   order: number;
@@ -2408,6 +2416,7 @@ export interface CreateCollectionDto {
   slug: string;
   domain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -2427,6 +2436,7 @@ export interface UpdateCollectionDto {
   slug?: string;
   domain?: string | null;
   domainLang?: string | null;
+  faviconUrl?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;

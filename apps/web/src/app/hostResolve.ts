@@ -10,6 +10,8 @@ export type HostResolve = {
   defaultLang: string;
   /** Public entity slug for town/place/event so the app can open that entity at `/:lang`. */
   entitySlug?: string;
+  /** Favicon stored on this hostname. */
+  faviconUrl?: string | null;
 };
 
 /**

@@ -1245,13 +1245,20 @@ function OverviewTab({
   );
 }
 
-type DomainRow = { key: string; domain: string; defaultLang: string; isPrimary: boolean; gtmContainerId: string };
+type DomainRow = {
+  key: string;
+  domain: string;
+  defaultLang: string;
+  isPrimary: boolean;
+  gtmContainerId: string;
+  faviconUrl: string;
+};
 
 function domainRowsFromSite(site: Site, siteDefault: string): DomainRow[] {
   const stored = [...(site.siteDomains ?? [])].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
   if (!stored.length && site.primaryDomain) {
     return [
-      { key: "primary", domain: site.primaryDomain, defaultLang: siteDefault, isPrimary: true, gtmContainerId: "" },
+      { key: "primary", domain: site.primaryDomain, defaultLang: siteDefault, isPrimary: true, gtmContainerId: "", faviconUrl: "" },
       blankDomainRow(false, siteDefault),
     ];
   }
@@ -1262,6 +1269,7 @@ function domainRowsFromSite(site: Site, siteDefault: string): DomainRow[] {
     defaultLang: item.defaultLang || siteDefault,
     isPrimary: item.isPrimary,
     gtmContainerId: item.gtmContainerId || "",
+    faviconUrl: item.faviconUrl || "",
   }));
   // Always offer an empty subdomain slot so primary vs additional hosts stay obvious.
   if (!rows.some((row) => !row.domain.trim())) {
@@ -1280,6 +1288,7 @@ function blankDomainRow(isPrimary: boolean, defaultLang = "hu"): DomainRow {
     defaultLang,
     isPrimary,
     gtmContainerId: "",
+    faviconUrl: "",
   };
 }
 
@@ -1363,6 +1372,7 @@ function DomainTab({
           gtmContainerId: row.gtmContainerId.trim()
             ? row.gtmContainerId.trim().toUpperCase()
             : null,
+          faviconUrl: row.faviconUrl.trim() || null,
         })),
       });
       showToast(t("admin.siteEdit.domain.domainAdded"), "success");
@@ -1483,6 +1493,15 @@ function DomainTab({
                 }}
               />
             </label>
+            <div style={{ flex: "1 1 280px" }}>
+              <AdminImageField
+                label={t("admin.siteEdit.appearance.faviconUrl")}
+                value={row.faviconUrl}
+                onChange={(faviconUrl) => updateRow(row.key, { faviconUrl })}
+                folder="favicons"
+                placeholder="https://..."
+              />
+            </div>
             <label style={{ display: "flex", alignItems: "center", gap: 8, paddingBottom: 8, cursor: "pointer" }}>
               <input
                 type="radio"

@@ -23,6 +23,8 @@ export type DomainResolveResponse = {
   entitySlug?: string;
   /** GTM container for this hostname only (GTM-…). Null when unset. */
   gtmContainerId?: string | null;
+  /** Favicon for this hostname. Null when the domain has none. */
+  faviconUrl?: string | null;
 };
 
 /**
@@ -59,6 +61,7 @@ export class DomainResolveController {
         isPrimary: true,
         defaultLang: true,
         gtmContainerId: true,
+        faviconUrl: true,
         site: { select: { id: true, slug: true, isActive: true, primaryDomain: true } },
       },
     });
@@ -71,6 +74,7 @@ export class DomainResolveController {
         domain,
         isPrimary: siteDomain.isPrimary || siteDomain.site.primaryDomain === domain,
         gtmContainerId: siteDomain.gtmContainerId || null,
+        faviconUrl: siteDomain.faviconUrl || null,
       };
     }
 
@@ -97,6 +101,7 @@ export class DomainResolveController {
         isActive: true,
         siteId: true,
         gtmContainerId: true,
+        faviconUrl: true,
         site: { select: { id: true, slug: true, isActive: true, languages: true } },
         translations: { select: { lang: true, name: true } },
         domainLang: true,
@@ -125,6 +130,7 @@ export class DomainResolveController {
         domain,
         isPrimary: true,
         gtmContainerId: town.gtmContainerId || null,
+        faviconUrl: town.faviconUrl || null,
       };
     }
 
@@ -135,6 +141,7 @@ export class DomainResolveController {
         isActive: true,
         siteId: true,
         gtmContainerId: true,
+        faviconUrl: true,
         site: { select: { slug: true, isActive: true, languages: true } },
         translations: { select: { lang: true, name: true } },
         domainLang: true,
@@ -163,12 +170,13 @@ export class DomainResolveController {
         domain,
         isPrimary: true,
         gtmContainerId: place.gtmContainerId || null,
+        faviconUrl: place.faviconUrl || null,
       };
     }
 
     const collection = await this.prisma.collection.findUnique({
       where: { domain },
-      select: { slug: true, isActive: true, domainLang: true, gtmContainerId: true },
+      select: { slug: true, isActive: true, domainLang: true, gtmContainerId: true, faviconUrl: true },
     });
     if (collection?.isActive && collection.slug) {
       devLog.debug("[domain-resolve] matched collection", domain, collection.slug);
@@ -179,6 +187,7 @@ export class DomainResolveController {
         domain,
         isPrimary: true,
         gtmContainerId: collection.gtmContainerId || null,
+        faviconUrl: collection.faviconUrl || null,
       };
     }
 
@@ -190,6 +199,7 @@ export class DomainResolveController {
         siteId: true,
         domainLang: true,
         gtmContainerId: true,
+        faviconUrl: true,
         site: { select: { slug: true, isActive: true } },
         translations: { select: { lang: true, title: true } },
       },
@@ -215,6 +225,7 @@ export class DomainResolveController {
         domain,
         isPrimary: true,
         gtmContainerId: event.gtmContainerId || null,
+        faviconUrl: event.faviconUrl || null,
       };
     }
 
