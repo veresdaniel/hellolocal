@@ -990,7 +990,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
       );
     }
     if (landing) {
-      return <SiteLanding lang={lang} siteKey={siteKey || ""} landing={landing} />;
+      return <SiteLanding lang={lang} siteKey={siteKey || siteKeyParam || ""} landing={landing} />;
     }
   }
 

@@ -4,7 +4,16 @@ import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { buildUrl, platformLandingHref } from "../app/urls";
-import { isOverviewPathSegment, legalSegment, mapViewSegment, pathnameHasLegal, townEntityPath, townSlugFromPath } from "../app/entityPaths";
+import {
+  isMapViewSegment,
+  isOverviewPathSegment,
+  isReservedPublicSegment,
+  legalSegment,
+  mapViewSegment,
+  pathnameHasLegal,
+  townEntityPath,
+  townSlugFromPath,
+} from "../app/entityPaths";
 import { isGuidePathSegment } from "../app/guidePaths";
 import { useRouteCtx } from "../app/useRouteCtx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -95,16 +104,38 @@ export function FloatingHeader({
     location.pathname === homePath || location.pathname === `${homePath}/`;
   // List discovery: site name belongs in the page H1 ("Szeged felfedezése"), not as a left nav label.
   const isListDiscover = isOnSiteHome && !showMap && !landingMode && !isOverview && onPlatform;
-  /** Always land on this region's (or town's) map/list URL — never the bare region index. */
+  /** Always land on this region's (or town's) map/list URL — never the marketing `/{lang}`. */
   const openExplore = (mode: "map" | "list") => {
     setIsMobileMenuOpen(false);
-    const slug =
+    // Platform paths are `/{lang}/{region}/…`. Prefer the region segment from the URL so a
+    // stale/empty route ctx cannot build `/{lang}/terkep` (SiteLayout then sends that to `/{lang}`).
+    const parts = location.pathname.split("/").filter(Boolean);
+    const afterLang = parts[0] === lang ? parts.slice(1) : parts;
+    const regionFromPath = afterLang[0];
+    const regionKey =
+      regionFromPath &&
+      !isReservedPublicSegment(regionFromPath) &&
+      !isMapViewSegment(regionFromPath)
+        ? regionFromPath
+        : siteKeyParam &&
+            !isReservedPublicSegment(siteKeyParam) &&
+            !isMapViewSegment(siteKeyParam)
+          ? siteKeyParam
+          : siteKey || DEFAULT_SITE_SLUG;
+    const rawTown =
       mapTownSlug?.trim() ||
-      townSlugFromPath(location.pathname, hostScope.status === "ready" ? hostScope : undefined);
+      townSlugFromPath(location.pathname, hostScope.status === "ready" ? hostScope : undefined) ||
+      "";
+    // Region slug must never be treated as a town (would yield /{region}/{region}/terkep).
+    const townSlug = rawTown && rawTown !== regionKey ? rawTown : "";
     const nextPath = buildUrl({
       lang,
-      siteKey: siteKey || DEFAULT_SITE_SLUG,
-      path: slug ? townEntityPath(lang, slug, mode) : mode === "map" ? mapViewSegment(lang) : "",
+      siteKey: regionKey,
+      path: townSlug
+        ? townEntityPath(lang, townSlug, mode)
+        : mode === "map"
+          ? mapViewSegment(lang)
+          : "",
     });
     openSiteExplore(mode);
     if (location.pathname !== nextPath && location.pathname !== `${nextPath}/`) {

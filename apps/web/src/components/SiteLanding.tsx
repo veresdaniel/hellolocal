@@ -6,7 +6,7 @@ import { ShortcodeRenderer } from "./ShortcodeRenderer";
 import { openSiteExplore, type SiteLandingContent } from "../utils/siteLanding";
 import { mapViewSegment } from "../app/entityPaths";
 import { buildUrl } from "../app/urls";
-import type { Lang } from "../app/config";
+import { DEFAULT_SITE_SLUG, type Lang } from "../app/config";
 import { sanitizeImageUrl } from "../utils/urlValidation";
 import "../styles/story.css";
 
@@ -21,6 +21,7 @@ export function SiteLanding({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const regionKey = String(siteKey || "").trim() || DEFAULT_SITE_SLUG;
 
   return (
     <div className="story">
@@ -43,7 +44,7 @@ export function SiteLanding({
         <article className="story__sheet">
           <h1>{landing.name}</h1>
           <div className="story__body">
-            <ShortcodeRenderer content={landing.html} lang={lang} siteKey={siteKey} />
+            <ShortcodeRenderer content={landing.html} lang={lang} siteKey={regionKey} />
           </div>
           <div className="story__actions">
             <button
@@ -54,7 +55,7 @@ export function SiteLanding({
                 navigate(
                   buildUrl({
                     lang: lang as Lang,
-                    siteKey,
+                    siteKey: regionKey,
                     path: mapViewSegment(lang),
                   })
                 );
@@ -62,7 +63,20 @@ export function SiteLanding({
             >
               {t("public.mapView")}
             </button>
-            <button type="button" className="story__action" onClick={() => openSiteExplore("list")}>
+            <button
+              type="button"
+              className="story__action"
+              onClick={() => {
+                openSiteExplore("list");
+                navigate(
+                  buildUrl({
+                    lang: lang as Lang,
+                    siteKey: regionKey,
+                    path: "",
+                  })
+                );
+              }}
+            >
               {t("public.listView")}
             </button>
           </div>
