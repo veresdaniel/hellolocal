@@ -1,5 +1,5 @@
 // App shell for HelloLocal. Push handlers stay so existing notifications keep working.
-const CACHE = "hellolocal-app-v3";
+const CACHE = "hellolocal-app-v4";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -60,8 +60,12 @@ async function networkFirstNavigation(request) {
   try {
     const response = await fetch(request);
     if (response.ok) {
-      const cache = await caches.open(CACHE);
-      await cache.put("/index.html", response.clone());
+      const copy = response.clone();
+      // A failed cache write must not replace the page with the plain "Offline" text.
+      caches
+        .open(CACHE)
+        .then((cache) => cache.put("/index.html", copy))
+        .catch(() => undefined);
     }
     return response;
   } catch {
@@ -78,8 +82,11 @@ async function cacheFirst(request) {
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok) {
-    const cache = await caches.open(CACHE);
-    await cache.put(request, response.clone());
+    const copy = response.clone();
+    caches
+      .open(CACHE)
+      .then((cache) => cache.put(request, copy))
+      .catch(() => undefined);
   }
   return response;
 }
@@ -88,8 +95,11 @@ async function networkFirstAsset(request) {
   try {
     const response = await fetch(request);
     if (response.ok) {
-      const cache = await caches.open(CACHE);
-      await cache.put(request, response.clone());
+      const copy = response.clone();
+      caches
+        .open(CACHE)
+        .then((cache) => cache.put(request, copy))
+        .catch(() => undefined);
     }
     return response;
   } catch {
