@@ -50,7 +50,9 @@ import { useAdminHierarchyFilters } from "../../hooks/useAdminHierarchyFilters";
 import { findTranslation } from "../../utils/langHelpers";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
+import { isValidFbAppIdInput } from "../../lib/fbAppId";
 import { MetaPixelField } from "../../components/MetaPixelField";
+import { FbAppIdField } from "../../components/FbAppIdField";
 import { GtmContainerField } from "../../components/GtmContainerField";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminCollapsibleSection } from "../../components/AdminCollapsibleSection";
@@ -151,6 +153,7 @@ export function EventsPage() {
     domainLang: "hu",
     gtmContainerId: "",
     metaPixelId: "",
+    fbAppId: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -332,6 +335,9 @@ export function EventsPage() {
     if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
       errors.metaPixelId = t("admin.metaPixel.invalid");
     }
+    if (!isValidFbAppIdInput(formData.fbAppId)) {
+      errors.fbAppId = t("admin.fbAppId.invalid");
+    }
     if (!isValidGtmContainerIdInput(formData.gtmContainerId)) {
       errors.gtmContainerId = t("admin.googleAnalytics.invalidGtmId");
     }
@@ -375,6 +381,7 @@ export function EventsPage() {
           ? formData.gtmContainerId.trim().toUpperCase()
           : null,
         metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -428,6 +435,7 @@ export function EventsPage() {
             ? formData.gtmContainerId.trim().toUpperCase()
             : null,
           metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -506,6 +514,7 @@ export function EventsPage() {
       domainLang: event.domainLang || "hu",
       gtmContainerId: event.gtmContainerId || "",
       metaPixelId: event.metaPixelId || "",
+      fbAppId: event.fbAppId || "",
     });
     setFormData((current) =>
       mergeTranslations(
@@ -547,6 +556,7 @@ export function EventsPage() {
       domainLang: "hu",
       gtmContainerId: "",
     metaPixelId: "",
+    fbAppId: "",
     });
     setFormErrors({});
   };
@@ -1513,6 +1523,11 @@ export function EventsPage() {
                       value={formData.metaPixelId}
                       onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
                       error={formErrors.metaPixelId}
+                    />
+                    <FbAppIdField
+                      value={formData.fbAppId}
+                      onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
+                      error={formErrors.fbAppId}
                     />
                   </div>
                   </div>

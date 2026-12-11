@@ -877,6 +877,7 @@ export interface Site {
   gaMeasurementId?: string | null;
   /** Meta Pixel ID. Null disables the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   /** Public theme colors override. Null = inherit Brand.theme. */
   theme?: Record<string, unknown> | null;
   languages?: string[];
@@ -909,6 +910,7 @@ export interface Site {
     defaultLang: Lang;
     gtmContainerId?: string | null;
     faviconUrl?: string | null;
+    fbAppId?: string | null;
     createdAt: string;
     updatedAt: string;
   }>;
@@ -950,6 +952,7 @@ export interface CreateSiteDto {
   isActive?: boolean;
   primaryDomain?: string | null;
   faviconUrl?: string | null;
+  fbAppId?: string | null;
   domains?: SiteDomainInput[];
 }
 
@@ -985,6 +988,7 @@ export interface UpdateSiteDto {
   gaMeasurementId?: string | null;
   /** Meta Pixel ID. Empty string or null disables the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   /** Public theme colors. Null clears site override. */
   theme?: Record<string, unknown> | null;
 }
@@ -995,6 +999,7 @@ export interface SiteDomainInput {
   isPrimary?: boolean;
   gtmContainerId?: string | null;
   faviconUrl?: string | null;
+  fbAppId?: string | null;
 }
 
 // ——— Sites (regions) ———
@@ -1530,6 +1535,7 @@ export interface Event {
   /** GA4 measurement ID (G-…). Null = inherit Place/Town/Site. */
   gaMeasurementId?: string | null;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
   gtmContainerId?: string | null;
   place?: {
@@ -1578,6 +1584,7 @@ export interface CreateEventDto {
   /** GA4 measurement ID (G-…). Empty/null inherits Place/Town/Site. */
   gaMeasurementId?: string | null;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
   gtmContainerId?: string | null;
   translations: Array<{
@@ -1614,6 +1621,7 @@ export interface UpdateEventDto {
   /** GA4 measurement ID (G-…). Empty/null clears / inherits Place/Town/Site. */
   gaMeasurementId?: string | null;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   /** GTM container for this entity custom domain (GTM-…). */
   gtmContainerId?: string | null;
   translations?: Array<{
@@ -2378,6 +2386,7 @@ export interface Collection {
   domainLang?: string | null;
   faviconUrl?: string | null;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   isActive: boolean;
   isCrawlable: boolean;
   order: number;
@@ -2426,6 +2435,7 @@ export interface CreateCollectionDto {
   domainLang?: string | null;
   faviconUrl?: string | null;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
@@ -2447,6 +2457,7 @@ export interface UpdateCollectionDto {
   domainLang?: string | null;
   faviconUrl?: string | null;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;

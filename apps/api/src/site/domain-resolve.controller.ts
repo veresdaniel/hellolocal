@@ -25,6 +25,8 @@ export type DomainResolveResponse = {
   gtmContainerId?: string | null;
   /** Favicon for this hostname. Null when the domain has none. */
   faviconUrl?: string | null;
+  /** Facebook App ID for this hostname. Null when unset. */
+  fbAppId?: string | null;
 };
 
 /**
@@ -62,7 +64,8 @@ export class DomainResolveController {
         defaultLang: true,
         gtmContainerId: true,
         faviconUrl: true,
-        site: { select: { id: true, slug: true, isActive: true, primaryDomain: true } },
+        fbAppId: true,
+        site: { select: { id: true, slug: true, isActive: true, primaryDomain: true, fbAppId: true } },
       },
     });
     if (siteDomain?.isActive && siteDomain.site?.isActive) {
@@ -75,13 +78,14 @@ export class DomainResolveController {
         isPrimary: siteDomain.isPrimary || siteDomain.site.primaryDomain === domain,
         gtmContainerId: siteDomain.gtmContainerId || null,
         faviconUrl: siteDomain.faviconUrl || null,
+        fbAppId: siteDomain.fbAppId || siteDomain.site.fbAppId || null,
       };
     }
 
     // Legacy / partial sync: Site.primaryDomain without a SiteDomain row still resolves.
     const siteByPrimary = await this.prisma.site.findFirst({
       where: { primaryDomain: domain, isActive: true },
-      select: { slug: true, languages: true },
+      select: { slug: true, languages: true, fbAppId: true },
     });
     if (siteByPrimary?.slug) {
       devLog.debug("[domain-resolve] matched site via primaryDomain", domain, siteByPrimary.slug);
@@ -91,6 +95,7 @@ export class DomainResolveController {
         defaultLang: siteByPrimary.languages?.[0] || "hu",
         domain,
         isPrimary: true,
+        fbAppId: siteByPrimary.fbAppId || null,
       };
     }
 
@@ -102,6 +107,7 @@ export class DomainResolveController {
         siteId: true,
         gtmContainerId: true,
         faviconUrl: true,
+        fbAppId: true,
         site: { select: { id: true, slug: true, isActive: true, languages: true } },
         translations: { select: { lang: true, name: true } },
         domainLang: true,
@@ -131,6 +137,7 @@ export class DomainResolveController {
         isPrimary: true,
         gtmContainerId: town.gtmContainerId || null,
         faviconUrl: town.faviconUrl || null,
+        fbAppId: town.fbAppId || null,
       };
     }
 
@@ -142,6 +149,7 @@ export class DomainResolveController {
         siteId: true,
         gtmContainerId: true,
         faviconUrl: true,
+        fbAppId: true,
         site: { select: { slug: true, isActive: true, languages: true } },
         translations: { select: { lang: true, name: true } },
         domainLang: true,
@@ -171,12 +179,13 @@ export class DomainResolveController {
         isPrimary: true,
         gtmContainerId: place.gtmContainerId || null,
         faviconUrl: place.faviconUrl || null,
+        fbAppId: place.fbAppId || null,
       };
     }
 
     const collection = await this.prisma.collection.findUnique({
       where: { domain },
-      select: { slug: true, isActive: true, domainLang: true, gtmContainerId: true, faviconUrl: true },
+      select: { slug: true, isActive: true, domainLang: true, gtmContainerId: true, faviconUrl: true, fbAppId: true },
     });
     if (collection?.isActive && collection.slug) {
       devLog.debug("[domain-resolve] matched collection", domain, collection.slug);
@@ -188,6 +197,7 @@ export class DomainResolveController {
         isPrimary: true,
         gtmContainerId: collection.gtmContainerId || null,
         faviconUrl: collection.faviconUrl || null,
+        fbAppId: collection.fbAppId || null,
       };
     }
 
@@ -200,6 +210,7 @@ export class DomainResolveController {
         domainLang: true,
         gtmContainerId: true,
         faviconUrl: true,
+        fbAppId: true,
         site: { select: { slug: true, isActive: true } },
         translations: { select: { lang: true, title: true } },
       },
@@ -226,6 +237,7 @@ export class DomainResolveController {
         isPrimary: true,
         gtmContainerId: event.gtmContainerId || null,
         faviconUrl: event.faviconUrl || null,
+        fbAppId: event.fbAppId || null,
       };
     }
 

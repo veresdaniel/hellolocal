@@ -107,5 +107,6 @@ export type PlatformSettingsDto = {
   analytics?: {
     gaMeasurementId?: string | null;
     metaPixelId?: string | null;
+    fbAppId?: string | null;
   };
 };

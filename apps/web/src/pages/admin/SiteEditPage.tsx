@@ -60,7 +60,9 @@ import { SiteAnalyticsPage } from "./SiteAnalyticsPage";
 import { regionAddress } from "../../app/urls";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
+import { isValidFbAppIdInput } from "../../lib/fbAppId";
 import { MetaPixelField } from "../../components/MetaPixelField";
+import { FbAppIdField } from "../../components/FbAppIdField";
 import {
   DEFAULT_PUBLIC_THEME_COLORS,
   DEFAULT_PUBLIC_THEME_PRESET,
@@ -193,6 +195,7 @@ export function SiteEditPage() {
     showAdvanced: false,
     gaMeasurementId: "",
     metaPixelId: "",
+    fbAppId: "",
     themePresetId: DEFAULT_PUBLIC_THEME_PRESET as PublicThemePresetId,
     themeColors: { ...DEFAULT_PUBLIC_THEME_COLORS } as PublicThemeColors,
     // Domain tab - will be handled separately
@@ -279,6 +282,7 @@ export function SiteEditPage() {
         showAdvanced: false,
         gaMeasurementId: data.gaMeasurementId ?? "",
         metaPixelId: data.metaPixelId ?? "",
+        fbAppId: data.fbAppId ?? "",
         themePresetId: resolvePublicThemePreset(data.theme, data.brand?.theme),
         themeColors: resolvePublicThemeColors(data.theme, data.brand?.theme),
       }, data.translations.map((row) => ({
@@ -341,6 +345,12 @@ export function SiteEditPage() {
         setIsSaving(false);
         return;
       }
+      if (!isValidFbAppIdInput(formData.fbAppId)) {
+        setFormErrors({ fbAppId: t("admin.fbAppId.invalid") });
+        showToast(t("admin.fbAppId.invalid"), "error");
+        setIsSaving(false);
+        return;
+      }
       if (false && formData.gaMeasurementId) {
         setFormErrors({ gaMeasurementId: t("admin.googleAnalytics.invalidId") });
         showToast(t("admin.googleAnalytics.invalidId"), "error");
@@ -378,6 +388,7 @@ export function SiteEditPage() {
           ? formData.gaMeasurementId.trim().toUpperCase()
           : null,
         metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
         theme: {
           presetId: formData.themePresetId || DEFAULT_PUBLIC_THEME_PRESET,
           colors,
@@ -1141,6 +1152,11 @@ function OverviewTab({
                     onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
                     error={formErrors.metaPixelId}
                   />
+                    <FbAppIdField
+                      value={formData.fbAppId}
+                      onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
+                      error={formErrors.fbAppId}
+                    />
                 </div>
                 <div
                   style={{
@@ -1268,13 +1284,14 @@ type DomainRow = {
   isPrimary: boolean;
   gtmContainerId: string;
   faviconUrl: string;
+  fbAppId: string;
 };
 
 function domainRowsFromSite(site: Site, siteDefault: string): DomainRow[] {
   const stored = [...(site.siteDomains ?? [])].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
   if (!stored.length && site.primaryDomain) {
     return [
-      { key: "primary", domain: site.primaryDomain, defaultLang: siteDefault, isPrimary: true, gtmContainerId: "", faviconUrl: "" },
+      { key: "primary", domain: site.primaryDomain, defaultLang: siteDefault, isPrimary: true, gtmContainerId: "", faviconUrl: "", fbAppId: "" },
       blankDomainRow(false, siteDefault),
     ];
   }
@@ -1286,6 +1303,7 @@ function domainRowsFromSite(site: Site, siteDefault: string): DomainRow[] {
     isPrimary: item.isPrimary,
     gtmContainerId: item.gtmContainerId || "",
     faviconUrl: item.faviconUrl || "",
+    fbAppId: item.fbAppId || "",
   }));
   // Always offer an empty subdomain slot so primary vs additional hosts stay obvious.
   if (!rows.some((row) => !row.domain.trim())) {
@@ -1305,6 +1323,7 @@ function blankDomainRow(isPrimary: boolean, defaultLang = "hu"): DomainRow {
     isPrimary,
     gtmContainerId: "",
     faviconUrl: "",
+    fbAppId: "",
   };
 }
 
@@ -1389,6 +1408,7 @@ function DomainTab({
             ? row.gtmContainerId.trim().toUpperCase()
             : null,
           faviconUrl: row.faviconUrl.trim() || null,
+          fbAppId: row.fbAppId.trim() || null,
         })),
       });
       showToast(t("admin.siteEdit.domain.domainAdded"), "success");
@@ -1518,6 +1538,27 @@ function DomainTab({
                 placeholder="https://..."
               />
             </div>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 180px" }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>
+                {t("admin.fbAppId.label")}
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={row.fbAppId}
+                onChange={(e) => updateRow(row.key, { fbAppId: e.target.value.replace(/[^\d]/g, "") })}
+                placeholder="123456789012345"
+                autoComplete="off"
+                spellCheck={false}
+                style={{
+                  width: "100%",
+                  padding: "8px 12px",
+                  border: "1px solid #d1d5db",
+                  borderRadius: 6,
+                  fontSize: 15,
+                }}
+              />
+            </label>
             <label style={{ display: "flex", alignItems: "center", gap: 8, paddingBottom: 8, cursor: "pointer" }}>
               <input
                 type="radio"

@@ -28,6 +28,7 @@ import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { SlugInput, generateSlug } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
+import { FbAppIdField } from "../../components/FbAppIdField";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminImageField } from "../../components/AdminImageField";
 import { findTranslation } from "../../utils/langHelpers";
@@ -73,6 +74,7 @@ export function SitesPage() {
     primaryDomain: "",
     primaryDomainEnabled: false,
     faviconUrl: "",
+    fbAppId: "",
     isActive: true,
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -179,6 +181,7 @@ export function SitesPage() {
         isActive: formData.isActive,
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
         faviconUrl: formData.primaryDomainEnabled ? formData.faviconUrl || null : null,
+        fbAppId: formData.fbAppId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -238,6 +241,7 @@ export function SitesPage() {
         isActive: formData.isActive,
         primaryDomain: formData.primaryDomainEnabled ? formData.primaryDomain || null : null,
         faviconUrl: formData.primaryDomainEnabled ? formData.faviconUrl || null : null,
+        fbAppId: formData.fbAppId.trim() || null,
       });
       setEditingId(null);
       resetForm();
@@ -292,6 +296,7 @@ export function SitesPage() {
       primaryDomain: site.primaryDomain || "",
       primaryDomainEnabled: !!site.primaryDomain,
       faviconUrl: site.siteDomains?.find((row) => row.isPrimary)?.faviconUrl || "",
+      fbAppId: site.fbAppId || "",
       isActive: site.isActive,
     });
   };
@@ -315,6 +320,7 @@ export function SitesPage() {
       primaryDomain: "",
       primaryDomainEnabled: false,
       faviconUrl: "",
+      fbAppId: "",
       isActive: true,
     });
     setFormErrors({});
@@ -626,6 +632,10 @@ export function SitesPage() {
                   faviconUrl={formData.faviconUrl}
                   onFaviconChange={(faviconUrl) => setFormData({ ...formData, faviconUrl })}
                   label={t("admin.primaryDomain")}
+                />
+                <FbAppIdField
+                  value={formData.fbAppId}
+                  onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
                 />
                 <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: 13, lineHeight: 1.45 }}>
                   {t("admin.siteEdit.domain.severalDomains")}

@@ -12,6 +12,7 @@ import {
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { MetaPixelField } from "../../components/MetaPixelField";
+import { FbAppIdField } from "../../components/FbAppIdField";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { StaticPageCategoryAutocomplete } from "../../components/StaticPageCategoryAutocomplete";
@@ -37,6 +38,7 @@ interface StaticPage {
   isActive: boolean;
   isCrawlable?: boolean;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   translations: Array<{
     id: string;
     lang: string;
@@ -92,6 +94,7 @@ export function StaticPagesPage() {
     seoKeywordsEn: "",
     seoKeywordsDe: "",
     metaPixelId: "",
+    fbAppId: "",
     isActive: true,
     isCrawlable: true,
   });
@@ -228,6 +231,7 @@ export function StaticPagesPage() {
         isActive: formData.isActive,
         isCrawlable: formData.isCrawlable,
         metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -306,6 +310,7 @@ export function StaticPagesPage() {
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
         metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -359,6 +364,7 @@ export function StaticPagesPage() {
       seoKeywordsEn: en?.seoKeywords?.join(", ") || "",
       seoKeywordsDe: de?.seoKeywords?.join(", ") || "",
       metaPixelId: staticPage.metaPixelId || "",
+      fbAppId: staticPage.fbAppId || "",
       isActive: staticPage.isActive,
       isCrawlable: staticPage.isCrawlable !== false,
     });
@@ -389,6 +395,7 @@ export function StaticPagesPage() {
       seoKeywordsEn: "",
       seoKeywordsDe: "",
       metaPixelId: "",
+    fbAppId: "",
       isActive: true,
       isCrawlable: true,
     });
@@ -841,6 +848,11 @@ export function StaticPagesPage() {
                       value={formData.metaPixelId}
                       onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
                       error={formErrors.metaPixelId}
+                    />
+                    <FbAppIdField
+                      value={formData.fbAppId}
+                      onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
+                      error={formErrors.fbAppId}
                     />
                   </div>
                 </div>

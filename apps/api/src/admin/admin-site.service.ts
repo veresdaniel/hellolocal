@@ -12,6 +12,7 @@ import { assertHostnameAvailable } from "../common/assert-hostname-available";
 import { isMissingColumn } from "../common/prisma-column";
 import { normalizeGaMeasurementId } from "../common/ga-measurement-id";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
+import { fbAppIdOrThrow } from "../common/fb-app-id";
 import { normalizeGtmContainerId } from "../common/gtm-container-id";
 import { sanitizeSiteTheme } from "../common/public-theme-colors";
 import { SitemapService } from "../seo/sitemap.service";
@@ -40,6 +41,7 @@ export interface CreateSiteDto {
   primaryDomain?: string | null;
   /** Favicon for the primary host set from the region list form. */
   faviconUrl?: string | null;
+  fbAppId?: string | null;
   countryId?: string;
   languages?: string[];
   domains?: SiteDomainInput[];
@@ -53,6 +55,7 @@ export interface SiteDomainInput {
   /** GTM container for this hostname only (GTM-…). Empty clears. */
   gtmContainerId?: string | null;
   faviconUrl?: string | null;
+  fbAppId?: string | null;
 }
 
 export interface UpdateSiteDto {
@@ -92,6 +95,7 @@ export interface UpdateSiteDto {
   gaMeasurementId?: string | null;
   /** Meta Pixel ID. Empty string or null disables the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   /** Public theme colors JSON. Null clears site override (falls back to Brand). */
   theme?: Record<string, unknown> | null;
 }
@@ -128,6 +132,7 @@ export class AdminSiteService {
       isPrimary: boolean;
       gtmContainerId: string | null;
       faviconUrl?: string | null;
+      fbAppId?: string | null;
     }[] = [];
     const seen = new Set<string>();
 
@@ -167,12 +172,14 @@ export class AdminSiteService {
       }
       const faviconUrl =
         entry.faviconUrl !== undefined ? String(entry.faviconUrl || "").trim() || null : undefined;
+      const fbAppId = entry.fbAppId !== undefined ? fbAppIdOrThrow(entry.fbAppId) : undefined;
       normalized.push({
         domain,
         defaultLang,
         isPrimary: !!entry.isPrimary,
         gtmContainerId,
         faviconUrl,
+        fbAppId,
       });
     }
 
@@ -210,6 +217,7 @@ export class AdminSiteService {
             defaultLang: row.defaultLang,
             gtmContainerId: row.gtmContainerId,
             faviconUrl: row.faviconUrl ?? null,
+            fbAppId: row.fbAppId ?? null,
           },
           update: {
             siteId,
@@ -218,6 +226,7 @@ export class AdminSiteService {
             defaultLang: row.defaultLang,
             gtmContainerId: row.gtmContainerId,
             ...(row.faviconUrl !== undefined ? { faviconUrl: row.faviconUrl } : {}),
+            ...(row.fbAppId !== undefined ? { fbAppId: row.fbAppId } : {}),
           },
         });
       }
@@ -236,7 +245,7 @@ export class AdminSiteService {
   ) {
     const existing = await this.prisma.siteDomain.findMany({
       where: { siteId },
-      select: { domain: true, defaultLang: true, isPrimary: true, gtmContainerId: true, faviconUrl: true },
+      select: { domain: true, defaultLang: true, isPrimary: true, gtmContainerId: true, faviconUrl: true, fbAppId: true },
     });
     const primaryHost = raw?.trim() ? normalizeDomainHost(raw) : null;
     if (raw?.trim() && !primaryHost) {
@@ -265,6 +274,7 @@ export class AdminSiteService {
           domain: row.domain,
           gtmContainerId: row.gtmContainerId,
           faviconUrl: row.faviconUrl,
+          fbAppId: row.fbAppId,
           defaultLang: row.defaultLang,
           isPrimary: false,
         })),
@@ -667,6 +677,7 @@ export class AdminSiteService {
       brandId: dto.brandId,
       countryId,
       isActive: dto.isActive ?? true,
+      fbAppId: dto.fbAppId !== undefined ? fbAppIdOrThrow(dto.fbAppId) : null,
       primaryDomain: null as string | null,
       languages,
       translations: { create: translationRows },
@@ -986,6 +997,9 @@ export class AdminSiteService {
     }
     if (dto.metaPixelId !== undefined) {
       updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
+    }
+    if (dto.fbAppId !== undefined) {
+      updateData.fbAppId = fbAppIdOrThrow(dto.fbAppId);
     }
 
     if (dto.theme !== undefined) {

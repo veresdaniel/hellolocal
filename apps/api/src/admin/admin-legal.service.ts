@@ -4,6 +4,7 @@ import { Lang } from "../common/language-code";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
+import { fbAppIdOrThrow } from "../common/fb-app-id";
 
 const ALLOWED_KEYS = new Set(["imprint", "terms", "privacy"] as const);
 type LegalKey = "imprint" | "terms" | "privacy";
@@ -25,6 +26,7 @@ export interface CreateLegalPageDto {
   isCrawlable?: boolean;
   /** Meta Pixel ID. Empty inherits the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
 }
 
 export interface UpdateLegalPageDto {
@@ -42,6 +44,7 @@ export interface UpdateLegalPageDto {
   isCrawlable?: boolean;
   /** Meta Pixel ID. Empty inherits the region pixel. */
   metaPixelId?: string | null;
+  fbAppId?: string | null;
 }
 
 @Injectable()
@@ -134,6 +137,7 @@ export class AdminLegalService {
         isActive: dto.isActive ?? true,
         isCrawlable: dto.isCrawlable ?? true,
         metaPixelId: dto.metaPixelId !== undefined ? metaPixelOrThrow(dto.metaPixelId) : null,
+        fbAppId: dto.fbAppId !== undefined ? fbAppIdOrThrow(dto.fbAppId) : null,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,
@@ -167,6 +171,9 @@ export class AdminLegalService {
     }
     if (dto.metaPixelId !== undefined) {
       updateData.metaPixelId = metaPixelOrThrow(dto.metaPixelId);
+    }
+    if (dto.fbAppId !== undefined) {
+      updateData.fbAppId = fbAppIdOrThrow(dto.fbAppId);
     }
 
     await this.prisma.legalPage.update({

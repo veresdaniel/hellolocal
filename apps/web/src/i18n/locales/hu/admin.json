@@ -655,6 +655,11 @@
     "hint": "A Facebook és az Instagram méréséhez. Üresen hagyva ezen az oldalon nem töltődik be külön pixel. Az azonosító csak szám, például 123456789012345.",
     "invalid": "A Meta Pixel azonosító csak számjegy lehet."
   },
+  "fbAppId": {
+    "label": "Facebook App ID",
+    "hint": "A developers.facebook.com App ID-ja. Üresen hagyva a tágabb beállítás érvényes, ha van. Csak szám, például 123456789012345.",
+    "invalid": "A Facebook App ID csak számjegy lehet."
+  },
   "seoTitlePlaceholder": "SEO cím (ha üres, automatikus)",
   "seoDescription": "SEO leírás",
   "seoDescriptionPlaceholder": "SEO leírás (ha üres, automatikus)",

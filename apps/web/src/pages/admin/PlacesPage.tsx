@@ -57,7 +57,9 @@ import { ScopedEventsList } from "../../components/ScopedEventsList";
 import { CoordinateSuggestion } from "../../components/CoordinateSuggestion";
 import { GtmContainerField } from "../../components/GtmContainerField";
 import { MetaPixelField } from "../../components/MetaPixelField";
+import { FbAppIdField } from "../../components/FbAppIdField";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
+import { isValidFbAppIdInput } from "../../lib/fbAppId";
 import { PlaceBillingSection } from "../../components/PlaceBillingSection";
 import { PlaceMembersPanel } from "../../components/PlaceMembersPanel";
 import { AdminImageField } from "../../components/AdminImageField";
@@ -96,6 +98,7 @@ interface Place {
   faviconUrl?: string | null;
   gtmContainerId?: string | null;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   lat: number | null;
   lng: number | null;
   category: { translations: Array<{ lang: string; name: string }> };
@@ -326,6 +329,7 @@ export function PlacesPage() {
     domainLang: "hu",
     gtmContainerId: "",
     metaPixelId: "",
+    fbAppId: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const previousPathnameRef = useRef<string>(location.pathname);
@@ -537,6 +541,9 @@ export function PlacesPage() {
     if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
       errors.metaPixelId = t("admin.metaPixel.invalid");
     }
+    if (!isValidFbAppIdInput(formData.fbAppId)) {
+      errors.fbAppId = t("admin.fbAppId.invalid");
+    }
     if (!isValidGtmContainerIdInput(formData.gtmContainerId)) {
       errors.gtmContainerId = t("admin.googleAnalytics.invalidGtmId");
     }
@@ -587,6 +594,7 @@ export function PlacesPage() {
           ? formData.gtmContainerId.trim().toUpperCase()
           : null,
         metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -644,6 +652,7 @@ export function PlacesPage() {
             ? formData.gtmContainerId.trim().toUpperCase()
             : null,
           metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
         },
         selectedSiteId || undefined
       );
@@ -764,6 +773,7 @@ export function PlacesPage() {
       domainLang: place.domainLang || "hu",
       gtmContainerId: place.gtmContainerId || "",
       metaPixelId: place.metaPixelId || "",
+      fbAppId: place.fbAppId || "",
     });
     setFormData((current) =>
       mergeTranslations(current, place.translations, PLACE_LANG_FIELDS)
@@ -800,6 +810,7 @@ export function PlacesPage() {
       domainLang: "hu",
       gtmContainerId: "",
     metaPixelId: "",
+    fbAppId: "",
     });
     setFormErrors({});
   };
@@ -892,6 +903,7 @@ export function PlacesPage() {
           domainLang: "hu",
           gtmContainerId: "",
     metaPixelId: "",
+    fbAppId: "",
         });
         setFormErrors({});
       }
@@ -1554,6 +1566,11 @@ export function PlacesPage() {
                           onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
                           error={formErrors.metaPixelId}
                         />
+                    <FbAppIdField
+                      value={formData.fbAppId}
+                      onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
+                      error={formErrors.fbAppId}
+                    />
                       </div>
                     </div>
                   )}

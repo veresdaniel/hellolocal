@@ -2,7 +2,9 @@ import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 // src/pages/admin/CollectionEditPage.tsx
 import { useState, useEffect, useContext, useRef, useCallback, useMemo } from "react";
 import { MetaPixelField } from "../../components/MetaPixelField";
+import { FbAppIdField } from "../../components/FbAppIdField";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
+import { isValidFbAppIdInput } from "../../lib/fbAppId";
 import { appendExtraLanguages, patchLang, readLang } from "../../utils/langFields";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate } from "react-router-dom";
@@ -133,6 +135,7 @@ export function CollectionEditPage() {
     seoKeywordsEn: "",
     seoKeywordsDe: "",
     metaPixelId: "",
+    fbAppId: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
@@ -267,6 +270,7 @@ export function CollectionEditPage() {
         slug: data.slug,
         domain: data.domain || "",
         metaPixelId: data.metaPixelId || "",
+        fbAppId: data.fbAppId || "",
         domainEnabled: !!data.domain,
         domainLang: data.domainLang || "hu",
         faviconUrl: data.faviconUrl || "",
@@ -322,6 +326,9 @@ export function CollectionEditPage() {
     if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
       errors.metaPixelId = t("admin.metaPixel.invalid");
     }
+    if (!isValidFbAppIdInput(formData.fbAppId)) {
+      errors.fbAppId = t("admin.fbAppId.invalid");
+    }
 
     if (!formData.titleHu?.trim() && !formData.titleEn?.trim() && !formData.titleDe?.trim()) {
       errors.titleHu =
@@ -351,6 +358,7 @@ export function CollectionEditPage() {
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -416,6 +424,7 @@ export function CollectionEditPage() {
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -462,6 +471,7 @@ export function CollectionEditPage() {
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -478,6 +488,7 @@ export function CollectionEditPage() {
           domainLang: formData.domainEnabled ? formData.domainLang || "hu" : null,
           faviconUrl: formData.domainEnabled ? formData.faviconUrl || null : null,
           metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
           order: formData.order,
@@ -1180,6 +1191,11 @@ function ContentTab({
                     onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
                     error={formErrors.metaPixelId}
                   />
+                    <FbAppIdField
+                      value={formData.fbAppId}
+                      onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
+                      error={formErrors.fbAppId}
+                    />
                 </div>
               </div>
             </div>

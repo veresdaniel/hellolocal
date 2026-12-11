@@ -8,6 +8,7 @@ import { sanitizeImageUrl } from "../common/url-validation";
 import { isMissingColumn } from "../common/prisma-column";
 import { normalizeGaMeasurementId } from "../common/ga-measurement-id";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolveFbAppId } from "../common/fb-app-id";
 import { UiCopyService } from "../ui-copy/ui-copy.service";
 import { alignPlanMatrixAndPublicPlans } from "./plan-matrix-sync";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
@@ -253,14 +254,16 @@ export class PlatformSettingsService {
 
     let siteGaMeasurementId: string | null = null;
     let siteMetaPixelId: string | null = null;
+    let siteFbAppId: string | null = null;
     try {
       const gaRow = await this.prisma.site.findUnique({
         where: { id: siteId },
-        select: { gaMeasurementId: true, metaPixelId: true } as any,
+        select: { gaMeasurementId: true, metaPixelId: true, fbAppId: true } as any,
       });
       const raw = (gaRow as { gaMeasurementId?: string | null } | null)?.gaMeasurementId;
       const pixelRaw = (gaRow as { metaPixelId?: string | null } | null)?.metaPixelId;
       siteMetaPixelId = resolveMetaPixelId(pixelRaw);
+      siteFbAppId = resolveFbAppId((gaRow as { fbAppId?: string | null } | null)?.fbAppId);
       if (raw) {
         try {
           siteGaMeasurementId = normalizeGaMeasurementId(raw);
@@ -435,6 +438,7 @@ export class PlatformSettingsService {
       analytics: {
         gaMeasurementId: siteGaMeasurementId,
         metaPixelId: siteMetaPixelId,
+        fbAppId: siteFbAppId,
       },
     };
   }

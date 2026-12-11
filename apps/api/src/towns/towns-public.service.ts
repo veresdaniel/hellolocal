@@ -5,6 +5,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolveFbAppId } from "../common/fb-app-id";
 import { assignMissingSlugs, generateSlug } from "../slug/slug.helper";
 import { allowsCrawl } from "../seo/crawlability";
 import { CrawlabilityService } from "../seo/crawlability.service";
@@ -95,13 +96,15 @@ export class TownsPublicService {
 
     let siteGaMeasurementId: string | null = null;
     let siteMetaPixelId: string | null = null;
+    let siteFbAppId: string | null = null;
     try {
       const siteRow = await this.prisma.site.findUnique({
         where: { id: site.siteId },
-        select: { gaMeasurementId: true, metaPixelId: true },
+        select: { gaMeasurementId: true, metaPixelId: true, fbAppId: true },
       });
       siteGaMeasurementId = siteRow?.gaMeasurementId ?? null;
       siteMetaPixelId = siteRow?.metaPixelId ?? null;
+      siteFbAppId = siteRow?.fbAppId ?? null;
     } catch {
       siteGaMeasurementId = null;
     }
@@ -132,6 +135,7 @@ export class TownsPublicService {
         // Town > Site for town explore pages (no platform fallback).
         gaMeasurementId: resolveGaMeasurementId(town.gaMeasurementId, siteGaMeasurementId),
         metaPixelId: resolveMetaPixelId(town.metaPixelId, siteMetaPixelId),
+        fbAppId: resolveFbAppId(town.fbAppId, siteFbAppId),
       };
     });
 

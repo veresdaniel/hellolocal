@@ -5,6 +5,7 @@ import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { CrawlabilityService } from "../seo/crawlability.service";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolveFbAppId } from "../common/fb-app-id";
 
 const ALLOWED_PAGES = new Set(["imprint", "terms", "privacy"] as const);
 type LegalKey = "imprint" | "terms" | "privacy";
@@ -43,7 +44,7 @@ export class LegalService {
 
     const legal = await this.prisma.legalPage.findUnique({
       where: { siteId_key: { siteId: site.siteId, key } },
-      include: { translations: true, site: { select: { metaPixelId: true } } },
+      include: { translations: true, site: { select: { metaPixelId: true, fbAppId: true } } },
     });
 
     if (!legal || !legal.isActive) throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_LEGAL_PAGE);
@@ -85,6 +86,7 @@ export class LegalService {
     return {
       key,
       metaPixelId: resolveMetaPixelId(legal.metaPixelId, legal.site?.metaPixelId),
+      fbAppId: resolveFbAppId(legal.fbAppId, legal.site?.fbAppId),
       title: t.title,
       shortDescription: t.shortDescription ?? null,
       content: t.content ?? "",

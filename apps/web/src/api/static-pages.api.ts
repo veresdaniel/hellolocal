@@ -8,6 +8,7 @@ export interface StaticPage {
   shortDescription?: string | null; // HTML - for list view cards
   content: string;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   createdAt: string;
   updatedAt: string;
 }

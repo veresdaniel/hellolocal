@@ -28,7 +28,9 @@ import { ScopedEventsList } from "../../components/ScopedEventsList";
 import { CoordinateSuggestion } from "../../components/CoordinateSuggestion";
 import { GtmContainerField } from "../../components/GtmContainerField";
 import { MetaPixelField } from "../../components/MetaPixelField";
+import { FbAppIdField } from "../../components/FbAppIdField";
 import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
+import { isValidFbAppIdInput } from "../../lib/fbAppId";
 import { DomainInput } from "../../components/DomainInput";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { CrawlableToggle } from "../../components/CrawlableToggle";
@@ -48,6 +50,7 @@ interface Town {
   faviconUrl?: string | null;
   gtmContainerId?: string | null;
   metaPixelId?: string | null;
+  fbAppId?: string | null;
   lat: number | null;
   lng: number | null;
   zoom?: number | null;
@@ -89,6 +92,7 @@ function emptyTownForm(siteId = "", languages: string[] = ["hu", "en", "de"]) {
     domainLang: "hu",
     gtmContainerId: "",
     metaPixelId: "",
+    fbAppId: "",
   };
 }
 
@@ -196,6 +200,9 @@ export function TownsPage() {
     if (!isValidMetaPixelIdInput(formData.metaPixelId)) {
       errors.metaPixelId = t("admin.metaPixel.invalid");
     }
+    if (!isValidFbAppIdInput(formData.fbAppId)) {
+      errors.fbAppId = t("admin.fbAppId.invalid");
+    }
     if (!isValidGtmContainerIdInput(formData.gtmContainerId)) {
       errors.gtmContainerId = t("admin.googleAnalytics.invalidGtmId");
     }
@@ -230,6 +237,7 @@ export function TownsPage() {
           ? formData.gtmContainerId.trim().toUpperCase()
           : null,
         metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
       });
       setIsCreating(false);
       resetForm();
@@ -268,6 +276,7 @@ export function TownsPage() {
             ? formData.gtmContainerId.trim().toUpperCase()
             : null,
           metaPixelId: formData.metaPixelId.trim() || null,
+        fbAppId: formData.fbAppId.trim() || null,
         },
         undefined
       );
@@ -309,6 +318,7 @@ export function TownsPage() {
       domainLang: town.domainLang || "hu",
       gtmContainerId: town.gtmContainerId || "",
       metaPixelId: town.metaPixelId || "",
+      fbAppId: town.fbAppId || "",
     });
     setFormData((current) =>
       mergeTranslations(
@@ -664,6 +674,11 @@ export function TownsPage() {
                       value={formData.metaPixelId}
                       onChange={(metaPixelId) => setFormData({ ...formData, metaPixelId })}
                       error={formErrors.metaPixelId}
+                    />
+                    <FbAppIdField
+                      value={formData.fbAppId}
+                      onChange={(fbAppId) => setFormData({ ...formData, fbAppId })}
+                      error={formErrors.fbAppId}
                     />
                   </div>
                 </div>

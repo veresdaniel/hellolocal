@@ -10,6 +10,7 @@ import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { assignMissingSlugs, fallbackSlug } from "../slug/slug.helper";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
 import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolveFbAppId } from "../common/fb-app-id";
 import { SlugResolverService } from "../slug/slug-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import {
@@ -626,10 +627,11 @@ export class PlacesService {
             id: true,
             gaMeasurementId: true,
             metaPixelId: true,
+            fbAppId: true,
             translations: { select: { lang: true, name: true } },
           },
         },
-        site: { select: { gaMeasurementId: true, metaPixelId: true } },
+        site: { select: { gaMeasurementId: true, metaPixelId: true, fbAppId: true } },
         category: {
           include: {
             translations: true, // Get all translations for fallback
@@ -789,6 +791,7 @@ export class PlacesService {
         place.town?.metaPixelId,
         place.site?.metaPixelId
       ),
+      fbAppId: resolveFbAppId(place.fbAppId, place.town?.fbAppId, place.site?.fbAppId),
       seo: {
         title: placeTranslation?.seoTitle ?? null,
         description: placeTranslation?.seoDescription
