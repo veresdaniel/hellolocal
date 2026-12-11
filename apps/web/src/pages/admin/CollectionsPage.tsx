@@ -72,7 +72,8 @@ export function CollectionsPage() {
   };
 
   const startEdit = (collection: Collection) => {
-    navigate(`/admin/collections/${collection.id}/edit`, {
+    const lang = (i18n.language || "hu").split("-")[0];
+    navigate(`/${lang}/admin/collections/${collection.id}/edit`, {
       state: { adminReturn: `${window.location.pathname}${window.location.search}` },
     });
   };
@@ -223,7 +224,10 @@ export function CollectionsPage() {
       <AdminPageHeader
         title={t("admin.collectionsPageTitle")}
         newButtonLabel={t("admin.collections.newCollection")}
-        onNewClick={() => navigate("new")}
+        onNewClick={() => {
+          const lang = (i18n.language || "hu").split("-")[0];
+          navigate(`/${lang}/admin/collections/new`);
+        }}
         showNewButton={true}
         isCreatingOrEditing={false}
       />

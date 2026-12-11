@@ -381,7 +381,8 @@ export function CollectionEditPage() {
         setIsAutoSaving(false);
 
         // Update URL silently without navigation/reload
-        window.history.replaceState({}, "", `/admin/collections/${newCollection.id}/edit`);
+        const lang = (i18n.language || "hu").split("-")[0];
+        window.history.replaceState({}, "", `/${lang}/admin/collections/${newCollection.id}/edit`);
 
         return true;
       } else if (id) {

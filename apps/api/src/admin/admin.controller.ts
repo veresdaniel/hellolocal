@@ -3021,16 +3021,19 @@ export class AdminController {
       collectionId,
     });
 
-    await this.eventLogService
-      .create({
-        siteId: (user as any).siteIds?.[0] || "",
-        userId: user.id,
-        action: "create",
-        entityType: "collectionItem",
-        entityId: result.id,
-        description: `Collection item added to collection ${collectionId}`,
-      })
-      .catch((err) => console.error("Failed to log add collection item:", err));
+    const siteId = (user as { siteIds?: string[] }).siteIds?.[0];
+    if (siteId) {
+      await this.eventLogService
+        .create({
+          siteId,
+          userId: user.id,
+          action: "create",
+          entityType: "collectionItem",
+          entityId: result.id,
+          description: `Collection item added to collection ${collectionId}`,
+        })
+        .catch((err) => console.error("Failed to log add collection item:", err));
+    }
 
     return result;
   }
@@ -3121,6 +3124,9 @@ export class AdminController {
     },
     @CurrentUser() user: { id: string }
   ) {
+    if (!body || !Array.isArray(body.items)) {
+      throw new BadRequestException("items array is required");
+    }
     // Convert lang strings to Lang enum
     const itemsWithLangEnum = body.items.map((item) => ({
       ...item,
@@ -3132,16 +3138,19 @@ export class AdminController {
 
     const result = await this.collectionService.updateItems(collectionId, itemsWithLangEnum);
 
-    await this.eventLogService
-      .create({
-        siteId: (user as any).siteIds?.[0] || "",
-        userId: user.id,
-        action: "update",
-        entityType: "collection",
-        entityId: collectionId,
-        description: `Collection items updated (${body.items.length} items)`,
-      })
-      .catch((err) => console.error("Failed to log update collection items:", err));
+    const siteId = (user as { siteIds?: string[] }).siteIds?.[0];
+    if (siteId) {
+      await this.eventLogService
+        .create({
+          siteId,
+          userId: user.id,
+          action: "update",
+          entityType: "collection",
+          entityId: collectionId,
+          description: `Collection items updated (${body.items.length} items)`,
+        })
+        .catch((err) => console.error("Failed to log update collection items:", err));
+    }
 
     return result;
   }

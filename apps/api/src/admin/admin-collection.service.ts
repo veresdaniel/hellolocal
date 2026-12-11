@@ -510,6 +510,18 @@ export class AdminCollectionService {
       throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_COLLECTION);
     }
 
+    if (items.some((item) => !item.siteId)) {
+      throw new BadRequestException("Each collection item needs a region");
+    }
+    const siteIds = [...new Set(items.map((item) => item.siteId))];
+    const sites = await this.prisma.site.findMany({
+      where: { id: { in: siteIds } },
+      select: { id: true },
+    });
+    if (sites.length !== siteIds.length) {
+      throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_SITE);
+    }
+
     const existingItems = collection.items;
     const existingItemIds = new Set(existingItems.map((item) => item.id));
     const newItemIds = new Set(
@@ -527,6 +539,7 @@ export class AdminCollectionService {
     }
 
     // Update or create items
+    try {
     await Promise.all(
       items.map(async (itemData, index) => {
         const isNewItem =
@@ -540,16 +553,17 @@ export class AdminCollectionService {
               siteId: itemData.siteId,
               order: index,
               isHighlighted: itemData.isHighlighted || false,
-              translations: itemData.translations
-                ? {
-                    create: itemData.translations.map((t) => ({
-                      lang: t.lang,
-                      titleOverride: t.titleOverride || null,
-                      descriptionOverride: t.descriptionOverride || null,
-                      imageOverride: t.imageOverride || null,
-                    })),
-                  }
-                : undefined,
+              translations:
+                itemData.translations && itemData.translations.length > 0
+                  ? {
+                      create: itemData.translations.map((t) => ({
+                        lang: t.lang,
+                        titleOverride: t.titleOverride || null,
+                        descriptionOverride: t.descriptionOverride || null,
+                        imageOverride: t.imageOverride || null,
+                      })),
+                    }
+                  : undefined,
             },
           });
         } else {
@@ -576,7 +590,12 @@ export class AdminCollectionService {
         }
       })
     );
-
-    return this.findOne(collectionId);
+      return await this.findOne(collectionId);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        throw new BadRequestException(error.message);
+      }
+      throw error;
+    }
   }
 }
