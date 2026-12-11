@@ -258,12 +258,14 @@ const getZoomLevel = (zoom: number): ZoomLevel => {
   return "veryFar";
 };
 
-/** Label plate grows with zoom: compact when names first appear, readable when close. */
+/** Names can show before street-level zoom, and the type grows as you come closer. */
+const LABEL_ZOOM_MIN = 11.5;
+
 function labelMetrics(zoom: number) {
-  const t = Math.min(1, Math.max(0, (zoom - ZOOM_CLOSE_THRESHOLD) / 4));
-  const font = 11 + t * 3;
-  const max = 150 + t * 70;
-  return { font, max, char: font * 0.54, pad: 16 };
+  const t = Math.min(1, Math.max(0, (zoom - LABEL_ZOOM_MIN) / 4.5));
+  const font = 10 + t * 4;
+  const max = 128 + t * 92;
+  return { font, max, char: font * 0.52, pad: font * 1.35 };
 }
 
 /**
@@ -1240,7 +1242,7 @@ export function MapComponent({
   );
 
   const labelLayouts = useMemo(() => {
-    if (getZoomLevel(viewState.zoom) !== "close") {
+    if (viewState.zoom < LABEL_ZOOM_MIN) {
       return new Map<string, { x: number; y: number; hidden: boolean }>();
     }
     const map = getMap();
@@ -1841,9 +1843,8 @@ export function MapComponent({
 
         {/* Additional markers (for places on explore page) */}
         {spotGroups.map(({ anchor: marker, members }) => {
-          const zoomLevel = getZoomLevel(viewState.zoom);
           const groupSelected = members.some((member) => member.id === selectedMarkerId);
-          const showLabel = zoomLevel === "close" && !!marker.name;
+          const showLabel = viewState.zoom >= LABEL_ZOOM_MIN && !!marker.name;
           const isClickable = members.some((member) => member.onClick);
           const isSelected = groupSelected;
           const isHovered = members.some((member) => member.id === hoveredMarkerId);
@@ -1928,7 +1929,7 @@ export function MapComponent({
                       handleMarkerClick(marker, e as any);
                     }}
                   >
-                    {marker.name}
+                    <span className="hl-map-pin-label__text">{marker.name}</span>
                   </span>
                 )}
               </div>
