@@ -296,8 +296,8 @@ export function LegalPage({ pageKey }: Props) {
       <div className="story">
         <div className="story__sky" aria-hidden="true" />
         <article className="story__sheet">
-          {platformSettings?.siteName ? (
-            <p className="story__eyebrow">{platformSettings.siteName}</p>
+          {typeof window !== "undefined" ? (
+            <p className="story__eyebrow">{window.location.hostname.replace(/^www\./i, "")}</p>
           ) : null}
           <h1>{data.title}</h1>
           <div className="story__body" ref={contentRef}>

@@ -124,8 +124,8 @@ export function StaticPagesListPage() {
       <div className="story">
         <div className="story__sky" aria-hidden="true" />
         <div className="story__wrap">
-          {platformSettings?.siteName ? (
-            <p className="story__eyebrow">{platformSettings.siteName}</p>
+          {typeof window !== "undefined" ? (
+            <p className="story__eyebrow">{window.location.hostname.replace(/^www\./i, "")}</p>
           ) : null}
           <h1>{t("public.staticPages.title")}</h1>
           <div className="story__tools">
