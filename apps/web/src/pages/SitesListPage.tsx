@@ -285,7 +285,8 @@ export function SitesListPage() {
         }
         
         .tenants-search-input::placeholder {
-          color: #999;
+          color: var(--hl-placeholder, #665d78);
+          opacity: 1;
         }
         
         .tenants-search-icon {

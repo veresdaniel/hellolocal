@@ -15,7 +15,7 @@
   --admin-ink: #0f172a;
   --admin-muted: #475569;
   --admin-muted-strong: #334155;
-  --admin-placeholder: #94a3b8;
+  --admin-placeholder: #64748b;
   --admin-text: var(--admin-ink);
   --admin-text-muted: var(--admin-muted);
   --admin-on-chrome: #ffffff;
@@ -84,6 +84,7 @@
   --hl-muted: var(--admin-muted);
   --hl-ink-on-card: var(--admin-ink);
   --hl-muted-on-card: var(--admin-muted);
+  --hl-placeholder: var(--admin-placeholder);
   --hl-on-dark: var(--admin-on-chrome-soft);
   --hl-on-dark-strong: var(--admin-on-chrome);
   --hl-ink-strong: var(--admin-ink);

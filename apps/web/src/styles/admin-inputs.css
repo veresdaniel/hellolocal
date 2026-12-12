@@ -358,7 +358,7 @@
 .admin-layout textarea::placeholder,
 .admin-login input::placeholder,
 .admin-login textarea::placeholder {
-  color: var(--admin-placeholder, #94a3b8) !important;
+  color: var(--admin-placeholder, #64748b) !important;
   font-family:
     "Inter",
     system-ui,

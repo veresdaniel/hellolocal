@@ -53,19 +53,27 @@
 
 /* —— Demo request form (platform landing) —— */
 .overview-demo {
-  --demo-ink: #1b1730;
-  --demo-muted: #5c4638;
-  --demo-soft: #8a7f96;
-  --demo-line: rgba(27, 23, 48, 0.12);
-  --demo-accent: #c45c26;
-  --demo-paper: #fffdf9;
-  --demo-field: #ffffff;
+  --demo-ink: var(--hl-ink, #1b1730);
+  --demo-muted: var(--hl-muted, #665d78);
+  --demo-soft: var(--hl-placeholder, #7a7388);
+  --demo-line: var(--hl-line-on-card, rgba(27, 23, 48, 0.12));
+  --demo-accent: var(--hl-accent, #c45c26);
+  --demo-field: var(--hl-on-dark-strong, #ffffff);
   position: relative;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   isolation: isolate;
   background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+
+#demo-request,
+#demo-request.overview__section {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
 }
 
 .overview-demo__form {
@@ -77,6 +85,7 @@
   border-radius: 0;
   border: 0;
   background: transparent;
+  background-image: none;
   color: var(--ink-strong, #fffdf9);
   box-shadow: none;
 }
@@ -243,7 +252,8 @@
 .overview-demo__field input::placeholder,
 .overview-demo__field textarea::placeholder,
 .overview-demo__phone .PhoneInputInput::placeholder {
-  color: #9a90a8;
+  color: var(--hl-placeholder, #665d78);
+  opacity: 1;
 }
 
 .overview-demo__field input:hover,
@@ -383,8 +393,8 @@
   padding: 0 28px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, #2a2540 0%, #1b1730 100%);
-  color: #fffdf9;
+  background: var(--hl-navy, #1b1730);
+  color: var(--hl-on-dark-strong, #fffdf9);
   font: inherit;
   font-size: 1rem;
   font-weight: 700;

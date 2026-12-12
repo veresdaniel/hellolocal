@@ -48,7 +48,8 @@
 }
 
 .region-towns__search::placeholder {
-  color: var(--hl-muted-on-dark, #a8b0c8);
+  color: var(--hl-placeholder-on-dark, var(--hl-muted-on-dark, #a8b0c8));
+  opacity: 1;
 }
 
 .region-towns__search:focus {

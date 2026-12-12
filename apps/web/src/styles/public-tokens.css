@@ -18,6 +18,9 @@
   --hl-muted: #665d78;
   --hl-ink-on-card: var(--hl-ink);
   --hl-muted-on-card: var(--hl-muted);
+  /* Input placeholders — slightly softer than muted, still readable */
+  --hl-placeholder: color-mix(in srgb, var(--hl-muted-on-card, #665d78) 78%, transparent);
+  --hl-placeholder-on-dark: color-mix(in srgb, var(--hl-muted-on-dark, #a8b0c8) 88%, transparent);
   /* Text on blue backdrop / headers (editable: onDark) */
   --hl-on-dark: #f2f4fb;
   --hl-on-dark-strong: #ffffff;
@@ -121,8 +124,10 @@
 }
 
 .hl-public input::placeholder,
-.hl-public textarea::placeholder {
-  color: color-mix(in srgb, var(--hl-muted-on-card, #6d6578) 48%, transparent);
+.hl-public textarea::placeholder,
+.hl-public .PhoneInputInput::placeholder {
+  color: var(--hl-placeholder, #665d78);
+  opacity: 1;
 }
 
 .hl-search {
