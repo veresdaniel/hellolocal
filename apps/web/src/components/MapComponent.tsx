@@ -1988,6 +1988,9 @@ export function MapComponent({
                 {sheet.marker.walkingTime !== undefined
                   ? ` · 🚶 ${formatWalkingTime(sheet.marker.walkingTime, t)}`
                   : ""}
+                {sheet.marker.cyclingTime !== undefined
+                  ? ` · 🚴 ${formatWalkingTime(sheet.marker.cyclingTime, t)}`
+                  : ""}
               </p>
             )}
             {sheet.marker && (
