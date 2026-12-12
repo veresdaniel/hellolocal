@@ -890,7 +890,7 @@ export const router = createBrowserRouter([
       {
         path: "tags",
         element: (
-          <ProtectedRoute requiredRole="editor">
+          <ProtectedRoute requiredRole={ROLE_SUPERADMIN}>
             <Suspense fallback={<AdminPageSkeleton />}>
               <AdminLayout>
                 <TagsPage />

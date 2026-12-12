@@ -1059,7 +1059,7 @@
     "categories": "Categories",
     "categoriesDesc": "Manage place categories (superadmin only)",
     "tags": "Tags",
-    "tagsDesc": "Manage place tags",
+    "tagsDesc": "Manage global and region tags (superadmin only)",
     "priceBands": "Price Bands",
     "priceBandsDesc": "Manage price bands",
     "places": "Places",

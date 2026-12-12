@@ -1219,7 +1219,7 @@
     "categories": "Kategóriák",
     "categoriesDesc": "Helykategóriák kezelése (csak szuperadmin)",
     "tags": "Címkék",
-    "tagsDesc": "Helyek címkéinek kezelése",
+    "tagsDesc": "Globális és régiós címkék kezelése (csak szuperadmin)",
     "priceBands": "Ár szintek",
     "priceBandsDesc": "Ár szintek kezelése",
     "places": "Helyek",

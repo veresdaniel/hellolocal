@@ -260,6 +260,14 @@ export function AdminDashboard() {
         icon: "📁",
         variant: "content",
       });
+      cards.push({
+        key: "tags",
+        title: t("admin.dashboardCards.tags"),
+        description: t("admin.dashboardCards.tagsDesc"),
+        link: adminPath("/tags"),
+        icon: "🏷️",
+        variant: "content",
+      });
     }
     // Matches event-log: ROLE_ADMIN + considerSiteRole
     if (canManageSite) {
@@ -354,6 +362,14 @@ export function AdminDashboard() {
         description: t("admin.dashboardCards.categoriesDesc"),
         link: adminPath("/categories"),
         icon: "📁",
+        variant: "admin",
+      },
+      {
+        key: "tags",
+        title: t("admin.dashboardCards.tags"),
+        description: t("admin.dashboardCards.tagsDesc"),
+        link: adminPath("/tags"),
+        icon: "🏷️",
         variant: "admin",
       },
       {

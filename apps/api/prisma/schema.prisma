@@ -471,10 +471,13 @@ model CategoryTranslation {
 
 // Tag catalog: null siteId = global (every region); otherwise region-scoped.
 // Assignment under Place/Event/Collection via *Tag join tables (not a geo child).
+// slug is unique within scope (partial unique indexes in SQL: global vs region).
 model Tag {
   id        String  @id @default(cuid())
   // null = global (available to every region); otherwise region-scoped
   siteId    String?
+  /** Auto from display name; unique per siteId (or among globals when siteId is null). */
+  slug      String
   isActive  Boolean @default(true)
   sortOrder Int     @default(0)
 
@@ -489,6 +492,7 @@ model Tag {
 
   @@index([siteId])
   @@index([siteId, sortOrder])
+  @@index([slug])
 }
 
 model TagTranslation {

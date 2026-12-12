@@ -21,6 +21,8 @@ import type { Lang } from "../../types/enums";
 interface Tag {
   id: string;
   siteId: string | null;
+  /** Auto from name; unique within global or one region. */
+  slug: string;
   isActive: boolean;
   sortOrder?: number;
   site?: {
@@ -34,6 +36,16 @@ interface Tag {
     name: string;
     description: string | null;
   }>;
+}
+
+/** Client preview of server generateSlug (diacritics stripped loosely). */
+function previewTagSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 /** Exclusive list/form scope: global catalog or one region. */
@@ -66,8 +78,14 @@ export function TagsPage() {
     descriptionDe: "",
     isActive: true,
     siteId: "" as string, // "" = global
+    slug: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  // Live preview from name; server allocates the final unique-per-scope slug on save.
+  const autoSlugPreview =
+    previewTagSlug(formData.nameHu || formData.nameEn || formData.nameDe) ||
+    formData.slug ||
+    "—";
 
   const siteLabel = (siteId: string) => {
     const site = sites.find((s) => s.id === siteId);
@@ -213,6 +231,7 @@ export function TagsPage() {
       descriptionDe: de?.description || "",
       isActive: tag.isActive,
       siteId: tag.siteId || "",
+      slug: tag.slug || "",
     });
     setFormData((current) =>
       mergeTranslations(current, tag.translations, ["name", "description"])
@@ -229,6 +248,7 @@ export function TagsPage() {
       descriptionDe: "",
       isActive: true,
       siteId: scopeFilter === "global" ? "" : scopeFilter,
+      slug: "",
     });
     setFormErrors({});
   };
@@ -370,6 +390,26 @@ export function TagsPage() {
                   )}
                 </div>
 
+                <div className="admin-field admin-field--sm">
+                  <label htmlFor="tag-slug-form">
+                    {t("admin.slug", { defaultValue: "Slug" })}
+                    <AdminFieldInfo
+                      text={t("admin.tagSlugHint", {
+                        defaultValue:
+                          "Generated automatically from the name. Unique within global or the selected region.",
+                      })}
+                    />
+                  </label>
+                  <input
+                    id="tag-slug-form"
+                    type="text"
+                    value={autoSlugPreview}
+                    readOnly
+                    disabled
+                    style={{ opacity: 0.85, cursor: "default" }}
+                  />
+                </div>
+
                 <div className="admin-field admin-field--xs">
                   <label htmlFor="tag-lang-form">{t("admin.language")}</label>
                   <div id="tag-lang-form">{languageSelect}</div>
@@ -442,7 +482,11 @@ export function TagsPage() {
               const translation =
                 findTranslation(tag.translations, currentLang) ||
                 findTranslation(tag.translations, "hu" as Lang);
-              return translation?.name.toLowerCase().includes(lowerQuery) || false;
+              return (
+                translation?.name.toLowerCase().includes(lowerQuery) ||
+                tag.slug?.toLowerCase().includes(lowerQuery) ||
+                false
+              );
             }}
             columns={[
               {
@@ -455,6 +499,11 @@ export function TagsPage() {
                     tag.translations.find((row) => row.lang === "hu");
                   return translation?.name || "-";
                 },
+              },
+              {
+                key: "slug",
+                label: t("admin.slug", { defaultValue: "Slug" }),
+                render: (tag) => tag.slug || "—",
               },
               {
                 key: "scope",
@@ -491,7 +540,12 @@ export function TagsPage() {
               return translation?.name || "-";
             }}
             cardSubtitle={(tag) =>
-              tag.siteId ? siteLabel(tag.siteId) : t("admin.categoryScopeGlobal")
+              [
+                tag.slug || null,
+                tag.siteId ? siteLabel(tag.siteId) : t("admin.categoryScopeGlobal"),
+              ]
+                .filter(Boolean)
+                .join(" · ")
             }
             cardMeta={(tag) => (
               <span

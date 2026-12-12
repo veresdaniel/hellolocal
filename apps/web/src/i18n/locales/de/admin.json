@@ -1060,7 +1060,7 @@
     "categories": "Kategorien",
     "categoriesDesc": "Ortskategorien verwalten (nur Superadmin)",
     "tags": "Tags",
-    "tagsDesc": "Orts-Tags verwalten",
+    "tagsDesc": "Globale und Regions-Tags verwalten (nur Superadmin)",
     "priceBands": "Preisklassen",
     "priceBandsDesc": "Preisklassen verwalten",
     "places": "Orte",
