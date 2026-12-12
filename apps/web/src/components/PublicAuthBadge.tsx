@@ -166,12 +166,7 @@ export function PublicAuthBadge() {
 
   const handleLogout = async () => {
     if (!hasDragged) {
-      // Store current location as return URL before logout
-      const currentPath = location.pathname + location.search + location.hash;
-      if (!currentPath.includes("/admin") && !currentPath.includes("/login")) {
-        sessionStorage.setItem("authReturnUrl", currentPath);
-      }
-      await logout(true); // Manual logout - will handle redirect based on location
+      await logout(true); // Manual logout → admin login or public site home
     }
   };
 

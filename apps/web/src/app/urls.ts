@@ -6,6 +6,7 @@
 import { HAS_MULTIPLE_SITES } from "./config";
 import type { Lang } from "./config";
 import {
+  isReservedPublicSegment,
   mapViewSegment,
   placeEntityPath,
   platformLandingPath,
@@ -181,6 +182,41 @@ export function buildUrl({ lang, siteKey, path = "" }: BuildArgs) {
     return `/${lang}/${key}/${clean}`.replace(/\/$/, "");
   }
   return `/${lang}/${clean}`.replace(/\/$/, "");
+}
+
+/**
+ * Public “home” for the current host after logout.
+ * Custom domain → `/{lang}`. Platform region path → `/{lang}/{siteKey}`.
+ * Otherwise marketing `/{lang}`.
+ */
+export function publicSiteHomePath(lang: string): string {
+  const scope = getHostScope();
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  if (hostname && !isPlatformHost(hostname)) {
+    return `/${lang}`;
+  }
+  if (scope.status === "ready") {
+    if (scope.kind === "site" || scope.kind === "town" || scope.kind === "place" || scope.kind === "event") {
+      return buildUrl({ lang: lang as Lang, siteKey: scope.siteSlug, path: "" });
+    }
+    if (scope.kind === "collection") {
+      return `/${lang}`;
+    }
+  }
+  if (typeof window !== "undefined" && HAS_MULTIPLE_SITES) {
+    const parts = window.location.pathname.split("/").filter(Boolean);
+    const siteSeg = parts[0] === lang ? parts[1] : parts[0];
+    if (
+      siteSeg &&
+      siteSeg !== "admin" &&
+      siteSeg !== "login" &&
+      siteSeg !== "collections" &&
+      !isReservedPublicSegment(siteSeg)
+    ) {
+      return `/${lang}/${siteSeg}`;
+    }
+  }
+  return `/${lang}`;
 }
 
 /**

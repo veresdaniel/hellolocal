@@ -1534,8 +1534,13 @@ export function MapComponent({
         const scope = root.parentElement ?? root;
         const bar = scope.querySelector<HTMLElement>(".map-dock__bar");
         const rootBox = root.getBoundingClientRect();
-        const dockTop = bar ? rootBox.bottom - bar.getBoundingClientRect().top : 72;
-        root.style.setProperty("--hl-sheet-bottom", `${Math.round(dockTop + 8)}px`);
+        // Distance from map root bottom → dock bar top, plus a tight 8px gap.
+        // Do not add safe-area again — the bar box already includes it.
+        const gap = 8;
+        const dockClearance = bar
+          ? Math.max(gap, rootBox.bottom - bar.getBoundingClientRect().top + gap)
+          : 56 + gap;
+        root.style.setProperty("--hl-sheet-bottom", `${Math.round(dockClearance)}px`);
         return;
       }
       root.style.removeProperty("--hl-sheet-bottom");

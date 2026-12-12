@@ -4,6 +4,7 @@ import { devtools, persist } from "zustand/middleware";
 import type { User } from "../api/auth.api";
 import { login, register, logout as apiLogout, refreshToken } from "../api/auth.api";
 import { preferredLang } from "../app/browserLang";
+import { publicSiteHomePath } from "../app/urls";
 import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY } from "../constants/authStorage";
 
 interface AuthState {
@@ -131,18 +132,38 @@ function redirectAfterLogout(isManualLogout: boolean, lang: string): void {
       setTimeout(() => {
         window.location.href = `/${logoutLang}/admin/login`;
       }, 0);
+      return;
     }
-  } else {
-    // Automatic logout (session expired)
-    if (!isInAdminArea) return;
 
-    if (currentPath.startsWith(`/${lang}/admin/login`)) return;
-
-    sessionStorage.setItem("sessionExpired", "true");
+    // Public site → that domain’s home (not stay on the current page).
+    try {
+      sessionStorage.removeItem("authReturnUrl");
+    } catch {
+      /* ignore */
+    }
+    const home = publicSiteHomePath(lang);
+    if (
+      currentPath === home ||
+      currentPath === `${home}/` ||
+      (home === `/${lang}` && (currentPath === "/" || currentPath === `/${lang}`))
+    ) {
+      return;
+    }
     setTimeout(() => {
-      window.location.href = `/${lang}/admin/login`;
+      window.location.href = home;
     }, 0);
+    return;
   }
+
+  // Automatic logout (session expired)
+  if (!isInAdminArea) return;
+
+  if (currentPath.startsWith(`/${lang}/admin/login`)) return;
+
+  sessionStorage.setItem("sessionExpired", "true");
+  setTimeout(() => {
+    window.location.href = `/${lang}/admin/login`;
+  }, 0);
 }
 
 export const useAuthStore = create<AuthState>()(

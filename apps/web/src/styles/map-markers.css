@@ -662,17 +662,25 @@
     top: auto;
     left: 12px;
     right: 12px;
-    bottom: calc(var(--hl-sheet-bottom, 128px) + env(safe-area-inset-bottom));
+    /* Dock height already includes safe-area; only a small gap above the bar. */
+    bottom: var(--hl-sheet-bottom, 64px);
     width: auto;
-    max-height: min(42vh, 280px);
-    overflow: hidden;
+    height: auto;
+    /* Grow with copy; only cap against the dock, don't force a short card. */
+    max-height: min(70dvh, calc(100% - var(--hl-sheet-bottom, 64px) - 12px));
+    overflow: auto;
   }
 
   .hl-map-sheet__main {
     flex-direction: row;
     align-items: flex-start;
     gap: 10px;
-    padding: 12px 12px 0;
+    /* Always keep inset — with or without thumb / action row. */
+    padding: 12px;
+  }
+
+  .hl-map-sheet:has(.hl-map-sheet__actions) .hl-map-sheet__main {
+    padding-bottom: 8px;
   }
 
   .hl-map-sheet__media {
@@ -684,6 +692,7 @@
 
   .hl-map-sheet__copy {
     flex: 1 1 auto;
+    min-width: 0;
     padding: 0 28px 0 0;
     gap: 4px;
   }
@@ -692,7 +701,7 @@
     font-size: 16px;
     line-height: 1.25;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -703,7 +712,7 @@
 
   .hl-map-sheet__summary {
     font-size: 13px;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 4;
   }
 
   .hl-map-sheet__meta {
@@ -711,7 +720,7 @@
   }
 
   .hl-map-sheet__actions {
-    padding: 8px 12px 12px;
+    padding: 0 12px 12px;
     gap: 6px;
   }
 
