@@ -1072,7 +1072,24 @@ export function PlacesListView({
                       label={t("common.loading")}
                     />
                   ) : (
-                    <div style={{ height: 1 }} aria-hidden="true" />
+                    <button
+                      type="button"
+                      onClick={() => fetchNextPage()}
+                      style={{
+                        display: "block",
+                        margin: "8px auto 0",
+                        minHeight: 44,
+                        padding: "10px 22px",
+                        borderRadius: 999,
+                        border: "1px solid rgba(242, 244, 251, 0.28)",
+                        background: "transparent",
+                        color: "var(--hl-on-dark, #f2f4fb)",
+                        fontWeight: 650,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {t("public.loadMore")}
+                    </button>
                   )}
                 </div>
               ) : null}

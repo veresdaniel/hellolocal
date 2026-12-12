@@ -741,18 +741,17 @@ export function FloatingHeader({
               // Check if we're actually on map view (homepage with showMap=true)
               // If we're on home page, check the showMap state from store
               // Otherwise, we're not on map view
-              const isOnMapView = isOnHomePage && showMap && !landingMode;
-
-              // Don't show on map view
-              if (isOnMapView) return null;
+              const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
+              const isOnMapView =
+                isMapViewSegment(pathTail) || (isOnHomePage && showMap && !landingMode);
 
               return (
                 <>
                   <button
                     type="button"
                     onClick={() => {
-                      trackGtmSelectContent("map_view");
-                      openExplore("map");
+                      trackGtmSelectContent(isOnMapView ? "list_view" : "map_view");
+                      openExplore(isOnMapView ? "list" : "map");
                     }}
                     style={{
                       background: "var(--hl-nav-ghost-bg, rgba(242, 244, 251, 0.08))",
@@ -783,7 +782,7 @@ export function FloatingHeader({
                       e.currentTarget.style.borderColor = "rgba(242, 244, 251, 0.28)";
                     }}
                   >
-                    📍 {t("public.mapView")}
+                    {isOnMapView ? t("public.listView") : `📍 ${t("public.mapView")}`}
                   </button>
                   {/* Vertical separator */}
                   <div
@@ -1331,17 +1330,16 @@ export function FloatingHeader({
               // Check if we're actually on map view (homepage with showMap=true)
               // If we're on home page, check the showMap state from store
               // Otherwise, we're not on map view
-              const isOnMapView = isOnHomePage && showMap && !landingMode;
-
-              // Don't show on map view
-              if (isOnMapView) return null;
+              const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
+              const isOnMapView =
+                isMapViewSegment(pathTail) || (isOnHomePage && showMap && !landingMode);
 
               return (
                 <button
                   type="button"
                   onClick={() => {
-                    trackGtmSelectContent("map_view");
-                    openExplore("map");
+                    trackGtmSelectContent(isOnMapView ? "list_view" : "map_view");
+                    openExplore(isOnMapView ? "list" : "map");
                   }}
                   style={{
                     margin: 0,
@@ -1371,7 +1369,7 @@ export function FloatingHeader({
                     e.currentTarget.style.transform = "scale(1)";
                   }}
                 >
-                  📍 {t("public.mapView")}
+                  {isOnMapView ? t("public.listView") : `📍 ${t("public.mapView")}`}
                 </button>
               );
             })()}

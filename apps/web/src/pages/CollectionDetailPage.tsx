@@ -439,7 +439,26 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               })}
             </div>
             {shownItems.length < filteredItems.length ? (
-              <div ref={loadMoreRef} style={{ height: 1 }} />
+              <div ref={loadMoreRef} style={{ marginTop: 16 }}>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((count) => count + 12)}
+                  style={{
+                    display: "block",
+                    margin: "0 auto",
+                    minHeight: 44,
+                    padding: "10px 22px",
+                    borderRadius: 999,
+                    border: "1px solid rgba(242, 244, 251, 0.28)",
+                    background: "transparent",
+                    color: "var(--hl-on-dark, #f2f4fb)",
+                    fontWeight: 650,
+                    cursor: "pointer",
+                  }}
+                >
+                  {t("public.loadMore")}
+                </button>
+              </div>
             ) : null}
           </div>
         )}
