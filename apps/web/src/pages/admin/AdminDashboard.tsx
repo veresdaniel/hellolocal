@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { Link, useParams } from "react-router-dom";
-import { useContext, useState, useEffect, useMemo } from "react";
+import { useContext, useState, useEffect, useMemo, type ReactNode } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import { useAdminSite } from "../../contexts/useAdminSite";
 import {
@@ -457,18 +457,20 @@ export function AdminDashboard() {
         >
           {t("admin.dashboard")}
         </h1>
-        <p
-          className="admin-page-muted"
-          style={{
-            fontSize: "clamp(14px, 3.5vw, 16px)",
-            fontFamily: "var(--admin-font)",
-            fontWeight: 400,
-            color: "var(--admin-on-chrome-muted, #dbe4ff)",
-            margin: 0,
-          }}
-        >
-          {t("admin.dashboardWelcome")}
-        </p>
+        {!isMobile && (
+          <p
+            className="admin-page-muted"
+            style={{
+              fontSize: "clamp(14px, 3.5vw, 16px)",
+              fontFamily: "var(--admin-font)",
+              fontWeight: 400,
+              color: "var(--admin-on-chrome-muted, #dbe4ff)",
+              margin: 0,
+            }}
+          >
+            {t("admin.dashboardWelcome")}
+          </p>
+        )}
       </div>
 
       <FreeTrialCardVerify compact />
@@ -476,28 +478,34 @@ export function AdminDashboard() {
       {isMobile ? (
         <>
           {primaryCreate && (
-            <div style={{ marginBottom: 20 }}>
+            <div style={{ marginBottom: 16 }}>
               <MobileCreateHero
                 title={primaryCreate.title}
-                description={primaryCreate.description}
                 link={primaryCreate.link}
-                icon={primaryCreate.icon}
                 cta={t("admin.dashboardCards.createCta")}
               />
             </div>
           )}
 
           {manageContentCards.length > 0 && (
-            <div style={{ marginBottom: 20 }}>
-              <SectionTitle label={t("admin.dashboardCards.manage")} />
-              <MobileNavList items={manageContentCards} />
+            <div style={{ marginBottom: 12 }}>
+              <MobileCollapsibleSection
+                label={t("admin.dashboardCards.manage")}
+                count={manageContentCards.length}
+              >
+                <MobileNavList items={manageContentCards} />
+              </MobileCollapsibleSection>
             </div>
           )}
 
           {platformCards.length > 0 && (
-            <div style={{ marginBottom: 20 }}>
-              <SectionTitle label={t("admin.dashboardSections.platform")} />
-              <MobileNavList items={platformCards} />
+            <div style={{ marginBottom: 12 }}>
+              <MobileCollapsibleSection
+                label={t("admin.dashboardSections.platform")}
+                count={platformCards.length}
+              >
+                <MobileNavList items={platformCards} />
+              </MobileCollapsibleSection>
             </div>
           )}
         </>
@@ -565,123 +573,146 @@ function SectionTitle({ label }: { label: string }) {
 
 function MobileCreateHero({
   title,
-  description,
   link,
-  icon,
   cta,
 }: {
   title: string;
-  description: string;
   link: string;
-  icon: string;
   cta: string;
 }) {
   return (
-    <Link
-      to={link}
+    <div
       className="admin-dash-hero"
       style={{
         display: "flex",
         flexDirection: "column",
         gap: 14,
         width: "100%",
-        minHeight: 168,
-        padding: "22px 18px",
+        padding: "18px 16px",
         boxSizing: "border-box",
-        textDecoration: "none",
-        color: "var(--admin-ink, #0f172a)",
-        borderRadius: 22,
-        border: "1px solid rgba(67, 56, 202, 0.28)",
-        background:
-          "linear-gradient(155deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%)",
-        boxShadow:
-          "0 14px 36px rgba(67, 56, 202, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06)",
-        WebkitTapHighlightColor: "transparent",
-        transition: "transform 0.15s ease",
-      }}
-      onTouchStart={(e) => {
-        e.currentTarget.style.transform = "scale(0.985)";
-      }}
-      onTouchEnd={(e) => {
-        e.currentTarget.style.transform = "scale(1)";
+        borderRadius: 20,
+        background: "var(--admin-primary, #4338ca)",
+        boxShadow: "0 16px 40px rgba(67, 56, 202, 0.4)",
       }}
     >
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 14,
-          width: "100%",
+          fontSize: 22,
+          fontWeight: 800,
+          fontFamily: "var(--admin-font-display)",
+          letterSpacing: "-0.02em",
+          lineHeight: 1.2,
+          color: "#fff",
         }}
       >
-        <div
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 16,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 32,
-            lineHeight: 1,
-            background: "rgba(67, 56, 202, 0.12)",
-            flexShrink: 0,
-          }}
-          aria-hidden
-        >
-          {icon}
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            style={{
-              fontSize: 20,
-              fontWeight: 800,
-              fontFamily: "var(--admin-font-display)",
-              letterSpacing: "-0.02em",
-              lineHeight: 1.2,
-              color: "var(--admin-ink, #0f172a)",
-            }}
-          >
-            {title}
-          </div>
-        </div>
+        {title}
       </div>
-      <p
+      <Link
+        to={link}
         style={{
-          margin: 0,
-          fontSize: 15,
-          lineHeight: 1.45,
-          fontFamily: "var(--admin-font)",
-          color: "var(--admin-muted, #475569)",
-        }}
-      >
-        {description}
-      </p>
-      <div
-        style={{
-          marginTop: "auto",
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
           gap: 8,
           alignSelf: "stretch",
-          minHeight: 48,
-          padding: "12px 16px",
+          minHeight: 52,
+          padding: "14px 16px",
           borderRadius: 14,
-          background: "var(--admin-primary, #4338ca)",
-          color: "#fff",
-          fontSize: 15,
-          fontWeight: 700,
+          background: "#fff",
+          color: "var(--admin-primary, #4338ca)",
+          fontSize: 16,
+          fontWeight: 800,
           fontFamily: "var(--admin-font)",
-          boxShadow: "0 6px 16px rgba(67, 56, 202, 0.35)",
+          textDecoration: "none",
+          WebkitTapHighlightColor: "transparent",
+          boxShadow: "0 4px 14px rgba(15, 23, 42, 0.18)",
         }}
       >
         {cta}
         <span aria-hidden style={{ fontSize: 18, lineHeight: 1 }}>
           →
         </span>
-      </div>
-    </Link>
+      </Link>
+    </div>
+  );
+}
+
+function MobileCollapsibleSection({
+  label,
+  count,
+  children,
+}: {
+  label: string;
+  count: number;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div
+      style={{
+        borderRadius: 16,
+        overflow: "hidden",
+        background: "rgba(255, 255, 255, 0.14)",
+        border: "1px solid rgba(255, 255, 255, 0.22)",
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        style={{
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          minHeight: 52,
+          padding: "12px 14px",
+          border: "none",
+          background: "transparent",
+          color: "var(--admin-on-chrome, #fff)",
+          cursor: "pointer",
+          fontFamily: "var(--admin-font-display)",
+          WebkitTapHighlightColor: "transparent",
+          boxSizing: "border-box",
+        }}
+      >
+        <span
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            gap: 8,
+            minWidth: 0,
+            textAlign: "left",
+          }}
+        >
+          <span
+            style={{
+              fontSize: 14,
+              fontWeight: 700,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+            }}
+          >
+            {label}
+          </span>
+          <span
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              opacity: 0.75,
+            }}
+          >
+            {count}
+          </span>
+        </span>
+        <span aria-hidden style={{ fontSize: 18, opacity: 0.9 }}>
+          {open ? "▾" : "▸"}
+        </span>
+      </button>
+      {open ? <div style={{ padding: "0 8px 8px" }}>{children}</div> : null}
+    </div>
   );
 }
 
@@ -690,10 +721,9 @@ function MobileNavList({ items }: { items: DashboardCardItem[] }) {
     <div
       style={{
         overflow: "hidden",
-        borderRadius: 16,
+        borderRadius: 14,
         background: "var(--admin-surface, #fff)",
-        border: "1px solid rgba(255, 255, 255, 0.22)",
-        boxShadow: "0 8px 24px rgba(15, 23, 42, 0.1)",
+        boxShadow: "0 6px 18px rgba(15, 23, 42, 0.1)",
       }}
     >
       {items.map((item, index) => (
@@ -703,9 +733,9 @@ function MobileNavList({ items }: { items: DashboardCardItem[] }) {
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 14,
-            minHeight: 68,
-            padding: "14px 16px",
+            gap: 12,
+            minHeight: 56,
+            padding: "12px 14px",
             textDecoration: "none",
             color: "var(--admin-ink, #0f172a)",
             borderTop:
@@ -716,13 +746,13 @@ function MobileNavList({ items }: { items: DashboardCardItem[] }) {
         >
           <span
             style={{
-              width: 40,
-              height: 40,
-              borderRadius: 12,
+              width: 36,
+              height: 36,
+              borderRadius: 10,
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 22,
+              fontSize: 20,
               lineHeight: 1,
               background: "rgba(67, 56, 202, 0.08)",
               flexShrink: 0,
@@ -731,41 +761,26 @@ function MobileNavList({ items }: { items: DashboardCardItem[] }) {
           >
             {item.icon}
           </span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span
-              style={{
-                display: "block",
-                fontSize: 16,
-                fontWeight: 700,
-                fontFamily: "var(--admin-font-display)",
-                lineHeight: 1.25,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              {item.title}
-            </span>
-            <span
-              style={{
-                display: "block",
-                marginTop: 3,
-                fontSize: 13,
-                lineHeight: 1.35,
-                color: "var(--admin-muted, #64748b)",
-                fontFamily: "var(--admin-font)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {item.description}
-            </span>
+          <span
+            style={{
+              flex: 1,
+              minWidth: 0,
+              fontSize: 15,
+              fontWeight: 700,
+              fontFamily: "var(--admin-font-display)",
+              lineHeight: 1.25,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {item.title}
           </span>
           <span
             aria-hidden
             style={{
               color: "var(--admin-muted, #94a3b8)",
-              fontSize: 20,
-              fontWeight: 400,
+              fontSize: 18,
               flexShrink: 0,
             }}
           >
