@@ -448,37 +448,42 @@ body:has(.admin-layout) h4 {
 
   .admin-page-toolbar {
     flex-wrap: wrap;
-    align-items: stretch;
+    align-items: center;
     padding-inline: 0;
-    gap: 8px;
+    gap: 8px 10px;
     margin-bottom: 10px;
     min-width: 0;
     max-width: 100%;
   }
 
-  /* Spacer only needed on a single desktop row — on phones it fights wrap. */
-  .admin-page-toolbar__spacer {
-    display: none;
+  /* Keep Vissza at natural size — never crush it for the primary action. */
+  .admin-page-toolbar > .admin-btn {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    min-width: auto;
+    max-width: none;
+    white-space: nowrap;
   }
 
-  .admin-page-toolbar > .admin-btn {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 100%;
+  .admin-page-toolbar__spacer {
+    display: block;
+    flex: 1 1 8px;
+    min-width: 8px;
   }
 
   /*
-   * Force Új / Frissítés / Mégse onto their own row under Vissza.
-   * Use flex-basis (not a sibling width:100% on a nowrap row) so total
-   * flex width never exceeds the viewport.
+   * Új / Frissítés / Mégse: auto-width chips on the right (not full-bleed).
+   * Wrap under Vissza only when the row cannot fit — no width:100% blowout.
    */
   .admin-page-toolbar__actions,
   .admin-page-header__actions {
-    flex: 1 1 100%;
-    flex-basis: 100%;
+    flex: 0 1 auto;
+    flex-basis: auto;
     min-width: 0;
     max-width: 100%;
-    justify-content: stretch;
+    width: auto;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
   .admin-page-toolbar__actions:empty,
@@ -488,22 +493,22 @@ body:has(.admin-layout) h4 {
 
   .admin-page-toolbar__actions .admin-btn,
   .admin-page-header__actions .admin-btn {
-    flex: 1 1 auto;
-    width: 100%;
-    max-width: 100%;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: min(100%, 16rem);
     min-width: 0;
     box-sizing: border-box;
     white-space: normal;
     text-align: center;
     line-height: 1.25;
     height: auto;
+    padding-inline: 14px;
   }
 
-  /* Nested portal: outer slot is 100%; inner actions fill it without double overflow. */
   .admin-page-toolbar__actions > .admin-page-header__actions {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     flex-basis: auto;
-    width: 100%;
+    width: auto;
     max-width: 100%;
   }
 
