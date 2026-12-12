@@ -11,7 +11,7 @@
     "hooks:install": "node scripts/install-git-hooks.cjs",
     "version:bump": "node scripts/bump-version-on-commit.cjs",
     "dev:web": "pnpm -C apps/web dev",
-    "dev:api": "pnpm -C apps/api migrate:deploy && pnpm -C apps/api start:dev",
+    "dev:api": "pnpm -C apps/api start:dev",
     "local:dev": "node scripts/local-dev.cjs",
     "local:migrate": "pnpm -C apps/api migrate:deploy",
     "local:staging": "node scripts/staging.cjs",
