@@ -76,7 +76,7 @@ const MapComponent = lazy(() =>
 /** Route page for a single public place (lazy-loaded from the router). */
 function PlaceWhereLead({
   place,
-  hasDescription = false,
+  longDescription = "",
 }: {
   place: {
     name: string;
@@ -84,33 +84,40 @@ function PlaceWhereLead({
     category?: string | null;
     shortDescription?: string | null;
   };
-  /** When true, leave space under the lead before the long description. */
-  hasDescription?: boolean;
+  /** Full body HTML/text — when it already covers the short lead, skip repeating it. */
+  longDescription?: string;
 }) {
   const town = place.townName || "";
   const category = place.category || "";
-  const existing = stripHtml(place.shortDescription);
-  const has = (value: string) => Boolean(value) && existing.toLowerCase().includes(value.toLowerCase());
+  const short = stripHtml(place.shortDescription);
+  const longPlain = stripHtml(longDescription);
+  const shortCovered =
+    Boolean(short) &&
+    Boolean(longPlain) &&
+    longPlain.toLowerCase().includes(short.toLowerCase().slice(0, Math.min(short.length, 80)));
+  const leadText = shortCovered ? "" : short;
+  const haystack = `${leadText} ${longPlain}`.toLowerCase();
+  const has = (value: string) => Boolean(value) && haystack.includes(value.toLowerCase());
   const extra = [
     town && !has(town) ? town : "",
     category && !has(category) ? category : "",
   ]
     .filter(Boolean)
     .join(". ");
-  if (!existing && !extra) return null;
+  if (!leadText && !extra) return null;
   return (
     <div
       style={{
-        margin: hasDescription ? "0 0 1.2em" : 0,
+        margin: longPlain ? "0 0 1.2em" : 0,
         fontSize: 18,
         lineHeight: 1.5,
         color: "var(--hl-muted, #665d78)",
       }}
     >
-      {existing ? <SafeHtml as="span" html={place.shortDescription || ""} /> : null}
+      {leadText ? <SafeHtml as="span" html={place.shortDescription || ""} /> : null}
       {extra ? (
         <span>
-          {existing ? " " : ""}
+          {leadText ? " " : ""}
           {extra}.
         </span>
       ) : null}
@@ -203,6 +210,12 @@ export function PlaceDetailPage() {
     if (!isPublicSsrPending()) return;
     if (place || isError || resolveQ.isError) revealPublicSpa();
   }, [place, isError, resolveQ.isError]);
+
+  // Visible LCP shell sits outside #root — hide it once the SPA place page paints.
+  useLayoutEffect(() => {
+    const early = document.getElementById("hl-lcp");
+    if (early) early.style.display = "none";
+  }, [place?.id]);
 
   const queryClient = useQueryClient();
 
@@ -881,12 +894,23 @@ export function PlaceDetailPage() {
               boxSizing: "border-box",
             }}
           >
-          {/* Title - directly below image with small offset */}
-          <div style={{ margin: "0 16px 16px" }}>
+          {/* One cream card: title + lead + long description (no navy duplicate, no SSR LCP echo). */}
+          <div
+            ref={descriptionRef}
+            style={{
+              margin: "0 16px 24px",
+              background: "var(--hl-card)",
+              padding: "clamp(16px, 4vw, 32px)",
+              borderRadius: "var(--hl-radius-card, 16px)",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+              width: "calc(100% - 32px)",
+              maxWidth: "100%",
+              boxSizing: "border-box",
+            }}
+          >
             <h1
-              className="hl-page-title"
               style={{
-                margin: 0,
+                margin: "0 0 12px",
                 fontSize: "clamp(28px, 5vw, 42px)",
                 fontWeight: 700,
                 fontFamily:
@@ -895,35 +919,13 @@ export function PlaceDetailPage() {
                 letterSpacing: "-0.02em",
                 wordWrap: "break-word",
                 overflowWrap: "break-word",
+                color: "var(--hl-ink, #1b1730)",
               }}
             >
               {place.name}
             </h1>
-          </div>
-
-          {/* Lead + description share the cream card so the lead never sits on navy. */}
-          {(place.description?.trim() ||
-            place.shortDescription?.trim() ||
-            place.townName ||
-            place.category) && (
-            <div
-              ref={descriptionRef}
-              style={{
-                margin: "0 16px 24px",
-                background: "var(--hl-card)",
-                padding: "clamp(16px, 4vw, 32px)",
-                borderRadius: "var(--hl-radius-card, 16px)",
-                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-                width: "calc(100% - 32px)",
-                maxWidth: "100%",
-                boxSizing: "border-box",
-              }}
-            >
-              <PlaceWhereLead
-                place={place}
-                hasDescription={Boolean(place.description?.trim())}
-              />
-              {place.description?.trim() ? (
+            <PlaceWhereLead place={place} longDescription={place.description || ""} />
+            {place.description?.trim() ? (
                 <>
                   <style>{`
                   .description-content {
@@ -1013,8 +1015,7 @@ export function PlaceDetailPage() {
                   </div>
                 </>
               ) : null}
-            </div>
-          )}
+          </div>
 
           {/* Rating Section with Share Icons in frame */}
           <div style={{ margin: "0 16px 24px" }}>
