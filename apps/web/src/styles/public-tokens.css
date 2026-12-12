@@ -29,6 +29,7 @@
   --hl-header: #1b1730;
   --hl-navy: #1b1730;
   --hl-blue: #3d5a9a;
+  --hl-on-blue: #ffffff;
   --hl-mist: #7a92c8;
   --hl-line: rgba(242, 244, 251, 0.14);
   --hl-line-on-card: rgba(27, 23, 48, 0.1);
@@ -685,20 +686,28 @@
 .hl-public .overview .overview__more a,
 .hl-public .overview .overview__more a:link,
 .hl-public .overview .overview__more a:visited {
-  background: #fff;
-  border-color: #fff;
-  color: #1b1730;
+  background: var(--hl-on-dark-strong, #ffffff);
+  border-color: var(--hl-on-dark-strong, #ffffff);
+  color: var(--hl-ink, #1b1730);
 }
 
 .hl-public .overview .overview__cta:hover,
 .hl-public .overview .overview__more a:hover {
   background: transparent;
-  border-color: #fff;
-  color: #fff;
+  border-color: var(--hl-on-dark-strong, #ffffff);
+  color: var(--hl-on-dark-strong, #ffffff);
+}
+
+.hl-public .overview .overview__card .overview__more a,
+.hl-public .overview .overview__card .overview__more a:link,
+.hl-public .overview .overview__card .overview__more a:visited {
+  background: var(--hl-blue, #3d5a9a);
+  border-color: var(--hl-blue, #3d5a9a);
+  color: var(--hl-on-blue, #ffffff);
 }
 
 .hl-public .overview .overview__card .overview__more a:hover {
   background: transparent;
-  border-color: #1b1730;
-  color: #1b1730;
+  border-color: var(--hl-blue, #3d5a9a);
+  color: var(--hl-blue, #3d5a9a);
 }

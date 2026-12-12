@@ -96,7 +96,12 @@ export function OverviewBelowFold({ lang }: { lang: Lang }) {
         </ul>
         {guideSlugs.has("google-terkep") ? (
           <p className="overview__more">
-            <Link to={platformGuidePath(lang, "google-terkep")}>{readMore}</Link>
+            <Link
+              className="hl-pill hl-pill--sm hl-pill--on-dark"
+              to={platformGuidePath(lang, "google-terkep")}
+            >
+              {readMore}
+            </Link>
           </p>
         ) : null}
       </section>
@@ -130,7 +135,12 @@ export function OverviewBelowFold({ lang }: { lang: Lang }) {
               <LandingHtml html={text(`stories.${key}.text`)} as="div" />
               {GUIDE_BY_STORY[key] && guideSlugs.has(GUIDE_BY_STORY[key]) ? (
                 <p className="overview__more">
-                  <Link to={platformGuidePath(lang, GUIDE_BY_STORY[key]!)}>{readMore}</Link>
+                  <Link
+                    className="hl-pill hl-pill--sm hl-pill--on-dark"
+                    to={platformGuidePath(lang, GUIDE_BY_STORY[key]!)}
+                  >
+                    {readMore}
+                  </Link>
                 </p>
               ) : null}
             </div>
@@ -155,7 +165,12 @@ export function OverviewBelowFold({ lang }: { lang: Lang }) {
         </ol>
         {guideSlugs.has("hogyan-kerul-fel") ? (
           <p className="overview__more">
-            <Link to={platformGuidePath(lang, "hogyan-kerul-fel")}>{readMore}</Link>
+            <Link
+              className="hl-pill hl-pill--sm hl-pill--on-dark"
+              to={platformGuidePath(lang, "hogyan-kerul-fel")}
+            >
+              {readMore}
+            </Link>
           </p>
         ) : null}
       </section>
@@ -174,7 +189,12 @@ export function OverviewBelowFold({ lang }: { lang: Lang }) {
               <LandingHtml html={text(`features.${key}.text`)} as="div" />
               {key === "sites" && guideSlugs.has("sajat-domain") ? (
                 <p className="overview__more">
-                  <Link to={platformGuidePath(lang, "sajat-domain")}>{readMore}</Link>
+                  <Link
+                    className="hl-pill hl-pill--sm hl-pill--on-cream"
+                    to={platformGuidePath(lang, "sajat-domain")}
+                  >
+                    {readMore}
+                  </Link>
                 </p>
               ) : null}
             </li>
@@ -227,11 +247,15 @@ export function OverviewBelowFold({ lang }: { lang: Lang }) {
           </h2>
           <LandingHtml html={text("closingText")} as="div" />
           <div className="overview__actions overview__close-actions">
-            <LiveDemoLink className="overview__cta" lang={lang} ctaId="closing_live_demo">
+            <LiveDemoLink
+              className="hl-pill hl-pill--on-dark overview__cta"
+              lang={lang}
+              ctaId="closing_live_demo"
+            >
               <LandingInline html={text("cta")} />
             </LiveDemoLink>
             <LiveDemoLink
-              className="overview__ghost"
+              className="hl-pill hl-pill--ghost overview__ghost"
               lang={lang}
               map
               ctaId="closing_live_map"

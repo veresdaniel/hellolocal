@@ -319,11 +319,15 @@ export function OverviewPage() {
               </h1>
               <LandingHtml html={text("lead")} className="overview__lead" as="div" />
               <div className="overview__actions">
-                <LiveDemoLink className="overview__cta" lang={lang} ctaId="hero_live_demo">
+                <LiveDemoLink
+                  className="hl-pill hl-pill--on-dark overview__cta"
+                  lang={lang}
+                  ctaId="hero_live_demo"
+                >
                   <LandingInline html={text("cta")} />
                 </LiveDemoLink>
                 <LiveDemoLink
-                  className="overview__ghost"
+                  className="hl-pill hl-pill--ghost overview__ghost"
                   lang={lang}
                   map
                   ctaId="hero_live_map"
@@ -331,7 +335,7 @@ export function OverviewPage() {
                   <LandingInline html={text("ctaMap")} />
                 </LiveDemoLink>
                 <a
-                  className="overview__ghost"
+                  className="hl-pill hl-pill--ghost overview__ghost"
                   href="#how"
                   onClick={() => trackGtmSelectContent("hero_how_it_works")}
                 >

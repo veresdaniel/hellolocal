@@ -525,7 +525,7 @@ export function renderOverviewDocument(
           <h1>${sanitizeInlineHtml(copy.title)}</h1>
           <div class="overview__lead">${sanitizeRichHtml(copy.lead)}</div>
           <div class="overview__actions">
-            <a class="overview__cta" href="/${lang}/${regionsPath}">${sanitizeInlineHtml(copy.cta)}</a>
+            <a class="hl-pill hl-pill--on-dark overview__cta" href="/${lang}/${regionsPath}">${sanitizeInlineHtml(copy.cta)}</a>
             <a class="overview__ghost" href="/${lang}/${regionsPath}">${sanitizeInlineHtml(copy.ctaMap || "")}</a>
             <a class="overview__ghost" href="#how">${sanitizeInlineHtml(copy.ctaSecondary || "")}</a>
           </div>

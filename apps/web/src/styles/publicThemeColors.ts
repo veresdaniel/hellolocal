@@ -199,6 +199,7 @@ export function publicThemeCssVars(
     "--hl-header": c.header,
     "--hl-navy": c.header,
     "--hl-blue": blue,
+    "--hl-on-blue": "#ffffff",
     "--hl-mist": mist,
     "--hl-line": hexToRgba(atelier ? c.ink : c.onDark, atelier ? 0.08 : 0.14),
     "--hl-line-on-card": hexToRgba(c.ink, 0.1),
