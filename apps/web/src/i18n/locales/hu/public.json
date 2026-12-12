@@ -238,7 +238,7 @@
       "eventsNone": "Programok nélkül, amíg kipróbálod",
       "events": "{{count}} program havonta",
       "languagesOne": "Nyelvesítés",
-      "languages": "{{count}} nyelvesítés",
+      "languages": "Nyelvesítés",
       "adminNote": "A hely / program / nyelvesítés számok a jogosultsági mátrixszal együtt mentődnek, és a kártyákon a {{count}} sablonokba kerülnek. A nevek és a pitch kézzel szerkeszthető. Az önkormányzati csomagnak nincs mátrix-limit syncje. Az árak pénznemenként külön szerkeszthetők.",
       "visible": "Látható a nyilvános oldalon",
       "save": "Csomagok mentése",

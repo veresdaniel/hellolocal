@@ -31,12 +31,16 @@ export function useLandingText(lang: Lang) {
       }
       const translated = String(t(`public.overview.${path}`, { defaultValue: "" }));
       let primary = translated.trim() || bundled;
-      // Stale UiMessage: "{{count}} nyelv" (pre-nyelvesítés). Prefer bundled.
+      // Stale UiMessage still shows a language count ("3 nyelvesítés", "{{count}} …").
+      // Bundled pricing line has no count — prefer it until FORCE_REFRESH lands.
       if (
         path === "plans.languages" &&
         bundled.trim() &&
-        /\{\{\s*count\s*\}\}\s*nyelv\s*$/i.test(primary) &&
-        !/nyelvesítés/i.test(primary)
+        !/\{\{\s*count\s*\}\}/.test(bundled) &&
+        (/\{\{\s*count\s*\}\}/.test(primary) ||
+          /^\d[\d\s.,]*\s*(nyelv|nyelvesítés|localization|localizations|Lokalisierung|Lokalisierungen)\b/i.test(
+            primary
+          ))
       ) {
         primary = bundled;
       }

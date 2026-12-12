@@ -238,7 +238,7 @@
       "eventsNone": "Noch ohne Programm, solange Sie es ausprobieren",
       "events": "{{count}} Veranstaltungen im Monat",
       "languagesOne": "Lokalisierung",
-      "languages": "{{count}} Lokalisierungen",
+      "languages": "Lokalisierung",
       "adminNote": "Orte / Termine / Lokalisierungen werden mit der Rechtematrix gespeichert und füllen die {{count}}-Vorlagen auf den Karten. Namen und Pitch bleiben manuell. Das Gemeinde-Paket hat keinen Matrix-Limit-Sync. Preise werden je Währung bearbeitet.",
       "visible": "Auf der öffentlichen Seite sichtbar",
       "save": "Pakete speichern",

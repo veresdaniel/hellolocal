@@ -238,7 +238,7 @@
       "eventsNone": "No events while you try it",
       "events": "{{count}} events a month",
       "languagesOne": "Localization",
-      "languages": "{{count}} localizations",
+      "languages": "Localization",
       "adminNote": "Place / event / localization numbers save with the entitlement matrix and fill the {{count}} templates on the cards. Names and pitch stay manually editable. The municipal plan has no matrix-limit sync. Prices are edited per currency.",
       "visible": "Shown on the public page",
       "save": "Save plans",
