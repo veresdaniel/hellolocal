@@ -73,14 +73,14 @@ const FIELD_SPECS: Record<ContentDraftFieldId, FieldSpec> = {
     maxChars: 320,
     maxParagraphs: 2,
     instruction:
-      "Field type: SHORT DESCRIPTION / TEASER. One or two sentences for list cards and mobile forms. Warm, concrete, visitor-facing — not a full article.",
+      "Field type: SHORT DESCRIPTION / TEASER. One or two sentences for a list card. Open with a fact that only fits this place (what it is, era, style, or what a visitor actually sees). Do not start with Fedezze fel, Ismerje meg, Látogasson el, Discover, Explore, or Erleben Sie, and do not reuse one sentence frame across places.",
   },
   description: {
     asHtml: true,
     maxChars: 1600,
     maxParagraphs: 4,
     instruction:
-      "Field type: LONG DESCRIPTION. Two to four short paragraphs of visitor-facing guide copy. Expand beyond the teaser; still concise.",
+      "Field type: LONG DESCRIPTION. Two to four short paragraphs. Each paragraph takes a different angle (what the place is, a concrete detail of the building or setting, why a visitor would go). No repeated opener, no slogan that could fit the next listing.",
   },
   seoTitle: {
     asHtml: false,
@@ -688,7 +688,7 @@ export class ContentDraftService {
     const generationConfig: Record<string, unknown> = {
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       // Slightly higher temp for original paraphrase (not rote copying).
-      temperature: opts.withSearch ? 0.55 : 0.4,
+      temperature: opts.withSearch ? 0.8 : 0.55,
       candidateCount: 1,
     };
     // JSON mime + google_search is flaky on some models; search path relies on prompt JSON.
@@ -930,7 +930,9 @@ function buildFieldPrompt(input: {
   const lines = [
     `Write original visitor-guide copy in ${input.languageName} (language code ${input.lang}).`,
     "Match the Field type instruction exactly — length, tone, and shape must fit that input (name ≠ teaser ≠ long description ≠ SEO).",
-    "You may use well-known public knowledge (Wikipedia, tourism boards, municipal/official pages) only as background facts.",
+    "Look up this exact listing by its Name plus Town (and Category when given). Use public pages only to gather facts that distinguish it from other places in the same town.",
+    "Include at least one concrete, place-specific detail (era, style, dedication, what stands out on site). Skip the detail if you cannot tie it to this name.",
+    "Vary the wording every time. Never reuse a template opener or the same sentence skeleton.",
     "Synthesize your own wording for a local guide. Never quote, closely paraphrase, or paste sentences/phrases from any source.",
     "Treat the structured facts below as trusted data for this listing; do not contradict them.",
     "Do not invent opening hours, prices, street addresses, phone numbers, ticket fees, or similar commercial specifics unless they appear in the facts below.",
@@ -974,7 +976,8 @@ function buildLegacyPrompt(input: {
 }): string {
   const lines = [
     `Write original visitor-guide copy in ${input.languageName} (language code ${input.lang}).`,
-    "You may use well-known public knowledge (Wikipedia, tourism boards, official pages) as background.",
+    "Look up this exact place by Name and Town. Use public pages for facts that distinguish it, then write fresh wording.",
+    "shortDescription must name something specific to this place and must not start with Fedezze fel, Ismerje meg, Látogasson el, Discover, Explore, or Erleben Sie.",
     "Paraphrase into fresh wording — never copy sentences or long phrases from any source.",
     "Treat the structured facts below as trusted listing data; do not contradict them.",
     "Do not invent opening hours, prices, street addresses, or phone numbers unless already present in the facts or existing text.",
