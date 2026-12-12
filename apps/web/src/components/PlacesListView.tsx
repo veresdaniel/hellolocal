@@ -470,9 +470,10 @@ export function PlacesListView({
     : "";
   const showListIntro = Boolean(customIntro || listLead);
   const { data: exploreCollections = [] } = useQuery({
-    queryKey: ["exploreCollections", lang, siteKey, mapTownSlug],
+    queryKey: ["exploreCollections", lang, siteKey, mapTownSlug || ""],
     queryFn: () => getExploreCollections(lang, siteKey || "default", mapTownSlug),
-    enabled: !!siteKey && !!mapTownSlug,
+    // Town list: town chips (API falls back to region). Region list: region chips.
+    enabled: !!siteKey,
     staleTime: 5 * 60 * 1000,
   });
 
