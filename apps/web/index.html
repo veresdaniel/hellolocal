@@ -74,7 +74,10 @@
         right: 0;
         z-index: 1000;
         box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         width: 100%;
+        height: var(--hl-nav-height);
         min-height: var(--hl-nav-height);
         padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
         background: #1b1730;
@@ -85,12 +88,13 @@
       .hl-floating-header__inner {
         box-sizing: border-box;
         display: flex;
+        flex: 1 1 auto;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
         width: 100%;
-        min-height: 68px;
-        height: 68px;
+        min-height: 0;
+        height: auto;
         padding: 0 16px;
       }
       .hl-floating-header__brand {

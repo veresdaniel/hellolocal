@@ -218,7 +218,8 @@
 }
 
 .hl-detail-shell--bleed-hero {
-  padding-top: var(--hl-nav-clearance-bleed, clamp(72px, 8vw, 88px));
+  /* Flush under fixed nav — same token as header height (no navy stripe). */
+  padding-top: var(--hl-nav-clearance-bleed, var(--hl-nav-height));
 }
 
 @media (min-width: 768px) {

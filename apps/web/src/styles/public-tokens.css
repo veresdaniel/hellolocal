@@ -329,7 +329,11 @@
   right: 0;
   z-index: 1000;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  /* Exact token height — inner flex-fills so 1px border cannot grow past bleed pad. */
+  height: var(--hl-nav-height, calc(env(safe-area-inset-top, 0px) + 10px + 68px));
   min-height: var(--hl-nav-height, calc(env(safe-area-inset-top, 0px) + 10px + 68px));
   padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
   /* Opaque — translucent blur let hero text bleed through the logo. */
@@ -354,13 +358,14 @@
 .hl-floating-header__inner {
   box-sizing: border-box;
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: clamp(12px, 3vw, 32px);
   width: 100%;
-  min-height: 68px;
-  height: 68px;
+  min-height: 0;
+  height: auto;
 }
 
 .hl-floating-header__brand,

@@ -447,8 +447,6 @@ export function FloatingHeader({
           style={{
             paddingLeft: isMobile ? 16 : 24,
             paddingRight: isMobile ? 8 : 24,
-            minHeight: isMobile ? 68 : 72,
-            height: isMobile ? 68 : 72,
           }}
         >
           <div
