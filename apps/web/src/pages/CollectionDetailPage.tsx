@@ -31,7 +31,6 @@ import { NotFoundPage } from "./NotFoundPage";
 import { useApplyPublicTheme, publicThemeStyle } from "../hooks/useApplyPublicTheme";
 import { publicThemeCssVars, resolvePublicThemePreset } from "../styles/publicThemeColors";
 import { publicFontCssVars } from "../styles/publicFonts";
-import { BREAKPOINTS } from "../utils/viewport";
 import {
   armPublicSsrRevealFallback,
   isPublicSsrPending,
@@ -190,10 +189,9 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   }, [collection?.items, itemQuery]);
   const shownItems = filteredItems.slice(0, visibleCount);
 
-  // Map mode: every collection pin (no search/filter chrome — list keeps the search field).
   const mapMarkers = useMemo(
     () =>
-      (collection?.items || [])
+      filteredItems
         .filter(
           (item) =>
             item.lat != null &&
@@ -224,7 +222,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               }
             : undefined,
         })),
-    [collection?.items, lang, navigate]
+    [filteredItems, lang, navigate]
   );
 
   const mapCenter = useMemo(() => {
@@ -235,21 +233,6 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
       mapMarkers.reduce((sum, marker) => sum + marker.lng, 0) / mapMarkers.length;
     return { lat, lng };
   }, [mapMarkers]);
-
-  const [mapHeight, setMapHeight] = useState(
-    typeof window !== "undefined" ? Math.max(window.innerHeight - 72, 320) : 640
-  );
-  useEffect(() => {
-    if (!showMap) return;
-    const onResize = () => {
-      // Header clearance only — no filter strip above the map.
-      const headerPad = window.innerWidth < BREAKPOINTS.tablet ? 72 : 88;
-      setMapHeight(Math.max(window.innerHeight - headerPad, 320));
-    };
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [showMap]);
 
   useEffect(() => {
     setVisibleCount(12);
@@ -387,37 +370,97 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
       {showMap ? (
         <div
           style={{
-            paddingTop: "clamp(72px, 8vw, 88px)",
-            minHeight: "100vh",
-            boxSizing: "border-box",
+            position: "relative",
+            width: "100%",
+            height: "100vh",
+            overflow: "hidden",
+            margin: 0,
+            padding: 0,
+            // Match region map: fill under the fixed header — no empty theme strip.
+            background: "var(--hl-bg, #1b1730)",
           }}
         >
-          <h1 className="hl-visually-hidden">{collection.title}</h1>
-          <div style={{ width: "100%", minHeight: mapHeight }}>
-            <Suspense
-              fallback={
-                <div
-                  role="status"
-                  aria-busy="true"
-                  aria-label={t("common.loading")}
-                  style={{
-                    width: "100%",
-                    height: mapHeight,
-                    background: "var(--hl-bg, #1b1730)",
-                  }}
-                />
-              }
-            >
-              <MapComponent
-                latitude={mapCenter.lat}
-                longitude={mapCenter.lng}
-                markers={mapMarkers}
-                height={mapHeight}
-                interactive
-                defaultZoom={mapMarkers.length > 1 ? 12 : 14}
-                mapStyle="default"
+          <Suspense
+            fallback={
+              <div
+                role="status"
+                aria-busy="true"
+                aria-label={t("common.loading")}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  background: "var(--hl-bg, #1b1730)",
+                }}
               />
-            </Suspense>
+            }
+          >
+            <MapComponent
+              latitude={mapCenter.lat}
+              longitude={mapCenter.lng}
+              markers={mapMarkers}
+              height="100%"
+              interactive
+              defaultZoom={mapMarkers.length > 1 ? 12 : 14}
+              mapStyle="default"
+            />
+          </Suspense>
+          {/* Title + search as separate floating cards (not a solid bar that leaves a gap). */}
+          <div
+            className="collection-map-overlays"
+            style={{
+              position: "absolute",
+              top: "clamp(76px, 9vw, 96px)",
+              left: "var(--hl-public-pad-x, 16px)",
+              right: "var(--hl-public-pad-x, 16px)",
+              zIndex: 5,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+              gap: 12,
+              maxWidth: 520,
+              pointerEvents: "none",
+              boxSizing: "border-box",
+            }}
+          >
+            <h1
+              className="hl-page-title"
+              style={{
+                pointerEvents: "auto",
+                margin: 0,
+                padding: "12px 16px",
+                borderRadius: "var(--hl-radius-card, 14px)",
+                background: "var(--hl-card, #fffdf9)",
+                color: "var(--hl-ink, #1b1730)",
+                fontSize: "clamp(1.15rem, 2.5vw, 1.5rem)",
+                fontWeight: 700,
+                lineHeight: 1.2,
+                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22)",
+                maxWidth: "100%",
+              }}
+            >
+              {collection.title}
+            </h1>
+            {collection.items.length > 0 ? (
+              <div
+                style={{
+                  pointerEvents: "auto",
+                  width: "100%",
+                  maxWidth: 440,
+                  padding: 10,
+                  borderRadius: "var(--hl-radius-card, 14px)",
+                  background: "var(--hl-card, #fffdf9)",
+                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22)",
+                  boxSizing: "border-box",
+                }}
+              >
+                <PublicSearchField
+                  id="collection-map-search"
+                  value={itemQuery}
+                  onChange={setItemQuery}
+                  placeholder={t("public.collections.search")}
+                />
+              </div>
+            ) : null}
           </div>
         </div>
       ) : (
