@@ -1090,37 +1090,30 @@ export function PlacesPage() {
               </div>
             </div>
 
-            <div className="admin-toggle">
-              <label className="admin-toggle__label">
-                <input
-                  type="checkbox"
-                  className="admin-toggle__input"
-                  checked={Boolean(formData.hasPriceList)}
-                  onChange={(e) => {
-                    const hasPriceList = e.target.checked;
-                    setFormData({
-                      ...formData,
-                      hasPriceList,
-                      ...(hasPriceList ? {} : { priceBandId: "" }),
-                    });
-                  }}
-                />
-                <span className="admin-toggle__text">
-                  <span className="admin-toggle__title">
-                    {t("admin.hasPriceList", { defaultValue: "Van árlap" })}
+            <div className="admin-form-fields-row">
+              <div className="admin-toggle" style={{ alignSelf: "end" }}>
+                <label className="admin-toggle__label">
+                  <input
+                    type="checkbox"
+                    className="admin-toggle__input"
+                    checked={Boolean(formData.hasPriceList)}
+                    onChange={(e) => {
+                      const hasPriceList = e.target.checked;
+                      setFormData({
+                        ...formData,
+                        hasPriceList,
+                        ...(hasPriceList ? {} : { priceBandId: "" }),
+                      });
+                    }}
+                  />
+                  <span className="admin-toggle__text">
+                    <span className="admin-toggle__title">
+                      {t("admin.hasPriceList", { defaultValue: "Van árlap" })}
+                    </span>
                   </span>
-                  <span className="admin-toggle__hint">
-                    {t("admin.hasPriceListDescription", {
-                      defaultValue:
-                        "Ha be van kapcsolva, megjelenik az árlap szerkesztő a listában, és beállíthatók az ár szintek. Alapból ki van kapcsolva.",
-                    })}
-                  </span>
-                </span>
-              </label>
-            </div>
-
-            {formData.hasPriceList ? (
-              <div className="admin-form-fields-row">
+                </label>
+              </div>
+              {formData.hasPriceList ? (
                 <div>
                   <AdminAutocomplete
                     label={t("admin.priceBands")}
@@ -1131,8 +1124,8 @@ export function PlacesPage() {
                     onChange={(priceBandId) => setFormData({ ...formData, priceBandId })}
                   />
                 </div>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
 
             {/* Tags */}
             <div>
