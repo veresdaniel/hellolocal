@@ -1295,6 +1295,28 @@
   color: var(--ink-on-card, #1b1730);
 }
 
+/* Hierarchy trail: chevron icons instead of text → arrows. */
+.overview__hierarchy {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28em 0.4em;
+  max-width: 100%;
+}
+
+.overview__hierarchy-part {
+  min-width: 0;
+}
+
+.overview__hierarchy-chevron {
+  display: block;
+  flex-shrink: 0;
+  width: 0.55em;
+  height: 0.55em;
+  color: currentColor;
+  opacity: 0.45;
+}
+
 .overview .overview__difference li p,
 .overview .overview__difference li > div,
 .overview__difference p {

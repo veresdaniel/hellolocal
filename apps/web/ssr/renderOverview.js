@@ -229,13 +229,31 @@ function renderPlanCards(
 }
 
 
+const HIERARCHY_SEPARATOR = /\s*(?:→|->|›)\s*/;
+const HIERARCHY_CHEVRON = `<svg class="overview__hierarchy-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 3.5 L10.5 8 L6 12.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/** Replace text → arrows with a vertically centered chevron icon. */
+function hierarchyTitleHtml(title) {
+  const plain = richToPlain(title);
+  if (!plain || !HIERARCHY_SEPARATOR.test(plain)) return sanitizeInlineHtml(title);
+  const parts = plain
+    .split(HIERARCHY_SEPARATOR)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return sanitizeInlineHtml(title);
+  const body = parts
+    .map((part, index) => `${index ? HIERARCHY_CHEVRON : ""}<span class="overview__hierarchy-part">${escapeHtml(part)}</span>`)
+    .join("");
+  return `<span class="overview__hierarchy" aria-label="${escapeHtml(plain)}">${body}</span>`;
+}
+
 function renderDifference(copy) {
   if (!copy.difference) return "";
   return ["hidden", "traffic", "region"]
     .map((key) => {
       const item = copy.difference[key];
       if (!item) return "";
-      return `<article><h3>${sanitizeInlineHtml(item.title)}</h3><div>${sanitizeRichHtml(item.text)}</div></article>`;
+      return `<article><h3>${hierarchyTitleHtml(item.title)}</h3><div>${sanitizeRichHtml(item.text)}</div></article>`;
     })
     .join("");
 }

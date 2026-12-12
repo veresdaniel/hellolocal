@@ -7,6 +7,7 @@ import { LiveDemoLink } from "../components/LiveDemoLink";
 import type { Lang } from "../app/config";
 import { useLandingText } from "../hooks/useLandingText";
 import { LandingHtml, LandingInline, landingPlain } from "../components/LandingHtml";
+import { OverviewHierarchyTitle } from "../components/OverviewHierarchyTitle";
 import { MarketingPicture } from "../marketing/MarketingPicture";
 import {
   resolveClosingImage,
@@ -88,7 +89,7 @@ export function OverviewBelowFold({ lang }: { lang: Lang }) {
           {DIFFERENCE_KEYS.map((key) => (
             <li key={key}>
               <h3>
-                <LandingInline html={text(`difference.${key}.title`)} />
+                <OverviewHierarchyTitle html={text(`difference.${key}.title`)} />
               </h3>
               <LandingHtml html={text(`difference.${key}.text`)} as="div" />
             </li>
