@@ -33,6 +33,7 @@ import { InsideSiteChrome, PlatformGaShell } from "../../components/PlatformGaSh
 import { PublicGaOverrideProvider } from "../../context/PublicGaOverrideContext";
 import { PublicPixelProvider, usePublicPixelOverrideState } from "../../context/PublicPixelContext";
 import { MetaPixel } from "../../components/MetaPixel";
+import { FloatingHeader } from "../../components/FloatingHeader";
 
 const LegalPage = lazy(() =>
   import("../../pages/LegalPage").then((m) => ({ default: m.LegalPage }))
@@ -43,16 +44,10 @@ const CollectionDetailPage = lazy(() =>
 const PublicPricingPage = lazy(() =>
   import("../../pages/PublicPricingPage").then((m) => ({ default: m.PublicPricingPage }))
 );
-const FloatingHeader = lazy(() =>
-  import("../../components/FloatingHeader").then((m) => ({ default: m.FloatingHeader }))
-);
 
+/** Eager header: lazy+null fallback left the PWA chrome blank until the first tap. */
 function SiteChromeHeader(props: ComponentProps<typeof FloatingHeader>) {
-  return (
-    <Suspense fallback={null}>
-      <FloatingHeader {...props} />
-    </Suspense>
-  );
+  return <FloatingHeader {...props} />;
 }
 export function SiteLayout({ children }: { children?: ReactNode } = {}) {
   const params = useParams();

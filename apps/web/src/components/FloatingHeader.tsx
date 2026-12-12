@@ -1,5 +1,5 @@
 // src/components/FloatingHeader.tsx
-import { useState, useEffect, useContext, type CSSProperties } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useContext, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -75,9 +75,12 @@ export function FloatingHeader({
   const { reloadSites } = useAdminSite();
   const { showToast } = useToast();
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollYRef = useRef(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  // Sync width before paint so PWA/mobile never flashes desktop chrome (or no hamburger).
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < BREAKPOINTS.tablet : false
+  );
   const [showActivationModal, setShowActivationModal] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
 
@@ -249,7 +252,7 @@ export function FloatingHeader({
   const [logoError, setLogoError] = useState(false);
 
   // Detect mobile viewport
-  useEffect(() => {
+  useLayoutEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < BREAKPOINTS.tablet);
     };
@@ -258,25 +261,44 @@ export function FloatingHeader({
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
+  // PWA/iOS can fire a synthetic scroll on launch and tuck the bar away before first paint.
+  // Keep the header visible at the top, and re-show on resume / pageshow / orientation.
   useEffect(() => {
+    lastScrollYRef.current = window.scrollY || 0;
+    setIsVisible(true);
+
+    const show = () => setIsVisible(true);
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
+      const currentScrollY = window.scrollY || 0;
+      const last = lastScrollYRef.current;
+      const delta = currentScrollY - last;
+      lastScrollYRef.current = currentScrollY;
 
-      // Show header when scrolling up, hide when scrolling down
-      if (currentScrollY < 100) {
+      if (currentScrollY < 80) {
         setIsVisible(true);
-      } else if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        setIsVisible(false);
-      } else if (currentScrollY < lastScrollY) {
-        setIsVisible(true);
+        return;
       }
+      // Ignore tiny iOS rubber-band / chrome-resize jitter.
+      if (Math.abs(delta) < 6) return;
+      if (delta > 0) setIsVisible(false);
+      else setIsVisible(true);
+    };
 
-      setLastScrollY(currentScrollY);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") show();
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+    window.addEventListener("pageshow", show);
+    window.addEventListener("focus", show);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("pageshow", show);
+      window.removeEventListener("focus", show);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 
   // Close mobile menu when clicking outside
   useEffect(() => {
@@ -400,9 +422,11 @@ export function FloatingHeader({
       `}</style>
       <header
         className="hl-floating-header"
+        data-hidden={isVisible ? "false" : "true"}
         style={{
           position: "fixed",
-          top: 0,
+          // `top` is owned by `.hl-floating-header` / `[data-hidden]` — do not inline it
+          // (inline top:0 would defeat scroll-hide and reintroduce the iOS paint bug).
           left: 0,
           right: 0,
           zIndex: isMobileMenuOpen ? 10001 : 1000,
@@ -412,11 +436,11 @@ export function FloatingHeader({
           WebkitBackdropFilter: "blur(18px) saturate(1.2)",
           borderBottom: "1px solid rgba(242, 244, 251, 0.12)",
           boxShadow: "0 10px 28px rgba(0, 0, 0, 0.28)",
-          transform: isVisible ? "translateY(0)" : "translateY(-100%)",
-          transition: "transform 0.3s ease-in-out",
           width: "100%",
           boxSizing: "border-box",
           color: "#fffdf9",
+          // Safe area for iOS PWA black-translucent status bar.
+          paddingTop: "env(safe-area-inset-top, 0px)",
         }}
       >
         <div
@@ -1249,7 +1273,7 @@ export function FloatingHeader({
                   <button
                     type="button"
                     className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
-                    style={{ marginTop: 10 }}
+                    style={{ marginTop: 6 }}
                     onClick={async () => {
                       setIsMobileMenuOpen(false);
                       if (authContext) await authContext.logout(true);

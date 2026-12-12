@@ -324,6 +324,21 @@
  */
 .hl-floating-header {
   color: #fffdf9 !important;
+  /*
+   * Hide via top (not transform). iOS Safari / PWA often fails to composite a
+   * fixed header that pairs backdrop-filter with transform:translateY(0) until
+   * the first tap — leaving the nav blank on cold start.
+   */
+  top: 0;
+  transition: top 0.28s ease;
+  will-change: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.hl-floating-header[data-hidden="true"] {
+  top: calc(-1 * (100% + env(safe-area-inset-top, 0px)));
+  pointer-events: none;
 }
 
 .hl-floating-header__brand,
