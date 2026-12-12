@@ -830,6 +830,9 @@ app.get('*', async (req, res, next) => {
   }
   
   try {
+    const mapBoot =
+      /\/(terkep|map|karte)\/?$/.test(req.path) ||
+      /(?:^|[?&])view=map(?:&|$)/.test(String(req.url || "").split("?")[1] || "");
     const [meta, schema, content] = await Promise.all([
       resolvePublicShare({
         pathname: req.path,
@@ -845,6 +848,7 @@ app.get('*', async (req, res, next) => {
         requestHost: forwardHost,
         requestProto: forwardProto,
         resolvedHost: customDomain,
+        mapView: mapBoot,
       }),
     ]);
     // Admin-renamed slug → 301 to the latest primary path (no legacy /hely/ redirects).
@@ -855,9 +859,6 @@ app.get('*', async (req, res, next) => {
     const contentBody = content?.html || null;
     const pageChunk = pageChunkForKind(content?.kind || customDomain?.kind);
     const lcpImage = content?.lcpImage || null;
-    const mapBoot =
-      /\/(terkep|map|karte)\/?$/.test(req.path) ||
-      /(?:^|[?&])view=map(?:&|$)/.test(String(req.url || "").split("?")[1] || "");
     let html = applySocialMeta(readShell(), meta);
     if (schema) {
       const json = JSON.stringify(schema).replace(/</g, '\\u003c');

@@ -188,7 +188,6 @@ export function injectPublicShellHead(html, opts = {}) {
   }
   const lcp = String(opts.lcpImage || "").trim();
   if (lcp && !next.includes('data-hl-explore-lcp="1"')) {
-    const isMap = /map-szeged/i.test(lcp);
     let preconnect = "";
     try {
       const parsed = new URL(lcp);
@@ -198,9 +197,7 @@ export function injectPublicShellHead(html, opts = {}) {
     } catch {
       preconnect = "";
     }
-    const preload = isMap
-      ? `<link data-hl-explore-lcp="1" rel="preload" as="image" href="/marketing/map-szeged-480.webp" type="image/webp" imagesrcset="/marketing/map-szeged-480.webp 480w, /marketing/map-szeged-720.webp 720w" imagesizes="(max-width: 680px) 92vw, (max-width: 1040px) 45vw, 30vw" fetchpriority="high" />`
-      : `${preconnect}<link data-hl-explore-lcp="1" rel="preload" as="image" href="${lcp.replace(/"/g, "")}" fetchpriority="high" />`;
+    const preload = `${preconnect}<link data-hl-explore-lcp="1" rel="preload" as="image" href="${lcp.replace(/"/g, "")}" fetchpriority="high" />`;
     if (next.includes('id="hl-first-paint"')) {
       next = next.replace(
         /(<style id="hl-first-paint">[\s\S]*?<\/style>)/i,

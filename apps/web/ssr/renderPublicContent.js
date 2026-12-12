@@ -221,6 +221,26 @@ function lcpDeliveryUrl(url) {
   return raw;
 }
 
+/** Map spotlight card is 340px wide — same transform as MapComponent.sheetPhoto. */
+function mapSheetDeliveryUrl(url) {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  if (/res\.cloudinary\.com/i.test(raw) && /\/upload\//.test(raw)) {
+    if (/w_\d+/.test(raw)) return raw.replace(/w_\d+/, "w_360");
+    if (/\/upload\/(?:[^/]+,)*f_auto/.test(raw)) {
+      return raw.replace(/\/upload\//, "/upload/w_360,");
+    }
+    return raw.replace(/\/upload\//, "/upload/w_360,f_auto,q_auto/");
+  }
+  return raw;
+}
+
+function mapSheetLcpHtml(image) {
+  const src = escapeHtml(mapSheetDeliveryUrl(image));
+  if (!src) return "";
+  return `<div id="hl-lcp"><style>#hl-lcp{position:fixed;z-index:8;top:76px;right:16px;left:auto;width:min(340px,calc(100% - 32px));pointer-events:none}#hl-lcp img{display:block;width:100%;height:148px;object-fit:cover;border-radius:18px 18px 0 0}#hl-lcp .hl-lcp-sheet{overflow:hidden;border-radius:18px;background:#fffdf9;box-shadow:0 18px 40px rgba(27,23,48,.22)}@media(max-width:767px){#hl-lcp{top:auto;left:12px;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));width:auto}#hl-lcp img{height:96px}}</style><div class="hl-lcp-sheet"><img alt="" width="340" height="148" fetchpriority="high" decoding="async" src="${src}" /></div></div>`;
+}
+
 /** Prefer card → hero → platform placeholder → local marketing 480 (mobile LCP). */
 function firstCardImage(places, platform) {
   const first = asList(places).find((p) => p && (p.cardImage || p.heroImage || p.name));
@@ -540,6 +560,7 @@ export async function buildPublicContentHtml({
   requestHost = null,
   requestProto = "https",
   resolvedHost = null,
+  mapView = false,
 }) {
   let route = parsePublicPath(pathname);
   const base = String(apiUrl || "").replace(/\/$/, "");
@@ -680,6 +701,19 @@ export async function buildPublicContentHtml({
         route.kind === "town" ? route.slug : "",
         { exploreShell, leadName: townName, collections: asList(collections) }
       );
+      if (isMap || mapView) {
+        const townHero =
+          route.kind === "town"
+            ? townRows.find((town) => town?.slug === route.slug)?.heroImage
+            : "";
+        const sheet = mapSheetDeliveryUrl(
+          townHero || platform?.site?.heroImage || region.lcpImage || ""
+        );
+        return wrap(region.html, sheet || null, {
+          siteTheme: platform?.siteTheme ?? null,
+          brandTheme: platform?.brand?.theme ?? null,
+        }, sheet ? mapSheetLcpHtml(sheet) : null);
+      }
       return wrap(region.html, region.lcpImage, {
         siteTheme: platform?.siteTheme ?? null,
         brandTheme: platform?.brand?.theme ?? null,
@@ -731,6 +765,13 @@ export async function buildPublicContentHtml({
       );
       if (!data?.title && !data?.slug) return null;
       const shell = renderCollectionExplore(route.lang, data);
+      if (mapView) {
+        const sheet = mapSheetDeliveryUrl(
+          data.heroImage || shell.lcpImage || ""
+        );
+        const crawl = String(shell.html || "").replace("hl-ssr-explore", "hl-ssr");
+        return wrap(crawl, sheet || null, null, sheet ? mapSheetLcpHtml(sheet) : null);
+      }
       return wrap(shell.html, shell.lcpImage, null, null);
     }
   } catch (error) {

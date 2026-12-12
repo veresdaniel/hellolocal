@@ -1970,7 +1970,14 @@ export function MapComponent({
           </button>
           {sheet.image && (
             <div className="hl-map-sheet__media">
-              <img src={sheet.image} alt="" width={340} height={148} decoding="async" />
+              <img
+                src={sheet.image}
+                alt=""
+                width={340}
+                height={148}
+                decoding="async"
+                fetchPriority="high"
+              />
             </div>
           )}
           <div className="hl-map-sheet__body">
