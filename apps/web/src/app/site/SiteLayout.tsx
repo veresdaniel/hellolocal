@@ -110,6 +110,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     if (isPublicSsrPending()) return null;
     return (
       <div className="hl-public" style={{ minHeight: "100vh" }}>
+        <FloatingHeader visitorAuth />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
     );
