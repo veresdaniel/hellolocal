@@ -588,7 +588,13 @@ export class CountryService {
       category = await this.prisma.category.create({
         data: {
           siteId: town.siteId,
-          translations: { create: [{ lang: "hu", name: "Egyéb" }, { lang: "en", name: "Other" }, { lang: "de", name: "Sonstiges" }] },
+          translations: {
+            create: [
+              { lang: "hu", name: "Egyéb", slug: "egyeb" },
+              { lang: "en", name: "Other", slug: "other" },
+              { lang: "de", name: "Sonstiges", slug: "sonstiges" },
+            ],
+          },
         },
         select: { id: true },
       });
