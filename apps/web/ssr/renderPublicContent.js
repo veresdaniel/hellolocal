@@ -388,7 +388,7 @@ function renderCollectionExplore(lang, data) {
       </div>
       ${
         lead
-          ? `<div class="hl-content-card" style="background:#fffdf9;color:#1b1730;border-radius:16px;padding:20px;margin:0 0 28px;line-height:1.6;font-size:1.05rem">${escapeHtml(lead)}</div>`
+          ? `<div class="hl-content-card" style="background:var(--hl-card,#fffdf9);color:var(--hl-ink,#1b1730);border-radius:var(--hl-radius-card,16px);padding:var(--hl-card-pad,20px);margin:0 0 28px;line-height:1.6;font-size:1.05rem">${escapeHtml(lead)}</div>`
           : ""
       }
       ${cards ? `<div class="places-grid">${cards}</div>` : ""}

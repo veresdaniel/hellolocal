@@ -127,8 +127,8 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
-  padding: 18px 18px 20px;
+  gap: var(--hl-space-xs, 8px);
+  padding: var(--hl-card-pad-block, 16px) var(--hl-card-pad-inline, 16px);
 }
 
 .catalog-card__category {
@@ -197,10 +197,10 @@
 
 .catalog-strip {
   margin: 0 16px 32px;
-  padding: clamp(20px, 4vw, 32px);
-  border: 1px solid rgba(27, 23, 48, 0.08);
-  border-radius: 16px;
-  background: #fffdf9;
+  padding: var(--hl-card-pad);
+  border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.08));
+  border-radius: var(--hl-radius-card, 16px);
+  background: var(--hl-card, #fffdf9);
 }
 
 .catalog-strip h3 {

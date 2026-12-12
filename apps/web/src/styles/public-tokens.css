@@ -70,6 +70,20 @@
   --hl-radius-list: 20px;
   --hl-radius-sheet: 28px;
   --hl-radius-control: 10px;
+  /* Spacing scale + card pad (16–24px). Prefer these over raw px in surfaces. */
+  --hl-space-xs: 8px;
+  --hl-space-sm: 12px;
+  --hl-space-md: 16px;
+  --hl-space-lg: 20px;
+  --hl-space-xl: 24px;
+  --hl-card-pad: clamp(16px, 2vw, 24px);
+  --hl-card-pad-block: clamp(16px, 1.5vw, 20px);
+  --hl-card-pad-inline: clamp(16px, 2vw, 24px);
+  --hl-card-gap: 14px;
+  --hl-card-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.55) inset;
+  --hl-card-shadow-soft: 0 12px 28px rgba(0, 0, 0, 0.22);
   --hl-nav-bg: rgba(22, 19, 42, 0.78);
   --hl-nav-fg: #f2f4fb;
   --hl-nav-fg-strong: #fffdf9;

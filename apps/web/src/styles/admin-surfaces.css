@@ -54,6 +54,24 @@
   /* Shared content column — lists, forms, tables all inherit this width */
   --admin-content-max-width: 1400px;
   --admin-content-pad-x: clamp(16px, 4vw, 24px);
+  /* Card padding 16–24px — mirrors public --hl-card-pad* */
+  --admin-space-xs: 8px;
+  --admin-space-sm: 12px;
+  --admin-space-md: 16px;
+  --admin-space-lg: 20px;
+  --admin-space-xl: 24px;
+  --admin-card-pad: clamp(16px, 2vw, 24px);
+  --admin-card-pad-block: clamp(16px, 1.5vw, 20px);
+  --admin-card-pad-inline: clamp(16px, 2vw, 24px);
+  --hl-card-pad: var(--admin-card-pad);
+  --hl-card-pad-block: var(--admin-card-pad-block);
+  --hl-card-pad-inline: var(--admin-card-pad-inline);
+  --hl-space-xs: var(--admin-space-xs);
+  --hl-space-sm: var(--admin-space-sm);
+  --hl-space-md: var(--admin-space-md);
+  --hl-space-lg: var(--admin-space-lg);
+  --hl-space-xl: var(--admin-space-xl);
+  --hl-radius-card: var(--admin-radius);
 
   /* Seal public brand tokens so cream/paper cannot leak into admin */
   --hl-bg: var(--admin-bg-solid);
@@ -441,7 +459,7 @@ body:has(.admin-layout) h4 {
 
   .admin-section-card,
   .admin-surface {
-    padding: 14px 12px;
+    padding: var(--admin-card-pad-block) var(--admin-space-sm);
     border-radius: 12px;
     border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.12));
   }
@@ -660,7 +678,7 @@ body:has(.admin-layout) h4 {
 
   .admin-section-card,
   .admin-surface {
-    padding: 16px 14px;
+    padding: var(--admin-card-pad);
     border-radius: 14px;
   }
 
@@ -1481,12 +1499,12 @@ body:has(.admin-layout) h4 {
   border: 1px solid var(--admin-border-subtle);
   border-radius: var(--admin-radius);
   box-shadow: var(--admin-shadow);
-  padding: 24px;
+  padding: var(--admin-card-pad);
   box-sizing: border-box;
 }
 
 .admin-section-card + .admin-section-card {
-  margin-top: 16px;
+  margin-top: var(--admin-space-md);
 }
 
 .admin-section-card__title {

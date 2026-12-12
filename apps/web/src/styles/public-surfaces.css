@@ -45,7 +45,7 @@
   color: var(--hl-ink, #1b1730);
   border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.1));
   border-radius: var(--hl-radius-card, 16px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--hl-card-shadow-soft, 0 12px 28px rgba(0, 0, 0, 0.22));
   box-sizing: border-box;
 }
 
@@ -85,9 +85,9 @@
 .hl-event__facts {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px 32px;
+  gap: var(--hl-space-md, 16px) var(--hl-space-xl, 24px);
   margin: 0;
-  padding: 18px 22px;
+  padding: var(--hl-card-pad-block, 16px) var(--hl-card-pad-inline, 16px);
   border-bottom: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.1));
 }
 
