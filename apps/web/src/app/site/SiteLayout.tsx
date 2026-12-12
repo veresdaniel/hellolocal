@@ -18,7 +18,7 @@ import { usePlatformSettings } from "./usePlatformSettings";
 import { PlatformSettingsProvider } from "../../context/PlatformSettingsContext";
 import { useFavicon } from "../../hooks/useFavicon";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
-import { PublicListSkeleton } from "../../components/PublicSkeleton";
+import { CollectionListSkeleton, PublicListSkeleton } from "../../components/PublicSkeleton";
 import { FloatingHeader } from "../../components/FloatingHeader";
 import { ErrorState } from "../../components/ErrorState";
 import { NotFoundPage } from "../../pages/NotFoundPage";
@@ -255,7 +255,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
           ) : (
             <>
               <FloatingHeader visitorAuth collectionPage />
-              <PublicListSkeleton label={t("common.loading")} />
+              <CollectionListSkeleton label={t("common.loading")} />
             </>
           )
         }
@@ -285,7 +285,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
               ) : (
                 <>
                   <FloatingHeader visitorAuth collectionPage />
-                  <PublicListSkeleton label={t("common.loading")} />
+                  <CollectionListSkeleton label={t("common.loading")} />
                 </>
               )
             }

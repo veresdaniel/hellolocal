@@ -120,6 +120,38 @@ export function PublicListSkeleton({
 }
 
 /**
+ * Curator list first paint: title and search on one row, matching
+ * `.collection-heading`. Do not use {@link PublicListSkeleton} here —
+ * that stacks a two-line title/search block.
+ */
+export function CollectionListSkeleton({
+  label = "Loading",
+  cardCount = 6,
+}: {
+  label?: string;
+  cardCount?: number;
+}) {
+  return (
+    <div
+      className="hl-skel-collection"
+      role="status"
+      aria-busy="true"
+      aria-live="polite"
+      aria-label={label}
+    >
+      <div className="hl-skel-collection__inner places-list hl-public-width">
+        <div className="collection-heading">
+          <div className="hl-skel hl-skel--on-dark collection-heading__title-skel" />
+          <div className="hl-skel hl-skel--on-dark collection-heading__search-skel" />
+        </div>
+        <PublicCardSkeletonGrid count={cardCount} variant="places" label={label} />
+      </div>
+      <span className="hl-skel-visually-hidden">{label}</span>
+    </div>
+  );
+}
+
+/**
  * Navy boot shell for host resolution / lazy Suspense — never the white
  * {@link LoadingSpinner}, and never {@link PublicListSkeleton} (that card grid
  * flashed ~100ms over the platform overview while OverviewPage chunk loaded).

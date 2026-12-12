@@ -12,7 +12,7 @@ import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
 import { firstSentences, resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
 import { getCollectionByDomain, getCollectionBySlug, getPlatformSettings } from "../api/places.api";
-import { PublicListSkeleton } from "../components/PublicSkeleton";
+import { CollectionListSkeleton } from "../components/PublicSkeleton";
 import { useRouteCtx } from "../app/useRouteCtx";
 import { useHostScope } from "../app/hostScope";
 import { useHasPixelProvider, usePublicPixelOverride } from "../context/PublicPixelContext";
@@ -404,7 +404,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     return (
       <>
         <FloatingHeader visitorAuth collectionPage />
-        <PublicListSkeleton label={t("common.loading")} />
+        <CollectionListSkeleton label={t("common.loading")} />
       </>
     );
   }

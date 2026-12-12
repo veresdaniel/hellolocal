@@ -41,7 +41,7 @@ body{margin:0;min-height:100vh;font-family:var(--font-body);-webkit-font-smoothi
 #root>.hl-ssr-explore .list-card__media{aspect-ratio:16/10;overflow:hidden;border-radius:14px;background:rgba(27,23,48,.06)}
 #root>.hl-ssr-explore .list-card__media img{width:100%;height:100%;object-fit:cover;display:block}
 #root>.hl-ssr-explore .collection-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center;gap:16px 24px;margin:0 0 20px}
-#root>.hl-ssr-explore .collection-heading__title{margin:0;font-size:clamp(1.75rem,4vw,3rem);line-height:1.15}
+#root>.hl-ssr-explore .collection-heading__title{margin:0;font-size:clamp(1.75rem,4vw,3rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #root>.hl-ssr-explore .collection-heading__search{margin:0}
 #root>.hl-ssr-explore .collection-heading__search input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 14px;font-size:16px;border:1px solid rgba(27,23,48,.1);border-radius:8px;background:#fff;color:#1b1730}
 #root>.hl-ssr-explore .places-grid{display:grid;grid-template-columns:1fr;gap:16px}
