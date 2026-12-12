@@ -322,7 +322,8 @@
 }
 
 .overview-demo__error {
-  color: #8a2d2d;
+  /* Navy backdrop — dark red is unreadable; keep validation local to white. */
+  color: var(--hl-on-dark-strong, #ffffff);
   font-size: 0.82rem;
   font-weight: 550;
   line-height: 1.35;
@@ -332,8 +333,9 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(180, 35, 24, 0.08);
-  color: #8a2d2d;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--hl-on-dark-strong, #ffffff);
   font-size: 0.92rem;
   line-height: 1.45;
 }
