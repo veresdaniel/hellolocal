@@ -252,15 +252,13 @@ export function EventWizard() {
     >
       {step === 0 && (
         <div className={WIZARD_CARD_CLASS} style={wizardCard}>
-          <label style={wizardLabel} htmlFor="wiz-event-title">
-            {t("admin.wizard.eventName")}
-          </label>
           <input
             id="wiz-event-title"
             style={wizardInput}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("admin.wizard.eventNamePlaceholder")}
+            aria-label={t("admin.wizard.eventName")}
             autoComplete="off"
             autoFocus
           />

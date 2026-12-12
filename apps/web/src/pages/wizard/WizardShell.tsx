@@ -45,22 +45,22 @@ export function WizardShell({
       className="admin-wizard-page"
       style={fillBody ? wizardPageFill : wizardPage}
     >
-      <div style={{ marginBottom: 16, flexShrink: 0 }}>
+      <div style={{ marginBottom: 10, flexShrink: 0 }}>
         <div
           style={{
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: 600,
             letterSpacing: "0.02em",
             color: "rgba(255,255,255,0.88)",
-            marginBottom: 4,
+            marginBottom: 2,
           }}
         >
           {t("admin.wizard.stepOf", { current: stepIndex + 1, total: stepCount })}
         </div>
         <h1
           style={{
-            margin: "0 0 12px",
-            fontSize: 22,
+            margin: "0 0 8px",
+            fontSize: 20,
             lineHeight: 1.25,
             color: "#fff",
           }}
@@ -69,7 +69,7 @@ export function WizardShell({
         </h1>
         <div
           style={{
-            height: 6,
+            height: 4,
             borderRadius: 99,
             background: "rgba(255,255,255,0.28)",
             overflow: "hidden",

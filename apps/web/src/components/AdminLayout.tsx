@@ -48,6 +48,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const navigate = useNavigate();
   const { lang: langParam } = useParams<{ lang?: string }>();
   const isDashboard = isAdminDashboardPath(location.pathname);
+  const isWizardRoute = /\/admin\/wizard(?:\/|$)/.test(location.pathname);
   const pageChromeValue = useMemo(
     () => ({
       toolbarActionsEl,
@@ -259,7 +260,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <div
-      className="admin-layout"
+      className={`admin-layout${isWizardRoute ? " admin-layout--wizard" : ""}`}
       style={{
         minHeight: "100vh",
         background: "var(--admin-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%))",

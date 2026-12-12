@@ -299,15 +299,13 @@ export function PlaceWizard() {
     >
       {step === 0 && (
         <div className={WIZARD_CARD_CLASS} style={wizardCard}>
-          <label style={wizardLabel} htmlFor="wiz-place-name">
-            {t("admin.wizard.name")}
-          </label>
           <input
             id="wiz-place-name"
             style={wizardInput}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("admin.wizard.namePlaceholder")}
+            aria-label={t("admin.wizard.name")}
             autoComplete="off"
             autoFocus
           />

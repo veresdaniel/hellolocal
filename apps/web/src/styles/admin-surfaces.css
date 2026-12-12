@@ -458,6 +458,24 @@ body:has(.admin-layout) h4 {
     padding-inline: 0;
   }
 
+  /* Tighter mobile gutters on wizard — less empty frame around the step */
+  .admin-layout--wizard {
+    --admin-content-pad-x: 10px;
+  }
+
+  .admin-layout--wizard .admin-main {
+    padding: 8px var(--admin-content-pad-x) 16px;
+  }
+
+  .admin-layout--wizard .admin-page-toolbar {
+    margin-bottom: 6px;
+  }
+
+  .admin-layout--wizard .admin-page-toolbar .admin-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
   /* Title + description share the same left/right edge as cards (via .admin-main) */
   .admin-page-header--below-toolbar,
   .admin-page-header__title,

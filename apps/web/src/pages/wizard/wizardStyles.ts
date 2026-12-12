@@ -36,10 +36,10 @@ export const wizardBodyFill: CSSProperties = {
 /** Pair with className `admin-wizard-card` so chrome label !important stays dark on white. */
 export const wizardCard: CSSProperties = {
   background: "#ffffff",
-  borderRadius: 14,
+  borderRadius: 12,
   border: "1px solid rgba(27,23,48,0.12)",
-  padding: "18px 16px",
-  boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+  padding: "12px",
+  boxShadow: "0 6px 18px rgba(0,0,0,0.08)",
   color: "var(--admin-ink, #0f172a)",
   boxSizing: "border-box",
   width: "100%",
@@ -68,8 +68,8 @@ export const wizardFieldFill: CSSProperties = {
 export const wizardLabel: CSSProperties = {
   display: "block",
   fontWeight: 600,
-  fontSize: 14,
-  marginBottom: 8,
+  fontSize: 13,
+  marginBottom: 6,
   color: "var(--admin-muted, #475569)",
 };
 
@@ -80,7 +80,7 @@ export const wizardInput: CSSProperties = {
   minWidth: 0,
   boxSizing: "border-box",
   fontSize: 16, // ≥16 prevents iOS focus zoom
-  padding: "14px 12px",
+  padding: "12px",
   borderRadius: 10,
   border: "2px solid rgba(27,23,48,0.18)",
   background: "#fff",
