@@ -13,6 +13,7 @@ import { isVisitorAuthPath, visitorAuthPath } from "../../auth/visitorAuth";
 import { googleAuthHref } from "../../auth/googleOAuth";
 import { canAccessAdminShell } from "../../utils/roleHelpers";
 import { useAdminLocale } from "../../i18n/useAdminLocale";
+import "./authAdminStyles";
 
 
 export function LoginPage() {

@@ -10,6 +10,7 @@ import { useSeo } from "../../seo/useSeo";
 import { isVisitorAuthPath, visitorAuthPath } from "../../auth/visitorAuth";
 import { passwordProblem } from "../../auth/passwordStrength";
 import { PasswordField } from "../../components/PasswordField";
+import "./authAdminStyles";
 
 
 export function ResetPasswordPage() {

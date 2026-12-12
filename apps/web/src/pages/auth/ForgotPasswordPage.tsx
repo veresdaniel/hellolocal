@@ -8,6 +8,7 @@ import { useAdminLocale } from "../../i18n/useAdminLocale";
 import {  DEFAULT_LANG, type Lang, isLang} from "../../app/config";
 import { useSeo } from "../../seo/useSeo";
 import { isVisitorAuthPath, visitorAuthPath } from "../../auth/visitorAuth";
+import "./authAdminStyles";
 
 
 export function ForgotPasswordPage() {

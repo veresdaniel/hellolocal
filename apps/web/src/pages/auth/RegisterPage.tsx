@@ -16,6 +16,7 @@ import { getSignupDeviceHash } from "../../utils/signupDeviceHash";
 import { FreeTrialCardVerify } from "../../components/FreeTrialCardVerify";
 import { getFreeTrialCardStatus } from "../../api/signupAbuse.api";
 import { personNameFieldOrder } from "../../utils/personName";
+import "./authAdminStyles";
 
 export function RegisterPage() {
   const [formData, setFormData] = useState({
