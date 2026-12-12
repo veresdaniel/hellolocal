@@ -110,7 +110,7 @@ export function deferPublicSpaBoot(html) {
     s.src=src;
     document.body.appendChild(s);
   }
-  var explore=!!document.querySelector(".hl-ssr-explore");
+  var explore=!!document.querySelector(".hl-ssr-explore .list-card--ssr");
   function arm(){
     if(!explore){
       if(typeof requestAnimationFrame==="function"){
