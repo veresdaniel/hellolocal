@@ -7,7 +7,7 @@ import { join } from "path";
 
 /** Blocking inline theme + readable SSR fallback until overview.css + the app bundle load. */
 export const OVERVIEW_SHELL_CSS = `
-:root{--hl-bg:#1b1730;--hl-bg-mid:#1f2140;--hl-bg-deep:#16132a;--hl-on-dark:#f2f4fb;--hl-on-dark-strong:#fff;--hl-muted-on-dark:#a8b0c8;--hl-accent:#c45c26;--hl-mist:#7a92c8;--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif;--font-heading:Poppins,system-ui,sans-serif;--hl-nav-height:calc(env(safe-area-inset-top,0px) + 68px);--hl-nav-clearance:calc(var(--hl-nav-height) + 28px)}
+:root{--hl-bg:#1b1730;--hl-bg-mid:#1f2140;--hl-bg-deep:#16132a;--hl-on-dark:#f2f4fb;--hl-on-dark-strong:#fff;--hl-muted-on-dark:#a8b0c8;--hl-accent:#c45c26;--hl-mist:#7a92c8;--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif;--font-heading:Poppins,system-ui,sans-serif;--hl-nav-height:calc(env(safe-area-inset-top,0px) + 68px);--hl-nav-clearance:calc(var(--hl-nav-height) + 52px)}
 html{background-color:var(--hl-bg);color:var(--hl-on-dark)}
 body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:radial-gradient(980px 560px at 8% -4%,rgba(61,90,154,.55),transparent 58%),radial-gradient(820px 520px at 100% 8%,rgba(122,146,200,.28),transparent 52%),linear-gradient(180deg,var(--hl-bg) 0%,var(--hl-bg-mid) 38%,var(--hl-bg) 72%,var(--hl-bg-deep) 100%);color:var(--hl-on-dark);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
 #root.hl-public{min-height:100vh;color:inherit;background:transparent;visibility:visible}
