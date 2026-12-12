@@ -47,6 +47,8 @@ interface FloatingHeaderProps {
   visitorAuth?: boolean; // Region, place, event, curator list: public sign-in
   /** Map view of this settlement keeps its name in the URL. */
   mapTownSlug?: string | null;
+  /** Short curator URLs (`/hu/templomok-szegeden`) are not `/collections/` and not host-scoped. */
+  collectionPage?: boolean;
 }
 
 export function FloatingHeader({
@@ -54,6 +56,7 @@ export function FloatingHeader({
   editUrl,
   showEditButton = false,
   hideMapViewButton = false,
+  collectionPage = false,
   landingMode = false,
   visitorAuth = false,
   mapTownSlug = null,
@@ -110,15 +113,28 @@ export function FloatingHeader({
   // List discovery: site name belongs in the page H1 ("Szeged | látnivalók és programok"), not as a left nav label.
   const isListDiscover = isOnSiteHome && !showMap && !landingMode && !isOverview && onPlatform;
   const isCollectionPage =
+    collectionPage ||
     location.pathname.includes("/collections/") ||
     (hostScope.status === "ready" && hostScope.kind === "collection");
   const headerBrand =
     isListDiscover || isCollectionPage
       ? t("common.siteName", { defaultValue: "HelloLocal" }) || "HelloLocal"
       : "";
+  const collectionOnMap = isCollectionPage && new URLSearchParams(location.search).get("view") === "map";
+
   /** Always land on this region's (or town's) map/list URL — never the marketing `/{lang}`. */
   const openExplore = (mode: "map" | "list") => {
     setIsMobileMenuOpen(false);
+    // Curator pages keep their own path; only toggle `?view=map` so pins stay collection-scoped.
+    if (isCollectionPage) {
+      const next = new URLSearchParams(location.search);
+      if (mode === "map") next.set("view", "map");
+      else next.delete("view");
+      const search = next.toString();
+      navigate({ pathname: location.pathname, search: search ? `?${search}` : "" });
+      onMapViewClick?.();
+      return;
+    }
     // Platform paths are `/{lang}/{region}/…`. Prefer the region segment from the URL so a
     // stale/empty route ctx cannot build `/{lang}/terkep` (SiteLayout then sends that to `/{lang}`).
     const parts = location.pathname.split("/").filter(Boolean);
@@ -150,8 +166,10 @@ export function FloatingHeader({
           : "",
     });
     openSiteExplore(mode);
+    // Keep category / section / other list filters when flipping map ↔ list.
+    const search = location.search || "";
     if (location.pathname !== nextPath && location.pathname !== `${nextPath}/`) {
-      navigate(nextPath);
+      navigate({ pathname: nextPath, search });
     } else if (mode === "map") {
       // Already on the map URL (or same path): still force map chrome.
       useViewStore.getState().setShowMap(true);
@@ -702,8 +720,9 @@ export function FloatingHeader({
             {/* Áttekintés only on the portfolio opener — not in region/place chrome. */}
             {/* Map view button - show on all non-map view pages */}
             {(() => {
-              // Don't show if explicitly hidden
-              if (hideMapViewButton || isOverview) return null;
+              // Don't show if explicitly hidden (collection pages manage their own toggle)
+              if (hideMapViewButton && !isCollectionPage) return null;
+              if (isOverview) return null;
               // Don't show on admin pages
               if (location.pathname.includes("/admin")) return null;
 
@@ -718,7 +737,9 @@ export function FloatingHeader({
               // Otherwise, we're not on map view
               const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
               const isOnMapView =
-                isMapViewSegment(pathTail) || (isOnHomePage && showMap && !landingMode);
+                collectionOnMap ||
+                isMapViewSegment(pathTail) ||
+                (isOnHomePage && showMap && !landingMode);
 
               return (
                 <>
@@ -1267,8 +1288,8 @@ export function FloatingHeader({
             )}
             {/* Map view button - Mobile */}
             {(() => {
-              // Don't show if explicitly hidden
-              if (hideMapViewButton) return null;
+              // Don't show if explicitly hidden (collection pages manage their own toggle)
+              if (hideMapViewButton && !isCollectionPage) return null;
               // Don't show on admin pages
               if (location.pathname.includes("/admin")) return null;
 
@@ -1283,7 +1304,9 @@ export function FloatingHeader({
               // Otherwise, we're not on map view
               const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
               const isOnMapView =
-                isMapViewSegment(pathTail) || (isOnHomePage && showMap && !landingMode);
+                collectionOnMap ||
+                isMapViewSegment(pathTail) ||
+                (isOnHomePage && showMap && !landingMode);
 
               return (
                 <button

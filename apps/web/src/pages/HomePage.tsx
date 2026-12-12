@@ -181,9 +181,20 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   const { showMap, mapHeight, mapCenter, setShowMap, setMapHeight, setMapCenter } = useViewStore();
 
   const [isMobile, setIsMobile] = useState(false);
+  const sectionParam = searchParams.get("section");
   const [mapPanel, setMapPanel] = useState<"places" | "events" | "services" | "filters" | null>(
-    null
+    () =>
+      sectionParam === "events" || sectionParam === "services" || sectionParam === "places"
+        ? sectionParam
+        : null
   );
+  useEffect(() => {
+    if (sectionParam === "events" || sectionParam === "services" || sectionParam === "places") {
+      setMapPanel(sectionParam);
+    } else if (!sectionParam) {
+      setMapPanel(null);
+    }
+  }, [sectionParam]);
   const [landingDismissed, setLandingDismissed] = useState(() => peekExploreRequest() !== null);
 
   useEffect(() => {
@@ -1151,17 +1162,27 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
               lang={lang}
               panel={mapPanel}
               onListView={() => {
-                navigate(
-                  buildUrl({
+                navigate({
+                  pathname: buildUrl({
                     lang,
                     siteKey: siteKey || "",
                     path: townSlug ? townEntityPath(lang, townSlug, "list") : "",
-                  })
-                );
+                  }),
+                  search: location.search || "",
+                });
               }}
               selectedCategories={selectedCategories}
               selectedPriceBands={selectedPriceBands}
-              onPanelChange={setMapPanel}
+              onPanelChange={(panel) => {
+                setMapPanel(panel);
+                const next = new URLSearchParams(searchParams);
+                if (panel === "events" || panel === "services" || panel === "places") {
+                  next.set("section", panel);
+                } else if (panel !== "filters") {
+                  next.delete("section");
+                }
+                setSearchParams(next, { replace: true });
+              }}
               onCategoriesChange={onCategoriesChange}
               onPriceBandsChange={setSelectedPriceBands}
               isOpenNow={isOpenNow}
