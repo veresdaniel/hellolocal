@@ -65,17 +65,7 @@
   max-width: 1120px;
   margin: 0 auto;
   isolation: isolate;
-}
-
-.overview-demo__glow {
-  position: absolute;
-  z-index: 0;
-  inset: -12% -4% auto;
-  height: 58%;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 55% 60% at 12% 20%, rgba(196, 92, 38, 0.16), transparent 70%),
-    radial-gradient(ellipse 45% 50% at 92% 10%, rgba(122, 146, 200, 0.14), transparent 68%);
+  background: transparent;
 }
 
 .overview-demo__form {

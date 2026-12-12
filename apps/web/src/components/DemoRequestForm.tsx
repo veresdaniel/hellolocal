@@ -113,7 +113,6 @@ export function DemoRequestForm() {
 
   return (
     <div className={`overview-demo${done ? " is-done" : ""}`}>
-      <div className="overview-demo__glow" aria-hidden="true" />
       <form className="overview-demo__form" noValidate onSubmit={onSubmit}>
         {shield.fields}
 
