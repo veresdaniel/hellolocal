@@ -172,13 +172,6 @@ export function injectPublicShellHead(html, opts = {}) {
       : `${link}${next}`;
   }
   if (opts.mapBoot) {
-    const mapChunk = resolvePageChunkHref("MapComponent");
-    if (mapChunk && !next.includes(mapChunk)) {
-      const link = `<link rel="modulepreload" crossorigin href="${mapChunk}" />`;
-      next = next.includes("</head>")
-        ? next.replace("</head>", `    ${link}\n  </head>`)
-        : `${link}${next}`;
-    }
     if (!next.includes("tiles.openfreemap.org")) {
       const tiles = `<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />`;
       next = next.includes("</head>")

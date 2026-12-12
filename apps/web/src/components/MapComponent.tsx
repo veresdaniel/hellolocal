@@ -475,6 +475,11 @@ export function MapComponent({
   const mapRef = useRef<MapRef | null>(null);
   const mapRootRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<maplibregl.Map | null>(null);
+  const [glReady, setGlReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setGlReady(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Fresh GPS on enable / PWA resume + watch while moving (public maps only).
   useLiveUserGeolocation({ enabled: Boolean(showUserLocation && !hideLocationButton) });
@@ -1641,6 +1646,7 @@ export function MapComponent({
           }
         }
       `}</style>
+      {glReady ? (
       <ReactMapGl
         ref={mapRef}
         {...viewState}
@@ -1952,6 +1958,7 @@ export function MapComponent({
           );
         })}
       </ReactMapGl>
+      ) : null}
 
       {sheet && (
         <aside className="hl-map-sheet" aria-label={sheet.title}>

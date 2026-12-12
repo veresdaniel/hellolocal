@@ -42,12 +42,6 @@ import {
 const loadMapComponent = () =>
   import("../components/MapComponent").then((m) => ({ default: m.MapComponent }));
 const MapComponent = lazy(loadMapComponent);
-if (
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("view") === "map"
-) {
-  void loadMapComponent();
-}
 const MapDock = lazy(() =>
   import("../components/MapDock").then((m) => ({ default: m.MapDock }))
 );
@@ -191,6 +185,18 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     null
   );
   const [mapReady, setMapReady] = useState(false);
+  const [mapEngineAllowed, setMapEngineAllowed] = useState(false);
+  useEffect(() => {
+    if (!showMap) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setMapEngineAllowed(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [showMap]);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const filteredItems = useMemo(() => {
     const items = collection?.items || [];
@@ -465,6 +471,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               />
             }
           >
+            {mapEngineAllowed ? (
             <MapComponent
               latitude={mapCenter.lat}
               longitude={mapCenter.lng}
@@ -478,6 +485,18 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               defaultZoom={mapMarkers.length > 1 ? 12 : 14}
               mapStyle="default"
             />
+            ) : (
+              <div
+                role="status"
+                aria-busy="true"
+                aria-label={t("common.loading")}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  background: "var(--hl-bg, #1b1730)",
+                }}
+              />
+            )}
           </Suspense>
           <Suspense fallback={null}>
             <MapDock

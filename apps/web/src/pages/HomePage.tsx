@@ -73,9 +73,6 @@ import {
 const loadMapComponent = () =>
   import("../components/MapComponent").then((m) => ({ default: m.MapComponent }));
 const MapComponent = lazy(loadMapComponent);
-if (typeof window !== "undefined" && /\/(terkep|map|karte)\/?$/.test(window.location.pathname)) {
-  void loadMapComponent();
-}
 
 /** Map chrome stays classic even when the site preset is atelier. */
 const CLASSIC_MAP_THEME_STYLE = publicThemeCssVars({ presetId: "classic" });
@@ -194,6 +191,18 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         : null
   );
   const [mapReady, setMapReady] = useState(false);
+  const [mapEngineAllowed, setMapEngineAllowed] = useState(false);
+  useEffect(() => {
+    if (!viewIsMap) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setMapEngineAllowed(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [viewIsMap]);
   useEffect(() => {
     if (sectionParam === "events" || sectionParam === "services" || sectionParam === "places") {
       setMapPanel(sectionParam);
@@ -1147,6 +1156,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
                 />
               }
             >
+              {mapEngineAllowed ? (
               <MapComponent
                 latitude={centerLat}
                 longitude={centerLng}
@@ -1162,6 +1172,19 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
                 defaultZoom={defaultZoom}
                 mapStyle="default"
               />
+              ) : (
+                <div
+                  role="status"
+                  aria-busy="true"
+                  aria-label={t("common.loading")}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    minHeight: 320,
+                    background: "var(--hl-bg, #1b1730)",
+                  }}
+                />
+              )}
             </Suspense>
             <Suspense fallback={null}>
             <MapDock
