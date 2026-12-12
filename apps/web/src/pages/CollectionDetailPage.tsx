@@ -38,7 +38,6 @@ import {
   isPublicSsrPending,
   revealPublicSpa,
 } from "../lib/publicSsrHold";
-import { claimBootNavChrome } from "../lib/bootNavChrome";
 
 const loadMapComponent = () =>
   import("../components/MapComponent").then((m) => ({ default: m.MapComponent }));
@@ -136,10 +135,6 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   useLayoutEffect(() => {
     if (isPublicSsrPending()) revealPublicSpa();
   }, []);
-  // Map mode has no FloatingHeader — still drop the HTML boot bar.
-  useLayoutEffect(() => {
-    if (showMap) claimBootNavChrome();
-  }, [showMap]);
   const pixelInsideSite = useHasPixelProvider();
 
   // Load platform settings for SEO + public theme (custom-domain collections skip SiteLayout)

@@ -19,6 +19,7 @@ import { DomainRedirect } from "../components/DomainRedirect";
 import { RootRedirect } from "../components/RootRedirect";
 import { AdminPageSkeleton } from "../components/AdminPageSkeleton";
 import { PublicBootShell } from "../components/PublicSkeleton";
+import { FloatingHeader } from "../components/FloatingHeader";
 import { PlatformGaShell } from "../components/PlatformGaShell";
 import { PublicAnalytics } from "../components/PublicAnalytics";
 import { UnderConstructionGate } from "../components/UnderConstructionGate";
@@ -268,6 +269,33 @@ function PublicLangLayout() {
   );
 }
 
+/**
+ * Real FloatingHeader outside the lazy Overview chunk — first React paint is the
+ * full primary menu (not a thinner placeholder that hydrates later).
+ */
+function OverviewEntry() {
+  return (
+    <>
+      <FloatingHeader hideMapViewButton />
+      <Suspense
+        fallback={
+          <div
+            className="hl-public"
+            style={{
+              minHeight: "100vh",
+              paddingTop: "var(--hl-nav-clearance)",
+              background: "var(--hl-bg, #1b1730)",
+            }}
+            aria-busy="true"
+          />
+        }
+      >
+        <OverviewPage />
+      </Suspense>
+    </>
+  );
+}
+
 function LangIndex() {
   const scope = useHostScope();
   // Custom hosts resolve asynchronously — never flash the platform overview
@@ -278,7 +306,7 @@ function LangIndex() {
   if (scope.status === "ready" && scope.kind === "event") return <EventDetailPage />;
   if (scope.status === "ready" && scope.kind === "collection") return <CollectionDetailPage />;
   if (scope.status === "ready" && (scope.kind === "site" || scope.kind === "town")) return <HomePage />;
-  return <OverviewPage />;
+  return <OverviewEntry />;
 }
 
 function HostPlaceRoute() {

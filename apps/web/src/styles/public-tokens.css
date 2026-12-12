@@ -54,13 +54,13 @@
   /* Horizontal inset shared by list cards + footer. Grows with the viewport. */
   --hl-public-pad-x: clamp(16px, 1.8vw, 28px);
   /*
-   * Clearance under fixed FloatingHeader before H1 / page chrome.
-   * Mobile gets a bit more air so titles (e.g. curator H1) are not flush to the nav.
-   * Bleed-hero shells use the tighter --hl-nav-clearance-bleed so the image
-   * sits flush under the crumb bar (no navy stripe).
+   * Fixed FloatingHeader height + content clearance. Must match index.html
+   * first-paint tokens so SSR / SPA never underlap the nav.
    */
-  --hl-nav-clearance: clamp(80px, 8vw, 96px);
-  --hl-nav-clearance-bleed: clamp(72px, 8vw, 88px);
+  --hl-nav-height: calc(env(safe-area-inset-top, 0px) + 68px);
+  --hl-nav-clearance: calc(var(--hl-nav-height) + 28px);
+  /* Bleed-hero: flush under the bar (no extra air / navy stripe). */
+  --hl-nav-clearance-bleed: var(--hl-nav-height);
   /* Content measure + radii (atelier overrides via theme CSS vars). */
   --hl-content-max: 960px;
   --hl-content-pad-x: 0px;
@@ -89,13 +89,12 @@
   --hl-footer-line: rgba(255, 255, 255, 0.16);
 }
 
-@media (max-width: 767px) {
+@media (min-width: 768px) {
   :root,
   .hl-public {
-    /* ~69px nav + ~20–28px air (+ notch) before H1 */
-    --hl-nav-clearance: calc(env(safe-area-inset-top, 0px) + 96px);
-    /* Just clear the fixed nav — hero starts immediately under crumbs */
-    --hl-nav-clearance-bleed: calc(env(safe-area-inset-top, 0px) + 72px);
+    --hl-nav-height: calc(env(safe-area-inset-top, 0px) + 72px);
+    --hl-nav-clearance: calc(var(--hl-nav-height) + 24px);
+    --hl-nav-clearance-bleed: var(--hl-nav-height);
   }
 }
 
@@ -323,16 +322,21 @@
  * atelier hydrate used to set --hl-nav-fg to ink and turn SSR-white brand/domain black.
  */
 .hl-floating-header {
-  color: #fffdf9 !important;
-  /*
-   * Hide via top (not transform). iOS Safari / PWA often fails to composite a
-   * fixed header that pairs backdrop-filter with transform:translateY(0) until
-   * the first tap — leaving the nav blank on cold start.
-   */
+  position: fixed;
   top: 0;
-  /* No transition on first paint — avoids slide-in CLS after boot chrome handoff. */
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--hl-nav-height, calc(env(safe-area-inset-top, 0px) + 68px));
+  padding-top: env(safe-area-inset-top, 0px);
+  /* Opaque — translucent blur let hero text bleed through the logo. */
+  background: #1b1730 !important;
+  border-bottom: 1px solid rgba(242, 244, 251, 0.12);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  color: #fffdf9 !important;
   transition: none;
-  will-change: auto;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
@@ -342,8 +346,19 @@
 }
 
 .hl-floating-header[data-hidden="true"] {
-  top: calc(-1 * (100% + env(safe-area-inset-top, 0px)));
+  top: calc(-1 * var(--hl-nav-height, 100%));
   pointer-events: none;
+}
+
+.hl-floating-header__inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 3vw, 32px);
+  width: 100%;
+  min-height: 68px;
+  height: 68px;
 }
 
 .hl-floating-header__brand,

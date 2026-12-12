@@ -23,12 +23,14 @@
   font-family: var(--font-body);
   font-size: 17px;
   line-height: 1.65;
-  padding: clamp(96px, 14vw, 128px) clamp(16px, 4vw, 28px) clamp(64px, 8vw, 96px);
+  /* Clear fixed nav from frame 0 — must use --hl-nav-height (includes safe-area). */
+  padding: var(--hl-nav-clearance, calc(var(--hl-nav-height, 68px) + 28px))
+    clamp(16px, 4vw, 28px) clamp(64px, 8vw, 96px);
 }
 
 #demo-request,
 #how {
-  scroll-margin-top: 108px;
+  scroll-margin-top: calc(var(--hl-nav-height, 68px) + 16px);
 }
 
 .overview__fold-sentinel {

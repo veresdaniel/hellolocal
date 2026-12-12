@@ -486,7 +486,22 @@ export function renderOverviewDocument(
         }</section>`
       : "";
 
+  const menuLabel = lang === "en" ? "Menu" : lang === "de" ? "Menü" : "Menü";
+  const langLabel = String(lang || "hu").slice(0, 2).toUpperCase();
+  // Real primary nav markup (same classes/height as React FloatingHeader) — not a thin placeholder.
+  const nav = `
+    <header class="hl-floating-header" data-ssr-nav="true">
+      <div class="hl-floating-header__inner">
+        <a class="hl-floating-header__brand" href="/${lang}">HelloLocal</a>
+        <div class="hl-floating-header__tools">
+          <span class="hl-floating-header__tool">${langLabel}</span>
+          <span class="hl-floating-header__tool">${menuLabel}</span>
+        </div>
+      </div>
+    </header>`;
+
   const body = `
+    ${nav}
     <main class="overview overview--ssr">
       <div>${sanitizeRichHtml(copy.eyebrow)}</div>
       <h1>${sanitizeInlineHtml(copy.title)}</h1>

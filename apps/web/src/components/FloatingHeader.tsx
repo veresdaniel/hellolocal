@@ -37,7 +37,6 @@ import { useViewHeading } from "../app/viewTitle";
 import { HeaderCrumb } from "./HeaderCrumb";
 import { openCookieConsentSettings } from "../lib/cookieConsent";
 import { trackGtmAuthClick, trackGtmSelectContent } from "../lib/gtmEvents";
-import { claimBootNavChrome } from "../lib/bootNavChrome";
 
 interface FloatingHeaderProps {
   onMapViewClick?: () => void;
@@ -254,9 +253,8 @@ export function FloatingHeader({
     !(crumbs && crumbs.length > 0) && (!headingPending || isCollectionPage);
   const [logoError, setLogoError] = useState(false);
 
-  // Detect mobile viewport + claim HTML boot chrome before paint (no blank gap).
+  // Detect mobile viewport before paint so overview tools (HU / Menü) match first frame.
   useLayoutEffect(() => {
-    claimBootNavChrome();
     const checkMobile = () => {
       setIsMobile(window.innerWidth < BREAKPOINTS.tablet);
     };
@@ -440,34 +438,17 @@ export function FloatingHeader({
         data-hidden={isVisible ? "false" : "true"}
         data-ready={scrollReady ? "true" : "false"}
         style={{
-          position: "fixed",
-          // `top` is owned by `.hl-floating-header` / `[data-hidden]` — do not inline it
-          // (inline top:0 would defeat scroll-hide and reintroduce the iOS paint bug).
-          left: 0,
-          right: 0,
           zIndex: isMobileMenuOpen ? 10001 : 1000,
-          // Hardcoded navy + light ink so atelier/theme hydrate cannot flip brand/domain black.
-          background: "rgba(22, 19, 42, 0.92)",
-          backdropFilter: "blur(18px) saturate(1.2)",
-          WebkitBackdropFilter: "blur(18px) saturate(1.2)",
-          borderBottom: "1px solid rgba(242, 244, 251, 0.12)",
-          boxShadow: "0 10px 28px rgba(0, 0, 0, 0.28)",
-          width: "100%",
-          boxSizing: "border-box",
           color: "#fffdf9",
-          // Safe area for iOS PWA black-translucent status bar.
-          paddingTop: "env(safe-area-inset-top, 0px)",
         }}
       >
         <div
+          className="hl-floating-header__inner"
           style={{
-            width: "100%",
-            padding: isMobile ? "12px 0" : "16px 0",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            boxSizing: "border-box",
-            gap: "clamp(16px, 4vw, 32px)",
+            paddingLeft: isMobile ? 16 : 24,
+            paddingRight: isMobile ? 8 : 24,
+            minHeight: isMobile ? 68 : 72,
+            height: isMobile ? 68 : 72,
           }}
         >
           <div

@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { useOutletContext } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { FloatingHeader } from "../components/FloatingHeader";
 import { Footer } from "../ui/layout/Footer";
 import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
@@ -307,7 +306,7 @@ export function OverviewPage() {
       data-theme="classic"
       style={{ ...publicFontCssVars(fontTheme), ...publicThemeStyle(overviewTheme) }}
     >
-      <FloatingHeader hideMapViewButton />
+      {/* FloatingHeader mounts eagerly in OverviewEntry (routes) so first paint is the real nav. */}
       <main className="overview">
         <div className="overview__sky" aria-hidden="true" />
         <div className="overview__wrap">

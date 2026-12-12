@@ -27,7 +27,6 @@ import {
   isPublicSsrPending,
   parkPublicSsr,
 } from "./lib/publicSsrHold";
-import { claimBootNavChrome } from "./lib/bootNavChrome";
 
 /** Keep SSR HTML for bots; React mounts into a cleared #root underneath. */
 parkPublicSsr();
@@ -42,16 +41,9 @@ if (typeof document !== "undefined") {
   } else {
     document.documentElement.classList.remove("hl-booting");
   }
-  if (document.documentElement.classList.contains("hl-boot-admin")) {
-    claimBootNavChrome();
-  }
   if (isPublicSsrPending()) {
     armPublicSsrRevealFallback(8000);
   }
-  // Safety: if a route never mounts FloatingHeader (map-only), drop the boot bar.
-  window.setTimeout(() => {
-    if (document.getElementById("hl-nav-chrome")) claimBootNavChrome();
-  }, 12000);
 }
 
 // Backup filter for "tabReply" deprecation warnings from browser extensions
