@@ -28,6 +28,7 @@ import {
   plainToHtml,
   wizardCard,
   wizardCardFill,
+  WIZARD_CARD_CLASS,
   wizardFieldFill,
   wizardInput,
   wizardLabel,
@@ -225,7 +226,7 @@ export function PlaceWizard() {
   if (donePlaceId) {
     return (
       <div style={{ maxWidth: 480, margin: "0 auto", padding: "24px 16px" }}>
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <h1 style={{ margin: "0 0 10px", fontSize: 22 }}>{t("admin.wizard.savedTitle")}</h1>
           <p style={{ margin: "0 0 18px", fontSize: 15, lineHeight: 1.45 }}>
             {donePublished ? t("admin.wizard.savedPublishedBody") : t("admin.wizard.savedDraftBody")}
@@ -300,7 +301,7 @@ export function PlaceWizard() {
       busy={busy}
     >
       {step === 0 && (
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <label style={wizardLabel} htmlFor="wiz-place-name">
             {t("admin.wizard.name")}
           </label>
@@ -317,7 +318,7 @@ export function PlaceWizard() {
       )}
 
       {step === 1 && (
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <label style={wizardLabel} htmlFor="wiz-town">
             {t("admin.wizard.town")}
           </label>
@@ -360,7 +361,7 @@ export function PlaceWizard() {
       {step === 2 && <WizardPhotoStep photos={photos} onChange={setPhotos} folder="wizard/places" />}
 
       {step === 3 && (
-        <div style={wizardCardFill}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCardFill}>
           <label style={wizardLabel} htmlFor="wiz-desc">
             {t("admin.wizard.shortDescription")}
           </label>
@@ -392,7 +393,7 @@ export function PlaceWizard() {
       )}
 
       {step === 4 && (
-        <div style={wizardCardFill}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCardFill}>
           <label style={wizardLabel} htmlFor="wiz-long-desc">
             {t("admin.wizard.longDescription")}
           </label>
@@ -429,7 +430,7 @@ export function PlaceWizard() {
       )}
 
       {step === 5 && (
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <p style={{ margin: "0 0 12px", fontSize: 14, lineHeight: 1.45, opacity: 0.85 }}>
             {t("admin.wizard.locationHint")}
           </p>
@@ -478,7 +479,7 @@ export function PlaceWizard() {
       )}
 
       {step === 6 && (
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <dl style={{ margin: 0, display: "grid", gap: 10, fontSize: 15 }}>
             <div>
               <dt style={{ opacity: 0.65, fontSize: 12 }}>{t("admin.wizard.name")}</dt>

@@ -23,6 +23,7 @@ import {
   plainToHtml,
   wizardCard,
   wizardCardFill,
+  WIZARD_CARD_CLASS,
   wizardFieldFill,
   wizardInput,
   wizardLabel,
@@ -178,7 +179,7 @@ export function EventWizard() {
   if (doneEventId) {
     return (
       <div style={{ maxWidth: 480, margin: "0 auto", padding: "24px 16px" }}>
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <h1 style={{ margin: "0 0 10px", fontSize: 22 }}>{t("admin.wizard.savedTitle")}</h1>
           <p style={{ margin: "0 0 18px", fontSize: 15, lineHeight: 1.45 }}>
             {donePublished ? t("admin.wizard.savedPublishedBody") : t("admin.wizard.savedDraftBody")}
@@ -253,7 +254,7 @@ export function EventWizard() {
       busy={busy}
     >
       {step === 0 && (
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <label style={wizardLabel} htmlFor="wiz-event-title">
             {t("admin.wizard.eventName")}
           </label>
@@ -270,7 +271,7 @@ export function EventWizard() {
       )}
 
       {step === 1 && (
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <label style={wizardLabel} htmlFor="wiz-place">
             {t("admin.wizard.linkedPlace")}
           </label>
@@ -299,7 +300,7 @@ export function EventWizard() {
       )}
 
       {step === 2 && (
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <label style={wizardLabel} htmlFor="wiz-start">
             {t("admin.wizard.startDate")}
           </label>
@@ -326,7 +327,7 @@ export function EventWizard() {
       {step === 3 && <WizardPhotoStep photos={photos} onChange={setPhotos} folder="wizard/events" />}
 
       {step === 4 && (
-        <div style={wizardCardFill}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCardFill}>
           <label style={wizardLabel} htmlFor="wiz-event-desc">
             {t("admin.wizard.shortDescription")}
           </label>
@@ -357,7 +358,7 @@ export function EventWizard() {
       )}
 
       {step === 5 && (
-        <div style={wizardCardFill}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCardFill}>
           <label style={wizardLabel} htmlFor="wiz-event-long-desc">
             {t("admin.wizard.longDescription")}
           </label>
@@ -393,7 +394,7 @@ export function EventWizard() {
       )}
 
       {step === 6 && (
-        <div style={wizardCard}>
+        <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <dl style={{ margin: 0, display: "grid", gap: 10, fontSize: 15 }}>
             <div>
               <dt style={{ opacity: 0.65, fontSize: 12 }}>{t("admin.wizard.eventName")}</dt>

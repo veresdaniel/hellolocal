@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { DEFAULT_LANG, type Lang, isLang } from "../../app/config";
 import { useIsMobileAdmin } from "./useIsMobileAdmin";
-import { wizardCard, wizardPage } from "./wizardStyles";
+import { wizardCard, wizardPage, WIZARD_CARD_CLASS } from "./wizardStyles";
 
 export function WizardHome() {
   const { t } = useTranslation();
@@ -39,6 +39,7 @@ export function WizardHome() {
         <button
           type="button"
           onClick={() => navigate(`${base}/place`)}
+          className={WIZARD_CARD_CLASS}
           style={{ ...wizardCard, textAlign: "left", cursor: "pointer" }}
         >
           <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 6, color: "var(--admin-primary, #1b1730)" }}>
@@ -51,6 +52,7 @@ export function WizardHome() {
         <button
           type="button"
           onClick={() => navigate(`${base}/event`)}
+          className={WIZARD_CARD_CLASS}
           style={{ ...wizardCard, textAlign: "left", cursor: "pointer" }}
         >
           <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 6, color: "var(--admin-primary, #1b1730)" }}>

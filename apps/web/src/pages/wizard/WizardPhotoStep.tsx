@@ -1,7 +1,13 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { uploadService } from "../../services/upload/uploadService";
-import { wizardCard, wizardLabel, wizardPrimaryBtn, wizardSecondaryBtn } from "./wizardStyles";
+import {
+  wizardCard,
+  wizardLabel,
+  wizardPrimaryBtn,
+  wizardSecondaryBtn,
+  WIZARD_CARD_CLASS,
+} from "./wizardStyles";
 
 export type WizardPhoto = {
   id: string;
@@ -56,7 +62,7 @@ export function WizardPhotoStep({
   };
 
   return (
-    <div style={wizardCard}>
+    <div className={WIZARD_CARD_CLASS} style={wizardCard}>
       <label style={wizardLabel}>{t("admin.wizard.photos")}</label>
       <p style={{ margin: "0 0 14px", fontSize: 14, lineHeight: 1.45, opacity: 0.8 }}>
         {t("admin.wizard.photosHint")}

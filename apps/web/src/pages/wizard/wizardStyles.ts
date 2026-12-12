@@ -28,18 +28,21 @@ export const wizardBodyFill: CSSProperties = {
   minHeight: 0,
 };
 
+/** Pair with className `admin-wizard-card` so chrome label !important stays dark on white. */
 export const wizardCard: CSSProperties = {
-  background: "rgba(255,255,255,0.96)",
+  background: "#ffffff",
   borderRadius: 14,
   border: "1px solid rgba(27,23,48,0.12)",
   padding: "18px 16px",
   boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
-  color: "var(--admin-primary, #1b1730)",
+  color: "var(--admin-ink, #0f172a)",
   boxSizing: "border-box",
   width: "100%",
   maxWidth: "100%",
   overflow: "hidden",
 };
+
+export const WIZARD_CARD_CLASS = "admin-wizard-card";
 
 /** Card that stretches to fill remaining wizard body height (text steps). */
 export const wizardCardFill: CSSProperties = {
@@ -62,7 +65,7 @@ export const wizardLabel: CSSProperties = {
   fontWeight: 600,
   fontSize: 14,
   marginBottom: 8,
-  color: "var(--admin-primary, #1b1730)",
+  color: "var(--admin-muted, #475569)",
 };
 
 export const wizardInput: CSSProperties = {
