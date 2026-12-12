@@ -18,7 +18,7 @@ import { isGuidePathSegment } from "../app/guidePaths";
 import { useRouteCtx } from "../app/useRouteCtx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePlatformSettingsContextOptional } from "../context/PlatformSettingsContext";
-import { loadAdminLocale } from "../i18n/loadAdminLocale";
+import { adminLocaleReady, loadAdminLocale } from "../i18n/loadAdminLocale";
 import { LanguageSelector } from "./LanguageSelector";
 import { AuthContext } from "../contexts/AuthContext";
 import { useAdminSite } from "../contexts/useAdminSite";
@@ -67,9 +67,16 @@ export function FloatingHeader({
   const navigate = useNavigate();
   const authContext = useContext(AuthContext);
   const user = authContext?.user ?? null;
+  const [adminCopyReady, setAdminCopyReady] = useState(() => adminLocaleReady(i18n.language));
   useEffect(() => {
     if (!user) return;
-    void loadAdminLocale(i18n.language);
+    let cancelled = false;
+    void loadAdminLocale(i18n.language).then(() => {
+      if (!cancelled) setAdminCopyReady(adminLocaleReady(i18n.language));
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [user, i18n.language]);
   const isLoading = authContext?.isLoading ?? false;
   const { reloadSites } = useAdminSite();
@@ -445,6 +452,7 @@ export function FloatingHeader({
         <div
           className="hl-floating-header__inner"
           style={{
+            // Match SSR shell: 16/8 mobile, 24 desktop — no extra brand inset.
             paddingLeft: isMobile ? 16 : 24,
             paddingRight: isMobile ? 8 : 24,
           }}
@@ -456,7 +464,6 @@ export function FloatingHeader({
               gap: 16,
               flexShrink: 1,
               minWidth: 0,
-              paddingLeft: isMobile ? 16 : 24,
               boxSizing: "border-box",
             }}
           >
@@ -476,7 +483,8 @@ export function FloatingHeader({
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
-                  fontSize: 20,
+                  // 18px matches SSR / index.html first paint (was 20 → brand jump).
+                  fontSize: 18,
                   fontWeight: 700,
                   letterSpacing: "-0.02em",
                   fontFamily:
@@ -735,7 +743,10 @@ export function FloatingHeader({
                         e.currentTarget.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.22)";
                       }}
                     >
-                      📊 {t("admin.dashboard")}
+                      📊 {t("admin.dashboard", {
+                        defaultValue:
+                          lang === "en" ? "Dashboard" : lang === "de" ? "Dashboard" : "Irányítópult",
+                      })}
                     </Link>
                     {/* Vertical separator */}
                     <div
@@ -935,9 +946,10 @@ export function FloatingHeader({
               <div className="hl-floating-header__lang" style={{ flex: "0 0 auto", width: "auto" }}>
                 <LanguageSelector />
               </div>
-              {user && showAuthButtons && hasActiveSite ? (
+              {user && showAuthButtons && hasActiveSite && !isLoading && adminCopyReady ? (
                 <Link
                   to={buildUrl({ lang, path: "admin" })}
+                  className="hl-floating-header__tool"
                   style={{
                     color: "var(--hl-nav-fg, #f2f4fb)",
                     fontSize: 15,
@@ -951,13 +963,17 @@ export function FloatingHeader({
                     flexShrink: 0,
                   }}
                 >
-                  {t("admin.dashboard")}
+                  {t("admin.dashboard", {
+                    defaultValue:
+                      lang === "en" ? "Dashboard" : lang === "de" ? "Dashboard" : "Irányítópult",
+                  })}
                 </Link>
               ) : (
-                // Auth unknown / loading / logged-out: keep Belépés slot so first paint
-                // matches hydrated chrome (no tap → sudden login link).
+                // SSR chrome is logged-out Belépés. Keep that label until auth + admin
+                // locale settle — avoids Belépés → "admin.dashboard" → Irányítópult.
                 <Link
                   to={`/${lang}/admin/login`}
+                  className="hl-floating-header__tool"
                   style={{
                     color: "var(--hl-nav-fg, #f2f4fb)",
                     fontSize: 15,
@@ -969,10 +985,11 @@ export function FloatingHeader({
                     alignItems: "center",
                     whiteSpace: "nowrap",
                     flexShrink: 0,
-                    visibility: isLoading ? "visible" : undefined,
                   }}
                 >
-                  {t("public.visitorAuth.login")}
+                  {t("public.visitorAuth.login", {
+                    defaultValue: lang === "en" ? "Log in" : lang === "de" ? "Anmelden" : "Belépés",
+                  })}
                 </Link>
               )}
               <button
@@ -1130,7 +1147,10 @@ export function FloatingHeader({
                         className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        {t("admin.dashboard")}
+                        {t("admin.dashboard", {
+                          defaultValue:
+                            lang === "en" ? "Dashboard" : lang === "de" ? "Dashboard" : "Irányítópult",
+                        })}
                       </Link>
                     ) : null}
                     {!user ? (
@@ -1139,7 +1159,10 @@ export function FloatingHeader({
                         className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        {t("public.visitorAuth.login")}
+                        {t("public.visitorAuth.login", {
+                          defaultValue:
+                            lang === "en" ? "Log in" : lang === "de" ? "Anmelden" : "Belépés",
+                        })}
                       </Link>
                     ) : null}
                   </>
@@ -1192,7 +1215,14 @@ export function FloatingHeader({
                             className="hl-mobile-drawer__btn hl-mobile-drawer__btn--primary"
                             onClick={() => setIsMobileMenuOpen(false)}
                           >
-                            {t("admin.dashboard")}
+                            {t("admin.dashboard", {
+                              defaultValue:
+                                lang === "en"
+                                  ? "Dashboard"
+                                  : lang === "de"
+                                    ? "Dashboard"
+                                    : "Irányítópult",
+                            })}
                           </Link>
                         ) : null}
                       </>

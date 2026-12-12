@@ -300,7 +300,13 @@ function overviewFromMessages(messages) {
 function loadOverview(lang, override, messages) {
   const base = readOverview(lang) || readOverview("en") || readOverview(FALLBACK_LANG);
   if (!base) throw new Error(`Missing overview copy for ${lang}`);
-  return mergeCopy(mergeCopy(base, overviewFromMessages(messages)), override);
+  const merged = mergeCopy(mergeCopy(base, overviewFromMessages(messages)), override);
+  // Hero eyebrow/title must match SPA cold paint (bundled public.json).
+  // SPA defers UiMessage (~idle), so DB overrides here painted a different
+  // short eyebrow/title then jumped to the longer JSON strings on hydrate.
+  if (typeof base.eyebrow === "string" && base.eyebrow.trim()) merged.eyebrow = base.eyebrow;
+  if (typeof base.title === "string" && base.title.trim()) merged.title = base.title;
+  return merged;
 }
 
 /**

@@ -16,7 +16,7 @@ body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:ra
 #root.hl-public{min-height:100vh;color:inherit;background:transparent;visibility:visible}
 .hl-floating-header{position:fixed;top:0;left:0;right:0;z-index:1000;box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:var(--hl-nav-height);min-height:var(--hl-nav-height);padding-top:calc(env(safe-area-inset-top,0px) + 10px);background:#1b1730;border-bottom:1px solid rgba(242,244,251,.12);box-shadow:0 10px 28px rgba(0,0,0,.28);color:#fffdf9}
 .hl-floating-header__inner{box-sizing:border-box;display:flex;flex:1 1 auto;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:0;height:auto;padding:0 8px 0 16px}
-.hl-floating-header__brand{font-family:var(--font-heading);font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#fffdf9;text-decoration:none}
+.hl-floating-header__brand{font-family:Poppins,system-ui,sans-serif;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#fffdf9;text-decoration:none}
 .hl-floating-header__tools{display:flex;align-items:center;gap:2px;flex:0 0 auto;width:auto;max-width:100%}
 .hl-floating-header__tool{color:#fffdf9;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:700;line-height:1;padding:10px 8px;min-height:44px;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap;border:0;background:transparent;box-sizing:border-box;flex:0 0 auto;width:auto}
 /* Wrapper only — never a growing pill. Trigger chrome lives on .hl-lang-switch__trigger. */
@@ -30,7 +30,7 @@ body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:ra
 .overview .overview__hero,.overview--ssr .overview__hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(28px,5vw,64px);align-items:start}
 .overview .overview__eyebrow,.overview--ssr .overview__eyebrow,.overview .overview__eyebrow p,.overview--ssr .overview__eyebrow p{display:block;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 14px;padding:0;background:none;color:var(--hl-accent);font-family:"Source Sans 3",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.35;text-transform:uppercase}
 .overview .overview__eyebrow p,.overview--ssr .overview__eyebrow p{margin:0}
-.overview h1,.overview--ssr h1{margin:0;max-width:11em;font-family:var(--font-heading);font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.028em;line-height:1.08;color:#fff}
+.overview h1,.overview--ssr h1{margin:0;max-width:11em;font-family:var(--font-heading);font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.028em;line-height:1.08;color:#fff;text-wrap:balance}
 .overview .overview__lead,.overview--ssr .overview__lead{margin:18px 0 0;max-width:34rem;color:var(--hl-muted-on-dark);font-size:17px;line-height:1.55}
 .overview .overview__actions,.overview--ssr .overview__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .overview .overview__cta,.overview .overview__ghost,.overview--ssr .overview__cta,.overview--ssr .overview__ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.2;text-decoration:none;box-sizing:border-box}
