@@ -45,23 +45,20 @@ export function scopeAllows(
 
 /**
  * Content hub tiles. Categories live under Platform (superadmin only), not here.
- * Order: mobileWizard (narrow only) → newContent → places → events → collections → …
- * Desktop keeps classic Places/Events create; wizard is mobile entry only.
+ *
+ * Mobile: one create entry (`mobileWizard`) — do not also show `newContent`
+ * (same job: start a place/event). Desktop: classic `newContent` picker only.
+ * Order: create → browse/manage destinations.
  */
 export function visibleContentTiles(
   role: string | null,
   scope: TileScope | null,
   opts?: { isMobile?: boolean }
 ): ContentTileId[] {
-  const showWizard = opts?.isMobile === true;
+  const isMobile = opts?.isMobile === true;
+  const createTile: ContentTileId = isMobile ? "mobileWizard" : "newContent";
   if (role === "superadmin" || scope?.unrestricted) {
-    return [
-      ...(showWizard ? (["mobileWizard"] as const) : []),
-      "newContent",
-      "places",
-      "events",
-      "collections",
-    ];
+    return [createTile, "places", "events", "collections"];
   }
   if (!scope) return [];
   const regionEditor = scope.regionEditorSiteIds.length > 0;
@@ -71,8 +68,7 @@ export function visibleContentTiles(
   const tiles: ContentTileId[] = [];
   if (townAdmin) tiles.push("towns");
   if (canEditorial) {
-    if (showWizard) tiles.push("mobileWizard");
-    tiles.push("newContent", "places", "events");
+    tiles.push(createTile, "places", "events");
   }
   if (regionEditor || townAdmin || placeAdmin) tiles.push("eventLog");
   return tiles;

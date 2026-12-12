@@ -970,6 +970,7 @@
   "wizard": {
     "homeTitle": "Mobiler Upload",
     "homeLead": "Schritt für Schritt, mit Kamera. Speichert als Entwurf bis zur Freigabe.",
+    "classicFormsLink": "Ausführliche Formulare (Desktop)",
     "placeCard": "Neuer Ort",
     "placeCardDesc": "Name, Gemeinde, Fotos, Beschreibung und GPS — in wenigen Minuten.",
     "eventCard": "Neue Veranstaltung",
@@ -1047,7 +1048,9 @@
     "userProfile": "Benutzerprofil",
     "userProfileDesc": "Ihr Profil anzeigen und bearbeiten",
     "mobileWizard": "Mobiler Upload",
-    "mobileWizardDesc": "Ort oder Veranstaltung schnell mit der Kamera anlegen",
+    "mobileWizardDesc": "Ort oder Veranstaltung schnell mit der Kamera anlegen — vor Ort, in wenigen Minuten.",
+    "createCta": "Upload starten",
+    "manage": "Verwalten",
     "newContent": "Neuer Inhalt",
     "newContentDesc": "Ort, Veranstaltung oder kuratierte Sammlung über Typauswahl anlegen",
     "categories": "Kategorien",

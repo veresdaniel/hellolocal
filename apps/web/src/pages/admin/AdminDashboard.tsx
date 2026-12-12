@@ -425,16 +425,21 @@ export function AdminDashboard() {
 
   const gridStyle = {
     display: "grid" as const,
-    gridTemplateColumns: isMobile
-      ? "repeat(2, minmax(0, 1fr))"
-      : isTablet
-        ? "repeat(auto-fit, minmax(min(100%, 180px), 1fr))"
-        : "repeat(auto-fill, minmax(min(100%, 240px), 1fr))",
-    gap: isMobile ? "14px" : "clamp(16px, 3vw, 24px)",
+    gridTemplateColumns: isTablet
+      ? "repeat(auto-fit, minmax(min(100%, 180px), 1fr))"
+      : "repeat(auto-fill, minmax(min(100%, 240px), 1fr))",
+    gap: "clamp(16px, 3vw, 24px)",
     width: "100%",
     maxWidth: "100%",
     boxSizing: "border-box" as const,
   };
+
+  const primaryCreate = isMobile
+    ? contentCards.find((c) => c.key === "mobileWizard") ?? null
+    : null;
+  const manageContentCards = isMobile
+    ? contentCards.filter((c) => c.key !== "mobileWizard")
+    : contentCards;
 
   return (
     <div>
@@ -468,42 +473,72 @@ export function AdminDashboard() {
 
       <FreeTrialCardVerify compact />
 
-      {contentCards.length > 0 && (
-        <div style={{ marginBottom: "clamp(24px, 5vw, 32px)" }}>
-          <SectionTitle label={t("admin.dashboardSections.content")} />
-          <div style={gridStyle}>
-            {contentCards.map((card) => (
-              <DashboardCard
-                key={card.key}
-                title={card.title}
-                description={card.description}
-                link={card.link}
-                icon={card.icon}
-                isMobile={isMobile}
-                variant={card.variant}
+      {isMobile ? (
+        <>
+          {primaryCreate && (
+            <div style={{ marginBottom: 20 }}>
+              <MobileCreateHero
+                title={primaryCreate.title}
+                description={primaryCreate.description}
+                link={primaryCreate.link}
+                icon={primaryCreate.icon}
+                cta={t("admin.dashboardCards.createCta")}
               />
-            ))}
-          </div>
-        </div>
-      )}
+            </div>
+          )}
 
-      {platformCards.length > 0 && (
-        <div style={{ marginBottom: "clamp(24px, 5vw, 32px)" }}>
-          <SectionTitle label={t("admin.dashboardSections.platform")} />
-          <div style={gridStyle}>
-            {platformCards.map((card) => (
-              <DashboardCard
-                key={card.key}
-                title={card.title}
-                description={card.description}
-                link={card.link}
-                icon={card.icon}
-                isMobile={isMobile}
-                variant={card.variant}
-              />
-            ))}
-          </div>
-        </div>
+          {manageContentCards.length > 0 && (
+            <div style={{ marginBottom: 20 }}>
+              <SectionTitle label={t("admin.dashboardCards.manage")} />
+              <MobileNavList items={manageContentCards} />
+            </div>
+          )}
+
+          {platformCards.length > 0 && (
+            <div style={{ marginBottom: 20 }}>
+              <SectionTitle label={t("admin.dashboardSections.platform")} />
+              <MobileNavList items={platformCards} />
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {contentCards.length > 0 && (
+            <div style={{ marginBottom: "clamp(24px, 5vw, 32px)" }}>
+              <SectionTitle label={t("admin.dashboardSections.content")} />
+              <div style={gridStyle}>
+                {contentCards.map((card) => (
+                  <DashboardCard
+                    key={card.key}
+                    title={card.title}
+                    description={card.description}
+                    link={card.link}
+                    icon={card.icon}
+                    variant={card.variant}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {platformCards.length > 0 && (
+            <div style={{ marginBottom: "clamp(24px, 5vw, 32px)" }}>
+              <SectionTitle label={t("admin.dashboardSections.platform")} />
+              <div style={gridStyle}>
+                {platformCards.map((card) => (
+                  <DashboardCard
+                    key={card.key}
+                    title={card.title}
+                    description={card.description}
+                    link={card.link}
+                    icon={card.icon}
+                    variant={card.variant}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -528,119 +563,238 @@ function SectionTitle({ label }: { label: string }) {
   );
 }
 
+function MobileCreateHero({
+  title,
+  description,
+  link,
+  icon,
+  cta,
+}: {
+  title: string;
+  description: string;
+  link: string;
+  icon: string;
+  cta: string;
+}) {
+  return (
+    <Link
+      to={link}
+      className="admin-dash-hero"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 14,
+        width: "100%",
+        minHeight: 168,
+        padding: "22px 18px",
+        boxSizing: "border-box",
+        textDecoration: "none",
+        color: "var(--admin-ink, #0f172a)",
+        borderRadius: 22,
+        border: "1px solid rgba(67, 56, 202, 0.28)",
+        background:
+          "linear-gradient(155deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%)",
+        boxShadow:
+          "0 14px 36px rgba(67, 56, 202, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06)",
+        WebkitTapHighlightColor: "transparent",
+        transition: "transform 0.15s ease",
+      }}
+      onTouchStart={(e) => {
+        e.currentTarget.style.transform = "scale(0.985)";
+      }}
+      onTouchEnd={(e) => {
+        e.currentTarget.style.transform = "scale(1)";
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          width: "100%",
+        }}
+      >
+        <div
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 16,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 32,
+            lineHeight: 1,
+            background: "rgba(67, 56, 202, 0.12)",
+            flexShrink: 0,
+          }}
+          aria-hidden
+        >
+          {icon}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div
+            style={{
+              fontSize: 20,
+              fontWeight: 800,
+              fontFamily: "var(--admin-font-display)",
+              letterSpacing: "-0.02em",
+              lineHeight: 1.2,
+              color: "var(--admin-ink, #0f172a)",
+            }}
+          >
+            {title}
+          </div>
+        </div>
+      </div>
+      <p
+        style={{
+          margin: 0,
+          fontSize: 15,
+          lineHeight: 1.45,
+          fontFamily: "var(--admin-font)",
+          color: "var(--admin-muted, #475569)",
+        }}
+      >
+        {description}
+      </p>
+      <div
+        style={{
+          marginTop: "auto",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 8,
+          alignSelf: "stretch",
+          minHeight: 48,
+          padding: "12px 16px",
+          borderRadius: 14,
+          background: "var(--admin-primary, #4338ca)",
+          color: "#fff",
+          fontSize: 15,
+          fontWeight: 700,
+          fontFamily: "var(--admin-font)",
+          boxShadow: "0 6px 16px rgba(67, 56, 202, 0.35)",
+        }}
+      >
+        {cta}
+        <span aria-hidden style={{ fontSize: 18, lineHeight: 1 }}>
+          →
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function MobileNavList({ items }: { items: DashboardCardItem[] }) {
+  return (
+    <div
+      style={{
+        overflow: "hidden",
+        borderRadius: 16,
+        background: "var(--admin-surface, #fff)",
+        border: "1px solid rgba(255, 255, 255, 0.22)",
+        boxShadow: "0 8px 24px rgba(15, 23, 42, 0.1)",
+      }}
+    >
+      {items.map((item, index) => (
+        <Link
+          key={item.key}
+          to={item.link}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            minHeight: 68,
+            padding: "14px 16px",
+            textDecoration: "none",
+            color: "var(--admin-ink, #0f172a)",
+            borderTop:
+              index === 0 ? "none" : "1px solid rgba(15, 23, 42, 0.08)",
+            WebkitTapHighlightColor: "transparent",
+            boxSizing: "border-box",
+          }}
+        >
+          <span
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 22,
+              lineHeight: 1,
+              background: "rgba(67, 56, 202, 0.08)",
+              flexShrink: 0,
+            }}
+            aria-hidden
+          >
+            {item.icon}
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span
+              style={{
+                display: "block",
+                fontSize: 16,
+                fontWeight: 700,
+                fontFamily: "var(--admin-font-display)",
+                lineHeight: 1.25,
+                letterSpacing: "-0.01em",
+              }}
+            >
+              {item.title}
+            </span>
+            <span
+              style={{
+                display: "block",
+                marginTop: 3,
+                fontSize: 13,
+                lineHeight: 1.35,
+                color: "var(--admin-muted, #64748b)",
+                fontFamily: "var(--admin-font)",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {item.description}
+            </span>
+          </span>
+          <span
+            aria-hidden
+            style={{
+              color: "var(--admin-muted, #94a3b8)",
+              fontSize: 20,
+              fontWeight: 400,
+              flexShrink: 0,
+            }}
+          >
+            ›
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function DashboardCard({
   title,
   description,
   link,
   icon,
-  isMobile = false,
   variant = "content",
 }: {
   title: string;
   description: string;
   link: string;
   icon: string;
-  isMobile?: boolean;
   variant?: "content" | "admin";
 }) {
-  // Light surface tiles; platform cards get a slightly stronger border via variant class usage
   const borderColor =
     variant === "admin"
       ? "var(--admin-border, #cbd5e1)"
       : "var(--admin-border-subtle)";
 
-  // Mobile: larger 2-col tiles — easier to tap, clearer labels
-  if (isMobile) {
-    return (
-      <Link
-        to={link}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          justifyContent: "flex-start",
-          gap: 10,
-          minHeight: 128,
-          background: "var(--admin-surface)",
-          borderRadius: 18,
-          textDecoration: "none",
-          color: "var(--admin-ink, #0f172a)",
-          transition: "transform 0.15s ease, box-shadow 0.15s ease",
-          boxShadow: "var(--admin-shadow, 0 8px 24px rgba(15, 23, 42, 0.08))",
-          border: `1px solid ${borderColor}`,
-          position: "relative",
-          padding: "16px 14px",
-          boxSizing: "border-box",
-          WebkitTapHighlightColor: "transparent",
-        }}
-        className="admin-dash-card"
-        onTouchStart={(e) => {
-          e.currentTarget.style.transform = "scale(0.97)";
-        }}
-        onTouchEnd={(e) => {
-          e.currentTarget.style.transform = "scale(1)";
-        }}
-      >
-        <div
-          style={{
-            fontSize: "40px",
-            width: "48px",
-            height: "48px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-            lineHeight: 1,
-          }}
-          aria-hidden
-        >
-          {icon}
-        </div>
-        <div
-          className="admin-dash-card__title"
-          style={{
-            fontSize: "15px",
-            fontFamily: "var(--admin-font-display)",
-            fontWeight: 700,
-            color: "var(--admin-ink, #0f172a)",
-            textAlign: "left",
-            lineHeight: 1.25,
-            letterSpacing: "-0.01em",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-            width: "100%",
-            wordBreak: "break-word",
-            hyphens: "auto",
-          }}
-        >
-          {title}
-        </div>
-        <div
-          className="admin-dash-card__desc"
-          style={{
-            marginTop: "auto",
-            fontSize: "12px",
-            fontFamily: "var(--admin-font)",
-            fontWeight: 400,
-            color: "var(--admin-muted, #64748b)",
-            lineHeight: 1.35,
-            overflow: "hidden",
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-            width: "100%",
-          }}
-        >
-          {description}
-        </div>
-      </Link>
-    );
-  }
-
-  // Desktop: Original card style with title and description
   return (
     <Link
       to={link}

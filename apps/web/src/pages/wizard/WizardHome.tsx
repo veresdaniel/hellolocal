@@ -61,6 +61,28 @@ export function WizardHome() {
           </div>
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={() => navigate(`/${currentLang}/admin/content/new`)}
+        style={{
+          marginTop: 18,
+          padding: "12px 4px",
+          border: "none",
+          background: "transparent",
+          color: "rgba(255,255,255,0.82)",
+          fontSize: 14,
+          fontWeight: 600,
+          textDecoration: "underline",
+          textUnderlineOffset: 3,
+          cursor: "pointer",
+          fontFamily: "inherit",
+        }}
+      >
+        {t("admin.wizard.classicFormsLink", {
+          defaultValue: t("admin.newContent.title"),
+        })}
+      </button>
     </div>
   );
 }

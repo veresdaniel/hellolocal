@@ -969,6 +969,7 @@
   "wizard": {
     "homeTitle": "Mobile upload",
     "homeLead": "Step by step, with the camera. Saves as a draft until approved.",
+    "classicFormsLink": "Detailed forms (desktop-style)",
     "placeCard": "New place",
     "placeCardDesc": "Name, town, photos, description and GPS — in a few minutes.",
     "eventCard": "New event",
@@ -1046,7 +1047,9 @@
     "userProfile": "User Profile",
     "userProfileDesc": "View and edit your profile",
     "mobileWizard": "Mobile upload",
-    "mobileWizardDesc": "Quick place or event upload with the camera",
+    "mobileWizardDesc": "Add a place or event with the camera — quick, step by step, in the field.",
+    "createCta": "Start upload",
+    "manage": "Manage",
     "newContent": "New content",
     "newContentDesc": "Add a place, event, or curated collection via type picker",
     "categories": "Categories",

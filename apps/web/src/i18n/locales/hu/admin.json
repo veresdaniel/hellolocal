@@ -1129,6 +1129,7 @@
   "wizard": {
     "homeTitle": "Mobil felvitel",
     "homeLead": "Lépésről lépésre, kamerával. Mentés után a tartalom draft marad, amíg jóváhagyják.",
+    "classicFormsLink": "Részletes űrlapok (asztali mód)",
     "placeCard": "Új hely",
     "placeCardDesc": "Név, település, fotók, leírás és GPS — pár perc alatt.",
     "eventCard": "Új esemény",
@@ -1206,7 +1207,9 @@
     "userProfile": "Felhasználói profil",
     "userProfileDesc": "Profilod megtekintése és szerkesztése",
     "mobileWizard": "Mobil felvitel",
-    "mobileWizardDesc": "Hely vagy esemény gyors felvitele kamerával",
+    "mobileWizardDesc": "Hely vagy esemény gyors felvitele kamerával — pár perc alatt, a terepen.",
+    "createCta": "Felvitel indítása",
+    "manage": "Kezelés",
     "newContent": "Új tartalom",
     "newContentDesc": "Hely, esemény vagy kurátori lista felvétele típusválasztással",
     "categories": "Kategóriák",
