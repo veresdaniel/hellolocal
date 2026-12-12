@@ -464,18 +464,9 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
           className="places-list hl-public-width hl-public-pad-x"
           style={{ paddingBottom: "clamp(16px, 4vw, 24px)" }}
         >
-        <div className="collection-heading">
-          <h1 className="hl-page-title collection-heading__title">{collection.title}</h1>
-          {collection.items.length > 0 && (
-            <PublicSearchField
-              id="collection-item-search"
-              className="collection-heading__search"
-              value={itemQuery}
-              onChange={setItemQuery}
-              placeholder={t("public.collections.search")}
-            />
-          )}
-        </div>
+        <h1 className="hl-page-title collection-heading__title" style={{ marginBottom: 20 }}>
+          {collection.title}
+        </h1>
         {collection.description && (
           <div
             className="hl-content-card"
@@ -483,10 +474,21 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               fontSize: "1.1em",
               lineHeight: 1.6,
               padding: "clamp(16px, 4vw, 24px)",
-              marginBottom: 32,
+              marginBottom: 28,
             }}
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(collection.description) }}
           />
+        )}
+        {collection.items.length > 0 && (
+          <div className="collection-filter-block">
+            <PublicSearchField
+              id="collection-item-search"
+              className="collection-heading__search"
+              value={itemQuery}
+              onChange={setItemQuery}
+              placeholder={t("public.collections.search")}
+            />
+          </div>
         )}
 
         {collection.items.length > 0 && (

@@ -101,6 +101,25 @@
         visibility: hidden !important;
         pointer-events: none;
       }
+      /*
+        Reserve the primary nav slot from first paint. #root (and FloatingHeader)
+        is often still hidden — without this chrome the menu pops in and CLS jumps.
+        Dropped when the SPA header mounts and pending is cleared.
+      */
+      html.hl-spa-pending::before,
+      html.hl-boot-public:not(.hl-nav-ready)::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: clamp(60px, 8vw, 72px);
+        box-sizing: border-box;
+        background: rgba(22, 19, 42, 0.78);
+        border-bottom: 1px solid rgba(242, 244, 251, 0.12);
+        pointer-events: none;
+      }
     </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
