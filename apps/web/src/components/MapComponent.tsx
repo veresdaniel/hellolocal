@@ -1489,7 +1489,12 @@ export function MapComponent({
       ?.members ?? [];
   const sheetPhoto = (raw: string | null | undefined) => {
     const safe = sanitizeImageUrl(raw);
-    return safe ? preferModernImageUrl(safe, { width: 720 }) : null;
+    if (!safe) return null;
+    const sized = preferModernImageUrl(safe, { width: 360 });
+    if (/\/upload\//.test(sized) && !/w_\d+/.test(sized)) {
+      return sized.replace(/\/upload\//, "/upload/w_360,");
+    }
+    return sized.replace(/(\/upload\/(?:[^/]*?))w_\d+/, `$1w_360`);
   };
   const sheet = !interactive || dockPanel
     ? null
@@ -1965,7 +1970,7 @@ export function MapComponent({
           </button>
           {sheet.image && (
             <div className="hl-map-sheet__media">
-              <img src={sheet.image} alt="" />
+              <img src={sheet.image} alt="" width={340} height={148} decoding="async" />
             </div>
           )}
           <div className="hl-map-sheet__body">
