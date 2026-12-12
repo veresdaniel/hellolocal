@@ -58,7 +58,7 @@ export function deferPublicSpaBoot(html, opts = {}) {
   let next = html;
   // List and curator cards are the lab LCP. Vendor modulepreloads and an early
   // API handshake share Slow 4G with that image and push LCP past 3s.
-  const holdForLcp = !opts.mapBoot && next.includes("list-card--ssr");
+  const holdForLcp = Boolean(opts.mapBoot) || next.includes("list-card--ssr");
   if (holdForLcp) {
     next = next.replace(/<link\s+rel="modulepreload"[^>]*>\s*/gi, "");
     next = next.replace(
@@ -136,9 +136,10 @@ export function deferPublicSpaBoot(html, opts = {}) {
     document.body.appendChild(s);
   }
   var map=/\\/(terkep|map|karte)\\/?$/.test(location.pathname)||/[?&]view=map(?:&|$)/.test(location.search);
-  var explore=!map && !!document.querySelector(".hl-ssr-explore .list-card--ssr");
+  var explore=!!document.querySelector(".hl-ssr-explore .list-card--ssr");
+  var hold=map||explore;
   function arm(){
-    if(!explore){
+    if(!hold){
       if(typeof requestAnimationFrame==="function"){
         requestAnimationFrame(function(){ requestAnimationFrame(boot); });
       } else {
@@ -171,24 +172,9 @@ export function injectPublicShellHead(html, opts = {}) {
       ? next.replace("</head>", `    ${link}\n  </head>`)
       : `${link}${next}`;
   }
-  if (opts.mapBoot) {
-    const mapChunk = resolvePageChunkHref("MapComponent");
-    if (mapChunk && !next.includes(mapChunk)) {
-      const link = `<link rel="modulepreload" crossorigin href="${mapChunk}" />`;
-      next = next.includes("</head>")
-        ? next.replace("</head>", `    ${link}\n  </head>`)
-        : `${link}${next}`;
-    }
-    if (!next.includes("tiles.openfreemap.org")) {
-      const tiles = `<link rel="preconnect" href="https://tiles.openfreemap.org" />`;
-      next = next.includes("</head>")
-        ? next.replace("</head>", `    ${tiles}\n  </head>`)
-        : `${tiles}${next}`;
-    }
-  }
   const lcp = String(opts.lcpImage || "").trim();
   if (lcp && !next.includes('data-hl-explore-lcp="1"')) {
-    const isMap = /map-szeged/i.test(lcp);
+    const isMapShot = Boolean(opts.mapBoot) || /map-szeged/i.test(lcp);
     let preconnect = "";
     try {
       const parsed = new URL(lcp);
@@ -198,8 +184,8 @@ export function injectPublicShellHead(html, opts = {}) {
     } catch {
       preconnect = "";
     }
-    const preload = isMap
-      ? `<link data-hl-explore-lcp="1" rel="preload" as="image" href="/marketing/map-szeged-480.webp" type="image/webp" imagesrcset="/marketing/map-szeged-480.webp 480w, /marketing/map-szeged-720.webp 720w" imagesizes="(max-width: 680px) 92vw, (max-width: 1040px) 45vw, 30vw" fetchpriority="high" />`
+    const preload = isMapShot
+      ? `<link data-hl-explore-lcp="1" rel="preload" as="image" href="/marketing/map-szeged-480.webp" type="image/webp" imagesrcset="/marketing/map-szeged-480.webp 480w, /marketing/map-szeged-720.webp 720w" imagesizes="100vw" fetchpriority="high" />`
       : `${preconnect}<link data-hl-explore-lcp="1" rel="preload" as="image" href="${lcp.replace(/"/g, "")}" fetchpriority="high" />`;
     if (next.includes('id="hl-first-paint"')) {
       next = next.replace(
