@@ -94,6 +94,10 @@ export function useSeo(seo?: Seo, opts?: UseSeoOptions) {
   // Primitive fingerprints so inline seo / languages arrays do not thrash head tags every render.
   const languagesKey = opts?.languages?.join(",") ?? "";
   const keywordsKey = seo?.keywords?.join(",") ?? "";
+  const imagesKey = [
+    seo?.og?.image ?? seo?.image ?? "",
+    ...(seo?.og?.images || seo?.images || []),
+  ].join("\n");
   const schemaKey = seo?.schemaOrg ? JSON.stringify(seo.schemaOrg) : "";
 
   useEffect(() => {
@@ -122,7 +126,14 @@ export function useSeo(seo?: Seo, opts?: UseSeoOptions) {
 
     const ogTitle = shareTitleWithDomain((seo.og?.title ?? title).trim());
     const ogDesc = (seo.og?.description ?? description).trim();
-    const ogImg = seo.og?.image ?? seo.image;
+    const primaryImg = (seo.og?.image ?? seo.image || "").trim();
+    const extraImgs = (seo.og?.images || seo.images || [])
+      .map((src) => String(src || "").trim())
+      .filter(Boolean);
+    const ogImages = Array.from(
+      new Set([primaryImg, ...extraImgs].filter(Boolean))
+    ).slice(0, 8);
+    const ogImg = ogImages[0] || "";
     const ogType = seo.og?.type ?? opts?.defaultOgType ?? "website";
     const ogUrl = canonical;
 
@@ -139,7 +150,15 @@ export function useSeo(seo?: Seo, opts?: UseSeoOptions) {
       { property: "og:site_name" },
       siteName || undefined
     );
-    upsertMeta(`meta[property="og:image"]`, { property: "og:image" }, ogImg || undefined);
+    document.head
+      .querySelectorAll('meta[property="og:image"], meta[property="og:image:width"], meta[property="og:image:height"], meta[property="og:image:type"], meta[property="og:image:secure_url"]')
+      .forEach((node) => node.remove());
+    for (const src of ogImages) {
+      const el = document.createElement("meta");
+      el.setAttribute("property", "og:image");
+      el.setAttribute("content", src);
+      document.head.appendChild(el);
+    }
 
     const card = seo.twitter?.card ?? (ogImg ? "summary_large_image" : "summary");
     upsertMeta(`meta[name="twitter:card"]`, { name: "twitter:card" }, card);
@@ -225,6 +244,7 @@ export function useSeo(seo?: Seo, opts?: UseSeoOptions) {
     seo?.twitter?.title,
     seo?.twitter?.description,
     seo?.twitter?.image,
+    imagesKey,
     keywordsKey,
     schemaKey,
     opts?.defaultOgType,

@@ -635,7 +635,7 @@ function gallerySources(gallery) {
   });
 }
 
-/** One share-image set for every public page: cards, then cover, then the platform logo. */
+/** One share-image set for every public page: cover first, then cards, then the platform logo. */
 function shareImagePatch(origin, sources) {
   const images = uniqueShareImages(sources)
     .map((src) => absoluteShareImage(origin, src).url)

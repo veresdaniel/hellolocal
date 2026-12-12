@@ -453,6 +453,12 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   const homeTitle = viewIsMap ? homeResolved.title : listHeading;
   const homeDescription = homeResolved.description || t("public.home.description");
   const homeImage = homeResolved.image;
+  const homeShareImages = useMemo(() => {
+    const cards = (Array.isArray(placesData) ? placesData : [])
+      .map((place) => place.cardImage || place.heroImage || place.seo?.image || "")
+      .filter(Boolean);
+    return Array.from(new Set([homeImage || "", ...cards].filter(Boolean))).slice(0, 8);
+  }, [homeImage, placesData]);
 
   const homeKeywords =
     (!townSlug && Array.isArray(platformSettings?.seoKeywords)
@@ -465,7 +471,8 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     () => ({
       title: homeTitle,
       description: homeDescription,
-      image: homeImage,
+      image: homeShareImages[0] || homeImage,
+      images: homeShareImages.slice(1),
       keywords: homeKeywords.length ? homeKeywords : undefined,
       canonical: pageCanonical,
       robots: robotsDirective(
@@ -475,15 +482,16 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         type: "website" as const,
         title: homeTitle || siteName,
         description: homeDescription,
-        image: homeImage,
+        image: homeShareImages[0] || homeImage,
+        images: homeShareImages.slice(1),
       },
       twitter: {
-        card: (homeImage ? "summary_large_image" : "summary") as
+        card: (homeShareImages[0] || homeImage ? "summary_large_image" : "summary") as
           | "summary_large_image"
           | "summary",
         title: homeTitle || siteName,
         description: homeDescription,
-        image: homeImage,
+        image: homeShareImages[0] || homeImage,
       },
       schemaOrg: selectedTown
         ? {
@@ -525,6 +533,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
       homeTitle,
       homeDescription,
       homeImage,
+      homeShareImages,
       homeKeywords,
       pageCanonical,
       platformSettings?.isCrawlable,

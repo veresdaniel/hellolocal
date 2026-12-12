@@ -220,10 +220,18 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
       }
     );
 
+    const cards = (collection.items || [])
+      .map((item) => item?.image || "")
+      .filter(Boolean);
+    const shareImages = Array.from(
+      new Set([resolved.image || "", ...cards].filter(Boolean))
+    ).slice(0, 8);
+
     return {
       title: resolved.title,
       description: resolved.description,
-      image: resolved.image,
+      image: shareImages[0] || resolved.image,
+      images: shareImages.slice(1),
       keywords: collection.seo?.keywords || [],
       canonical: pageCanonical,
       robots: !isCrawlable ? "noindex, nofollow" : undefined,
@@ -231,15 +239,16 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
         type: "website" as const,
         title: resolved.title,
         description: resolved.description,
-        image: resolved.image,
+        image: shareImages[0] || resolved.image,
+        images: shareImages.slice(1),
       },
       twitter: {
-        card: (resolved.image ? "summary_large_image" : "summary") as
+        card: (shareImages[0] || resolved.image ? "summary_large_image" : "summary") as
           | "summary_large_image"
           | "summary",
         title: resolved.title,
         description: resolved.description,
-        image: resolved.image,
+        image: shareImages[0] || resolved.image,
       },
       schemaOrg: isCrawlable
         ? {
