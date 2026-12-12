@@ -451,7 +451,7 @@ body:has(.admin-layout) h4 {
     align-items: center;
     padding-inline: 0;
     gap: 8px 10px;
-    margin-bottom: 10px;
+    margin-bottom: 18px;
     min-width: 0;
     max-width: 100%;
   }
@@ -533,7 +533,7 @@ body:has(.admin-layout) h4 {
   }
 
   .admin-layout--wizard .admin-page-toolbar {
-    margin-bottom: 12px;
+    margin-bottom: 18px;
   }
 
   .admin-layout--wizard .admin-page-toolbar .admin-btn {
@@ -744,7 +744,7 @@ body:has(.admin-layout) h4 {
 
   .admin-page-toolbar {
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
 
   .admin-page-toolbar .admin-btn,
@@ -881,7 +881,8 @@ body:has(.admin-layout) h4 {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  /* Clear air under Vissza / + Új before the page H1 */
+  margin-bottom: 22px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -918,11 +919,16 @@ body:has(.admin-layout) h4 {
 }
 
 .admin-page-header--below-toolbar {
-  margin-bottom: 24px;
+  /* Sit close to the form/card below — not a large empty band */
+  margin-bottom: 10px;
+}
+
+.admin-page-header:not(.admin-page-header--below-toolbar) {
+  margin-bottom: 10px;
 }
 
 .admin-page-toolbar--local {
-  margin-bottom: 12px;
+  margin-bottom: 22px;
 }
 
 /* Primary actions on purple chrome need stronger contrast than card primaries */
