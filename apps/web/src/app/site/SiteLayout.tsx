@@ -17,6 +17,7 @@ import { FooterBrandContext } from "../../ui/layout/footerBrand";
 import { usePlatformSettings } from "./usePlatformSettings";
 import { PlatformSettingsProvider } from "../../context/PlatformSettingsContext";
 import { useFavicon } from "../../hooks/useFavicon";
+import { useMapViewportLock } from "../../hooks/useMapViewportLock";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { CollectionListSkeleton, PublicListSkeleton } from "../../components/PublicSkeleton";
 import { ErrorState } from "../../components/ErrorState";
@@ -114,7 +115,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
   if (customHost && scope.status === "loading") {
     if (isPublicSsrPending()) return null;
     return (
-      <div className="hl-public" style={{ minHeight: "100vh" }}>
+      <div className="hl-public" style={{ minHeight: "100dvh" }}>
         <SiteChromeHeader visitorAuth />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
@@ -201,7 +202,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
       revealPublicSpa();
     }
     return (
-      <div className="hl-public" style={{ minHeight: "100vh" }}>
+      <div className="hl-public" style={{ minHeight: "100dvh" }}>
         <SiteChromeHeader visitorAuth />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
@@ -255,7 +256,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
           collectionOnMap ? (
             <div
               className="hl-public"
-              style={{ height: "100vh", background: "var(--hl-bg, #1b1730)" }}
+              style={{ height: "100dvh", background: "var(--hl-bg, #1b1730)" }}
             />
           ) : (
             <>
@@ -285,7 +286,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
               collectionOnMap ? (
                 <div
                   className="hl-public"
-                  style={{ height: "100vh", background: "var(--hl-bg, #1b1730)" }}
+                  style={{ height: "100dvh", background: "var(--hl-bg, #1b1730)" }}
                 />
               ) : (
                 <>
@@ -324,7 +325,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
         style={{
           ...publicFontCssVars(platform.brand?.theme),
           ...publicThemeStyle(platform.siteTheme, platform.brand?.theme),
-          minHeight: "100vh",
+          minHeight: "100dvh",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -378,7 +379,10 @@ function SiteLayoutContent({
   const { t } = useTranslation();
   const location = useLocation();
   const [footerBrand, setFooterBrand] = useState<string | null>(null);
-  const onMap = isMapViewSegment(location.pathname.split("/").filter(Boolean).pop());
+  const routeIsMap = isMapViewSegment(location.pathname.split("/").filter(Boolean).pop());
+  const collectionOnMap = new URLSearchParams(location.search).get("view") === "map";
+  const onMap = routeIsMap || collectionOnMap;
+  useMapViewportLock(onMap);
   // Update favicon dynamically based on site settings (now inside provider)
   useFavicon();
   const pixelOverride = usePublicPixelOverrideState();
@@ -402,14 +406,28 @@ function SiteLayoutContent({
       style={{
         ...publicFontCssVars(platform?.brand?.theme),
         ...publicThemeStyle(platform?.siteTheme, platform?.brand?.theme),
-        minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
+        ...(onMap
+          ? {
+              height: "100dvh",
+              maxHeight: "100dvh",
+              minHeight: 0,
+              overflow: "hidden",
+            }
+          : { minHeight: "100dvh" }),
       }}
     >
       {/* Landmark <main> covers WCAG bypass-blocks; no skip-link chip in the header. */}
       <MetaPixel pixelId={pixelId} />
-      <main id="public-main" style={{ flex: "1 0 auto" }}>
+      <main
+        id="public-main"
+        style={
+          onMap
+            ? { flex: "1 1 auto", minHeight: 0, height: "100%", overflow: "hidden" }
+            : { flex: "1 0 auto" }
+        }
+      >
         <InsideSiteChrome.Provider value={true}>
           <Suspense
             fallback={
@@ -420,7 +438,7 @@ function SiteLayoutContent({
                   aria-label={t("common.loading")}
                   style={{
                     width: "100%",
-                    height: "100vh",
+                    height: "100%",
                     background: "var(--hl-bg, #1b1730)",
                   }}
                 />

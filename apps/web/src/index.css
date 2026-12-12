@@ -115,7 +115,8 @@ body {
   padding: 0 !important;
   min-width: 320px;
   max-width: 100%;
-  height: 100vh;
+  height: 100%;
+  height: 100dvh;
   overflow-y: auto;
   overflow-x: hidden;
   font-family:
@@ -125,6 +126,18 @@ body {
     sans-serif;
   font-size: 16px;
   line-height: 1.6;
+}
+
+/* Map shell: pin to the visual viewport so mobile chrome cannot leave a
+   navy scroll strip under the map, and the dock can stick to the bottom. */
+html.hl-map-viewport,
+html.hl-map-viewport body,
+html.hl-map-viewport #root {
+  height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 img,

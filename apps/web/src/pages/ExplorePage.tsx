@@ -178,7 +178,7 @@ export function ExplorePage() {
         aria-label={t("common.loading")}
         style={{
           width: "100%",
-          height: "100vh",
+          height: "100dvh",
           minHeight: 320,
           background: "var(--hl-bg, #1b1730)",
         }}
@@ -190,7 +190,7 @@ export function ExplorePage() {
 
   return (
     <>
-      <div style={{ position: "relative", width: "100%", height: "100vh", overflow: "hidden" }}>
+      <div style={{ position: "relative", width: "100%", height: "100dvh", overflow: "hidden" }}>
         {showMap ? (
           <>
             <Suspense
@@ -211,7 +211,7 @@ export function ExplorePage() {
                 markers={markers}
                 userLocation={userLocation || useFiltersStore.getState().userLocation}
                 showRoutes={false}
-                height={window.innerHeight}
+                height="100%"
                 interactive={true}
                 defaultZoom={placesWithCoordinates.length > 0 ? 12 : 13}
               />
@@ -242,7 +242,7 @@ export function ExplorePage() {
             </div>
           </>
         ) : (
-          <div style={{ padding: 24, height: "100vh", overflowY: "auto" }}>
+          <div style={{ padding: 24, height: "100dvh", overflowY: "auto" }}>
             <div
               style={{
                 display: "flex",

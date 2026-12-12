@@ -42,6 +42,7 @@ import { ErrorState } from "../components/ErrorState";
 import { formatDate } from "../utils/formatDateTime";
 import { useFiltersStore } from "../stores/useFiltersStore";
 import { useViewStore } from "../stores/useViewStore";
+import { useMapViewportLock } from "../hooks/useMapViewportLock";
 const PlacesListView = lazy(() =>
   import("../components/PlacesListView").then((m) => ({ default: m.PlacesListView }))
 );
@@ -223,8 +224,8 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < BREAKPOINTS.tablet);
-      const footerHeight = window.innerWidth < 768 ? 52 : 56;
-      setMapHeight(window.innerHeight - footerHeight);
+      // Keep store in sync for consumers; map shell uses 100dvh / 100% now.
+      setMapHeight(window.innerHeight);
     };
     handleResize();
     window.addEventListener("resize", handleResize);
@@ -1077,6 +1078,8 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   // Map view: reserve a full-viewport shell so the map does not jump in from a
   // card-grid skeleton. List view: skip this gate — PlacesListView already paints
   // FloatingHeader + filters + card skeletons, so a bare grid here caused CLS.
+  useMapViewportLock(viewIsMap);
+
   if (viewIsMap && isCriticalDataLoading) {
     if (isPublicSsrPending()) return null;
     return (
@@ -1086,7 +1089,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         aria-label={t("common.loading")}
         style={{
           width: "100%",
-          height: "100vh",
+          height: "100%",
           minHeight: 320,
           background: "var(--hl-bg, #1b1730)",
         }}
@@ -1123,7 +1126,8 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         flexDirection: viewIsMap && !isMobile ? "column" : undefined,
         position: "relative",
         width: "100%",
-        height: viewIsMap ? "100vh" : "auto",
+        height: viewIsMap ? "100%" : "auto",
+        maxHeight: viewIsMap ? "100%" : undefined,
         overflow: viewIsMap ? "hidden" : "visible",
         margin: 0,
         padding: 0,
@@ -1132,12 +1136,12 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     >
       {viewIsMap ? (
         <>
-          {/* Map container - fills viewport on mobile, flex on desktop */}
+          {/* Map container - fills locked 100dvh shell; dock is position:fixed on mobile */}
           <div
             style={{
               ...(isMobile
                 ? {
-                    height: "100vh",
+                    height: "100%",
                     position: "relative",
                     overflow: "hidden",
                     margin: 0,
@@ -1179,7 +1183,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
                 onDismissDock={() => setMapPanel(null)}
                 userLocation={userLocation || useFiltersStore.getState().userLocation}
                 showRoutes={false}
-                height={isMobile && typeof window !== "undefined" ? window.innerHeight : "100%"}
+                height="100%"
                 interactive={true}
                 defaultZoom={defaultZoom}
                 mapStyle="default"

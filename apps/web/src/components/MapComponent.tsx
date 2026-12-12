@@ -1569,10 +1569,15 @@ export function MapComponent({
     const mutations = new MutationObserver(placeSheet);
     watch?.forEach((el) => mutations.observe(el, { attributes: true, attributeFilter: ["style", "class"] }));
     window.addEventListener("resize", placeSheet);
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", placeSheet);
+    vv?.addEventListener("scroll", placeSheet);
     return () => {
       observer.disconnect();
       mutations.disconnect();
       window.removeEventListener("resize", placeSheet);
+      vv?.removeEventListener("resize", placeSheet);
+      vv?.removeEventListener("scroll", placeSheet);
     };
   }, []);
 

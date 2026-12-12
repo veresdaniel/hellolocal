@@ -39,6 +39,7 @@ import {
   isPublicSsrPending,
   revealPublicSpa,
 } from "../lib/publicSsrHold";
+import { useMapViewportLock } from "../hooks/useMapViewportLock";
 
 const loadMapComponent = () =>
   import("../components/MapComponent").then((m) => ({ default: m.MapComponent }));
@@ -57,6 +58,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const showMap = searchParams.get("view") === "map";
+  useMapViewportLock(showMap);
   const { lang: routeLang, siteKey: routeSiteKey } = useRouteCtx();
 
   // Determine language
@@ -434,11 +436,12 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
       style={{
         ...publicFontCssVars(collectionBrandTheme),
         ...publicThemeStyle(collectionSiteTheme, collectionBrandTheme),
-        minHeight: "100vh",
+        minHeight: showMap ? 0 : "100dvh",
         ...(showMap
           ? {
               ...CLASSIC_MAP_THEME_STYLE,
-              height: "100vh",
+              height: "100dvh",
+              maxHeight: "100dvh",
               overflow: "hidden",
             }
           : null),
@@ -450,7 +453,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
           style={{
             position: "relative",
             width: "100%",
-            height: "100vh",
+            height: "100%",
             overflow: "hidden",
             margin: 0,
             padding: 0,
