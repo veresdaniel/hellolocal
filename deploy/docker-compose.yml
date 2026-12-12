@@ -61,7 +61,13 @@ services:
       CONTENT_DRAFT_API_KEY: ${CONTENT_DRAFT_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-    command: ["sh", "-c", "pnpm exec prisma migrate deploy && SEED_ENSURE=1 node prisma/load-snapshot.cjs && node dist/main.js"]
+    # If alphabetical backfill failed (missing Town/Place/Event.slug), mark rolled back then retry.
+    command:
+      [
+        "sh",
+        "-c",
+        "pnpm exec prisma migrate deploy || { pnpm exec prisma migrate resolve --rolled-back 20261212181000_backfill_alphabetical_sort && pnpm exec prisma migrate deploy; } && SEED_ENSURE=1 node prisma/load-snapshot.cjs && node dist/main.js",
+      ]
     depends_on:
       postgres:
         condition: service_healthy
@@ -98,7 +104,12 @@ services:
       JWT_EXPIRES_IN: 7d
       FRONTEND_URL: https://devel.hello-local.io
       CORS_ORIGIN: https://devel.hello-local.io
-    command: ["sh", "-c", "pnpm exec prisma migrate deploy && SEED_ENSURE=1 node prisma/load-snapshot.cjs && node dist/main.js"]
+    command:
+      [
+        "sh",
+        "-c",
+        "pnpm exec prisma migrate deploy || { pnpm exec prisma migrate resolve --rolled-back 20261212181000_backfill_alphabetical_sort && pnpm exec prisma migrate deploy; } && SEED_ENSURE=1 node prisma/load-snapshot.cjs && node dist/main.js",
+      ]
     depends_on:
       postgres:
         condition: service_healthy

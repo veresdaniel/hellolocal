@@ -18,7 +18,8 @@ WITH ranked AS (
 )
 UPDATE "Site" AS s SET "sortOrder" = ranked.rn FROM ranked WHERE s.id = ranked.id;
 
--- Town (per region; standalone null siteId together)
+-- Town (per region; standalone null siteId together).
+-- Town has no slug column (public slugs live in Slug); fall back to id.
 WITH ranked AS (
   SELECT t.id,
     (ROW_NUMBER() OVER (
@@ -26,7 +27,7 @@ WITH ranked AS (
       ORDER BY lower(COALESCE(
         (SELECT tt.name FROM "TownTranslation" tt WHERE tt."townId" = t.id AND tt.lang = 'hu' LIMIT 1),
         (SELECT tt.name FROM "TownTranslation" tt WHERE tt."townId" = t.id ORDER BY tt.lang ASC LIMIT 1),
-        t.slug
+        t.id
       )) COLLATE "C",
       t.id
     ) - 1)::int AS rn
@@ -82,7 +83,7 @@ WITH ranked AS (
 )
 UPDATE "PriceBand" AS p SET "sortOrder" = ranked.rn FROM ranked WHERE p.id = ranked.id;
 
--- Place (per region)
+-- Place (per region). Place has no slug column; fall back to id.
 WITH ranked AS (
   SELECT p.id,
     (ROW_NUMBER() OVER (
@@ -90,7 +91,7 @@ WITH ranked AS (
       ORDER BY lower(COALESCE(
         (SELECT pt.name FROM "PlaceTranslation" pt WHERE pt."placeId" = p.id AND pt.lang = 'hu' LIMIT 1),
         (SELECT pt.name FROM "PlaceTranslation" pt WHERE pt."placeId" = p.id ORDER BY pt.lang ASC LIMIT 1),
-        p.slug
+        p.id
       )) COLLATE "C",
       p.id
     ) - 1)::int AS rn
@@ -146,7 +147,7 @@ WITH ranked AS (
 )
 UPDATE "StaticPage" AS s SET "sortOrder" = ranked.rn FROM ranked WHERE s.id = ranked.id;
 
--- Event (per region)
+-- Event (per region). Event has no slug column; fall back to id.
 WITH ranked AS (
   SELECT e.id,
     (ROW_NUMBER() OVER (
@@ -154,7 +155,7 @@ WITH ranked AS (
       ORDER BY lower(COALESCE(
         (SELECT et.title FROM "EventTranslation" et WHERE et."eventId" = e.id AND et.lang = 'hu' LIMIT 1),
         (SELECT et.title FROM "EventTranslation" et WHERE et."eventId" = e.id ORDER BY et.lang ASC LIMIT 1),
-        e.slug
+        e.id
       )) COLLATE "C",
       e.id
     ) - 1)::int AS rn
