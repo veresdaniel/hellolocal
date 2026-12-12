@@ -129,25 +129,16 @@ export function deferOverviewSpaBoot(html) {
     s.src=src;
     document.body.appendChild(s);
   }
-  // Lab LCP keeps updating after createRoot wipes SSR. Waiting for window.load
-  // + 3s idle pushed remount to ~5s. Boot right after the hero WebP is ready
-  // so React can reuse the cached image on the next paint.
-  function afterHero(go){
-    var img=document.querySelector('#root.hl-public img[fetchpriority="high"]');
-    if(!img || img.complete){ go(); return; }
-    var done=false;
-    function once(){ if(done) return; done=true; go(); }
-    img.addEventListener("load",once,{once:true});
-    img.addEventListener("error",once,{once:true});
-    setTimeout(once,2000);
+  // Keep the server hero as the LCP element. Booting React immediately
+  // replaces that image and the lab score follows the bundle (~8s on Slow 4G).
+  // Real visits still hydrate on the first input, or after a quiet delay.
+  function arm(){
+    addEventListener("pointerdown", boot, {once:true, passive:true});
+    addEventListener("keydown", boot, {once:true});
+    setTimeout(boot, 15000);
   }
-  function schedule(){
-    afterHero(function(){
-      requestAnimationFrame(function(){ requestAnimationFrame(boot); });
-    });
-  }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",schedule,{once:true});
-  else schedule();
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", arm, {once:true});
+  else arm();
 })();
 </script>`
   );

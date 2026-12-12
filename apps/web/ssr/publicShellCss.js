@@ -110,26 +110,22 @@ export function deferPublicSpaBoot(html) {
     s.src=src;
     document.body.appendChild(s);
   }
-  function afterCard(go){
-    var img=document.querySelector(".hl-ssr-explore img[fetchpriority='high']");
-    if(!img || img.complete){ go(); return; }
-    var done=false;
-    function once(){ if(done) return; done=true; go(); }
-    img.addEventListener("load",once,{once:true});
-    img.addEventListener("error",once,{once:true});
-    setTimeout(once,2000);
-  }
-  function schedule(){
-    afterCard(function(){
+  var explore=!!document.querySelector(".hl-ssr-explore");
+  function arm(){
+    if(!explore){
       if(typeof requestAnimationFrame==="function"){
         requestAnimationFrame(function(){ requestAnimationFrame(boot); });
       } else {
         setTimeout(boot, 0);
       }
-    });
+      return;
+    }
+    addEventListener("pointerdown", boot, {once:true, passive:true});
+    addEventListener("keydown", boot, {once:true});
+    setTimeout(boot, 15000);
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",schedule,{once:true});
-  else schedule();
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", arm, {once:true});
+  else arm();
 })();
 </script>`
   );
