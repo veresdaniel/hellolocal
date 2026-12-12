@@ -1822,14 +1822,22 @@ body:has(.admin-layout) h4 {
 
 /* Collapsible form sections (place / event / curator editors) */
 .admin-collapsible {
+  position: relative;
   border: 1px solid var(--admin-border-subtle, rgba(15, 23, 42, 0.12));
   border-radius: 12px;
   background: var(--admin-surface-subtle, #f8fafc);
-  overflow: hidden;
+  /* visible: ⓘ tips in the summary must not be clipped */
+  overflow: visible;
 }
 
 .admin-collapsible + .admin-collapsible {
   margin-top: 14px;
+}
+
+.admin-collapsible:has(.admin-field-info.is-open),
+.admin-collapsible:has(.admin-field-info:focus-within),
+.admin-collapsible:has(.admin-field-info:hover) {
+  z-index: 6;
 }
 
 .admin-collapsible__summary {
@@ -1840,6 +1848,7 @@ body:has(.admin-layout) h4 {
   min-height: 52px;
   padding: 16px 18px;
   box-sizing: border-box;
+  border-radius: 12px;
   cursor: pointer;
   list-style: none;
   user-select: none;
@@ -1852,6 +1861,28 @@ body:has(.admin-layout) h4 {
 
 .admin-collapsible[open] > .admin-collapsible__summary {
   border-bottom: 1px solid var(--admin-border-subtle, rgba(15, 23, 42, 0.1));
+  border-radius: 12px 12px 0 0;
+}
+
+.admin-collapsible[open] > .admin-collapsible__body {
+  border-radius: 0 0 12px 12px;
+}
+
+/* Open header tips upward so the next accordion card does not cover them. */
+.admin-collapsible__summary .admin-field-info__tip {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, 2px);
+  z-index: 50;
+  max-width: min(18rem, calc(100vw - 32px));
+}
+
+.admin-collapsible__summary .admin-field-info:hover .admin-field-info__tip,
+.admin-collapsible__summary .admin-field-info:focus-within .admin-field-info__tip,
+.admin-collapsible__summary .admin-field-info.is-open .admin-field-info__tip {
+  transform: translate(-50%, 0);
 }
 
 .admin-collapsible__chevron {
