@@ -1014,12 +1014,10 @@ export function PlacesListView({
                 ) : (
                   <p className="places-discover__intro-copy">{listLead}</p>
                 )}
-                {renderDiscoverControls(true)}
               </div>
             </section>
-          ) : (
-            renderDiscoverControls(false)
-          )}
+          ) : null}
+          {!isPlatformSettingsPending ? renderDiscoverControls(false) : null}
 
           {!isLoading && isError ? (
             <div style={{ textAlign: "center", padding: "40px 0", color: "#f87171" }}>
