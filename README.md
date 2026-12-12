@@ -106,10 +106,15 @@ Never point seed / migrate reset at staging or live databases.
 ### Database (local only)
 
 ```bash
-cd apps/api
-pnpm db:reset    # migrate + seed demo (127.0.0.1 only)
-# or: pnpm db:seed
+docker compose up -d postgres   # if not already running
+pnpm local:migrate              # prisma migrate deploy → apps/api/.env DB
+# Fresh demo data (TRUNCATE — local only):
+pnpm -C apps/api db:reset
+# or: pnpm -C apps/api db:seed
 ```
+
+`pnpm local:dev` runs `migrate:deploy` before starting API/web so schema drift
+(e.g. missing `PlatformGuideTranslation.slug`) fails fast with a fix hint.
 
 Seed loads a superadmin and sample region content when empty. Do not run against production.
 
@@ -118,15 +123,15 @@ Seed loads a superadmin and sample region content when empty. Do not run against
 Three parallel modes (separate ports):
 
 ```bash
-pnpm local:dev       # web :5173, API :3002 — apps/api/.env
+pnpm local:dev       # migrate local DB, then web :5173 + API :3002 — apps/api/.env
 pnpm local:staging   # web :5174, API :3003 — .env.staging
 pnpm local:live      # web :5175, API proxied to production — no local live DB writes
 ```
 
-Or separately:
+Verify UI changes here **before** commit / CI. Or separately:
 
 ```bash
-pnpm dev:api
+pnpm local:migrate && pnpm dev:api
 pnpm dev:web
 ```
 

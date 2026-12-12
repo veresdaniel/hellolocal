@@ -13,6 +13,7 @@
     "dev:web": "pnpm -C apps/web dev",
     "dev:api": "pnpm -C apps/api start:dev",
     "local:dev": "node scripts/local-dev.cjs",
+    "local:migrate": "pnpm -C apps/api migrate:deploy",
     "local:staging": "node scripts/staging.cjs",
     "local:live": "node scripts/local-live.cjs",
     "staging:web": "pnpm -C apps/web staging",
