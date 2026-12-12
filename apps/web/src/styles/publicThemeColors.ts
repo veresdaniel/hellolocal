@@ -190,6 +190,10 @@ export function publicThemeCssVars(
     "--hl-muted": c.muted,
     "--hl-ink-on-card": c.ink,
     "--hl-muted-on-card": c.muted,
+    "--hl-placeholder": `color-mix(in srgb, ${c.muted} 78%, transparent)`,
+    "--hl-placeholder-on-dark": atelier
+      ? `color-mix(in srgb, ${c.muted} 88%, transparent)`
+      : `color-mix(in srgb, ${mutedOnDark} 88%, transparent)`,
     "--hl-on-dark": c.onDark,
     "--hl-on-dark-strong": atelier ? c.ink : "#ffffff",
     "--hl-ink-strong": atelier ? c.ink : c.onDark,
