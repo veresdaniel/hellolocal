@@ -7,7 +7,7 @@ import { join } from "path";
 
 /** Blocking inline theme + readable SSR fallback until overview.css + the app bundle load. */
 export const OVERVIEW_SHELL_CSS = `
-:root{--hl-bg:#1b1730;--hl-bg-mid:#1f2140;--hl-bg-deep:#16132a;--hl-on-dark:#f2f4fb;--hl-on-dark-strong:#fff;--hl-muted-on-dark:#a8b0c8;--hl-accent:#c45c26;--hl-mist:#7a92c8;--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif;--font-heading:Poppins,system-ui,sans-serif;--hl-nav-height:calc(env(safe-area-inset-top,0px) + 68px);--hl-nav-clearance:calc(var(--hl-nav-height) + 96px)}
+:root{--hl-bg:#1b1730;--hl-bg-mid:#1f2140;--hl-bg-deep:#16132a;--hl-on-dark:#f2f4fb;--hl-on-dark-strong:#fff;--hl-muted-on-dark:#a8b0c8;--hl-accent:#c45c26;--hl-mist:#7a92c8;--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif;--font-heading:Poppins,system-ui,sans-serif;--hl-nav-height:calc(env(safe-area-inset-top,0px) + 68px);--hl-nav-clearance:calc(var(--hl-nav-height) + 16px)}
 html{background-color:var(--hl-bg);color:var(--hl-on-dark)}
 body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:radial-gradient(980px 560px at 8% -4%,rgba(61,90,154,.55),transparent 58%),radial-gradient(820px 520px at 100% 8%,rgba(122,146,200,.28),transparent 52%),linear-gradient(180deg,var(--hl-bg) 0%,var(--hl-bg-mid) 38%,var(--hl-bg) 72%,var(--hl-bg-deep) 100%);color:var(--hl-on-dark);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
 #root.hl-public{min-height:100vh;color:inherit;background:transparent;visibility:visible}
@@ -21,8 +21,8 @@ body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:ra
 .hl-floating-header__lang .hl-lang-switch{display:inline-flex;flex:0 0 auto;width:auto}
 .hl-floating-header__lang .hl-lang-switch__trigger{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:auto;min-width:0;min-height:36px;height:36px;padding:0 12px;border:1px solid rgba(242,244,251,.28);border-radius:999px;background:rgba(242,244,251,.08);color:#f2f4fb;font-size:13px;font-weight:600;line-height:1}
 .hl-floating-header__lang .hl-lang-switch__trigger svg{display:block;flex-shrink:0;width:12px;height:12px;margin:0}
-/* Literal pad (safe-area + 68 + 96) — same formula as overview.css; ignore theme var stomps. */
-.overview,.overview.overview--ssr{box-sizing:border-box;position:relative;min-height:100vh;margin:0;padding:calc(env(safe-area-inset-top,0px) + 164px) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
+/* Literal pad (safe-area + 68 + 16) — same formula as overview.css; ignore theme var stomps. */
+.overview,.overview.overview--ssr{box-sizing:border-box;position:relative;min-height:100vh;margin:0;padding:calc(env(safe-area-inset-top,0px) + 84px) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
 .overview .overview__wrap,.overview--ssr .overview__wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
 .overview .overview__hero,.overview--ssr .overview__hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(28px,5vw,64px);align-items:start}
 .overview .overview__eyebrow,.overview--ssr .overview__eyebrow{display:inline-block;margin:0 0 14px;padding:0;background:none;color:var(--hl-accent);font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.35;text-transform:uppercase}

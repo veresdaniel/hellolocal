@@ -24,11 +24,10 @@
   font-size: 17px;
   line-height: 1.65;
   /*
-   * Literal clearance (safe-area + 68px bar + 96px air) — must match OVERVIEW_SHELL_CSS.
-   * Do not rely on --hl-nav-clearance alone: theme inline styles used to replace it
-   * with clamp(80px, 8vw, 96px) and snap the hero under the nav on SPA mount.
+   * Literal clearance: safe-area + 68px bar + 16px air — must match OVERVIEW_SHELL_CSS.
+   * Do not rely on --hl-nav-clearance alone (theme used to stomp it on hydrate).
    */
-  padding: calc(env(safe-area-inset-top, 0px) + 164px)
+  padding: calc(env(safe-area-inset-top, 0px) + 84px)
     clamp(16px, 4vw, 28px) clamp(64px, 8vw, 96px);
 }
 
