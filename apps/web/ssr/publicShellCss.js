@@ -40,6 +40,12 @@ body{margin:0;min-height:100vh;font-family:var(--font-body);-webkit-font-smoothi
 #root>.hl-ssr-explore .list-card{display:block;max-width:380px;color:inherit;text-decoration:none}
 #root>.hl-ssr-explore .list-card__media{aspect-ratio:16/10;overflow:hidden;border-radius:14px;background:rgba(27,23,48,.06)}
 #root>.hl-ssr-explore .list-card__media img{width:100%;height:100%;object-fit:cover;display:block}
+#root>.hl-ssr-explore .collection-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center;gap:16px 24px;margin:0 0 20px}
+#root>.hl-ssr-explore .collection-heading__title{margin:0;font-size:clamp(1.75rem,4vw,3rem);line-height:1.15}
+#root>.hl-ssr-explore .collection-heading__search{margin:0}
+#root>.hl-ssr-explore .collection-heading__search input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 14px;font-size:16px;border:1px solid rgba(27,23,48,.1);border-radius:8px;background:#fff;color:#1b1730}
+#root>.hl-ssr-explore .places-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media (max-width:720px){#root>.hl-ssr-explore .collection-heading{grid-template-columns:minmax(0,1fr)}}
 html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore)){visibility:hidden!important;pointer-events:none}
 `;
 
@@ -50,6 +56,16 @@ html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore)){vis
  */
 export function deferPublicSpaBoot(html) {
   let next = html;
+  // List and curator cards are the lab LCP. Vendor modulepreloads and an early
+  // API handshake share Slow 4G with that image and push LCP past 3s.
+  const holdForLcp = next.includes("list-card--ssr");
+  if (holdForLcp) {
+    next = next.replace(/<link\s+rel="modulepreload"[^>]*>\s*/gi, "");
+    next = next.replace(
+      /<link\s+rel="preconnect"\s+href="https:\/\/api\.hello-local\.io"[^>]*>\s*/gi,
+      ""
+    );
+  }
 
   next = next.replace(
     /<link\s+rel="preconnect"\s+href="https:\/\/fonts\.googleapis\.com"\s*\/?>\s*/gi,
@@ -69,7 +85,8 @@ export function deferPublicSpaBoot(html) {
   );
 
   // PSI: dns-prefetch alone leaves ~300ms on the table for api.hello-local.io.
-  if (!next.includes('rel="preconnect" href="https://api.hello-local.io"')) {
+  // Skip it while a card image is the LCP — the handshake is unused until boot.
+  if (!holdForLcp && !next.includes('rel="preconnect" href="https://api.hello-local.io"')) {
     next = next.replace(
       /(<link\s+rel="dns-prefetch"\s+href="https:\/\/api\.hello-local\.io"\s*\/?>)/i,
       `$1\n    <link rel="preconnect" href="https://api.hello-local.io" crossorigin />`
@@ -99,9 +116,19 @@ export function deferPublicSpaBoot(html) {
 (function(){
   var src="$1";
   var booted=false;
+  function warmApi(){
+    if(document.querySelector('link[rel="preconnect"][href="https://api.hello-local.io"]')) return;
+    var l=document.createElement("link");
+    l.rel="preconnect";
+    l.href="https://api.hello-local.io";
+    l.crossOrigin="";
+    l.setAttribute("data-hl-api-preconnect","1");
+    document.head.appendChild(l);
+  }
   function boot(){
     if(booted) return;
     booted=true;
+    warmApi();
     var s=document.createElement("script");
     s.type="module";
     s.crossOrigin="";
@@ -146,9 +173,18 @@ export function injectPublicShellHead(html, opts = {}) {
   const lcp = String(opts.lcpImage || "").trim();
   if (lcp && !next.includes('data-hl-explore-lcp="1"')) {
     const isMap = /map-szeged/i.test(lcp);
+    let preconnect = "";
+    try {
+      const parsed = new URL(lcp);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        preconnect = `<link rel="preconnect" href="${parsed.origin}" />`;
+      }
+    } catch {
+      preconnect = "";
+    }
     const preload = isMap
       ? `<link data-hl-explore-lcp="1" rel="preload" as="image" href="/marketing/map-szeged-480.webp" type="image/webp" imagesrcset="/marketing/map-szeged-480.webp 480w, /marketing/map-szeged-720.webp 720w" imagesizes="(max-width: 680px) 92vw, (max-width: 1040px) 45vw, 30vw" fetchpriority="high" />`
-      : `<link data-hl-explore-lcp="1" rel="preload" as="image" href="${lcp.replace(/"/g, "")}" fetchpriority="high" />`;
+      : `${preconnect}<link data-hl-explore-lcp="1" rel="preload" as="image" href="${lcp.replace(/"/g, "")}" fetchpriority="high" />`;
     if (next.includes('id="hl-first-paint"')) {
       next = next.replace(
         /(<style id="hl-first-paint">[\s\S]*?<\/style>)/i,

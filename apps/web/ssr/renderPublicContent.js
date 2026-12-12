@@ -93,6 +93,18 @@ function eventHref(lang, siteKey, slug) {
   return `${siteBase(lang, siteKey)}/event/${encodeURIComponent(slug)}`;
 }
 
+function collectionItemHref(lang, item) {
+  if (!item?.contentSlug) return "";
+  if (item.kind === "event") return eventHref(lang, item.siteSlug, item.contentSlug);
+  return placeHref(lang, item.siteSlug, item.contentSlug, item.townSlug);
+}
+
+const COLLECTION_SEARCH = {
+  hu: "Keresés címre vagy leírásra",
+  en: "Search by title or description",
+  de: "Nach Titel oder Beschreibung suchen",
+};
+
 function formatWhen(start, end, lang) {
   if (!start) return "";
   try {
@@ -189,6 +201,26 @@ function listLead(lang, name) {
   return `${label} látnivalói és programjai egy helyen: helyek, események és térkép.`;
 }
 
+/**
+ * Mobile LCP candidate: same-origin 480 WebP, or a Cloudinary transform
+ * around 480px. A full upload JPEG on Slow 4G is what drops the lab score.
+ */
+function lcpDeliveryUrl(url) {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  if (/\/marketing\/map-szeged(?:-\d+)?\.(webp|jpg|jpeg|png)$/i.test(raw)) {
+    return "/marketing/map-szeged-480.webp";
+  }
+  if (
+    /res\.cloudinary\.com/i.test(raw) &&
+    /\/upload\//.test(raw) &&
+    !/\/upload\/(?:[^/]+,)*f_auto/.test(raw)
+  ) {
+    return raw.replace(/\/upload\//, "/upload/f_auto,q_auto,w_480,c_limit/");
+  }
+  return raw;
+}
+
 /** Prefer card → hero → platform placeholder → local marketing 480 (mobile LCP). */
 function firstCardImage(places, platform) {
   const first = asList(places).find((p) => p && (p.cardImage || p.heroImage || p.name));
@@ -197,13 +229,8 @@ function firstCardImage(places, platform) {
     platform?.placeholders?.placeCard ||
     platform?.defaultPlaceholderCardImage ||
     "";
-  const url = String(raw || "").trim();
-  if (!url) return "/marketing/map-szeged-480.webp";
-  // Same marketing ladder as overview: serve 480 as document LCP candidate.
-  if (/\/marketing\/map-szeged(?:-\d+)?\.(webp|jpg|jpeg|png)$/i.test(url)) {
-    return "/marketing/map-szeged-480.webp";
-  }
-  return url;
+  const url = lcpDeliveryUrl(raw);
+  return url || "/marketing/map-szeged-480.webp";
 }
 
 function renderFirstListCard(lang, siteKey, places, platform) {
@@ -231,6 +258,56 @@ function renderFirstListCard(lang, siteKey, places, platform) {
         </a>
       </section>`;
   return { html, lcpImage: img };
+}
+
+/**
+ * Curator page first paint: title, search, description, and cards.
+ * The first image is the lab LCP, so it must be in the document — waiting
+ * for the SPA bundle is what lands mobile around 85.
+ */
+function renderCollectionExplore(lang, data) {
+  const title = escapeHtml(plainText(data.title || data.slug));
+  const lead = clip(data.description, 700);
+  const search = escapeHtml(COLLECTION_SEARCH[lang] || COLLECTION_SEARCH.hu);
+  const items = asList(data.items).filter((item) => item?.title);
+  let lcpImage = lcpDeliveryUrl(data.heroImage || "");
+  const cards = items
+    .map((item, index) => {
+      const href = collectionItemHref(lang, item);
+      if (!href) return "";
+      const name = escapeHtml(plainText(item.title));
+      const img = lcpDeliveryUrl(item.image || "");
+      if (index === 0 && img) lcpImage = img;
+      const media = img
+        ? `<div class="list-card__media"><div class="list-card__media-fill"><img alt="${name}" width="500" height="320" ${
+            index === 0
+              ? 'loading="eager" decoding="sync" fetchpriority="high"'
+              : 'loading="lazy" decoding="async" fetchpriority="low"'
+          } src="${escapeHtml(img)}" style="width:100%;height:100%;object-fit:cover;display:block" /></div></div>`
+        : "";
+      const cardClass = index === 0 ? "list-card list-card--ssr" : "list-card";
+      return `<a class="${cardClass}" href="${escapeHtml(href)}">${media}<div class="list-card__body"><strong>${name}</strong></div></a>`;
+    })
+    .filter(Boolean)
+    .join("");
+  const html = `
+    <main class="hl-ssr hl-ssr-explore">
+      <div class="collection-heading">
+        <h1 class="places-discover__title collection-heading__title">${title}</h1>
+        ${
+          cards
+            ? `<form class="collection-heading__search" role="search" onsubmit="return false"><input type="search" placeholder="${search}" aria-label="${search}" /></form>`
+            : ""
+        }
+      </div>
+      ${
+        lead
+          ? `<div class="hl-content-card" style="background:#fffdf9;color:#1b1730;border-radius:16px;padding:20px;margin:0 0 28px;line-height:1.6;font-size:1.05rem">${escapeHtml(lead)}</div>`
+          : ""
+      }
+      ${cards ? `<div class="places-grid">${cards}</div>` : ""}
+    </main>`;
+  return { html, lcpImage: lcpImage || null };
 }
 
 function renderRegionBody(lang, siteKey, platform, places, events, labels, townSlug, opts = {}) {
@@ -653,15 +730,8 @@ export async function buildPublicContentHtml({
         forward
       );
       if (!data?.title && !data?.slug) return null;
-      const title = escapeHtml(plainText(data.title || data.slug));
-      const hero = String(data.heroImage || "").trim();
-      // No cream title/lead flash — hero only when present; otherwise navy boot bg.
-      return wrap(
-        `<main class="hl-ssr"><h1>${title}</h1></main>`,
-        hero || null,
-        null,
-        visibleLcpHtml(data.title || data.slug, "", hero, { heroOnly: true })
-      );
+      const shell = renderCollectionExplore(route.lang, data);
+      return wrap(shell.html, shell.lcpImage, null, null);
     }
   } catch (error) {
     console.error(`[SSR] Public content failed for ${pathname}: ${error.message}`);
