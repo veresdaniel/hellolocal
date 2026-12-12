@@ -95,14 +95,20 @@ export function FilterControls(props: FilterControlProps) {
     if (priceBands.length < 2 && props.selectedPriceBands.length > 0) {
       props.onPriceBandsChange([]);
     }
+    // Drop the hidden Helyek section once category chips take its place.
+    if (categories.length > 1 && props.section === "places") {
+      props.onSectionChange?.(null);
+    }
   }, [
     showFilterSkeletons,
     categories.length,
     priceBands.length,
     props.selectedCategories.length,
     props.selectedPriceBands.length,
+    props.section,
     props.onCategoriesChange,
     props.onPriceBandsChange,
+    props.onSectionChange,
   ]);
 
   const quick = [
@@ -174,7 +180,10 @@ export function FilterControls(props: FilterControlProps) {
       ) : null}
       {props.onSectionChange && (
         <div className="map-dock__filter-group map-dock__filter-group--kind">
-          {(["places", "services", "events"] as const).map((key) => (
+          {(["places", "services", "events"] as const)
+            // Categories already scope the place list, so Helyek is redundant next to them.
+            .filter((key) => key !== "places" || categories.length <= 1)
+            .map((key) => (
             <button
               key={key}
               type="button"
