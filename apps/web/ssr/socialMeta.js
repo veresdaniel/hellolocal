@@ -684,7 +684,9 @@ function collectionShare(data, platformFallback = "") {
       firstSentences(data.description, 2),
       data.description
     ),
-    imageSources: [...cards, data.seo?.image, data.heroImage, platformFallback],
+    // Meta only shows one image in the personal composer; put the curated cover first.
+    // Extra og:image tags still go out for the debugger / Page tools that read them.
+    imageSources: [data.seo?.image, data.heroImage, ...cards, platformFallback],
     siteName: clip(data.title, 80),
     fbAppId: String(data.fbAppId || "").trim(),
   };
@@ -704,10 +706,11 @@ function entityShare(data, platformFallback = "", nameFirst = false) {
       firstSentences(data.description, 2),
       data.description
     ),
+    // Personal Facebook posts pick the first og:image; SEO/hero before gallery cards.
     imageSources: [
-      data.cardImage,
       data.seo?.image,
       data.heroImage,
+      data.cardImage,
       ...gallerySources(data.gallery),
       platformFallback,
     ],
@@ -849,7 +852,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       keywords: share.keywords,
       fbAppId: share.fbAppId || "",
     };
-    Object.assign(patch, shareImagePatch(origin, [...cards, share.hero, platformFallback]) || {});
+    Object.assign(patch, shareImagePatch(origin, [share.hero, ...cards, platformFallback]) || {});
     return patch;
   }
 
@@ -894,7 +897,7 @@ async function enrich(route, apiUrl, origin, forward = null, platformFallback = 
       siteName: site?.siteName || clip(town?.name, 80),
       fbAppId: String(town?.fbAppId || site?.fbAppId || "").trim(),
     };
-    Object.assign(patch, shareImagePatch(origin, [...cards, cover, platformFallback]) || {});
+    Object.assign(patch, shareImagePatch(origin, [cover, ...cards, platformFallback]) || {});
     return patch;
   }
 
