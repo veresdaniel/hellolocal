@@ -686,11 +686,19 @@ app.get('*', async (req, res, next) => {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
   }
 
-  if (isAdminPath(requestPath)) {
+  // Visitor auth shells (`/:lang/login` etc.) are not `isAdminPath` but share the same
+  // risk: a cached SPA entry can omit auth CSS after a code-split deploy.
+  const isVisitorAuthPath = /\/(login|register|forgot-password|reset-password)\/?$/.test(
+    requestPath
+  );
+
+  if (isAdminPath(requestPath) || isVisitorAuthPath) {
     try {
       const html = applyAdminRobots(readShell());
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      // Never let browsers/SW reuse a pre-deploy SPA shell (stale hashed entry → missing auth CSS).
+      res.setHeader('Cache-Control', 'no-store');
       return res.send(html);
     } catch (error) {
       console.error(`[SEO] Admin HTML failed: ${error.message}`);
@@ -927,6 +935,7 @@ app.get('*', (req, res, next) => {
   }
   
   // For non-static files, serve index.html for SPA routing
+  res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 

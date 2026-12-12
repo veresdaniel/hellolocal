@@ -1,5 +1,5 @@
 // App shell for HelloLocal. Push handlers stay so existing notifications keep working.
-const CACHE = "hellolocal-app-v5";
+const CACHE = "hellolocal-app-v6";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -72,7 +72,9 @@ function isStaticAsset(pathname) {
 
 async function networkFirstNavigation(request) {
   try {
-    const response = await fetch(request);
+    // Bypass the HTTP cache so a missing Cache-Control on older HTML shells cannot
+    // pin a pre-deploy entry bundle (e.g. auth pages without admin-surfaces CSS).
+    const response = await fetch(request, { cache: "reload" });
     if (response.ok) {
       const copy = response.clone();
       // A failed cache write must not replace the page with the plain "Offline" text.

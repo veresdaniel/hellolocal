@@ -83,6 +83,61 @@
         background-color: #f8fafc;
         color: #1b1730;
       }
+      /*
+        Auth routes lazy-load admin CSS. Keep a minimal card shell in first paint so a
+        delayed/missing chunk cannot leave full-bleed inputs + invisible primary buttons.
+      */
+      html.hl-boot-admin .admin-login {
+        --admin-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --admin-surface: #ffffff;
+        --admin-ink: #0f172a;
+        --admin-muted: #475569;
+        --admin-primary: #4338ca;
+        --admin-primary-hover: #3730a3;
+        --admin-primary-soft: #eef2ff;
+        --admin-primary-border: #c7d2fe;
+        --admin-on-chrome-soft: #eef2ff;
+        --admin-border-subtle: #e2e8f0;
+        --admin-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+        --admin-radius: 12px;
+        --admin-font: Inter, "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --admin-font-display: Inter, "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+        min-height: 100vh;
+        min-width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--admin-bg);
+        padding: 16px;
+        margin: 0;
+        box-sizing: border-box;
+        color: var(--admin-on-chrome-soft);
+        font-family: var(--admin-font);
+      }
+      html.hl-boot-admin .admin-auth-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--admin-surface);
+        color: var(--admin-ink);
+        border: 1px solid var(--admin-border-subtle);
+        border-radius: var(--admin-radius);
+        box-shadow: var(--admin-shadow);
+        padding: 32px 28px;
+        box-sizing: border-box;
+      }
+      html.hl-boot-admin .admin-auth-card__title {
+        margin: 0 0 8px;
+        font-size: clamp(24px, 4vw, 30px);
+        font-weight: 700;
+        color: var(--admin-ink);
+        font-family: var(--admin-font-display);
+      }
+      html.hl-boot-admin .admin-auth-card__subtitle {
+        margin: 0 0 24px;
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--admin-muted);
+      }
       /* Hide empty SPA shell until entry CSS applies. */
       html.hl-booting #root:not(.hl-public) {
         visibility: hidden;
