@@ -120,6 +120,11 @@
         border-bottom: 1px solid rgba(242, 244, 251, 0.12);
         pointer-events: none;
       }
+      /* Never keep the placeholder once the real header owns the slot. */
+      html.hl-nav-ready::before {
+        content: none !important;
+        display: none !important;
+      }
     </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
