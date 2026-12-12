@@ -1,4 +1,4 @@
-// src/pages/admin/TagsPage.tsx
+// src/pages/admin/TagsPage.tsx — layout mirrors CategoriesPage (toolbar, form shell, desktop table, mobile cards).
 import { useState, useEffect } from "react";
 import { appendExtraLanguages, mergeTranslations, patchLang, readLang } from "../../utils/langFields";
 import { useTranslation } from "react-i18next";
@@ -7,14 +7,20 @@ import { useConfirm } from "../../hooks/useConfirm";
 import { useAdminSite } from "../../contexts/useAdminSite";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useToast } from "../../contexts/ToastContext";
+import { Pagination } from "../../components/Pagination";
+import { AdminRowActions } from "../../components/AdminRowActions";
+import {
+  AdminResponsiveTable,
+  type CardField,
+} from "../../components/AdminResponsiveTable";
+import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useIsMobileAdmin } from "../../hooks/useIsMobileAdmin";
 import { getTags, createTag, updateTag, deleteTag, reorderTags } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
+import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
+import { AiAssistantPanel } from "../../components/AiAssistantPanel";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminFieldInfo } from "../../components/AdminFieldInfo";
-import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
-import { AdminResponsiveTable, type CardField } from "../../components/AdminResponsiveTable";
-import { reorderRows } from "../../components/reorderRows";
-import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { findTranslation } from "../../utils/langHelpers";
 import type { Lang } from "../../types/enums";
 
@@ -53,22 +59,25 @@ type TagScope = "global" | string;
 
 export function TagsPage() {
   const { t, i18n } = useTranslation();
+  usePageTitle("admin.tags");
   const { selectedSiteId, sites, isLoading: isSiteLoading } = useAdminSite();
   const { showToast } = useToast();
   const confirm = useConfirm();
-  usePageTitle("admin.tags");
   const [tags, setTags] = useState<Tag[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const isMobile = useIsMobileAdmin();
   const [searchQuery, setSearchQuery] = useState("");
   const [scopeFilter, setScopeFilter] = useState<TagScope>(() => selectedSiteId || "global");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 10,
     total: 0,
     totalPages: 0,
   });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     nameHu: "",
     nameEn: "",
@@ -81,6 +90,7 @@ export function TagsPage() {
     slug: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
   // Live preview from name; server allocates the final unique-per-scope slug on save.
   const autoSlugPreview =
     previewTagSlug(formData.nameHu || formData.nameEn || formData.nameDe) ||
@@ -253,6 +263,30 @@ export function TagsPage() {
     setFormErrors({});
   };
 
+  const persistOrder = async (orderedIds: string[]) => {
+    const updates = orderedIds.map((id, sortOrder) => ({ id, sortOrder }));
+    setTags((prev) => {
+      const byId = new Map(prev.map((tag) => [tag.id, tag]));
+      return orderedIds
+        .map((id, sortOrder) => {
+          const row = byId.get(id);
+          return row ? { ...row, sortOrder } : null;
+        })
+        .filter(Boolean) as Tag[];
+    });
+    try {
+      await reorderTags(scopeFilter, updates);
+      notifyEntityChanged("tags");
+      showToast(t("admin.messages.tagsReordered", { defaultValue: t("admin.messages.categoriesReordered") }), "success");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : t("admin.errors.reorderFailed") || "Reorder failed",
+        "error"
+      );
+      await loadTags();
+    }
+  };
+
   const scopeSelect = (value: string, onChange: (next: string) => void, id?: string) => (
     <select
       id={id}
@@ -266,6 +300,8 @@ export function TagsPage() {
         border: "1px solid #ddd",
         borderRadius: 8,
         boxSizing: "border-box",
+        fontFamily:
+          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       }}
     >
       <option value="">{t("admin.categoryScopeGlobal")}</option>
@@ -390,104 +426,302 @@ export function TagsPage() {
                   )}
                 </div>
 
-                <div className="admin-field admin-field--sm">
-                  <label htmlFor="tag-slug-form">
-                    {t("admin.slug", { defaultValue: "Slug" })}
-                    <AdminFieldInfo
-                      text={t("admin.tagSlugHint", {
-                        defaultValue:
-                          "Generated automatically from the name. Unique within global or the selected region.",
-                      })}
-                    />
-                  </label>
-                  <input
-                    id="tag-slug-form"
-                    type="text"
-                    value={autoSlugPreview}
-                    readOnly
-                    disabled
-                    style={{ opacity: 0.85, cursor: "default" }}
-                  />
-                </div>
-
                 <div className="admin-field admin-field--xs">
                   <label htmlFor="tag-lang-form">{t("admin.language")}</label>
                   <div id="tag-lang-form">{languageSelect}</div>
                 </div>
-
-                <AdminActiveToggle
-                  checked={formData.isActive}
-                  onChange={(isActive) => setFormData({ ...formData, isActive })}
-                />
               </div>
             )}
           >
-            {(selectedLang) => (
-              <div style={{ marginBottom: 16 }}>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: 4,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  }}
-                >
-                  {t("common.description")}
-                </label>
-                <TipTapEditorWithUpload
-                  value={readLang(formData, "description", selectedLang)}
-                  onChange={(value) => {
-                    setFormData(patchLang(formData, "description", selectedLang, value));
-                  }}
-                  placeholder={t("common.description")}
-                  height={200}
-                  uploadFolder="editor/tags"
-                  aiDraft={{
-                    kind: "tag",
-                    field: "description",
-                    lang: selectedLang,
-                    siteId: formData.siteId.trim() || undefined,
-                    name: readLang(formData, "name", selectedLang),
-                  }}
-                />
-              </div>
-            )}
+            {(selectedLang) => {
+              const tagSiteId = formData.siteId.trim() || undefined;
+              return (
+                <>
+                  <AiAssistantPanel
+                    kind="tag"
+                    lang={selectedLang}
+                    siteId={tagSiteId}
+                    name={readLang(formData, "name", selectedLang)}
+                    storageKey={`hl-ai-assistant:tag:${editingId || "new"}`}
+                    values={{
+                      name: readLang(formData, "name", selectedLang),
+                      description: readLang(formData, "description", selectedLang),
+                    }}
+                    onApply={(field, text) => {
+                      if (field !== "description") return;
+                      setFormData((prev) => patchLang(prev, "description", selectedLang, text));
+                    }}
+                  />
+
+                  <div style={{ marginBottom: 16 }}>
+                    <label
+                      style={{
+                        display: "block",
+                        marginBottom: 4,
+                        fontFamily:
+                          "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                      }}
+                    >
+                      {t("common.description")}
+                    </label>
+                    <TipTapEditorWithUpload
+                      value={readLang(formData, "description", selectedLang)}
+                      onChange={(value) => {
+                        setFormData(patchLang(formData, "description", selectedLang, value));
+                      }}
+                      placeholder={t("common.description")}
+                      height={200}
+                      uploadFolder="editor/tags"
+                      aiDraft={{
+                        kind: "tag",
+                        field: "description",
+                        lang: selectedLang,
+                        siteId: tagSiteId,
+                        name: readLang(formData, "name", selectedLang),
+                      }}
+                    />
+                  </div>
+                </>
+              );
+            }}
           </LanguageAwareForm>
+
+          <div className="admin-form-pair">
+            <div className="admin-field">
+              <label htmlFor="tag-slug-form">
+                {t("admin.slug", { defaultValue: "Slug" })}
+                <AdminFieldInfo
+                  text={t("admin.tagSlugHint", {
+                    defaultValue:
+                      "Generated automatically from the name. Unique within global or the selected region.",
+                  })}
+                />
+              </label>
+              <input
+                id="tag-slug-form"
+                type="text"
+                value={autoSlugPreview}
+                readOnly
+                disabled
+                style={{ opacity: 0.85, cursor: "default" }}
+              />
+            </div>
+          </div>
+
+          <div className="admin-form-meta">
+            <div className="admin-toggles-row">
+              <AdminActiveToggle
+                checked={formData.isActive}
+                onChange={(isActive) => setFormData({ ...formData, isActive })}
+              />
+            </div>
+          </div>
         </div>
       )}
 
-      {!isCreating && !editingId && (
-        <>
+      {/* Desktop: Drag & Drop Table (same shell as Categories) */}
+      {!isCreating && !editingId && !isMobile && (
+        <div
+          style={{
+            background: "white",
+            borderRadius: 8,
+            overflow: "hidden",
+            border: "1px solid #ddd",
+          }}
+        >
+          {scopeFilterBar}
+          <div
+            style={{
+              padding: 12,
+              background: "#f5f5f5",
+              borderBottom: "1px solid #ddd",
+              fontSize: 12,
+              color: "var(--hl-muted, #665d78)",
+              fontFamily:
+                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+            }}
+          >
+            {t("admin.dragToReorder") || "Húzd a sorokat a rendezéshez."}
+          </div>
+          <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "auto" }}>
+            <thead>
+              <tr style={{ background: "#f5f5f5" }}>
+                <th
+                  style={{
+                    padding: 12,
+                    textAlign: "left",
+                    borderBottom: "2px solid #ddd",
+                    width: 40,
+                  }}
+                ></th>
+                <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
+                  {t("common.name")}
+                </th>
+                <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
+                  {t("admin.slug", { defaultValue: "Slug" })}
+                </th>
+                <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
+                  {t("admin.categoryScope")}
+                </th>
+                <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
+                  {t("admin.table.status")}
+                </th>
+                <th
+                  style={{
+                    padding: 12,
+                    textAlign: "right",
+                    borderBottom: "2px solid #ddd",
+                    width: "1%",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {t("admin.table.actions")}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {tags.map((tag) => {
+                const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
+                const translation =
+                  tag.translations.find((row) => row.lang === currentLang) ||
+                  tag.translations.find((row) => row.lang === "hu");
+                const isDragging = draggedId === tag.id;
+                const isDragOver = dragOverId === tag.id;
+                return (
+                  <tr
+                    key={tag.id}
+                    draggable
+                    onDragStart={(e) => {
+                      setDraggedId(tag.id);
+                      e.dataTransfer.effectAllowed = "move";
+                      e.dataTransfer.setData("text/plain", tag.id);
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = "move";
+                      if (dragOverId !== tag.id && draggedId !== tag.id) {
+                        setDragOverId(tag.id);
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverId === tag.id) setDragOverId(null);
+                    }}
+                    onDrop={async (e) => {
+                      e.preventDefault();
+                      const draggedTagId = e.dataTransfer.getData("text/plain");
+                      if (!draggedTagId || draggedTagId === tag.id) {
+                        setDraggedId(null);
+                        setDragOverId(null);
+                        return;
+                      }
+                      const from = tags.findIndex((row) => row.id === draggedTagId);
+                      const to = tags.findIndex((row) => row.id === tag.id);
+                      if (from < 0 || to < 0) {
+                        setDraggedId(null);
+                        setDragOverId(null);
+                        return;
+                      }
+                      const next = [...tags];
+                      const [moved] = next.splice(from, 1);
+                      next.splice(to, 0, moved);
+                      setDraggedId(null);
+                      setDragOverId(null);
+                      await persistOrder(next.map((row) => row.id));
+                    }}
+                    onDragEnd={() => {
+                      setDraggedId(null);
+                      setDragOverId(null);
+                    }}
+                    style={{
+                      borderBottom: "1px solid #eee",
+                      opacity: isDragging ? 0.5 : 1,
+                      background: isDragOver ? "#e3f2fd" : "transparent",
+                      cursor: "move",
+                    }}
+                  >
+                    <td style={{ padding: 12, textAlign: "center", color: "var(--hl-muted, #665d78)" }}>
+                      <span style={{ fontSize: 18 }}>⋮⋮</span>
+                    </td>
+                    <td style={{ padding: 12 }}>{translation?.name || "-"}</td>
+                    <td style={{ padding: 12 }}>{tag.slug || "—"}</td>
+                    <td style={{ padding: 12 }}>
+                      {tag.siteId ? siteLabel(tag.siteId) : t("admin.categoryScopeGlobal")}
+                    </td>
+                    <td style={{ padding: 12 }}>
+                      <span
+                        style={{
+                          padding: "4px 8px",
+                          borderRadius: 4,
+                          background: tag.isActive ? "#28a745" : "#dc3545",
+                          color: "var(--hl-on-dark-strong, #ffffff)",
+                          fontSize: 12,
+                        }}
+                      >
+                        {tag.isActive ? t("common.active") : t("common.inactive")}
+                      </span>
+                    </td>
+                    <td style={{ padding: 12, textAlign: "right" }}>
+                      <AdminRowActions
+                        onEdit={() => startEdit(tag)}
+                        onDelete={() => handleDelete(tag.id)}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {tags.length === 0 && !isLoading && (
+            <div style={{ padding: 48, textAlign: "center", color: "var(--hl-muted, #665d78)" }}>
+              {t("admin.table.noData")}
+            </div>
+          )}
+          {pagination.total > 0 && (
+            <Pagination
+              currentPage={pagination.page}
+              totalPages={pagination.totalPages}
+              total={pagination.total}
+              limit={pagination.limit}
+              onPageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+              onLimitChange={(limit) => setPagination((prev) => ({ ...prev, limit, page: 1 }))}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Mobile: AdminResponsiveTable (same shell as Categories) */}
+      {!isCreating && !editingId && isMobile && (
+        <div
+          style={{
+            background: "white",
+            borderRadius: 8,
+            overflow: "hidden",
+            border: "1px solid #ddd",
+          }}
+        >
           {scopeFilterBar}
           <AdminResponsiveTable<Tag>
             data={tags}
             getItemId={(tag) => tag.id}
-            onReorder={(ids) => {
-              setTags((prev) => reorderRows(prev, ids));
-              void reorderTags(
-                scopeFilter,
-                ids.map((id, sortOrder) => ({ id, sortOrder }))
-              );
-            }}
             searchQuery={searchQuery}
             searchPlaceholder={t("admin.searchPlaceholders.tags")}
             onSearchChange={(query) => {
               setSearchQuery(query);
               setPagination((prev) => ({ ...prev, page: 1 }));
             }}
-            isLoading={isLoading}
             filterFn={(tag, query) => {
               const lowerQuery = query.toLowerCase();
               const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
               const translation =
-                findTranslation(tag.translations, currentLang) ||
-                findTranslation(tag.translations, "hu" as Lang);
+                tag.translations.find((row) => row.lang === currentLang) ||
+                tag.translations.find((row) => row.lang === "hu");
               return (
                 translation?.name.toLowerCase().includes(lowerQuery) ||
                 tag.slug?.toLowerCase().includes(lowerQuery) ||
                 false
               );
             }}
+            isLoading={isLoading}
             columns={[
               {
                 key: "name",
@@ -535,17 +769,12 @@ export function TagsPage() {
             cardTitle={(tag) => {
               const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
               const translation =
-                findTranslation(tag.translations, currentLang) ||
-                findTranslation(tag.translations, "hu" as Lang);
+                tag.translations.find((row) => row.lang === currentLang) ||
+                tag.translations.find((row) => row.lang === "hu");
               return translation?.name || "-";
             }}
             cardSubtitle={(tag) =>
-              [
-                tag.slug || null,
-                tag.siteId ? siteLabel(tag.siteId) : t("admin.categoryScopeGlobal"),
-              ]
-                .filter(Boolean)
-                .join(" · ")
+              tag.siteId ? siteLabel(tag.siteId) : t("admin.categoryScopeGlobal")
             }
             cardMeta={(tag) => (
               <span
@@ -568,17 +797,12 @@ export function TagsPage() {
             cardFields={[] as CardField<Tag>[]}
             onEdit={startEdit}
             onDelete={(tag) => handleDelete(tag.id)}
-            error={null}
-            pagination={{
-              page: pagination.page,
-              limit: pagination.limit,
-              total: pagination.total,
-              totalPages: pagination.totalPages,
-              onPageChange: (page) => setPagination((prev) => ({ ...prev, page })),
-              onLimitChange: (limit) => setPagination((prev) => ({ ...prev, limit, page: 1 })),
+            onReorder={(ids) => {
+              void persistOrder(ids);
             }}
+            error={null}
           />
-        </>
+        </div>
       )}
     </div>
   );
