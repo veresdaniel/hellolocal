@@ -388,10 +388,23 @@
 }
 
 .admin-data-table__card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-data-table__card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   min-width: 0;
 }
 
 .admin-data-table__card-title {
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--admin-ink, #0f172a);
   font-size: 16px;
   font-weight: 700;
@@ -402,7 +415,6 @@
 }
 
 .admin-data-table__card-sub {
-  margin-top: 4px;
   color: var(--admin-muted, #475569);
   font-size: 13px;
   line-height: 1.4;
@@ -413,8 +425,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+  max-width: 42%;
 }
 
 .admin-data-table__card-meta > * {
@@ -519,8 +533,13 @@
     font-size: 13px;
   }
 
+  .admin-data-table__card-title-row {
+    gap: 12px;
+  }
+
   .admin-data-table__card-meta {
-    gap: 8px;
+    gap: 6px;
+    max-width: 46%;
   }
 
   /* Label + value on one row whenever space allows */

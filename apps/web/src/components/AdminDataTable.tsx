@@ -333,8 +333,13 @@ export function AdminDataTable<T>({
               return (
                 <article key={id} className="admin-data-table__card">
                   <div className="admin-data-table__card-head">
-                    <div className="admin-data-table__card-title">
-                      {mobileCard?.title ? mobileCard.title(item) : columns[0]?.render(item)}
+                    <div className="admin-data-table__card-title-row">
+                      <div className="admin-data-table__card-title">
+                        {mobileCard?.title ? mobileCard.title(item) : columns[0]?.render(item)}
+                      </div>
+                      {mobileCard?.meta ? (
+                        <div className="admin-data-table__card-meta">{mobileCard.meta(item)}</div>
+                      ) : null}
                     </div>
                     {mobileCard?.subtitle ? (
                       <div className="admin-data-table__card-sub">
@@ -342,9 +347,6 @@ export function AdminDataTable<T>({
                       </div>
                     ) : null}
                   </div>
-                  {mobileCard?.meta ? (
-                    <div className="admin-data-table__card-meta">{mobileCard.meta(item)}</div>
-                  ) : null}
                   {rows.length > 0 ? (
                     <dl className="admin-data-table__card-fields">
                       {rows.map((row) => (
