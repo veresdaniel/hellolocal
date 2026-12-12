@@ -137,13 +137,26 @@ data without a dump, use `pnpm local:live` instead.
 
 ### Run locally
 
-Three parallel modes (separate ports):
+**Default (baked in):** production data in the browser, no local API:
+
+```bash
+pnpm dev            # same as pnpm local:live / pnpm start
+# → http://localhost:5175  (Vite proxies /api → https://api.hello-local.io)
+```
+
+In VS Code / Cursor, **Run Build Task** (default) also starts this live mode
+(`.vscode/tasks.json`).
+
+Other modes (separate ports):
 
 ```bash
 pnpm local:dev       # migrate local DB, then web :5173 + API :3002 — apps/api/.env
 pnpm local:staging   # web :5174, API :3003 — .env.staging
-pnpm local:live      # web :5175, API proxied to production — no local live DB writes
+pnpm local:live      # alias of pnpm dev
 ```
+
+`pnpm dev` is browse-oriented: admin writes hit the live API. For a writable
+local stack use `pnpm local:dev` (optionally after `pnpm local:db:from-prod`).
 
 Verify UI changes here **before** commit / CI. Or separately:
 
