@@ -381,7 +381,20 @@ function SiteLayoutContent({
         <InsideSiteChrome.Provider value={true}>
           <Suspense
             fallback={
-              isPublicSsrPending() ? null : <PublicListSkeleton label={t("common.loading")} />
+              onMap ? (
+                <div
+                  role="status"
+                  aria-busy="true"
+                  aria-label={t("common.loading")}
+                  style={{
+                    width: "100%",
+                    height: "100vh",
+                    background: "var(--hl-bg, #1b1730)",
+                  }}
+                />
+              ) : isPublicSsrPending() ? null : (
+                <PublicListSkeleton label={t("common.loading")} />
+              )
             }
           >
             {children ?? <Outlet context={{ lang, siteKey, platform }} />}
