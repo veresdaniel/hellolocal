@@ -644,3 +644,47 @@
 .hl-public .overview__difference li {
   color: var(--hl-ink);
 }
+
+.hl-public .overview__card h3,
+.hl-public .overview__step h3,
+.hl-public .overview__faq article h3,
+.hl-public .overview__difference li h3,
+.hl-public .overview__card h3 *,
+.hl-public .overview__step h3 *,
+.hl-public .overview__faq article h3 *,
+.hl-public .overview__difference li h3 * {
+  color: var(--hl-ink, #1b1730);
+}
+
+.hl-public .overview__card p,
+.hl-public .overview__step p,
+.hl-public .overview__faq article p,
+.hl-public .overview__difference li p,
+.hl-public .overview__card > div,
+.hl-public .overview__step > div,
+.hl-public .overview__faq article > div,
+.hl-public .overview__difference li > div {
+  color: var(--hl-muted, #665d78);
+}
+
+.hl-public .overview .overview__cta,
+.hl-public .overview .overview__more a,
+.hl-public .overview .overview__more a:link,
+.hl-public .overview .overview__more a:visited {
+  background: #fff;
+  border-color: #fff;
+  color: #1b1730;
+}
+
+.hl-public .overview .overview__cta:hover,
+.hl-public .overview .overview__more a:hover {
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
+}
+
+.hl-public .overview .overview__card .overview__more a:hover {
+  background: transparent;
+  border-color: #1b1730;
+  color: #1b1730;
+}

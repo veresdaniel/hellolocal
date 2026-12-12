@@ -102,18 +102,21 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  margin-top: 28px;
+  margin-top: 22px;
   width: 100%;
   max-width: 1120px;
   box-sizing: border-box;
+  align-items: stretch;
 }
 
 .plan-picker__card {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   box-sizing: border-box;
   min-height: 100%;
-  padding: 24px 22px 22px;
+  padding: 14px 16px 16px;
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 22px;
   background: #fffdf9;

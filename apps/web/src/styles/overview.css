@@ -32,8 +32,11 @@
 }
 
 #demo-request,
-#how {
-  scroll-margin-top: calc(var(--hl-nav-height, 68px) + 16px);
+#how,
+#why,
+#who,
+#guides {
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 94px);
 }
 
 .overview__fold-sentinel {
@@ -653,9 +656,11 @@
 .overview__ghost {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   min-height: 48px;
   padding: 0 18px;
   border-radius: 999px;
+  border: 1px solid transparent;
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -669,31 +674,36 @@
     color 0.22s ease;
 }
 
+/* White platform buttons: dark on white → hover transparent + white border/text. */
+.overview .overview__cta,
 .overview__cta {
   background: #fff;
+  border-color: #fff;
   color: #1b1730;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
+.overview .overview__cta:hover,
 .overview__cta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
-  background: #f2f4fb;
-  color: #1b1730;
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
+  box-shadow: none;
 }
 
 .overview__ghost {
   color: var(--ink-strong);
   background: rgba(242, 244, 251, 0.08);
-  border: 1px solid rgba(242, 244, 251, 0.22);
+  border-color: rgba(242, 244, 251, 0.22);
   backdrop-filter: blur(8px);
 }
 
 .overview__ghost:hover {
   transform: translateY(-2px);
-  background: rgba(242, 244, 251, 0.14);
-  border-color: rgba(242, 244, 251, 0.36);
-  color: var(--ink-strong);
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
 }
 
 .overview__stats {
@@ -842,9 +852,10 @@
 .overview__faq {
   display: grid;
   gap: 14px;
-  margin: 28px 0 0;
+  margin: 22px 0 0;
   padding: 0;
   list-style: none;
+  align-items: stretch;
 }
 
 .overview__grid {
@@ -855,29 +866,57 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Beat `.overview h3` / SSR `.overview li` light-on-navy leak on cream panels.
+   Equal-height flex columns: copy sticks to the top, leftover space sits below. */
+.overview .overview__card,
+.overview .overview__step,
+.overview .overview__faq article,
 .overview__card,
 .overview__step,
 .overview__faq article {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 100%;
+  box-sizing: border-box;
   background: var(--hl-card, #fffdf9);
   border: 1px solid var(--line-on-card, rgba(27, 23, 48, 0.1));
   border-radius: 18px;
-  padding: 20px 18px 22px;
+  padding: 12px 16px 16px;
   box-shadow:
     0 18px 40px rgba(0, 0, 0, 0.28),
     0 1px 0 rgba(255, 255, 255, 0.55) inset;
   color: var(--ink-on-card, #1b1730);
 }
 
+.overview .overview__card h3,
+.overview .overview__step h3,
+.overview .overview__faq article h3,
+.overview .overview__difference li h3,
 .overview__card h3,
 .overview__step h3,
 .overview__faq h3 {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   font-size: 20px;
   line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--ink-on-card, #1b1730);
 }
 
+.overview .overview__card h3 *,
+.overview .overview__step h3 *,
+.overview .overview__faq article h3 *,
+.overview .overview__difference li h3 * {
+  color: inherit;
+}
+
+.overview .overview__card p,
+.overview .overview__step p,
+.overview .overview__faq article p,
+.overview .overview__card > div,
+.overview .overview__step > div,
+.overview .overview__faq article > div,
 .overview__card p,
 .overview__step p,
 .overview__faq p {
@@ -889,13 +928,19 @@
 
 .overview__step > span {
   display: block;
-  margin-bottom: 12px;
+  margin: 0 0 6px;
   color: var(--accent);
   font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1;
+}
+
+.overview .overview__card .overview__more,
+.overview__card .overview__more {
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .overview__kicker,
@@ -948,17 +993,21 @@
   margin-top: 20px;
 }
 
+/* Same white-button language as .overview__cta (Bővebben). */
+.overview .overview__more a,
+.overview .overview__more a:link,
+.overview .overview__more a:visited,
 .overview__more a,
 .overview__more a:link,
 .overview__more a:visited {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  box-sizing: border-box;
   min-height: 44px;
   padding: 0 18px 0 20px;
   border-radius: 999px;
-  /* Reserve 1px so hover white border does not shift layout */
-  border: 1px solid transparent;
+  border: 1px solid #fff;
   background: #fff;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
   color: #1b1730;
@@ -986,11 +1035,12 @@
   transform: rotate(45deg);
 }
 
+.overview .overview__more a:hover,
 .overview__more a:hover {
   transform: translateY(-2px);
-  background: #1b1730;
+  background: transparent;
   border-color: #fff;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.36);
+  box-shadow: none;
   color: #fff;
 }
 
@@ -999,20 +1049,25 @@
   outline-offset: 3px;
 }
 
+/* Cream cards: keep dark-on-white default; cream-safe inverse hover. */
+.overview .overview__card .overview__more a,
+.overview .overview__card .overview__more a:link,
+.overview .overview__card .overview__more a:visited,
 .overview__card .overview__more a,
 .overview__card .overview__more a:link,
 .overview__card .overview__more a:visited {
   background: #fff;
-  border-color: transparent;
+  border-color: #fff;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
   color: #1b1730;
 }
 
+.overview .overview__card .overview__more a:hover,
 .overview__card .overview__more a:hover {
-  background: #1b1730;
-  border-color: #fff;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
-  color: #fff;
+  background: transparent;
+  border-color: #1b1730;
+  box-shadow: none;
+  color: #1b1730;
 }
 
 .overview__guides {
@@ -1183,14 +1238,22 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  margin: 28px 0 0;
+  margin: 22px 0 0;
   padding: 0;
   list-style: none;
+  align-items: stretch;
 }
 
+.overview .overview__difference li,
 .overview__difference li {
-  padding: 22px 20px 24px;
-  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px 16px;
+  border-radius: 18px;
   background: var(--hl-card, #fffdf9);
   border: 1px solid var(--line-on-card, rgba(27, 23, 48, 0.1));
   box-shadow:
@@ -1199,13 +1262,16 @@
   color: var(--ink-on-card, #1b1730);
 }
 
+.overview .overview__difference li h3,
 .overview__difference h3 {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   font-size: 22px;
   line-height: 1.25;
   color: var(--ink-on-card, #1b1730);
 }
 
+.overview .overview__difference li p,
+.overview .overview__difference li > div,
 .overview__difference p {
   margin: 0;
   color: var(--muted-on-card, #665d78);
