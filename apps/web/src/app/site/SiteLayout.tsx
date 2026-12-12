@@ -181,7 +181,20 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     return <Navigate to={`/${lang}/${DEFAULT_SITE_SLUG}`} replace />;
   }
 
+  const pathTail = location.pathname.split("/").filter(Boolean).pop();
+  const routeIsMap = isMapViewSegment(pathTail);
+
   if (isLoading) {
+    // Map has no full-width menu. A list skeleton here jumps into the map.
+    if (routeIsMap) {
+      if (isPublicSsrPending()) return null;
+      return (
+        <div
+          className="hl-public"
+          style={{ height: "100vh", background: "var(--hl-bg, #1b1730)" }}
+        />
+      );
+    }
     // Keep place/event hero LCP while pending; otherwise show the list skeleton
     // instead of empty navy (curator short URLs had no reveal and sat blank ~8s).
     if (isPublicSsrPending()) {
@@ -335,7 +348,9 @@ function SiteLayoutContent({
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const location = useLocation();
   const [footerBrand, setFooterBrand] = useState<string | null>(null);
+  const onMap = isMapViewSegment(location.pathname.split("/").filter(Boolean).pop());
   // Update favicon dynamically based on site settings (now inside provider)
   useFavicon();
   const pixelOverride = usePublicPixelOverrideState();
@@ -374,7 +389,7 @@ function SiteLayoutContent({
         </InsideSiteChrome.Provider>
       </main>
       {/* Footer always visible at bottom, using flexbox to keep it there */}
-      {platform && (
+      {platform && !onMap && (
         <div style={{ flexShrink: 0 }}>
           <Footer lang={lang} siteSlug={siteKey} platform={platform} />
         </div>

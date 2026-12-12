@@ -1,5 +1,5 @@
 // src/ui/layout/Header.tsx
-import { useState, useEffect, useRef, useContext } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useContext } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { buildUrl } from "../../app/urls";
@@ -72,6 +72,15 @@ export function Header() {
 
   const siteName = useViewTitle();
   const brandBadgeIcon = platformSettings?.placeholders.avatar;
+
+  // Map chrome is a floating pill, not the full-width list bar. Drop the list-nav placeholder.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("hl-nav-ready", "hl-map-boot");
+    return () => {
+      root.classList.remove("hl-map-boot");
+    };
+  }, []);
 
   // Load position when device type changes
   useEffect(() => {

@@ -37,6 +37,9 @@
           /\/admin(\/|$)/.test(path) ||
           /\/(login|register|forgot-password|reset-password)\/?$/.test(path);
         document.documentElement.classList.add("hl-booting", admin ? "hl-boot-admin" : "hl-boot-public");
+        if (/\/(terkep|map|karte)\/?$/.test(path)) {
+          document.documentElement.classList.add("hl-map-boot");
+        }
       })();
     </script>
     <style id="hl-first-paint">
@@ -106,8 +109,8 @@
         is often still hidden — without this chrome the menu pops in and CLS jumps.
         Dropped when the SPA header mounts and pending is cleared.
       */
-      html.hl-spa-pending::before,
-      html.hl-boot-public:not(.hl-nav-ready)::before {
+      html.hl-spa-pending:not(.hl-map-boot)::before,
+      html.hl-boot-public:not(.hl-nav-ready):not(.hl-map-boot)::before {
         content: "";
         position: fixed;
         top: 0;
