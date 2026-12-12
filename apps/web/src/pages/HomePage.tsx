@@ -23,6 +23,7 @@ import {
 import { usePublishedLanguages } from "../hooks/useContentLanguages";
 import { Header } from "../ui/layout/Header";
 import { buildUrl, categorySelected } from "../app/urls";
+import { formatPublicHeading } from "../utils/publicHeading";
 import {
   isExploreViewSegment,
   isMapViewSegment,
@@ -444,9 +445,11 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
           heroImage: selectedTown.heroImage,
         },
         {
-          title: t(viewIsMap ? "public.explore.mapTitle" : "public.explore.siteTitle", {
-            name: selectedTown.name,
-          }),
+          title: formatPublicHeading(
+            t(viewIsMap ? "public.explore.mapTitle" : "public.explore.siteTitle", {
+              name: formatPublicHeading(selectedTown.name),
+            })
+          ),
           description: t("public.home.description"),
           image:
             platformSettings?.defaultPlaceholderCardImage ||
@@ -473,8 +476,15 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
             undefined,
         }
       );
-  const listName = selectedTown?.name || platformSettings?.site?.name || siteName;
-  const listHeading = t("public.explore.siteTitle", { name: listName });
+  const listName = formatPublicHeading(
+    selectedTown?.name || platformSettings?.site?.name || siteName || ""
+  );
+  const listHeading = formatPublicHeading(
+    t("public.explore.siteTitle", {
+      name: listName,
+      defaultValue: "{{name}} felfedezése",
+    })
+  );
   const homeTitle = viewIsMap ? homeResolved.title : listHeading;
   const homeDescription = homeResolved.description || t("public.home.description");
   const homeImage = homeResolved.image;
@@ -1015,10 +1025,12 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
             ?.trim()) ||
         "";
       const bootTitle = bootName
-        ? t("public.explore.siteTitle", {
-            name: bootName,
-            defaultValue: "{{name}}",
-          })
+        ? formatPublicHeading(
+            t("public.explore.siteTitle", {
+              name: formatPublicHeading(bootName),
+              defaultValue: "{{name}} felfedezése",
+            })
+          )
         : undefined;
       return <PublicListSkeleton label={t("common.loading")} title={bootTitle} />;
     }

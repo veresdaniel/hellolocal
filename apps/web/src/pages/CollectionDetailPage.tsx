@@ -27,6 +27,7 @@ import { DEFAULT_LANG, DEFAULT_SITE_SLUG, type Lang, isLang} from "../app/config
 import { buildPublicUrl, buildUrl } from "../app/urls";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
+import { formatPublicHeading } from "../utils/publicHeading";
 import "../styles/list-card.css";
 import { usePublishedLanguages } from "../hooks/useContentLanguages";
 import { NotFoundPage } from "./NotFoundPage";
@@ -576,7 +577,9 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
           style={{ paddingBottom: "clamp(16px, 4vw, 24px)" }}
         >
         <div className="collection-heading">
-          <h1 className="hl-page-title collection-heading__title">{collection.title}</h1>
+          <h1 className="hl-page-title collection-heading__title">
+            {formatPublicHeading(collection.title)}
+          </h1>
           {collection.items.length > 0 && (
             <PublicSearchField
               id="collection-item-search"

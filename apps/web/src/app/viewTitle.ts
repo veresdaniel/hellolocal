@@ -19,6 +19,7 @@ import {
 import { useHostScope } from "./hostScope";
 import { useRouteCtx } from "./useRouteCtx";
 import { buildUrl, townExploreHref } from "./urls";
+import { formatPublicHeading, headingFromSlug } from "../utils/publicHeading";
 
 export type ViewCrumb = { label: string; to?: string };
 
@@ -146,7 +147,11 @@ export function useViewHeading(): ViewHeading {
   const categoryParam = new URLSearchParams(location.search).get("category") || "";
   const sectionParam = new URLSearchParams(location.search).get("section") || "";
   const filterLabel = categoryParam
-    ? categoryParam.replace(/-/g, " ")
+    ? categoryParam
+        .split(",")
+        .map((part) => headingFromSlug(part))
+        .filter(Boolean)
+        .join(", ")
     : sectionParam === "events"
       ? t("public.events")
       : sectionParam === "services"
@@ -241,7 +246,7 @@ export function useViewHeading(): ViewHeading {
   }
 
   if (collectionSlug) {
-    if (collection.data?.title) return named(collection.data.title);
+    if (collection.data?.title) return named(formatPublicHeading(collection.data.title));
     if (collection.isPending) return named("", true);
     return named(regionName);
   }

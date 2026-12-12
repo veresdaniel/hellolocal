@@ -35,7 +35,8 @@ export class CollectionsPublicController {
   async forList(
     @Query("lang") langParam?: string,
     @Query("site") site?: string,
-    @Query("town") town?: string
+    @Query("town") town?: string,
+    @Query("exclude") exclude?: string
   ) {
     const lang = langParam ? requireLang(langParam) : langOrDefault(undefined);
     const siteSlug = String(site || "").trim();
@@ -44,6 +45,7 @@ export class CollectionsPublicController {
       lang,
       siteSlug,
       townSlug: town,
+      excludeSlug: exclude,
     });
   }
 

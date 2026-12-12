@@ -163,9 +163,15 @@ export interface PublicTownsResponse {
   towns: PublicTown[];
 }
 
-export function getExploreCollections(lang: string, siteKey: string, townSlug?: string | null) {
+export function getExploreCollections(
+  lang: string,
+  siteKey: string,
+  townSlug?: string | null,
+  excludeSlug?: string | null
+) {
   const params = new URLSearchParams({ lang, site: siteKey });
   if (townSlug) params.set("town", townSlug);
+  if (excludeSlug) params.set("exclude", excludeSlug);
   return apiGetPublic<Array<{ slug: string; title: string }>>(
     `/public/collections/for-list?${params.toString()}`
   );

@@ -313,7 +313,13 @@ export class CollectionsService {
    * Region pages: region-scoped lists. Always at most 2, shuffled with a
    * daily seed so SSR and CSR agree for the day.
    */
-  async listForExplore(args: { lang: Lang; siteSlug: string; townSlug?: string | null }) {
+  async listForExplore(args: {
+    lang: Lang;
+    siteSlug: string;
+    townSlug?: string | null;
+    /** Omit the list the visitor is already on (self-chip). */
+    excludeSlug?: string | null;
+  }) {
     const lang = langOrDefault(args.lang);
     const site = await this.prisma.site.findFirst({
       where: { slug: args.siteSlug, isActive: true },
@@ -383,8 +389,10 @@ export class CollectionsService {
       items = mapRows(await query());
     }
 
+    const exclude = String(args.excludeSlug || "").trim();
+    const pool = exclude ? items.filter((item) => item.slug !== exclude) : items;
     const day = new Date().toISOString().slice(0, 10);
-    return pickExploreChips(items, 2, `${args.siteSlug}:${townSlug || ""}:${day}`);
+    return pickExploreChips(pool, 2, `${args.siteSlug}:${townSlug || ""}:${exclude}:${day}`);
   }
 }
 

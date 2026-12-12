@@ -184,13 +184,29 @@ function renderSitesBody(lang, sites, labels) {
     </main>`;
 }
 
+/** Sentence-case slug/all-lowercase labels (`templomok` → `Templomok`). */
+function formatPublicHeading(raw) {
+  const text = String(raw || "")
+    .trim()
+    .replace(/\s+/g, " ");
+  if (!text) return "";
+  const chars = Array.from(text);
+  const first = chars[0];
+  const rest = chars.slice(1).join("");
+  const upperFirst = first.toLocaleUpperCase("hu-HU");
+  const lower = text.toLocaleLowerCase("hu-HU");
+  if (text === lower) return upperFirst + rest.toLocaleLowerCase("hu-HU");
+  if (first !== upperFirst) return upperFirst + rest;
+  return text;
+}
+
 /** Discover heading — keep in sync with `public.explore.siteTitle` / PlacesListView. */
 function discoverTitle(lang, siteName) {
-  const name = plainText(siteName) || "";
+  const name = formatPublicHeading(plainText(siteName) || "");
   if (!name) return lang === "de" ? "Entdecken" : lang === "en" ? "Explore" : "Felfedezés";
-  if (lang === "en") return `${name} - sights and events`;
-  if (lang === "de") return `${name} - Sehenswürdigkeiten und Veranstaltungen`;
-  return `${name} - látnivalók és programok`;
+  if (lang === "en") return `Explore ${name}`;
+  if (lang === "de") return `${name} entdecken`;
+  return formatPublicHeading(`${name} felfedezése`);
 }
 
 function listLead(lang, name) {
@@ -286,7 +302,7 @@ function renderFirstListCard(lang, siteKey, places, platform) {
  * for the SPA bundle is what lands mobile around 85.
  */
 function renderCollectionExplore(lang, data) {
-  const title = escapeHtml(plainText(data.title || data.slug));
+  const title = escapeHtml(formatPublicHeading(plainText(data.title || data.slug)));
   const lead = clip(data.description, 700);
   const search = escapeHtml(COLLECTION_SEARCH[lang] || COLLECTION_SEARCH.hu);
   const items = asList(data.items).filter((item) => item?.title);
@@ -375,9 +391,16 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
       ${
         Array.isArray(opts.collections) && opts.collections.length
           ? `<nav class="places-discover__collections" aria-label="${escapeHtml(lang === "de" ? "Kuratierte Listen" : lang === "en" ? "Curated lists" : "Válogatott listák")}"><ul>${opts.collections
+              .filter((item) => {
+                const href = `/${lang}/${item.slug}`.replace(/\/+$/, "") || "/";
+                const current = String(opts.currentPath || "")
+                  .split("?")[0]
+                  .replace(/\/+$/, "") || "/";
+                return href !== current;
+              })
               .map(
                 (item) =>
-                  `<li><a href="${escapeHtml(`/${lang}/${item.slug}`)}">${escapeHtml(item.title)}</a></li>`
+                  `<li><a href="${escapeHtml(`/${lang}/${item.slug}`)}">${escapeHtml(formatPublicHeading(item.title))}</a></li>`
               )
               .join("")}</ul></nav>`
           : ""
@@ -698,7 +721,12 @@ export async function buildPublicContentHtml({
         route.kind === "town" ? [] : events,
         labels,
         route.kind === "town" ? route.slug : "",
-        { exploreShell, leadName: townName, collections: asList(collections) }
+        {
+          exploreShell,
+          leadName: formatPublicHeading(townName || ""),
+          collections: asList(collections),
+          currentPath: pathname,
+        }
       );
       if (isMap || mapView) {
         const townHero =

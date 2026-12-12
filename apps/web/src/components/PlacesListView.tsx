@@ -5,8 +5,7 @@
  * a full-list blank void.
  */
 import { useState, useEffect, useRef, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { useLocation, useSearchParams, Link } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRouteCtx } from "../app/useRouteCtx";
@@ -35,6 +34,8 @@ import { useFiltersStore } from "../stores/useFiltersStore";
 import { hasVisibleHtml } from "../utils/hasVisibleHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
 import { buildUrl, categorySelected, townExploreHref } from "../app/urls";
+import { collectionSlugFromPath } from "../app/entityPaths";
+import { formatPublicHeading, samePublicHref } from "../utils/publicHeading";
 
 interface PlacesListViewProps {
   onMapViewClick: () => void;
@@ -74,7 +75,9 @@ export function PlacesListView({
 }: PlacesListViewProps) {
   const { t } = useTranslation();
   const { lang, siteKey } = useRouteCtx();
+  const location = useLocation();
   const viewTitle = useViewTitle();
+  const currentListHref = `${location.pathname}${location.search}`;
 
   const storeFilters = useFiltersStore();
   const selectedCategories = propSelectedCategories ?? storeFilters.selectedCategories;
@@ -469,13 +472,44 @@ export function PlacesListView({
     ? t("public.explore.listLead", { name: listName })
     : "";
   const showListIntro = Boolean(customIntro || listLead);
+  const currentCollectionSlug = collectionSlugFromPath(location.pathname) || "";
   const { data: exploreCollections = [] } = useQuery({
-    queryKey: ["exploreCollections", lang, siteKey, mapTownSlug || ""],
-    queryFn: () => getExploreCollections(lang, siteKey || "default", mapTownSlug),
+    queryKey: [
+      "exploreCollections",
+      lang,
+      siteKey,
+      mapTownSlug || "",
+      currentCollectionSlug || "",
+    ],
+    queryFn: () =>
+      getExploreCollections(
+        lang,
+        siteKey || "default",
+        mapTownSlug,
+        currentCollectionSlug || null
+      ),
     // Town list: town chips (API falls back to region). Region list: region chips.
     enabled: !!siteKey,
     staleTime: 5 * 60 * 1000,
   });
+  const listCollectionChips = useMemo(
+    () =>
+      exploreCollections.filter((item) => {
+        const href = buildUrl({ lang, path: item.slug });
+        return !samePublicHref(href, currentListHref);
+      }),
+    [exploreCollections, lang, currentListHref]
+  );
+  const discoverHeading = useMemo(() => {
+    const name = formatPublicHeading(viewTitle || platformSettings?.siteName || "");
+    if (!name) return formatPublicHeading(t("public.explore.title"));
+    return formatPublicHeading(
+      t("public.explore.siteTitle", {
+        name,
+        defaultValue: "{{name}} felfedezése",
+      })
+    );
+  }, [viewTitle, platformSettings?.siteName, t]);
 
   // Intersection Observer for infinite scroll
   useEffect(() => {
@@ -539,22 +573,34 @@ export function PlacesListView({
             role="navigation"
             aria-label={t("public.region.townsHeading")}
           >
-            <Link
-              to={regionListHref}
-              className="places-discover__town-chip is-active"
-              aria-current="page"
-            >
-              {t("public.region.allTowns") || t("public.region.townsHeading")}
-            </Link>
-            {townPickerTowns.map((town) => (
-              <Link
-                key={town.id}
-                to={townExploreHref(lang, siteKey || "", town.slug)}
-                className="places-discover__town-chip"
-              >
-                {town.name}
+            {!samePublicHref(regionListHref, currentListHref) ? (
+              <Link to={regionListHref} className="places-discover__town-chip">
+                {t("public.region.allTowns") || t("public.region.townsHeading")}
               </Link>
-            ))}
+            ) : (
+              <span className="places-discover__town-chip is-active" aria-current="page">
+                {t("public.region.allTowns") || t("public.region.townsHeading")}
+              </span>
+            )}
+            {townPickerTowns.map((town) => {
+              const href = townExploreHref(lang, siteKey || "", town.slug);
+              if (samePublicHref(href, currentListHref)) {
+                return (
+                  <span
+                    key={town.id}
+                    className="places-discover__town-chip is-active"
+                    aria-current="page"
+                  >
+                    {formatPublicHeading(town.name)}
+                  </span>
+                );
+              }
+              return (
+                <Link key={town.id} to={href} className="places-discover__town-chip">
+                  {formatPublicHeading(town.name)}
+                </Link>
+              );
+            })}
           </div>
         ) : null}
       </div>
@@ -945,21 +991,22 @@ export function PlacesListView({
       <div className="places-discover">
         <div className="places-list hl-public-width">
           <div className="places-discover__heading">
-          <h1 className="places-discover__title">
-            {(viewTitle || platformSettings?.siteName)
-              ? t("public.explore.siteTitle", {
-                  name: viewTitle || platformSettings?.siteName,
-                  defaultValue: "{{name}} - látnivalók és programok",
-                })
-              : t("public.explore.title")}
-          </h1>
-          {exploreCollections.length > 0 ? (
+          <h1 className="places-discover__title">{discoverHeading}</h1>
+          {listCollectionChips.length > 0 ? (
             <nav className="places-discover__collections" aria-label={t("public.explore.collectionsLabel")}>
               <ul>
-                {exploreCollections.map((item) => (
+                {listCollectionChips.map((item) => (
                   <li key={item.slug}>
-                    <Link to={buildUrl({ lang, path: item.slug })} state={{ collection: { slug: item.slug, title: item.title } }}>
-                      {item.title}
+                    <Link
+                      to={buildUrl({ lang, path: item.slug })}
+                      state={{
+                        collection: {
+                          slug: item.slug,
+                          title: formatPublicHeading(item.title),
+                        },
+                      }}
+                    >
+                      {formatPublicHeading(item.title)}
                     </Link>
                   </li>
                 ))}
