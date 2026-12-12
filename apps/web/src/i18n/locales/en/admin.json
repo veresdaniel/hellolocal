@@ -1949,6 +1949,7 @@
     "save": "Save platform addresses",
     "saved": "Platform addresses saved",
     "facebookHelp": "One Facebook App ID and App Secret for every platform address (hellolocal.hu, hellolocal.eu) when that domain has no pair of its own. A domain's own pair wins. Leaving the secret empty keeps the saved one.",
+    "metaPixelHint": "One Meta Pixel for every page when the region, domain, or page has no ID of its own. A specific ID wins.",
     "facebookSecretKept": "The App Secret is saved. Type a new value only when you want to replace it."
   },
   "liveDemo": {

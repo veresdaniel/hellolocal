@@ -17,6 +17,7 @@ import {
   PLATFORM_FB_APP_SECRET_KEY,
   readPlatformFacebookApp,
 } from "../common/platform-facebook-app";
+import { metaPixelOrThrow, PLATFORM_META_PIXEL_ID_KEY, readPlatformMetaPixelId } from "../common/meta-pixel-id";
 import { CONTENT_DRAFT_API_KEY } from "./content-draft.constants";
 import { UC_ACCESS_TOKEN_KEY } from "../under-construction/under-construction.constants";
 import { SitemapService } from "../seo/sitemap.service";
@@ -446,16 +447,24 @@ export class AdminAppSettingsService {
   }
 
   /** Platform Facebook pair for hosts without their own complete pair. Secret stays server-side. */
-  async getPlatformFacebook(): Promise<{ appId: string; secretConfigured: boolean }> {
-    const { appId, appSecret } = await readPlatformFacebookApp(this.prisma);
-    return { appId: appId ?? "", secretConfigured: Boolean(appSecret) };
+  async getPlatformFacebook(): Promise<{
+    appId: string;
+    secretConfigured: boolean;
+    metaPixelId: string;
+  }> {
+    const [{ appId, appSecret }, metaPixelId] = await Promise.all([
+      readPlatformFacebookApp(this.prisma),
+      readPlatformMetaPixelId(this.prisma),
+    ]);
+    return { appId: appId ?? "", secretConfigured: Boolean(appSecret), metaPixelId: metaPixelId ?? "" };
   }
 
   async setPlatformFacebook(input: {
     appId?: string | null;
     appSecret?: string | null;
     clearSecret?: boolean;
-  }): Promise<{ appId: string; secretConfigured: boolean }> {
+    metaPixelId?: string | null;
+  }): Promise<{ appId: string; secretConfigured: boolean; metaPixelId: string }> {
     await this.upsert(PLATFORM_FB_APP_ID_KEY, {
       value: input.appId ?? "",
       type: "string",
@@ -476,6 +485,19 @@ export class AdminAppSettingsService {
       await this.upsert(PLATFORM_FB_APP_SECRET_KEY, {
         value: String(input.appSecret),
         type: "string",
+      });
+    }
+    if (input.metaPixelId !== undefined) {
+      const pixel = metaPixelOrThrow(input.metaPixelId) ?? "";
+      await this.prisma.appSetting.upsert({
+        where: { key: PLATFORM_META_PIXEL_ID_KEY },
+        update: { value: pixel, description: "Platform Meta Pixel ID, used when a page has none" },
+        create: {
+          key: PLATFORM_META_PIXEL_ID_KEY,
+          value: pixel,
+          type: "string",
+          description: "Platform Meta Pixel ID, used when a page has none",
+        },
       });
     }
     return this.getPlatformFacebook();

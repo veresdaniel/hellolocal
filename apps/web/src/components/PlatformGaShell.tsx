@@ -2,8 +2,10 @@
 import { createContext, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 import { GoogleTagManager } from "./GoogleTagManager";
+import { MetaPixel } from "./MetaPixel";
 import { PublicBootShell } from "./PublicSkeleton";
-import { resolvePublicHostGtm } from "../api/public.api";
+import { getPublicPlatformPixel, resolvePublicHostGtm } from "../api/public.api";
+import { PublicPixelProvider, usePublicPixelOverrideState } from "../context/PublicPixelContext";
 
 /** Set around a region layout so nested shells know site chrome is already mounted. */
 export const InsideSiteChrome = createContext(false);
@@ -13,11 +15,28 @@ type Props = {
 };
 
 export function PlatformGaShell({ children }: Props) {
+  return (
+    <PublicPixelProvider>
+      <PlatformGaShellBody>{children}</PlatformGaShellBody>
+    </PublicPixelProvider>
+  );
+}
+
+function PlatformGaShellBody({ children }: Props) {
   const [gtmContainerId, setGtmContainerId] = useState<string | null>(null);
+  const [platformPixelId, setPlatformPixelId] = useState<string | null>(null);
+  const pixelOverride = usePublicPixelOverrideState();
 
   useEffect(() => {
     let cancelled = false;
     const host = typeof window !== "undefined" ? window.location.hostname : "";
+    void getPublicPlatformPixel()
+      .then((id) => {
+        if (!cancelled) setPlatformPixelId(id);
+      })
+      .catch(() => {
+        if (!cancelled) setPlatformPixelId(null);
+      });
     void resolvePublicHostGtm(host)
       .then((id) => {
         if (!cancelled) setGtmContainerId(id);
@@ -39,6 +58,7 @@ export function PlatformGaShell({ children }: Props) {
       <Suspense fallback={fallback}>{children ?? <Outlet />}</Suspense>
       {/* Host-scoped GTM on every public page for this hostname (platform + custom). */}
       <GoogleTagManager containerId={gtmContainerId} />
+      <MetaPixel pixelId={pixelOverride.active ? pixelOverride.id : platformPixelId} />
     </>
   );
 }

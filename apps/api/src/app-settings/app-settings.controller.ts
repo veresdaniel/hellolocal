@@ -9,6 +9,7 @@ import {
 } from "../common/platform-public-host";
 import { LIVE_DEMO_URL_KEY, normalizeLiveDemoUrl } from "../common/live-demo-url";
 import { normalizeDomainHost } from "../common/domain-host";
+import { readPlatformMetaPixelId } from "../common/meta-pixel-id";
 
 /**
  * Public controller for app settings that don't require authentication
@@ -51,6 +52,13 @@ export class AppSettingsController {
   async getPlatformGa() {
     const gaMeasurementId = await this.appSettingsService.getPlatformGaMeasurementId();
     return { gaMeasurementId };
+  }
+
+  /** Platform Meta Pixel for pages that do not set their own. */
+  @Get("/app-settings/platform-pixel")
+  async getPlatformPixel() {
+    const metaPixelId = await readPlatformMetaPixelId(this.prisma);
+    return { metaPixelId };
   }
 
   /**

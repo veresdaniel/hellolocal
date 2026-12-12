@@ -7,7 +7,7 @@ import { langOrDefault } from "../common/lang";
 import { sanitizeImageUrl } from "../common/url-validation";
 import { isMissingColumn } from "../common/prisma-column";
 import { normalizeGaMeasurementId } from "../common/ga-measurement-id";
-import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { readPlatformMetaPixelId, resolveMetaPixelId } from "../common/meta-pixel-id";
 import { resolvePublicFbAppId, readPlatformFbAppId } from "../common/platform-facebook-app";
 import { UiCopyService } from "../ui-copy/ui-copy.service";
 import { alignPlanMatrixAndPublicPlans } from "./plan-matrix-sync";
@@ -280,7 +280,7 @@ export class PlatformSettingsService {
       });
       const raw = (gaRow as { gaMeasurementId?: string | null } | null)?.gaMeasurementId;
       const pixelRaw = (gaRow as { metaPixelId?: string | null } | null)?.metaPixelId;
-      siteMetaPixelId = resolveMetaPixelId(pixelRaw);
+      siteMetaPixelId = resolveMetaPixelId(pixelRaw, await readPlatformMetaPixelId(this.prisma));
       siteFbAppId = await resolvePublicFbAppId(
         this.prisma,
         (gaRow as { fbAppId?: string | null } | null)?.fbAppId

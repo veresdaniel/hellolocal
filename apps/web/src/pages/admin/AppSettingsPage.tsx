@@ -65,6 +65,8 @@ import { AdminSettingsCollapsible } from "../../components/AdminSettingsCollapsi
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
 import { GtmContainerField } from "../../components/GtmContainerField";
 import { FbAppIdField } from "../../components/FbAppIdField";
+import { MetaPixelField } from "../../components/MetaPixelField";
+import { isValidMetaPixelIdInput } from "../../lib/metaPixelId";
 import { FbAppSecretField } from "../../components/FbAppSecretField";
 import { isValidFbAppIdInput } from "../../lib/fbAppId";
 import { AdminImageField } from "../../components/AdminImageField";
@@ -155,6 +157,7 @@ export function AppSettingsPage() {
   ]);
   const [isSavingPlatformHost, setIsSavingPlatformHost] = useState(false);
   const [platformFbAppId, setPlatformFbAppId] = useState("");
+  const [platformMetaPixelId, setPlatformMetaPixelId] = useState("");
   const [platformFbAppSecret, setPlatformFbAppSecret] = useState("");
   const [platformFbSecretConfigured, setPlatformFbSecretConfigured] = useState(false);
   const [liveDemoUrl, setLiveDemoUrl] = useState("");
@@ -243,12 +246,14 @@ export function AppSettingsPage() {
       .then((row) => {
         if (cancelled) return;
         setPlatformFbAppId(row?.appId ?? "");
+        setPlatformMetaPixelId(row?.metaPixelId ?? "");
         setPlatformFbSecretConfigured(Boolean(row?.secretConfigured));
         setPlatformFbAppSecret("");
       })
       .catch(() => {
         if (cancelled) return;
         setPlatformFbAppId("");
+        setPlatformMetaPixelId("");
         setPlatformFbSecretConfigured(false);
       });
     getAppSetting(LIVE_DEMO_URL_KEY)
@@ -410,6 +415,10 @@ export function AppSettingsPage() {
       showToast(t("admin.fbAppId.invalid"), "error");
       return;
     }
+    if (!isValidMetaPixelIdInput(platformMetaPixelId)) {
+      showToast(t("admin.metaPixel.invalid"), "error");
+      return;
+    }
     try {
       setIsSavingPlatformHost(true);
       const value = platformHostValueFromRows(platformHostRows);
@@ -422,9 +431,11 @@ export function AppSettingsPage() {
       setPlatformHostRows(platformHostRowsFromValue(saved?.value ?? value));
       const facebook = await savePlatformFacebook({
         appId: platformFbAppId.trim(),
+        metaPixelId: platformMetaPixelId.trim(),
         ...(platformFbAppSecret.trim() ? { appSecret: platformFbAppSecret.trim() } : {}),
       });
       setPlatformFbAppId(facebook.appId);
+      setPlatformMetaPixelId(facebook.metaPixelId ?? "");
       setPlatformFbSecretConfigured(facebook.secretConfigured);
       setPlatformFbAppSecret("");
       showToast(t("admin.platformHost.saved"), "success");
@@ -1431,6 +1442,11 @@ export function AppSettingsPage() {
               {t("admin.platformHost.facebookHelp")}
             </p>
             <FbAppIdField value={platformFbAppId} onChange={setPlatformFbAppId} />
+            <MetaPixelField
+              value={platformMetaPixelId}
+              onChange={setPlatformMetaPixelId}
+              hint={t("admin.platformHost.metaPixelHint")}
+            />
             <FbAppSecretField value={platformFbAppSecret} onChange={setPlatformFbAppSecret} />
             {platformFbSecretConfigured ? (
               <p style={{ margin: "8px 0 0", color: "var(--admin-muted)", fontSize: 13 }}>

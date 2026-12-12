@@ -9,7 +9,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { assignMissingSlugs, fallbackSlug } from "../slug/slug.helper";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
-import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolvePublicMetaPixelId } from "../common/meta-pixel-id";
 import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 import { SlugResolverService } from "../slug/slug-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
@@ -786,7 +786,8 @@ export class PlacesService {
         place.town?.gaMeasurementId,
         place.site?.gaMeasurementId
       ),
-      metaPixelId: resolveMetaPixelId(
+      metaPixelId: await resolvePublicMetaPixelId(
+        this.prisma,
         place.metaPixelId,
         place.town?.metaPixelId,
         place.site?.metaPixelId

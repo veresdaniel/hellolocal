@@ -204,6 +204,17 @@ export async function getPublicLiveDemo(): Promise<LiveDemoResponse> {
   return { url: url || null };
 }
 
+export async function getPublicPlatformPixel(): Promise<string | null> {
+  const apiBaseUrl = getApiBaseUrl();
+  const res = await fetch(`${apiBaseUrl}/api/app-settings/platform-pixel`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { metaPixelId?: string | null };
+  const id = typeof data.metaPixelId === "string" ? data.metaPixelId.trim() : "";
+  return id || null;
+}
+
 export async function getPublicPlatformGa(): Promise<PlatformGaResponse> {
   const apiBaseUrl = getApiBaseUrl();
   const res = await fetch(`${apiBaseUrl}/api/app-settings/platform-ga`, {

@@ -13,10 +13,11 @@ type Props = {
   value: string;
   onChange: (value: string) => void;
   error?: string | null;
+  hint?: string;
 };
 
 /** Numeric Meta Pixel ID stored beside SEO. Empty inherits or disables, depending on the page. */
-export function MetaPixelField({ value, onChange, error }: Props) {
+export function MetaPixelField({ value, onChange, error, hint }: Props) {
   const { t } = useTranslation();
   return (
     <div style={{ marginTop: 16 }}>
@@ -41,7 +42,7 @@ export function MetaPixelField({ value, onChange, error }: Props) {
         }}
       />
       <p style={{ margin: "6px 0 0", color: error ? "#dc2626" : "#6b7280", fontSize: 13 }}>
-        {error || t("admin.metaPixel.hint")}
+        {error || hint || t("admin.metaPixel.hint")}
       </p>
     </div>
   );

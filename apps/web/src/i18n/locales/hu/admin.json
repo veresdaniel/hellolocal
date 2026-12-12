@@ -2003,6 +2003,7 @@
     "save": "Platformcímek mentése",
     "saved": "Platformcímek elmentve",
     "facebookHelp": "Egy Facebook App ID és App Secret az összes platformcímhez (hellolocal.hu, hellolocal.eu), ha a domainnek nincs saját párja. A saját domain párja ezt felülírja. Üres secret mentéskor a meglévőt hagyja meg.",
+    "metaPixelHint": "Egy Meta Pixel az összes oldalhoz, ha a régiónak, domainnek vagy az adott oldalnak nincs saját azonosítója. A saját azonosító ezt felülírja.",
     "facebookSecretKept": "Az App Secret el van mentve. Új értéket csak akkor írj be, ha cserélni akarod."
   },
   "liveDemo": {

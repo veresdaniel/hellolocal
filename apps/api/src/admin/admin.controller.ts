@@ -1926,7 +1926,7 @@ export class AdminController {
   @Put("/app-settings/platform-facebook")
   @Roles(UserRole.superadmin)
   setPlatformFacebook(
-    @Body() body: { appId?: string | null; appSecret?: string | null; clearSecret?: boolean }
+    @Body() body: { appId?: string | null; appSecret?: string | null; clearSecret?: boolean; metaPixelId?: string | null }
   ) {
     return this.appSettingsService.setPlatformFacebook(body || {});
   }

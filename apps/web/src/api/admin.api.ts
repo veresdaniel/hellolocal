@@ -2374,6 +2374,7 @@ export function getFacebookScrapeStatus() {
 export type PlatformFacebookSettings = {
   appId: string;
   secretConfigured: boolean;
+  metaPixelId: string;
 };
 
 export function getPlatformFacebook() {
@@ -2384,6 +2385,7 @@ export function savePlatformFacebook(body: {
   appId: string;
   appSecret?: string;
   clearSecret?: boolean;
+  metaPixelId?: string;
 }) {
   return apiPut<PlatformFacebookSettings>("/admin/app-settings/platform-facebook", body);
 }

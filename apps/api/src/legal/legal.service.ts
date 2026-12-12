@@ -4,7 +4,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { CrawlabilityService } from "../seo/crawlability.service";
-import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolvePublicMetaPixelId } from "../common/meta-pixel-id";
 import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 
 const ALLOWED_PAGES = new Set(["imprint", "terms", "privacy"] as const);
@@ -85,7 +85,11 @@ export class LegalService {
 
     return {
       key,
-      metaPixelId: resolveMetaPixelId(legal.metaPixelId, legal.site?.metaPixelId),
+      metaPixelId: await resolvePublicMetaPixelId(
+        this.prisma,
+        legal.metaPixelId,
+        legal.site?.metaPixelId
+      ),
       fbAppId: await resolvePublicFbAppId(this.prisma, legal.fbAppId, legal.site?.fbAppId),
       title: t.title,
       shortDescription: t.shortDescription ?? null,

@@ -3,7 +3,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { langOrDefault } from "../common/lang";
 import { CrawlabilityService } from "../seo/crawlability.service";
-import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolvePublicMetaPixelId } from "../common/meta-pixel-id";
 import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 
 @Injectable()
@@ -151,7 +151,11 @@ export class StaticPagesService {
         og: { title: null, description: null, image: null, type: "website" },
         twitter: { card: "summary_large_image", title: null, description: null, image: null },
       },
-      metaPixelId: resolveMetaPixelId(staticPage.metaPixelId, staticPage.site?.metaPixelId),
+      metaPixelId: await resolvePublicMetaPixelId(
+        this.prisma,
+        staticPage.metaPixelId,
+        staticPage.site?.metaPixelId
+      ),
       fbAppId: await resolvePublicFbAppId(this.prisma, staticPage.fbAppId, staticPage.site?.fbAppId),
       createdAt: staticPage.createdAt,
       updatedAt: staticPage.updatedAt,

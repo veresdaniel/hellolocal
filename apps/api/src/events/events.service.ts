@@ -6,7 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { SiteKeyResolverService } from "../site/site-key-resolver.service";
 import { resolveGaMeasurementId } from "../common/ga-measurement-id";
-import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolvePublicMetaPixelId } from "../common/meta-pixel-id";
 import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 import { SlugResolverService } from "../slug/slug-resolver.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
@@ -516,7 +516,8 @@ export class EventsService {
         event.place?.town?.gaMeasurementId,
         event.site?.gaMeasurementId
       ),
-      metaPixelId: resolveMetaPixelId(
+      metaPixelId: await resolvePublicMetaPixelId(
+        this.prisma,
         event.metaPixelId,
         event.place?.metaPixelId,
         event.place?.town?.metaPixelId,

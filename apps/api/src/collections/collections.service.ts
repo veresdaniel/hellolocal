@@ -4,7 +4,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { langOrDefault } from "../common/lang";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
-import { resolveMetaPixelId } from "../common/meta-pixel-id";
+import { resolvePublicMetaPixelId } from "../common/meta-pixel-id";
 import { resolvePublicFbAppId } from "../common/platform-facebook-app";
 import {
   COLLECTION_FOOTER_KEY,
@@ -278,7 +278,7 @@ export class CollectionsService {
       slug: collection.slug,
       domain: collection.domain,
       isCrawlable: collection.isCrawlable,
-      metaPixelId: resolveMetaPixelId(collection.metaPixelId),
+      metaPixelId: await resolvePublicMetaPixelId(this.prisma, collection.metaPixelId),
       fbAppId: await resolvePublicFbAppId(this.prisma, collection.fbAppId),
       title: collectionTranslation.title,
       description: collectionTranslation.description ?? null,
