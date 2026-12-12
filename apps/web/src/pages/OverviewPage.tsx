@@ -312,7 +312,7 @@ export function OverviewPage() {
         <div className="overview__wrap">
           <header className="overview__hero">
             <div className="overview__rise">
-              <p className="overview__brand">HelloLocal</p>
+              {/* Brand lives in FloatingHeader only — duplicate HelloLocal here caused CLS on hydrate. */}
               <LandingHtml html={text("eyebrow")} className="overview__eyebrow" as="div" />
               <h1>
                 <LandingInline html={title} />

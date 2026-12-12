@@ -15,12 +15,13 @@ body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:ra
 .hl-floating-header__inner{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;height:68px;padding:0 8px 0 16px}
 .hl-floating-header__brand{font-family:var(--font-heading);font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#fffdf9;text-decoration:none}
 .hl-floating-header__tools{display:flex;align-items:center;gap:2px;flex-shrink:0}
-.hl-floating-header__tool{color:#fffdf9;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:700;line-height:1;padding:10px 8px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;border:0;background:transparent}
+.hl-floating-header__tool{color:#fffdf9;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:700;line-height:1;padding:10px 8px;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap;border:0;background:transparent;box-sizing:border-box}
+.hl-floating-header__lang{min-height:40px;height:40px;padding:0 14px;border:1px solid rgba(242,244,251,.28);border-radius:999px;background:rgba(242,244,251,.08);font-size:14px;font-weight:600}
+.hl-floating-header__lang svg{display:block;flex-shrink:0}
 /* Hero chrome matches hydrated OverviewPage (no FOUC on first paint / before SPA boot). */
 .overview.overview--ssr{box-sizing:border-box;position:relative;min-height:100vh;margin:0;padding:var(--hl-nav-clearance) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
 .overview--ssr .overview__wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
 .overview--ssr .overview__hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(28px,5vw,64px);align-items:start}
-.overview--ssr .overview__brand{margin:0 0 18px;font-family:var(--font-heading);font-size:clamp(28px,3.2vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff}
 .overview--ssr .overview__eyebrow{display:inline-block;margin:0 0 14px;padding:0;background:none;color:var(--hl-accent);font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.35;text-transform:uppercase}
 .overview--ssr h1{margin:0;max-width:11em;font-family:var(--font-heading);font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.028em;line-height:1.08;color:#fff}
 .overview--ssr .overview__lead{margin:18px 0 0;max-width:34rem;color:var(--hl-muted-on-dark);font-size:17px;line-height:1.55}

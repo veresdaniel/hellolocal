@@ -20,6 +20,7 @@ import { RootRedirect } from "../components/RootRedirect";
 import { AdminPageSkeleton } from "../components/AdminPageSkeleton";
 import { PublicBootShell } from "../components/PublicSkeleton";
 import { FloatingHeader } from "../components/FloatingHeader";
+import { OverviewPage } from "../pages/OverviewPage";
 import { PlatformGaShell } from "../components/PlatformGaShell";
 import { PublicAnalytics } from "../components/PublicAnalytics";
 import { UnderConstructionGate } from "../components/UnderConstructionGate";
@@ -58,9 +59,6 @@ import { OfflinePage } from "../pages/OfflinePage";
 
 const HomePage = lazy(() =>
   import("../pages/HomePage").then((m) => ({ default: m.HomePage }))
-);
-const OverviewPage = lazy(() =>
-  import("../pages/OverviewPage").then((m) => ({ default: m.OverviewPage }))
 );
 const PlatformGuidePage = lazy(() =>
   import("../pages/PlatformGuidePage").then((m) => ({ default: m.PlatformGuidePage }))
@@ -270,28 +268,14 @@ function PublicLangLayout() {
 }
 
 /**
- * Real FloatingHeader outside the lazy Overview chunk — first React paint is the
- * full primary menu (not a thinner placeholder that hydrates later).
+ * Header + overview body in one sync paint — no Suspense blank between SSR wipe
+ * and page mount (that flash removed the hero then snapped the eyebrow up).
  */
 function OverviewEntry() {
   return (
     <>
       <FloatingHeader hideMapViewButton />
-      <Suspense
-        fallback={
-          <div
-            className="hl-public"
-            style={{
-              minHeight: "100vh",
-              paddingTop: "var(--hl-nav-clearance)",
-              background: "var(--hl-bg, #1b1730)",
-            }}
-            aria-busy="true"
-          />
-        }
-      >
-        <OverviewPage />
-      </Suspense>
+      <OverviewPage />
     </>
   );
 }
