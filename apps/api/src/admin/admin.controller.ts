@@ -199,11 +199,9 @@ export class AdminController {
     const start = current.findIndex((row) => moved.has(row.id));
     const rest = current.filter((row) => !moved.has(row.id)).map((row) => row.id);
     const next = [...rest.slice(0, Math.max(0, start)), ...ids, ...rest.slice(Math.max(0, start))];
-    await this.prisma.$transaction(
-      next.map((id, index) =>
-        delegate.update({ where: { id }, data: { [spec.field]: index } })
-      )
-    );
+    for (let index = 0; index < next.length; index++) {
+      await delegate.update({ where: { id: next[index] }, data: { [spec.field]: index } });
+    }
     return { ok: true };
   }
 
