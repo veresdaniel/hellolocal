@@ -29,7 +29,6 @@ export function OpeningHoursEditor({ value, onChange }: OpeningHoursEditorProps)
   // Initialize with default hours if value is empty
   const hours = value.length === 7 ? value : defaultHours;
 
-  // Helper function to get day name translation
   const getDayName = (dayOfWeek: number): string => {
     const dayNames: Record<number, string> = {
       0: t("common.dayOfWeek.0"),
@@ -52,7 +51,6 @@ export function OpeningHoursEditor({ value, onChange }: OpeningHoursEditorProps)
     if (field === "isClosed") {
       newHours[dayIndex].isClosed = newValue as boolean;
       if (newValue) {
-        // Clear times when closed
         newHours[dayIndex].openTime = "";
         newHours[dayIndex].closeTime = "";
       }
@@ -62,157 +60,50 @@ export function OpeningHoursEditor({ value, onChange }: OpeningHoursEditorProps)
     onChange(newHours);
   };
 
-  const inputStyle: React.CSSProperties = {
-    padding: "clamp(10px, 2vw, 12px)",
-    fontSize: "clamp(13px, 3vw, 14px)",
-    border: "2px solid #e0e7ff",
-    borderRadius: "8px",
-    backgroundColor: "white",
-    color: "#1a1a1a",
-    outline: "none",
-    transition: "all 0.3s ease",
-    width: "100%",
-    boxSizing: "border-box",
-    fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    fontWeight: 500,
-  };
-
-  const checkboxStyle: React.CSSProperties = {
-    width: "18px",
-    height: "18px",
-    cursor: "pointer",
-    accentColor: "#667eea",
-  };
-
-  const labelStyle: React.CSSProperties = {
-    fontSize: "clamp(14px, 3.5vw, 16px)",
-    fontWeight: 600,
-    color: "#333",
-    minWidth: "clamp(70px, 15vw, 100px)",
-    fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  };
-
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "clamp(12px, 2vw, 16px)",
-        padding: "clamp(16px, 3vw, 20px)",
-        background: "white",
-        borderRadius: "12px",
-        border: "2px solid #e0e7ff",
-      }}
-    >
-      <div
-        style={{
-          fontSize: "clamp(14px, 3.5vw, 16px)",
-          color: "#666",
-          marginBottom: "8px",
-          fontFamily:
-            "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-        }}
-      >
-        {t("common.openingHoursHint")}
-      </div>
+    <div className="admin-opening-hours">
+      <p className="admin-opening-hours__hint">{t("common.openingHoursHint")}</p>
 
-      {hours.map((hour, index) => (
-        <div
-          key={hour.dayOfWeek}
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            gap: "clamp(8px, 2vw, 12px)",
-            alignItems: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <label style={labelStyle}>{getDayName(hour.dayOfWeek)}:</label>
+      <div className="admin-opening-hours__list">
+        {hours.map((hour, index) => (
+          <div key={hour.dayOfWeek} className="admin-opening-hours__day">
+            <div className="admin-opening-hours__day-name">{getDayName(hour.dayOfWeek)}</div>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              flex: "1",
-              minWidth: "200px",
-            }}
-          >
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                fontSize: "clamp(13px, 3vw, 15px)",
-                color: "#333",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-                fontWeight: 500,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={hour.isClosed}
-                onChange={(e) => handleDayChange(index, "isClosed", e.target.checked)}
-                style={checkboxStyle}
-              />
-              {t("common.closed")}
-            </label>
-
-            {!hour.isClosed && (
-              <>
+            <div className="admin-opening-hours__controls">
+              <label className="admin-opening-hours__closed">
                 <input
-                  type="time"
-                  value={hour.openTime}
-                  onChange={(e) => handleDayChange(index, "openTime", e.target.value)}
-                  style={{
-                    ...inputStyle,
-                    maxWidth: "120px",
-                  }}
-                  onFocus={(e) => {
-                    e.target.style.borderColor = "#667eea";
-                    e.target.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)";
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = "#e0e7ff";
-                    e.target.style.boxShadow = "none";
-                  }}
-                  placeholder={t("common.openTime")}
+                  type="checkbox"
+                  checked={hour.isClosed}
+                  onChange={(e) => handleDayChange(index, "isClosed", e.target.checked)}
                 />
-                <span
-                  style={{
-                    color: "#666",
-                    fontSize: "clamp(14px, 3.5vw, 16px)",
-                    fontWeight: 600,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  }}
-                >
-                  -
-                </span>
-                <input
-                  type="time"
-                  value={hour.closeTime}
-                  onChange={(e) => handleDayChange(index, "closeTime", e.target.value)}
-                  style={{
-                    ...inputStyle,
-                    maxWidth: "120px",
-                  }}
-                  onFocus={(e) => {
-                    e.target.style.borderColor = "#667eea";
-                    e.target.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)";
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = "#e0e7ff";
-                    e.target.style.boxShadow = "none";
-                  }}
-                  placeholder={t("common.closeTime")}
-                />
-              </>
-            )}
+                <span>{t("common.closed")}</span>
+              </label>
+
+              {!hour.isClosed ? (
+                <div className="admin-opening-hours__times">
+                  <input
+                    type="time"
+                    className="admin-opening-hours__time"
+                    value={hour.openTime}
+                    onChange={(e) => handleDayChange(index, "openTime", e.target.value)}
+                    aria-label={t("common.openTime")}
+                  />
+                  <span className="admin-opening-hours__sep" aria-hidden>
+                    –
+                  </span>
+                  <input
+                    type="time"
+                    className="admin-opening-hours__time"
+                    value={hour.closeTime}
+                    onChange={(e) => handleDayChange(index, "closeTime", e.target.value)}
+                    aria-label={t("common.closeTime")}
+                  />
+                </div>
+              ) : null}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

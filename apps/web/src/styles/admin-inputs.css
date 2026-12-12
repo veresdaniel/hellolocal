@@ -696,3 +696,124 @@ table tbody tr {
     flex: 0 0 auto;
   }
 }
+
+/* —— Opening hours editor (place form) —— */
+.admin-opening-hours {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--admin-surface, #fff);
+  border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.12));
+  border-radius: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.admin-opening-hours__hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--admin-muted, #64748b);
+}
+
+.admin-opening-hours__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-opening-hours__day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-opening-hours__day-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--admin-ink, #0f172a);
+  line-height: 1.3;
+}
+
+.admin-opening-hours__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  min-width: 0;
+  width: 100%;
+}
+
+.admin-opening-hours__closed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--admin-ink, #0f172a);
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.admin-opening-hours__closed input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--admin-primary, #2563eb);
+}
+
+.admin-opening-hours__times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-opening-hours__sep {
+  flex: 0 0 auto;
+  color: var(--admin-muted, #64748b);
+  font-weight: 600;
+}
+
+.admin-layout .admin-opening-hours__time,
+.admin-opening-hours__time {
+  flex: 1 1 0;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 9.5rem !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 767px) {
+  .admin-opening-hours {
+    padding: 12px;
+  }
+
+  .admin-opening-hours__times {
+    flex: 1 1 12rem;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Beat the global mobile `input[type=time] { width: 100% }` rule */
+  .admin-layout .admin-opening-hours__time,
+  .admin-opening-hours__time {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 1 1 0;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+}
