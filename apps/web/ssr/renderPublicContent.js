@@ -650,11 +650,13 @@ export async function buildPublicContentHtml({
       );
       if (!data?.title && !data?.slug) return null;
       const title = escapeHtml(plainText(data.title || data.slug));
+      const hero = String(data.heroImage || "").trim();
+      // No cream title/lead flash — hero only when present; otherwise navy boot bg.
       return wrap(
         `<main class="hl-ssr hl-ssr-explore"><h1>${title}</h1></main>`,
+        hero || null,
         null,
-        null,
-        visibleLcpHtml(data.title || data.slug, data.description || "", "")
+        visibleLcpHtml(data.title || data.slug, "", hero, { heroOnly: true })
       );
     }
   } catch (error) {

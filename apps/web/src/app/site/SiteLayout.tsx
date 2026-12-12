@@ -180,7 +180,14 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
   }
 
   if (isLoading) {
-    if (isPublicSsrPending()) return null;
+    // Keep place/event hero LCP while pending; otherwise show the list skeleton
+    // instead of empty navy (curator short URLs had no reveal and sat blank ~8s).
+    if (isPublicSsrPending()) {
+      if (typeof document !== "undefined" && document.getElementById("hl-lcp")) {
+        return null;
+      }
+      revealPublicSpa();
+    }
     return (
       <div className="hl-public" style={{ minHeight: "100vh" }}>
         <PublicListSkeleton label={t("common.loading")} />

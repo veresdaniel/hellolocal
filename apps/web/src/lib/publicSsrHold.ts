@@ -77,12 +77,14 @@ export function whenPublicStylesReady(): Promise<void> {
   ).then(() => undefined);
 }
 
-/** Drop the parked SSR and show the SPA (idempotent). */
+/** Drop the parked SSR / early LCP shell and show the SPA (idempotent). */
 export function revealPublicSpa(): void {
   if (typeof document === "undefined") return;
   document.documentElement.classList.remove(PENDING_CLASS);
   document.documentElement.classList.remove("hl-booting");
   document.getElementById(HOLD_ID)?.remove();
+  // Keep #hl-lcp until reveal so we never flash an empty themed page while #root is hidden.
+  document.getElementById("hl-lcp")?.remove();
 }
 
 /** Safety net so a stuck pending state cannot leave the SPA invisible. */
