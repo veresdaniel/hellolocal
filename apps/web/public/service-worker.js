@@ -1,5 +1,5 @@
 // App shell for HelloLocal. Push handlers stay so existing notifications keep working.
-const CACHE = "hellolocal-app-v4";
+const CACHE = "hellolocal-app-v5";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -22,6 +22,20 @@ self.addEventListener("activate", (event) => {
         )
       )
       .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "PRECACHE") return;
+  const urls = Array.isArray(event.data.urls) ? event.data.urls : [];
+  event.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      Promise.all(
+        urls.map((href) =>
+          cache.add(new Request(href, { cache: "reload" })).catch(() => undefined)
+        )
+      )
+    )
   );
 });
 

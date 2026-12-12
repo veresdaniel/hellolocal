@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync, writeFileSync, existsSync } from "fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { createHash } from "crypto";
@@ -63,6 +63,26 @@ export default defineConfig(({ mode }) => {
         buildStart() {
           // Generate version.json at the start of each build
           generateVersionJson();
+        },
+      },
+      {
+        name: "prefetch-assets-json",
+        apply: "build",
+        closeBundle() {
+          const assetsDir = join(__dirname, "dist", "assets");
+          if (!existsSync(assetsDir)) return;
+          const files = readdirSync(assetsDir);
+          const map = files
+            .filter(
+              (file) =>
+                /^MapComponent-[A-Za-z0-9_-]+\.js$/.test(file) ||
+                /maplibre-gl-worker/i.test(file)
+            )
+            .map((file) => `/assets/${file}`);
+          writeFileSync(
+            join(__dirname, "dist", "prefetch-assets.json"),
+            JSON.stringify({ map })
+          );
         },
       },
       {

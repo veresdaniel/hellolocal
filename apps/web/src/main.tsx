@@ -18,6 +18,7 @@ import "./i18n/config";
 import "./i18n/loadUiCopy";
 import { useDefaultLanguage } from "./hooks/useDefaultLanguage";
 import { NotificationService } from "./services/notification.service";
+import { armMapEnginePrefetch } from "./lib/prefetchMapEngine";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import type { ReactNode } from "react";
 import {
@@ -87,7 +88,7 @@ function AppInitializer({ children }: { children: ReactNode }) {
       return;
     }
 
-    void NotificationService.register();
+    void NotificationService.register().then(() => armMapEnginePrefetch());
   }, []);
 
   return <>{children}</>;
