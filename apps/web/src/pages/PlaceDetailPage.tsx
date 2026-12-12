@@ -22,7 +22,7 @@ import { createOrUpdateRating, getMyRating } from "../api/rating.api";
 import { buildPlaceSeo } from "../seo/buildPlaceSeo";
 import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
-import { buildUrl, townExploreHref } from "../app/urls";
+import { buildUrl, scopedListHref, townExploreHref } from "../app/urls";
 import { useHostScope } from "../app/hostScope";
 import { isReservedPublicSegment, placeEntityPath } from "../app/entityPaths";
 import { FloatingHeader } from "../components/FloatingHeader";
@@ -803,21 +803,34 @@ export function PlaceDetailPage() {
                     gap: 8,
                     flexWrap: "wrap",
                     justifyContent: "flex-start",
+                    zIndex: 2,
                   }}
                 >
-                  <Badge
-                    variant="category"
-                    color="#c45c26"
-                    size="medium"
-                    uppercase={true}
-                    opacity={0.95}
-                    style={{
-                      backdropFilter: "blur(8px)",
-                      boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
-                    }}
+                  <Link
+                    to={scopedListHref({
+                      lang: lang as Lang,
+                      siteKey: place.siteKey || siteKey || "",
+                      townSlug: place.townSlug,
+                      category: place.category,
+                    })}
+                    style={{ textDecoration: "none", color: "inherit" }}
+                    aria-label={place.category}
                   >
-                    {place.category}
-                  </Badge>
+                    <Badge
+                      variant="category"
+                      color={place.categoryColor || "#c45c26"}
+                      size="medium"
+                      uppercase={true}
+                      opacity={0.95}
+                      style={{
+                        backdropFilter: "blur(8px)",
+                        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {place.category}
+                    </Badge>
+                  </Link>
                   {place.priceBand && (
                     <Badge
                       variant="priceBand"
@@ -879,7 +892,7 @@ export function PlaceDetailPage() {
           <div
             ref={descriptionRef}
             style={{
-              margin: "0 16px 24px",
+              margin: "0 16px 12px",
               background: "var(--hl-card)",
               padding: "clamp(16px, 4vw, 32px)",
               borderRadius: "var(--hl-radius-card, 16px)",
@@ -1091,7 +1104,7 @@ export function PlaceDetailPage() {
               return (
             <div
               style={{
-                margin: "0 16px 24px",
+                margin: "0 16px 12px",
                 height: mapHeight,
                 borderRadius: "var(--hl-radius-card, 12px)",
                 overflow: "hidden",
@@ -1178,7 +1191,7 @@ export function PlaceDetailPage() {
               <div
                 className="contact-opening-hours-grid"
                 style={{
-                  margin: "0 16px 24px",
+                  margin: "0 16px 12px",
                   display: "grid",
                   gridTemplateColumns: shouldShowTwoColumns ? "1fr 1fr" : "1fr",
                   gap: 12,

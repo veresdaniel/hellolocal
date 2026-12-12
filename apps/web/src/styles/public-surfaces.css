@@ -230,13 +230,13 @@
 .hl-detail-article {
   max-width: 1920px;
   margin: 0 auto;
-  padding-bottom: 16px;
+  padding-bottom: 8px;
   width: 100%;
   box-sizing: border-box;
 }
 
 .hl-detail-rating {
-  margin: 0 16px 12px;
+  margin: 0 16px 8px;
 }
 
 .hl-detail-rating__row {
@@ -258,8 +258,8 @@
 
 /* One divider before back — footer has no second hairline on detail pages. */
 .hl-detail-back {
-  margin: 12px 16px 0;
-  padding-top: 12px;
+  margin: 8px 16px 0;
+  padding-top: 8px;
   border-top: 1px solid var(--hl-line);
 }
 
@@ -273,15 +273,15 @@
 
 @media (max-width: 767px) {
   .hl-detail-article {
-    padding-bottom: 4px;
+    padding-bottom: 0;
   }
 
   .hl-detail-rating {
-    margin: 0 16px 8px;
+    margin: 0 16px 4px;
   }
 
   .hl-detail-rating__row {
-    padding: 10px;
+    padding: 8px 10px;
     gap: 8px;
     align-items: flex-start;
   }
@@ -293,23 +293,23 @@
 
   .hl-detail-back,
   .hl-event__back {
-    margin: 8px 16px 0;
-    padding-top: 10px;
+    margin: 4px 16px 0;
+    padding-top: 8px;
     padding-bottom: 0;
   }
 
   .hl-detail-back .hl-page-link {
-    min-height: 40px;
-    font-size: 15px;
+    min-height: 36px;
+    font-size: 14px;
   }
 
   .hl-event__foot {
-    padding: 10px 14px 12px;
-    gap: 10px;
+    padding: 8px 12px 10px;
+    gap: 8px;
   }
 
   .hl-event__gallery {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
 
   /* Compact footer under place/event/collection — one line only (back owns the rule). */
@@ -319,22 +319,21 @@
   }
 
   .hl-public:has(.hl-detail-shell) .hl-footer__pad {
-    padding-top: 14px;
-    padding-bottom: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   .hl-public:has(.hl-detail-shell) .hl-footer__grid {
-    gap: 12px 20px;
+    gap: 8px 16px;
   }
 
   .hl-public:has(.hl-detail-shell) .hl-footer__brand .hl-footer__name {
-    margin: 0 0 4px;
-    font-size: 15px;
+    margin: 0;
+    font-size: 14px;
   }
 
   .hl-public:has(.hl-detail-shell) .hl-footer__brand > p:not(.hl-footer__name) {
-    font-size: 13px;
-    line-height: 1.35;
+    display: none;
   }
 
   .hl-public:has(.hl-detail-shell) .hl-footer__nav {
@@ -343,9 +342,9 @@
 
   .hl-public:has(.hl-detail-shell) .hl-footer__bar {
     margin-top: 0;
-    padding: 8px 0 0;
+    padding: 6px 0 0;
     border-top: 1px solid var(--hl-footer-line, rgba(255, 255, 255, 0.16));
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 
