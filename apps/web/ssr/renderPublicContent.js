@@ -324,18 +324,22 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
 
 /**
  * Visible first paint, outside #root, so the SPA hide cannot delay LCP.
- * Place/event: hero image only — a cream title/lead block flashes wrong vs the SPA card.
- * Collection (and other text shells): keep a compact title when there is no hero.
+ * Place/event: hero + fixed nav chrome (matches FloatingHeader) so the menu
+ * does not pop in and shift the hero when the SPA reveals.
  */
 function visibleLcpHtml(title, lead, hero, opts = {}) {
   const safeTitle = escapeHtml(plainText(title));
   const safeLead = escapeHtml(clip(plainText(lead), 700));
+  // Match PlaceDetailPage hero: 16/9, max 640 — not 52vh (that caused CLS on reveal).
   const img = hero
-    ? `<img alt="${safeTitle}" width="960" height="540" loading="eager" decoding="sync" fetchpriority="high" src="${escapeHtml(hero)}" style="width:100%;max-height:52vh;object-fit:cover;display:block;background:#e7e4dc" />`
+    ? `<div style="box-sizing:border-box;width:100%;max-width:1920px;margin:0 auto;aspect-ratio:16/9;max-height:640px;overflow:hidden;position:relative;background:#e7e4dc"><img alt="${safeTitle}" width="960" height="540" loading="eager" decoding="sync" fetchpriority="high" src="${escapeHtml(hero)}" style="width:100%;height:100%;object-fit:cover;display:block" /></div>`
     : "";
   if (opts.heroOnly) {
     if (!img) return "";
-    return `<div id="hl-lcp" style="box-sizing:border-box;width:100%;margin:0;padding:0">${img}</div>`;
+    // Fixed bar reserves the same slot as FloatingHeader (fixed, ~64–72px).
+    const nav =
+      `<div aria-hidden="true" style="box-sizing:border-box;position:fixed;top:0;left:0;right:0;z-index:1000;height:clamp(60px,8vw,72px);background:rgba(22,19,42,0.78);border-bottom:1px solid rgba(242,244,251,0.12);pointer-events:none"></div>`;
+    return `<div id="hl-lcp" style="box-sizing:border-box;width:100%;margin:0;padding:0">${nav}${img}</div>`;
   }
   return `<div id="hl-lcp" style="box-sizing:border-box;min-height:100vh;background:#f6f4ef;color:#1b1730;font-family:'Source Sans 3',system-ui,sans-serif">
     ${img}
