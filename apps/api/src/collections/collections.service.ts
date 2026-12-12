@@ -64,6 +64,15 @@ export class CollectionsService {
   async resolveCollection(args: { domain?: string; slug?: string }) {
     const includeOptions = {
       translations: true,
+      tags: {
+        include: {
+          tag: {
+            include: {
+              translations: { select: { lang: true, name: true } },
+            },
+          },
+        },
+      },
       items: {
         include: {
           place: {
@@ -283,6 +292,10 @@ export class CollectionsService {
       requestedSlug && requestedSlug !== collection.slug && !args.domain
     );
 
+    const tags = (collection.tags || [])
+      .map((row) => translatedName(row.tag?.translations, lang))
+      .filter((name): name is string => Boolean(name));
+
     return {
       id: collection.id,
       slug: collection.slug,
@@ -293,6 +306,7 @@ export class CollectionsService {
       title: collectionTranslation.title,
       description: collectionTranslation.description ?? null,
       heroImage: collectionTranslation.heroImage ?? null,
+      tags,
       needsRedirect,
       // Keep seo* null when unset so CSR/SSR can cascade from title / description / hero.
       seo: {

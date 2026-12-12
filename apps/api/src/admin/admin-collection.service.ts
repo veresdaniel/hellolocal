@@ -10,6 +10,18 @@ import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 
+const collectionTagInclude = {
+  tags: {
+    include: {
+      tag: {
+        include: {
+          translations: true,
+        },
+      },
+    },
+  },
+} as const;
+
 /** Payload to create a curated collection of regions (sites). */
 export interface CreateCollectionDto {
   slug: string;
@@ -23,6 +35,8 @@ export interface CreateCollectionDto {
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
+  /** Catalog Tag ids (same Tag model as places/events). */
+  tagIds?: string[];
   translations: Array<{
     lang: Lang;
     title: string;
@@ -48,6 +62,8 @@ export interface UpdateCollectionDto {
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
+  /** When set, replaces the full CollectionTag set. */
+  tagIds?: string[];
   translations?: Array<{
     lang: Lang;
     title: string;
@@ -255,6 +271,7 @@ export class AdminCollectionService {
       const collections = await this.prisma.collection.findMany({
         include: {
           translations: true,
+          ...collectionTagInclude,
           items: {
             include: { translations: true },
             orderBy: { order: "asc" },
@@ -282,12 +299,13 @@ export class AdminCollectionService {
     }
   }
 
-  /** Single collection with translations and ordered items. */
+  /** Single collection with translations, tags, and ordered items. */
   async findOne(id: string) {
     const collection = await this.prisma.collection.findUnique({
       where: { id },
       include: {
         translations: true,
+        ...collectionTagInclude,
         items: {
           include: { translations: true },
           orderBy: { order: "asc" },
@@ -343,6 +361,7 @@ export class AdminCollectionService {
         });
       }
     }
+    const tagIds = dto.tagIds || [];
     const created = await this.prisma.collection.create({
       data: {
         slug: dto.slug,
@@ -368,9 +387,13 @@ export class AdminCollectionService {
             seoKeywords: t.seoKeywords || [],
           })),
         },
+        tags: {
+          create: tagIds.map((tagId) => ({ tagId })),
+        },
       },
       include: {
         translations: true,
+        ...collectionTagInclude,
         items: true,
       },
     });
@@ -451,11 +474,24 @@ export class AdminCollectionService {
       };
     }
 
+    if (dto.tagIds !== undefined) {
+      await this.prisma.collectionTag.deleteMany({ where: { collectionId: id } });
+      if (dto.tagIds.length > 0) {
+        await this.prisma.collectionTag.createMany({
+          data: dto.tagIds.map((tagId) => ({
+            collectionId: id,
+            tagId,
+          })),
+        });
+      }
+    }
+
     const updated = await this.prisma.collection.update({
       where: { id },
       data: updateData,
       include: {
         translations: true,
+        ...collectionTagInclude,
         items: {
           include: { translations: true },
           orderBy: { order: "asc" },

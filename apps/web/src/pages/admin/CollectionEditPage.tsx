@@ -22,6 +22,7 @@ import { CrawlableToggle } from "../../components/CrawlableToggle";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminImageField } from "../../components/AdminImageField";
 import { KeywordTags, parseKeywordList } from "../../components/KeywordTags";
+import { TagAutocomplete } from "../../components/TagAutocomplete";
 import {
   getCollection,
   createCollection,
@@ -29,6 +30,7 @@ import {
   updateCollectionItems,
   getSites,
   getCollectionPicker,
+  getTags,
   type Collection,
 } from "../../api/admin.api";
 import { findTranslation } from "../../utils/langHelpers";
@@ -106,6 +108,9 @@ export function CollectionEditPage() {
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>("content");
   const autoSaveCompletedRef = useRef(false);
+  const [tags, setTags] = useState<
+    Array<{ id: string; siteId?: string | null; translations: Array<{ lang: string; name: string }> }>
+  >([]);
   const [formData, setFormData] = useState({
     slug: "",
     domain: "",
@@ -114,6 +119,7 @@ export function CollectionEditPage() {
     domainLang: "hu",
     isActive: true,
     isCrawlable: true,
+    tagIds: [] as string[],
     titleHu: "",
     titleEn: "",
     titleDe: "",
@@ -238,6 +244,24 @@ export function CollectionEditPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isNew]);
 
+  // Curator pages are not region-scoped — catalog is global tags (create-on-type stays global).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await getTags(undefined, 1, 500, { scope: "global" });
+        if (!cancelled) {
+          setTags(Array.isArray(response) ? response : response?.tags || []);
+        }
+      } catch (err) {
+        console.error("Failed to load tags for collection form", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Auto-switch to items tab after successful save (for new collections)
   // This is now handled directly in handleTabChange, but keeping as backup
   useEffect(() => {
@@ -279,6 +303,7 @@ export function CollectionEditPage() {
         faviconUrl: data.faviconUrl || "",
         isActive: data.isActive,
         isCrawlable: data.isCrawlable ?? true,
+        tagIds: (data.tags || []).map((row) => row.tag.id),
         titleHu: translationHu?.title || "",
         titleEn: translationEn?.title || "",
         titleDe: translationDe?.title || "",
@@ -364,6 +389,7 @@ export function CollectionEditPage() {
         fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
+          tagIds: formData.tagIds,
           translations,
         });
         // Update form data from the new collection
@@ -379,6 +405,7 @@ export function CollectionEditPage() {
           faviconUrl: newCollection.faviconUrl || "",
           isActive: newCollection.isActive,
           isCrawlable: newCollection.isCrawlable ?? true,
+          tagIds: (newCollection.tags || []).map((row) => row.tag.id),
           titleHu: translationHu?.title || "",
           titleEn: translationEn?.title || "",
           titleDe: translationDe?.title || "",
@@ -429,6 +456,7 @@ export function CollectionEditPage() {
         fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
+          tagIds: formData.tagIds,
           translations,
         });
         showToast(t("admin.messages.collectionUpdated"), "success");
@@ -476,6 +504,7 @@ export function CollectionEditPage() {
         fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
+          tagIds: formData.tagIds,
           translations,
         });
         showToast(t("admin.messages.collectionCreated"), "success");
@@ -493,6 +522,7 @@ export function CollectionEditPage() {
         fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
+          tagIds: formData.tagIds,
           translations,
         });
 
@@ -821,6 +851,8 @@ export function CollectionEditPage() {
                   formData={formData}
                   setFormData={setFormData}
                   formErrors={formErrors}
+                  tags={tags}
+                  setTags={setTags}
                   t={t}
                   i18n={i18n}
                 />
@@ -886,12 +918,26 @@ function ContentTab({
   formData,
   setFormData,
   formErrors,
+  tags,
+  setTags,
   t,
   i18n,
 }: {
   formData: any;
   setFormData: (data: any) => void;
   formErrors: Record<string, string>;
+  tags: Array<{
+    id: string;
+    siteId?: string | null;
+    translations: Array<{ lang: string; name: string }>;
+  }>;
+  setTags: (
+    tags: Array<{
+      id: string;
+      siteId?: string | null;
+      translations: Array<{ lang: string; name: string }>;
+    }>
+  ) => void;
   t: any;
   i18n: any;
 }) {
@@ -1204,6 +1250,16 @@ function ContentTab({
             faviconUrl={formData.faviconUrl}
             onFaviconChange={(faviconUrl) => setFormData({ ...formData, faviconUrl })}
             label={t("admin.collections.domain")}
+          />
+        </div>
+
+        <div>
+          <TagAutocomplete
+            tags={tags}
+            selectedTagIds={formData.tagIds || []}
+            onChange={(tagIds) => setFormData({ ...formData, tagIds })}
+            onTagsChange={setTags}
+            createScopeSiteId={null}
           />
         </div>
 

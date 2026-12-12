@@ -470,7 +470,7 @@ model CategoryTranslation {
 }
 
 // Tag catalog: null siteId = global (every region); otherwise region-scoped.
-// Assignment under Place/Event via PlaceTag / EventTag (not a geo child).
+// Assignment under Place/Event/Collection via *Tag join tables (not a geo child).
 model Tag {
   id        String  @id @default(cuid())
   // null = global (available to every region); otherwise region-scoped
@@ -485,6 +485,7 @@ model Tag {
   translations TagTranslation[]
   places       PlaceTag[]
   events       EventTag[]
+  collections  CollectionTag[]
 
   @@index([siteId])
   @@index([siteId, sortOrder])
@@ -1520,9 +1521,25 @@ model Collection {
 
   translations CollectionTranslation[]
   items        CollectionItem[]
+  tags         CollectionTag[]
 
   @@index([isActive])
   @@index([order])
+}
+
+model CollectionTag {
+  id           String @id @default(cuid())
+  collectionId String
+  tagId        String
+
+  createdAt DateTime @default(now())
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  tag        Tag        @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, tagId])
+  @@index([collectionId])
+  @@index([tagId])
 }
 
 model CollectionTranslation {

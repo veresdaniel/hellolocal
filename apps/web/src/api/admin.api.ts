@@ -2469,6 +2469,13 @@ export interface Collection {
     seoImage?: string | null;
     seoKeywords?: string[];
   }>;
+  tags?: Array<{
+    tag: {
+      id: string;
+      siteId?: string | null;
+      translations: Array<{ lang: string; name: string }>;
+    };
+  }>;
   items?: Array<{
     id: string;
     collectionId: string;
@@ -2505,6 +2512,7 @@ export interface CreateCollectionDto {
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
+  tagIds?: string[];
   translations: Array<{
     lang: Lang;
     title: string;
@@ -2527,6 +2535,7 @@ export interface UpdateCollectionDto {
   isActive?: boolean;
   isCrawlable?: boolean;
   order?: number;
+  tagIds?: string[];
   translations?: Array<{
     lang: Lang;
     title: string;

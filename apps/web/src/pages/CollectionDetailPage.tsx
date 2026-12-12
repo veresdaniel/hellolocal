@@ -20,6 +20,7 @@ import { MetaPixel } from "../components/MetaPixel";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { PublicSearchField } from "../components/PublicSearchField";
 import { ImageWithSkeleton } from "../components/ImageWithSkeleton";
+import { Badge } from "../components/Badge";
 import { ListCardShare } from "../components/ListCardShare";
 import { Header } from "../ui/layout/Header";
 import type { Place } from "../types/place";
@@ -573,6 +574,34 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
                 display: "block",
               }}
             />
+            {collection.tags && collection.tags.length > 0 && (
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: 12,
+                  right: 12,
+                  display: "flex",
+                  gap: 8,
+                  flexWrap: "wrap",
+                  justifyContent: "flex-end",
+                }}
+              >
+                {collection.tags.map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant="tag"
+                    size="medium"
+                    opacity={0.95}
+                    style={{
+                      backdropFilter: "blur(8px)",
+                      boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
+                    }}
+                  >
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

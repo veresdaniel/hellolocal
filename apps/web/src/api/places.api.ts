@@ -587,6 +587,8 @@ export interface CollectionView {
   title: string;
   description?: string | null;
   heroImage?: string | null;
+  /** Localized catalog tag names (same Tag model as places/events). */
+  tags?: string[];
   /** Region, town, or the saved generic footer label. */
   scopeLabel?: string | null;
   seo: {
