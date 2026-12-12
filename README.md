@@ -146,9 +146,10 @@ pnpm local:staging   # web :5174, API :3003 — .env.staging
 ```
 
 - **`pnpm dev` / `local:dev`** — always your local Postgres (`apps/api/.env`). Writes stay local.
-- **`pnpm local:live`** — same URL (`http://localhost:5173`), production API proxy. Stop `local:dev`
-  first (strictPort). No local writable API; do not migrate/seed against live. Log in with the
-  **production** admin account. Orange admin banner marks live mode.
+- **`pnpm local:live`** — same URL (`http://localhost:5173`), production API proxy. If `:5173` is
+  busy (usually `local:dev`), run `pnpm local:live --force` (Task Explorer does this). No local
+  writable API; do not migrate/seed against live. Log in with the **production** admin account.
+  Orange admin banner marks live mode.
 
 VS Code / Cursor: **Tasks: Run Task** lists the consolidated root workflows
 (`local:dev`, `local:live`, `local:staging`, …) from `.vscode/tasks.json`.

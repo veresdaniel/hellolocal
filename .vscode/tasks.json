@@ -24,7 +24,7 @@
     {
       "label": "local:live",
       "type": "shell",
-      "command": "pnpm local:live",
+      "command": "pnpm local:live --force",
       "options": {
         "cwd": "${workspaceFolder}"
       },
@@ -35,7 +35,7 @@
         "focus": true
       },
       "group": "build",
-      "detail": "ÉLES adat — Vite :5173 → production API (browse-only; stop local:dev first)"
+      "detail": "ÉLES adat — Vite :5173 → production API (--force frees port if local:dev holds it)"
     },
     {
       "label": "local:staging",
