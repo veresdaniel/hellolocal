@@ -166,14 +166,6 @@ export function CollectionsPage() {
 
   const cardFields: CardField<Collection>[] = [
     {
-      key: "title",
-      label: t("admin.collections.title"),
-      render: (collection) => {
-        const translation = findTranslation(collection.translations, currentLang);
-        return translation?.title || t("admin.collections.noTranslation");
-      },
-    },
-    {
       key: "slug",
       label: t("admin.collections.slug"),
       render: (collection) => <code style={{ fontSize: "0.9em" }}>{collection.slug}</code>,

@@ -17,6 +17,7 @@ import {
   type CardField,
 } from "../../components/AdminResponsiveTable";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useIsMobileAdmin } from "../../hooks/useIsMobileAdmin";
 import {
   getCategories,
   createCategory,
@@ -66,7 +67,7 @@ export function CategoriesPage() {
   const confirm = useConfirm();
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const isMobile = useIsMobileAdmin();
   const [searchQuery, setSearchQuery] = useState("");
   const [scopeFilter, setScopeFilter] = useState<CategoryScope>(
     () => selectedSiteId || "global"
@@ -116,14 +117,6 @@ export function CategoriesPage() {
   }, [selectedSiteId]);
 
   // Handle window resize for responsive layout
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
   useEffect(() => {
     void loadCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps

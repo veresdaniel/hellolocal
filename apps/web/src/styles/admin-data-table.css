@@ -286,17 +286,52 @@
   color: var(--hl-muted, #665d78);
 }
 
-/* Dual layout: CSS decides phone vs desktop (JS isMobile is only a hint). */
-.admin-data-table__mobile {
-  display: none;
+.admin-data-table__search {
+  padding: 12px 12px 0;
+  box-sizing: border-box;
+}
+
+.admin-data-table__search input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border-subtle, #e2e8f0);
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--admin-ink, #0f172a);
+  background: #fff;
 }
 
 .admin-data-table__mobile-filters {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 12px 0;
+  padding: 10px 12px 0;
   box-sizing: border-box;
+}
+
+.admin-data-table__filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border-subtle, #e2e8f0);
+  border-radius: 10px;
+  background: #f8fafc;
+  color: var(--admin-ink, #0f172a);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-data-table__mobile-filters-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .admin-data-table__mobile-filter {
@@ -421,11 +456,9 @@
     border-right: 0;
   }
 
-  .admin-data-table__mobile {
-    display: block;
-  }
-
-  .admin-data-table__wrap {
+  /* Belt-and-suspenders: never show a desktop grid on phones. */
+  .admin-data-table__wrap,
+  .admin-data-table table {
     display: none !important;
   }
 

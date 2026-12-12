@@ -477,16 +477,21 @@ body:has(.admin-layout) h4 {
     height: auto;
   }
 
-  /* Tables scroll inside the page, not the whole viewport */
+  /* Tables scroll inside the page, not the whole viewport — except the shared
+     admin data table, which switches to stacked cards (never a squeezed grid). */
   .admin-main .admin-table-wrapper,
   .admin-main .admin-flist__table-wrap,
-  .admin-main .admin-data-table__wrap,
-  .admin-main [class*="table-wrap"],
+  .admin-main [class*="table-wrap"]:not(.admin-data-table__wrap),
   .admin-main [style*="overflowX"],
   .admin-main [style*="overflow-x"] {
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-main .admin-data-table__wrap,
+  .admin-main .admin-data-table table {
+    display: none !important;
   }
 
   /* Dense flex toolbars / filter rows */

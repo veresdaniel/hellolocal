@@ -72,6 +72,12 @@ export type AdminDataTableProps<T> = {
   onReorder?: (orderedIds: string[]) => void;
   /** Preferred mobile card layout; when omitted, columns[0] is the title and the rest become labeled rows. */
   mobileCard?: AdminMobileCardConfig<T>;
+  /** Optional full-width search shown above mobile cards (AdminResponsiveTable wires this). */
+  mobileSearch?: {
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+  };
 };
 
 export function AdminDataTable<T>({
@@ -97,9 +103,11 @@ export function AdminDataTable<T>({
   stateKey = "list",
   onReorder,
   mobileCard,
+  mobileSearch,
 }: AdminDataTableProps<T>) {
   const { t } = useTranslation();
   const isMobile = useIsMobileAdmin();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [localOrder, setLocalOrder] = useState<string[] | null>(null);
   const [query, setQuery] = useAdminListState(stateKey);
@@ -216,8 +224,11 @@ export function AdminDataTable<T>({
   type CardRow = { key: string; label?: string; node: ReactNode };
   const cardRowsFor = (item: T): CardRow[] => {
     if (mobileCard?.fields?.length) {
+      const titleKey = columns[0]?.key;
       return mobileCard.fields
         .filter((field) => !field.condition || field.condition(item))
+        // Title already lives in the card head — skip duplicate field rows.
+        .filter((field) => !(mobileCard.title && titleKey && field.key === titleKey))
         .map((field) => ({
           key: field.key,
           label: field.label,
@@ -232,73 +243,127 @@ export function AdminDataTable<T>({
   };
 
   const filterableColumns = columns.filter((column) => column.filterable !== false);
+  const activeFilterCount = filterableColumns.reduce(
+    (count, column) => count + (filters[column.key] ? 1 : 0),
+    0
+  );
   const emptyLabel = emptyMessage || t("admin.table.noData");
 
-  const cardsBody = isLoading ? (
-    <div className="admin-data-table__empty">{t("common.loading")}…</div>
-  ) : pageItems.length === 0 ? (
-    <div className="admin-data-table__empty">{emptyLabel}</div>
-  ) : (
-    pageItems.map((item) => {
-      const id = getItemId(item);
-      const rows = cardRowsFor(item);
-      return (
-        <article key={id} className="admin-data-table__card">
-          <div className="admin-data-table__card-head">
-            <div className="admin-data-table__card-title">
-              {mobileCard?.title ? mobileCard.title(item) : columns[0]?.render(item)}
-            </div>
-            {mobileCard?.subtitle ? (
-              <div className="admin-data-table__card-sub">{mobileCard.subtitle(item)}</div>
-            ) : null}
-          </div>
-          {rows.length > 0 ? (
-            <dl className="admin-data-table__card-fields">
-              {rows.map((row) => (
-                <div key={row.key} className="admin-data-table__card-field">
-                  {row.label ? <dt>{row.label}</dt> : null}
-                  <dd className={row.label ? undefined : "admin-data-table__card-field--bare"}>
-                    {row.node}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          {hasActions ? (
-            <div className="admin-data-table__card-actions">{renderRowActions(item)}</div>
-          ) : null}
-        </article>
-      );
-    })
+  const paginationEl = (
+    <Pagination
+      currentPage={footerPage}
+      totalPages={footerPages}
+      total={footerTotal}
+      limit={footerSize}
+      onPageChange={pagination ? pagination.onPageChange : setPage}
+      onLimitChange={setPageSize}
+    />
   );
 
-  // Render both layouts; CSS @media toggles visibility so DevTools / zoom
-  // cannot leave a squeezed desktop table on a phone-width viewport.
-  return (
-    <div
-      className={`admin-data-table${className ? ` ${className}` : ""}${isMobile ? " is-mobile" : ""}`}
-    >
-      <div className="admin-data-table__mobile" aria-hidden={!isMobile}>
-        {filterableColumns.length > 0 ? (
-          <div className="admin-data-table__mobile-filters">
-            {filterableColumns.map((column) => (
-              <label key={`m-filter-${column.key}`} className="admin-data-table__mobile-filter">
-                <span>{column.label}</span>
-                <ColumnFilterCombobox
-                  value={filters[column.key] || ""}
-                  options={filterOptions.get(column.key) || []}
-                  ariaLabel={t("admin.table.filterColumn", { column: column.label })}
-                  placeholder={t("admin.table.filterPlaceholder")}
-                  onChange={(value) => setFilter(column.key, value)}
-                />
-              </label>
-            ))}
+  // Phone: never mount <table> — stacked cards only (global admin list contract).
+  if (isMobile) {
+    return (
+      <div className={`admin-data-table is-mobile${className ? ` ${className}` : ""}`}>
+        {mobileSearch ? (
+          <div className="admin-data-table__search">
+            <input
+              type="search"
+              className="admin-input"
+              value={mobileSearch.value}
+              placeholder={mobileSearch.placeholder || t("common.search")}
+              aria-label={mobileSearch.placeholder || t("common.search")}
+              onChange={(event) => mobileSearch.onChange(event.target.value)}
+            />
           </div>
         ) : null}
-        <div className="admin-data-table__cards">{cardsBody}</div>
-      </div>
 
-      <div className="admin-data-table__wrap" aria-hidden={isMobile}>
+        {filterableColumns.length > 0 ? (
+          <div className="admin-data-table__mobile-filters">
+            <button
+              type="button"
+              className="admin-data-table__filters-toggle"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              {t("admin.table.filters", { defaultValue: "Szűrők" })}
+              {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+              <span aria-hidden="true">{filtersOpen ? "▴" : "▾"}</span>
+            </button>
+            {filtersOpen ? (
+              <div className="admin-data-table__mobile-filters-body">
+                {filterableColumns.map((column) => (
+                  <label
+                    key={`m-filter-${column.key}`}
+                    className="admin-data-table__mobile-filter"
+                  >
+                    <span>{column.label}</span>
+                    <ColumnFilterCombobox
+                      value={filters[column.key] || ""}
+                      options={filterOptions.get(column.key) || []}
+                      ariaLabel={t("admin.table.filterColumn", { column: column.label })}
+                      placeholder={t("admin.table.filterPlaceholder")}
+                      onChange={(value) => setFilter(column.key, value)}
+                    />
+                  </label>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="admin-data-table__cards">
+          {isLoading ? (
+            <div className="admin-data-table__empty">{t("common.loading")}…</div>
+          ) : pageItems.length === 0 ? (
+            <div className="admin-data-table__empty">{emptyLabel}</div>
+          ) : (
+            pageItems.map((item) => {
+              const id = getItemId(item);
+              const rows = cardRowsFor(item);
+              return (
+                <article key={id} className="admin-data-table__card">
+                  <div className="admin-data-table__card-head">
+                    <div className="admin-data-table__card-title">
+                      {mobileCard?.title ? mobileCard.title(item) : columns[0]?.render(item)}
+                    </div>
+                    {mobileCard?.subtitle ? (
+                      <div className="admin-data-table__card-sub">
+                        {mobileCard.subtitle(item)}
+                      </div>
+                    ) : null}
+                  </div>
+                  {rows.length > 0 ? (
+                    <dl className="admin-data-table__card-fields">
+                      {rows.map((row) => (
+                        <div key={row.key} className="admin-data-table__card-field">
+                          {row.label ? <dt>{row.label}</dt> : null}
+                          <dd
+                            className={
+                              row.label ? undefined : "admin-data-table__card-field--bare"
+                            }
+                          >
+                            {row.node}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                  {hasActions ? (
+                    <div className="admin-data-table__card-actions">{renderRowActions(item)}</div>
+                  ) : null}
+                </article>
+              );
+            })
+          )}
+        </div>
+        {paginationEl}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`admin-data-table${className ? ` ${className}` : ""}`}>
+      <div className="admin-data-table__wrap">
         <table className="admin-data-table__table">
           <thead>
             <tr>
@@ -441,14 +506,7 @@ export function AdminDataTable<T>({
           </tbody>
         </table>
       </div>
-      <Pagination
-        currentPage={footerPage}
-        totalPages={footerPages}
-        total={footerTotal}
-        limit={footerSize}
-        onPageChange={pagination ? pagination.onPageChange : setPage}
-        onLimitChange={setPageSize}
-      />
+      {paginationEl}
     </div>
   );
 }

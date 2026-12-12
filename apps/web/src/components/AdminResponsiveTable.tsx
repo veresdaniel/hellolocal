@@ -1,5 +1,5 @@
 // src/components/AdminResponsiveTable.tsx
-import { type ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AdminDataTable } from "./AdminDataTable";
 import { TableSkeleton } from "./TableSkeleton";
@@ -68,7 +68,7 @@ export interface AdminResponsiveTableProps<T> {
 
 /**
  * Shared admin list: desktop table, mobile stacked cards (cardTitle / cardFields).
- * The old swipe carousel was permanently hidden and caused horizontal-scroll tables on phones.
+ * Mobile never mounts a &lt;table&gt; — AdminDataTable enforces cards under 768px.
  */
 export function AdminResponsiveTable<T>({
   data,
@@ -99,14 +99,15 @@ export function AdminResponsiveTable<T>({
   const { t } = useTranslation();
   const isMobile = useIsMobileAdmin();
 
-  void searchQuery;
-  void onSearchChange;
-  void searchPlaceholder;
-  void filterFn;
-
   if (!cardTitle || typeof cardTitle !== "function") {
     console.error("AdminResponsiveTable: cardTitle prop is required and must be a function");
   }
+
+  const items = useMemo(() => {
+    const q = searchQuery.trim();
+    if (!q) return data;
+    return data.filter((item) => filterFn(item, q));
+  }, [data, searchQuery, filterFn]);
 
   if (isLoading) {
     return (
@@ -136,7 +137,7 @@ export function AdminResponsiveTable<T>({
       )}
 
       <AdminDataTable
-        items={data}
+        items={items}
         getItemId={getItemId}
         emptyMessage={
           emptyMessage ||
@@ -157,6 +158,15 @@ export function AdminResponsiveTable<T>({
           subtitle: cardSubtitle,
           fields: cardFields,
         }}
+        mobileSearch={
+          isMobile
+            ? {
+                value: searchQuery,
+                onChange: onSearchChange,
+                placeholder: searchPlaceholder,
+              }
+            : undefined
+        }
         pagination={
           pagination
             ? {

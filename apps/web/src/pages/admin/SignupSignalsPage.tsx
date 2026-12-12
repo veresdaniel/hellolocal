@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { AdminDataTable } from "../../components/AdminDataTable";
 import { getSignupSignals, type SignupSignalRow } from "../../api/signupAbuse.api";
 import { getAppSetting, updateAppSetting } from "../../api/admin.api";
 import { useToast } from "../../contexts/ToastContext";
@@ -146,59 +147,36 @@ export function SignupSignalsPage() {
       )}
       {loading ? (
         <p>{t("common.loading")}</p>
-      ) : rows.length === 0 ? (
-        <p style={{ color: "var(--admin-muted)" }}>{t("admin.signupAbuse.empty")}</p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              fontSize: 14,
-            }}
-          >
-            <thead>
-              <tr style={{ textAlign: "left", borderBottom: "1px solid var(--admin-border-subtle)" }}>
-                <th style={{ padding: 8 }}>{t("admin.signupAbuse.colWhen")}</th>
-                <th style={{ padding: 8 }}>{t("admin.signupAbuse.colUser")}</th>
-                <th style={{ padding: 8 }}>{t("admin.signupAbuse.colScore")}</th>
-                <th style={{ padding: 8 }}>{t("admin.signupAbuse.colFlags")}</th>
-                <th style={{ padding: 8 }}>{t("admin.signupAbuse.colNote")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={row.id}
-                  style={{
-                    borderBottom: "1px solid var(--admin-border-subtle)",
-                    background: row.riskScore >= 40 ? "rgba(254, 226, 226, 0.35)" : undefined,
-                  }}
-                >
-                  <td style={{ padding: 8, whiteSpace: "nowrap" }}>
-                    {formatDateTime(row.createdAt, lang)}
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    {row.user ? (
-                      <>
-                        <Link to={`/${lang}/admin/users`}>{row.user.email}</Link>
-                        <br />
-                        <span style={{ color: "var(--admin-muted)", fontSize: 12 }}>
-                          {row.emailNormalized}
-                        </span>
-                      </>
-                    ) : (
-                      row.emailNormalized
-                    )}
-                  </td>
-                  <td style={{ padding: 8, fontWeight: 600 }}>{row.riskScore}</td>
-                  <td style={{ padding: 8 }}>
+        <AdminDataTable
+          items={rows}
+          getItemId={(row) => row.id}
+          stateKey="signup-signals"
+          emptyMessage={t("admin.signupAbuse.empty")}
+          mobileCard={{
+            title: (row) =>
+              row.user ? (
+                <Link to={`/${lang}/admin/users`}>{row.user.email}</Link>
+              ) : (
+                row.emailNormalized
+              ),
+            subtitle: (row) => formatDateTime(row.createdAt, lang),
+            fields: [
+              {
+                key: "score",
+                label: t("admin.signupAbuse.colScore"),
+                render: (row) => <strong>{row.riskScore}</strong>,
+              },
+              {
+                key: "flags",
+                label: t("admin.signupAbuse.colFlags"),
+                render: (row) => (
+                  <span style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                     {(row.flags || []).map((flag) => (
                       <span
                         key={flag}
                         style={{
                           display: "inline-block",
-                          margin: "0 4px 4px 0",
                           padding: "2px 8px",
                           borderRadius: 6,
                           background: "var(--admin-border-subtle)",
@@ -208,13 +186,78 @@ export function SignupSignalsPage() {
                         {flag}
                       </span>
                     ))}
-                  </td>
-                  <td style={{ padding: 8, maxWidth: 280 }}>{row.note || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </span>
+                ),
+              },
+              {
+                key: "note",
+                label: t("admin.signupAbuse.colNote"),
+                render: (row) => row.note || "—",
+              },
+            ],
+          }}
+          columns={[
+            {
+              key: "when",
+              label: t("admin.signupAbuse.colWhen"),
+              getText: (row) => formatDateTime(row.createdAt, lang),
+              render: (row) => formatDateTime(row.createdAt, lang),
+            },
+            {
+              key: "user",
+              label: t("admin.signupAbuse.colUser"),
+              getText: (row) => row.user?.email || row.emailNormalized,
+              render: (row) =>
+                row.user ? (
+                  <>
+                    <Link to={`/${lang}/admin/users`}>{row.user.email}</Link>
+                    <br />
+                    <span style={{ color: "var(--admin-muted)", fontSize: 12 }}>
+                      {row.emailNormalized}
+                    </span>
+                  </>
+                ) : (
+                  row.emailNormalized
+                ),
+            },
+            {
+              key: "score",
+              label: t("admin.signupAbuse.colScore"),
+              getText: (row) => String(row.riskScore),
+              render: (row) => <strong>{row.riskScore}</strong>,
+            },
+            {
+              key: "flags",
+              label: t("admin.signupAbuse.colFlags"),
+              getText: (row) => (row.flags || []).join(", "),
+              render: (row) => (
+                <>
+                  {(row.flags || []).map((flag) => (
+                    <span
+                      key={flag}
+                      style={{
+                        display: "inline-block",
+                        margin: "0 4px 4px 0",
+                        padding: "2px 8px",
+                        borderRadius: 6,
+                        background: "var(--admin-border-subtle)",
+                        fontSize: 12,
+                      }}
+                    >
+                      {flag}
+                    </span>
+                  ))}
+                </>
+              ),
+            },
+            {
+              key: "note",
+              label: t("admin.signupAbuse.colNote"),
+              getText: (row) => row.note || "",
+              render: (row) => row.note || "—",
+            },
+          ]}
+        />
       )}
     </div>
   );

@@ -1020,10 +1020,97 @@ export function SubscriptionsDashboardPage() {
           position: "relative",
         }}
       >
+        {isMobile ? (
+          <div className="admin-data-table is-mobile">
+            <div className="admin-data-table__cards">
+              {subscriptions.length === 0 && featureSubscriptions.length === 0 ? (
+                <div className="admin-data-table__empty">{t("admin.noData")}</div>
+              ) : null}
+              {subscriptions.map((item) => (
+                <article key={item.id} className="admin-data-table__card">
+                  <div className="admin-data-table__card-head">
+                    <div className="admin-data-table__card-title">{item.entityName}</div>
+                    <div className="admin-data-table__card-sub">
+                      {item.scope === "site" ? t("admin.site") : t("admin.place")} · {item.plan} ·{" "}
+                      {item.status}
+                    </div>
+                  </div>
+                  <dl className="admin-data-table__card-fields">
+                    <div className="admin-data-table__card-field">
+                      <dt>{t("admin.validUntil")}</dt>
+                      <dd>{formatAdminDate(item.validUntil)}</dd>
+                    </div>
+                    <div className="admin-data-table__card-field">
+                      <dt>{t("admin.owner")}</dt>
+                      <dd>
+                        {item.owner.name}
+                        <div style={{ fontSize: 12, color: "#666" }}>{item.owner.email}</div>
+                      </dd>
+                    </div>
+                  </dl>
+                  <div className="admin-data-table__card-actions">
+                    <button type="button" className="admin-btn admin-btn--primary" onClick={() => handleEdit(item)}>
+                      {t("admin.edit")}
+                    </button>
+                    <button type="button" className="admin-btn admin-btn--ghost" onClick={() => handleExtend(item)}>
+                      {t("admin.extend30d")}
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost"
+                      onClick={() => navigate(`/${lang}${item.adminUrl}`)}
+                    >
+                      {t("admin.open")}
+                    </button>
+                  </div>
+                </article>
+              ))}
+              {featureSubscriptions.map((item) => {
+                const entityName = item.placeId
+                  ? item.place?.translations?.[0]?.name || item.placeId
+                  : item.site?.translations?.[0]?.name || item.siteId;
+                return (
+                  <article key={`feature-${item.id}`} className="admin-data-table__card">
+                    <div className="admin-data-table__card-head">
+                      <div className="admin-data-table__card-title">{entityName}</div>
+                      <div className="admin-data-table__card-sub">
+                        {item.featureKey} · {item.status}
+                      </div>
+                    </div>
+                    <dl className="admin-data-table__card-fields">
+                      <div className="admin-data-table__card-field">
+                        <dt>{t("admin.validUntil")}</dt>
+                        <dd>
+                          {item.currentPeriodEnd ? formatAdminDate(item.currentPeriodEnd) : "-"}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="admin-data-table__card-actions">
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn--primary"
+                        onClick={() => {
+                          setIsEditingFeature(item.id);
+                          setEditFeatureData({
+                            scope: item.scope,
+                            status: item.status,
+                            currentPeriodEnd: item.currentPeriodEnd || undefined,
+                            placeId: item.placeId || null,
+                          });
+                        }}
+                      >
+                        {t("admin.edit")}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-          <table
-            style={{ width: "100%", borderCollapse: "collapse", minWidth: isMobile ? 600 : "auto" }}
-          >
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+
             <thead>
               <tr style={{ background: "#f9fafb", borderBottom: "1px solid #e5e7eb" }}>
                 <th
@@ -1830,6 +1917,7 @@ export function SubscriptionsDashboardPage() {
             </tbody>
           </table>
         </div>
+        )}
         {total + featureSubscriptionsTotal > pageSize && (
           <div
             style={{
