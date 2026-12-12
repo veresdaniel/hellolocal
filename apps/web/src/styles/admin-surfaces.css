@@ -405,8 +405,8 @@ body:has(.admin-layout) h4 {
 @media (max-width: 767px) {
   .admin-layout,
   .admin-login {
-    /* Match the hero description gutters — not edge-to-edge whites */
-    --admin-content-pad-x: 16px;
+    /* Shared mobile side gutter — a touch roomier than 16 */
+    --admin-content-pad-x: 18px;
   }
 
   .admin-layout {
@@ -460,7 +460,7 @@ body:has(.admin-layout) h4 {
 
   /* One shared horizontal edge: header, Vissza, step title, card, footer */
   .admin-layout--wizard {
-    --admin-content-pad-x: 12px;
+    --admin-content-pad-x: 18px;
   }
 
   .admin-layout--wizard .admin-top-nav {
@@ -469,11 +469,12 @@ body:has(.admin-layout) h4 {
   }
 
   .admin-layout--wizard .admin-main {
-    padding: 8px var(--admin-content-pad-x) 16px;
+    /* Extra air under the white top nav before Vissza / step content */
+    padding: 16px var(--admin-content-pad-x) 20px;
   }
 
   .admin-layout--wizard .admin-page-toolbar {
-    margin-bottom: 6px;
+    margin-bottom: 12px;
   }
 
   .admin-layout--wizard .admin-page-toolbar .admin-btn {

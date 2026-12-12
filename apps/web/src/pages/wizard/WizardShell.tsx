@@ -70,11 +70,12 @@ export function WizardShell({
           <div
             style={{
               flex: "0 0 auto",
-              fontSize: 13,
-              fontWeight: 600,
+              fontSize: 17,
+              fontWeight: 700,
               letterSpacing: "0.02em",
-              color: "rgba(255,255,255,0.88)",
+              color: "rgba(255,255,255,0.92)",
               whiteSpace: "nowrap",
+              lineHeight: 1.2,
             }}
           >
             {t("admin.wizard.stepOf", { current: stepIndex + 1, total: stepCount })}

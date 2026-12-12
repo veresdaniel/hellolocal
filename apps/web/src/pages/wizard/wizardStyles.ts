@@ -140,7 +140,7 @@ export const wizardFooter: CSSProperties = {
   display: "flex",
   gap: 10,
   /* Same gutter token as .admin-main / toolbar */
-  padding: "12px var(--admin-content-pad-x, 10px) calc(12px + env(safe-area-inset-bottom))",
+  padding: "12px var(--admin-content-pad-x, 18px) calc(12px + env(safe-area-inset-bottom))",
   background: "rgba(255,255,255,0.94)",
   borderTop: "1px solid rgba(27,23,48,0.1)",
   boxSizing: "border-box",
