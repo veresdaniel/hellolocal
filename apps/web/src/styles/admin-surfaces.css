@@ -785,6 +785,13 @@ body:has(.admin-layout) h4 {
     display: none !important;
   }
 
+  /* Touch-friendlier ⓘ — desktop stays compact */
+  .admin-field-info__btn {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
   .admin-list-filters {
     gap: 12px;
     padding: 14px;
