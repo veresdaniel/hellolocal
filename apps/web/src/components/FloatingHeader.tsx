@@ -127,15 +127,10 @@ export function FloatingHeader({
       ? t("common.siteName", { defaultValue: "HelloLocal" }) || "HelloLocal"
       : "";
   const collectionOnMap = isCollectionPage && new URLSearchParams(location.search).get("view") === "map";
-  // Short curator URLs (`/hu/templomok-szegeden`) look like a site home for siteKeyParam, so
-  // leftover `showMap` must not flip the label to "Lista nézet" on the list page.
+  // Label follows the URL only. A saved map preference made short curator
+  // URLs paint "Lista nézet" and then jump to "Térkép nézet".
   const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
-  const exploreHomePath = buildUrl({ lang, siteKey: siteKey || undefined, path: "" });
-  const isExploreHome =
-    location.pathname === exploreHomePath || location.pathname === `${exploreHomePath}/`;
-  const isOnMapView = isCollectionPage
-    ? collectionOnMap
-    : isMapViewSegment(pathTail) || (isExploreHome && showMap && !landingMode);
+  const isOnMapView = isCollectionPage ? collectionOnMap : isMapViewSegment(pathTail);
 
   /** Always land on this region's (or town's) map/list URL — never the marketing `/{lang}`. */
   const openExplore = (mode: "map" | "list") => {

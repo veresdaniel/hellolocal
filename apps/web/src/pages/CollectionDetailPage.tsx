@@ -12,7 +12,7 @@ import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
 import { firstSentences, resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
 import { getCollectionByDomain, getCollectionBySlug, getPlatformSettings } from "../api/places.api";
-import { PublicCardSkeletonGrid, PublicPageSkeleton } from "../components/PublicSkeleton";
+import { PublicListSkeleton } from "../components/PublicSkeleton";
 import { useRouteCtx } from "../app/useRouteCtx";
 import { useHostScope } from "../app/hostScope";
 import { useHasPixelProvider, usePublicPixelOverride } from "../context/PublicPixelContext";
@@ -398,10 +398,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     return (
       <>
         <FloatingHeader visitorAuth collectionPage />
-        <PublicPageSkeleton bleedHero label={t("common.loading")} />
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px 48px" }}>
-          <PublicCardSkeletonGrid count={6} variant="sites" label={t("common.loading")} />
-        </div>
+        <PublicListSkeleton label={t("common.loading")} />
       </>
     );
   }
