@@ -4,6 +4,7 @@ import { updateSite } from "../api/admin.api";
 import { useAdminSite } from "../contexts/useAdminSite";
 import { useToast } from "../contexts/ToastContext";
 import { isLang } from "../types/enums";
+import { normalizePublishedLanguages } from "../hooks/useContentLanguages";
 import { languageLabel } from "../utils/langFields";
 
 export function SiteLanguagesEditor({
@@ -20,7 +21,8 @@ export function SiteLanguagesEditor({
   const { reloadSites } = useAdminSite();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const published = languages.length ? languages : ["hu", "en", "de"];
+  // Do not invent hu/en/de chips when DB list is empty — that writes phantom languages.
+  const published = normalizePublishedLanguages(languages);
   const canRemove = published.length > 1;
 
   const save = async (next: string[]) => {
@@ -108,7 +110,11 @@ export function SiteLanguagesEditor({
           );
         })}
       </div>
-      {!canRemove ? (
+      {published.length === 0 ? (
+        <p className="admin-section-card__help" style={{ fontSize: 15 }}>
+          {t("admin.siteLanguagesNeedOne")}
+        </p>
+      ) : !canRemove ? (
         <p className="admin-section-card__help" style={{ fontSize: 15 }}>
           {t("admin.siteLanguagesNeedOne")}
         </p>

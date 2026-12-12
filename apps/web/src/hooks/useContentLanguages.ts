@@ -35,6 +35,19 @@ export function languagesOrFallback(
   return merged.length ? merged : [...LANG_VALUES];
 }
 
+/** Site published langs ∩ registered UI langs; if no overlap, site list wins. */
+export function intersectPublishedLanguages(
+  siteLanguages: readonly string[] | undefined,
+  registeredLanguages: readonly string[] | undefined
+): string[] {
+  const site = normalizePublishedLanguages(siteLanguages);
+  if (!site.length) return languagesOrFallback(registeredLanguages);
+  const registered = normalizePublishedLanguages(registeredLanguages);
+  if (!registered.length) return site;
+  const overlap = site.filter((code) => registered.includes(code));
+  return overlap.length ? overlap : site;
+}
+
 function siteLanguageCodes(site: {
   languages?: string[] | null;
   translations?: Array<{ lang?: string | null }> | null;
@@ -75,8 +88,8 @@ export function useContentLanguages(): string[] {
 
 /**
  * Languages offered in the header switcher:
- * - Admin: registered UiLanguages (with shipped fallback)
- * - Public: UiLanguages ∪ site languages from platform settings
+ * - Admin / platform: registered UiLanguages (shipped fallback)
+ * - Public site routes: site.languages ∩ UiLanguages (no invented extras)
  */
 export function usePublishedLanguages(): string[] {
   const location = useLocation();
@@ -94,6 +107,6 @@ export function usePublishedLanguages(): string[] {
     if (isAdmin || !siteKey) {
       return languagesOrFallback(registered);
     }
-    return languagesOrFallback(registered, data?.languages);
+    return intersectPublishedLanguages(data?.languages, registered);
   }, [isAdmin, siteKey, registered, data?.languages]);
 }

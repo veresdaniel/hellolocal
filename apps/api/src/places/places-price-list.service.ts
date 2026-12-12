@@ -15,22 +15,12 @@ export class PlacesPriceListService {
    * - has at least one block with at least one item
    * - requireAuth is false OR user is authenticated (handled by controller/guard)
    */
-  async getPriceList(
-    placeId: string,
-    siteId: string,
-    lang: string,
-    requireAuth: boolean = false
-  ): Promise<any> {
-    const normalizedLang = String(lang || "hu")
-      .trim()
-      .toLowerCase()
-      .split("-")[0];
-
-    const priceList = await this.prisma.placePriceList.findUnique({
+  private async findPriceListRow(placeId: string, lang: string) {
+    return this.prisma.placePriceList.findUnique({
       where: {
         placeId_lang: {
           placeId,
-          lang: normalizedLang,
+          lang,
         },
       },
       include: {
@@ -44,6 +34,44 @@ export class PlacesPriceListService {
         },
       },
     });
+  }
+
+  /** Prefer requested lang; fall back to hu, then any active row for the place. */
+  private async resolvePriceListRow(placeId: string, lang: string) {
+    const exact = await this.findPriceListRow(placeId, lang);
+    if (exact) return exact;
+    if (lang !== "hu") {
+      const hungarian = await this.findPriceListRow(placeId, "hu");
+      if (hungarian) return hungarian;
+    }
+    return this.prisma.placePriceList.findFirst({
+      where: { placeId },
+      orderBy: { updatedAt: "desc" },
+      include: {
+        place: {
+          select: {
+            id: true,
+            siteId: true,
+            isActive: true,
+            hasPriceList: true,
+          },
+        },
+      },
+    });
+  }
+
+  async getPriceList(
+    placeId: string,
+    siteId: string,
+    lang: string,
+    requireAuth: boolean = false
+  ): Promise<any> {
+    const normalizedLang = String(lang || "hu")
+      .trim()
+      .toLowerCase()
+      .split("-")[0];
+
+    const priceList = await this.resolvePriceListRow(placeId, normalizedLang);
 
     if (!priceList) {
       return null;
@@ -127,14 +155,7 @@ export class PlacesPriceListService {
       return false;
     }
 
-    const priceList = await this.prisma.placePriceList.findUnique({
-      where: {
-        placeId_lang: {
-          placeId,
-          lang: normalizedLang,
-        },
-      },
-    });
+    const priceList = await this.resolvePriceListRow(placeId, normalizedLang);
 
     if (!priceList) {
       return false;
