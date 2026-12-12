@@ -1,5 +1,32 @@
 {
+  "npm.packageManager": "pnpm",
   "npm.enableScriptExplorer": true,
   "npm.scriptExplorerAction": "run",
-  "npm.packageManager": "pnpm"
+  "npm.exclude": "**/apps/**,**/packages/**,**/node_modules/**",
+
+  "taskExplorer.enableBash": false,
+  "taskExplorer.enableBatch": false,
+  "taskExplorer.enableTsc": false,
+  "taskExplorer.enableAnt": false,
+  "taskExplorer.enableGradle": false,
+  "taskExplorer.enableGrunt": false,
+  "taskExplorer.enableGulp": false,
+  "taskExplorer.enableMake": false,
+  "taskExplorer.enablePerl": false,
+  "taskExplorer.enablePython": false,
+  "taskExplorer.enableRuby": false,
+  "taskExplorer.enablePowershell": false,
+  "taskExplorer.enableComposer": false,
+  "taskExplorer.enablePipenv": false,
+  "taskExplorer.enableNpm": true,
+  "taskExplorer.enableWorkspace": true,
+  "taskExplorer.groupWithFolder": false,
+  "taskExplorer.exclude": [
+    "**/apps",
+    "**/packages",
+    "**/node_modules",
+    "**/.git",
+    "**/dist",
+    "**/coverage"
+  ]
 }

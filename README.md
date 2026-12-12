@@ -148,7 +148,10 @@ pnpm local:staging   # web :5174, API :3003 — .env.staging
 - **`pnpm dev` / `local:dev`** — always your local Postgres (`apps/api/.env`). Writes stay local.
 - **`pnpm local:live`** — always production data via API proxy. No local writable API; do not migrate/seed against live.
 
-VS Code / Cursor tasks (`.vscode/tasks.json`): default Build Task = local `dev`; separate task for `local:live`.
+VS Code / Cursor: **Tasks: Run Task** lists the consolidated root workflows
+(`local:dev`, `local:live`, `local:staging`, …) from `.vscode/tasks.json`.
+Task Explorer / npm panels are limited to the **repo root** `package.json`
+(nested `apps/*` and `packages/*` scripts are hidden via `.vscode/settings.json`).
 
 Verify UI changes here **before** commit / CI. Or separately:
 

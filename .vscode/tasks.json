@@ -2,43 +2,85 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "dev (local DB + API)",
-      "type": "npm",
-      "script": "dev",
+      "label": "local:dev",
+      "type": "shell",
+      "command": "pnpm local:dev",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {}
+      },
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
-        "focus": false
+        "focus": true
       },
       "group": {
         "kind": "build",
         "isDefault": true
       },
-      "detail": "Local Postgres + API :3002 + Vite :5173. Same as pnpm local:dev."
+      "detail": "LOCAL DB + API :3002 + Vite :5173"
     },
     {
-      "label": "local:live (production data)",
-      "type": "npm",
-      "script": "local:live",
+      "label": "local:live",
+      "type": "shell",
+      "command": "pnpm local:live",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "group": "build",
+      "detail": "ÉLES adat — Vite :5175 → production API (browse-only)"
+    },
+    {
+      "label": "local:staging",
+      "type": "shell",
+      "command": "pnpm local:staging",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
         "panel": "dedicated"
       },
       "group": "build",
-      "detail": "Vite :5175 → production API (browse-only, no local writable API)."
+      "detail": "Staging — Vite :5174 + API :3003"
     },
     {
-      "label": "local:staging",
-      "type": "npm",
-      "script": "local:staging",
+      "label": "local:migrate",
+      "type": "shell",
+      "command": "pnpm local:migrate",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
-        "panel": "dedicated"
+        "panel": "shared"
       },
-      "group": "build"
+      "group": "build",
+      "detail": "prisma migrate deploy → local apps/api/.env DB"
+    },
+    {
+      "label": "local:db:from-prod",
+      "type": "shell",
+      "command": "pnpm local:db:from-prod --yes",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "build",
+      "detail": "Mirror PROD_DATABASE_URL into local Postgres (overwrites local DB)"
     }
   ]
 }
