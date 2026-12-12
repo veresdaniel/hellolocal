@@ -588,21 +588,9 @@ export function EventDetailPage() {
     <>
       <FloatingHeader visitorAuth editUrl={editUrl} showEditButton={canEditEvent} />
       <div
-        style={{
-          minHeight: "100vh",
-          background: "transparent",
-          // Bleed hero under the fixed header — no navy gap above the image.
-          paddingTop: hasHero ? 0 : "clamp(72px, 8vw, 88px)",
-        }}
+        className={`hl-detail-shell${hasHero ? " hl-detail-shell--bleed-hero" : ""}`}
       >
-        <article
-          style={{
-            maxWidth: 1920,
-            margin: "0 auto",
-            paddingBottom: 64,
-            width: "100%",
-          }}
-        >
+        <article className="hl-detail-article">
           {/* Hero: aspect-ratio + skeleton for LCP/CLS */}
           {hasHero && (
             <div
@@ -854,7 +842,7 @@ export function EventDetailPage() {
             </div>
           </article>
 
-          <div className="hl-event__back">
+          <div className="hl-detail-back hl-event__back">
             <Link
               to={buildUrl({ lang: lang as Lang, siteKey, path: "" })}
               className="hl-page-link"

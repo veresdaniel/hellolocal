@@ -300,6 +300,13 @@
   }
 }
 
+/* Brand / domain in the fixed navy bar — never inherit page ink. */
+.hl-floating-header__brand,
+.hl-floating-header__brand:hover,
+.hl-floating-header__brand:focus-visible {
+  color: var(--hl-nav-fg-strong, #fffdf9) !important;
+}
+
 /* Place and event header trail. Parents are links; the current page is not. */
 .hl-crumb {
   min-width: 0;

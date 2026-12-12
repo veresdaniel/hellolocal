@@ -100,27 +100,46 @@
   border-radius: var(--hl-radius-sheet, 12px);
 }
 
-/* Light chrome for primary nav + footer under atelier. */
+/*
+ * FloatingHeader stays navy + light text under atelier page surfaces.
+ * Atelier used to flip --hl-nav-fg to ink while the bar could still paint
+ * navy (token fallback / first paint), which made domain/title unreadably black.
+ */
 html[data-theme="atelier"] .hl-floating-header,
 .hl-public[data-theme="atelier"] .hl-floating-header {
-  color: var(--hl-nav-fg, #12141a);
+  --hl-nav-bg: rgba(22, 19, 42, 0.88);
+  --hl-nav-fg: #f2f4fb;
+  --hl-nav-fg-strong: #fffdf9;
+  --hl-nav-line: rgba(242, 244, 251, 0.12);
+  --hl-nav-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  --hl-nav-ghost-border: rgba(242, 244, 251, 0.28);
+  --hl-nav-ghost-bg: rgba(242, 244, 251, 0.08);
+  --hl-nav-primary-bg: #fffdf9;
+  --hl-nav-primary-fg: #1b1730;
+  --hl-nav-divider: rgba(242, 244, 251, 0.18);
+  color: var(--hl-nav-fg);
+  background: var(--hl-nav-bg);
 }
 
-html[data-theme="atelier"] .hl-crumb a,
-.hl-public[data-theme="atelier"] .hl-crumb a {
-  color: color-mix(in srgb, var(--hl-nav-fg, #12141a) 72%, transparent);
+html[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand,
+.hl-public[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand,
+html[data-theme="atelier"] .hl-floating-header .hl-crumb a,
+.hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb a {
+  color: rgba(255, 253, 249, 0.88);
 }
 
-html[data-theme="atelier"] .hl-crumb a:hover,
-html[data-theme="atelier"] .hl-crumb [aria-current="page"],
-.hl-public[data-theme="atelier"] .hl-crumb a:hover,
-.hl-public[data-theme="atelier"] .hl-crumb [aria-current="page"] {
-  color: var(--hl-nav-fg-strong, #12141a);
+html[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand,
+.hl-public[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand,
+html[data-theme="atelier"] .hl-floating-header .hl-crumb a:hover,
+html[data-theme="atelier"] .hl-floating-header .hl-crumb [aria-current="page"],
+.hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb a:hover,
+.hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb [aria-current="page"] {
+  color: #fffdf9;
 }
 
-html[data-theme="atelier"] .hl-crumb__sep,
-.hl-public[data-theme="atelier"] .hl-crumb__sep {
-  color: color-mix(in srgb, var(--hl-nav-fg, #12141a) 40%, transparent);
+html[data-theme="atelier"] .hl-floating-header .hl-crumb__sep,
+.hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb__sep {
+  color: rgba(255, 253, 249, 0.55);
 }
 
 html[data-theme="atelier"] .hl-footer,

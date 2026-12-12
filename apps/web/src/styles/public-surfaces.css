@@ -206,6 +206,93 @@
   padding: 12px;
 }
 
+/* Shared single-page shell (place / event / collection / similar).
+   Desktop may bleed a hero under the fixed nav; phones always clear it. */
+.hl-detail-shell {
+  min-height: 100vh;
+  background: transparent;
+  padding-top: clamp(72px, 8vw, 88px);
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .hl-detail-shell--bleed-hero {
+    padding-top: 0;
+  }
+}
+
+.hl-detail-article {
+  max-width: 1920px;
+  margin: 0 auto;
+  padding-bottom: 64px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hl-detail-rating {
+  margin: 0 16px 24px;
+}
+
+.hl-detail-rating__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: var(--hl-card);
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  flex-wrap: wrap;
+}
+
+.hl-detail-rating__lead {
+  flex: 1;
+  min-width: 200px;
+}
+
+.hl-detail-back {
+  margin: 48px 16px 0;
+  padding-top: 32px;
+  border-top: 1px solid var(--hl-line);
+}
+
+@media (max-width: 767px) {
+  .hl-detail-article {
+    padding-bottom: 20px;
+  }
+
+  .hl-detail-rating {
+    margin: 0 16px 12px;
+  }
+
+  .hl-detail-rating__row {
+    padding: 10px;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .hl-detail-rating__lead {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .hl-detail-back,
+  .hl-event__back {
+    margin: 24px 16px 8px;
+    padding-top: 16px;
+    padding-bottom: 0;
+  }
+
+  .hl-event__foot {
+    padding: 10px 14px 12px;
+    gap: 10px;
+  }
+
+  .hl-event__gallery {
+    margin-bottom: 16px;
+  }
+}
+
 @media (min-width: 720px) {
   .hl-event__facts:has(> :nth-child(2)) {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);

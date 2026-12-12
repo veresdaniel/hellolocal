@@ -338,9 +338,13 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
+  .story {
+    padding: clamp(72px, 18vw, 88px) clamp(16px, 4vw, 28px) 24px;
+  }
+
   .story__sheet {
-    padding: 24px 18px 32px;
+    padding: 24px 18px 28px;
     border-radius: 20px;
   }
 

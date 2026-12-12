@@ -212,21 +212,17 @@ export function publicThemeCssVars(
     "--hl-radius-sheet": atelier ? "12px" : "28px",
     "--hl-radius-control": atelier ? "8px" : "10px",
     "--hl-public-pad-x": atelier ? "clamp(16px, 1.5vw, 24px)" : "clamp(16px, 1.8vw, 28px)",
-    /* Nav + footer chrome (FloatingHeader / .hl-footer consume these). */
-    "--hl-nav-bg": atelier ? "rgba(255, 255, 255, 0.88)" : "rgba(22, 19, 42, 0.78)",
-    "--hl-nav-fg": atelier ? c.ink : "#f2f4fb",
-    "--hl-nav-fg-strong": atelier ? c.ink : "#fffdf9",
-    "--hl-nav-line": atelier ? hexToRgba(c.ink, 0.08) : "rgba(242, 244, 251, 0.12)",
-    "--hl-nav-shadow": atelier
-      ? "0 8px 24px rgba(18, 20, 26, 0.06)"
-      : "0 10px 28px rgba(0, 0, 0, 0.28)",
-    "--hl-nav-ghost-border": atelier
-      ? hexToRgba(c.ink, 0.16)
-      : "rgba(242, 244, 251, 0.28)",
-    "--hl-nav-ghost-bg": atelier ? hexToRgba(c.ink, 0.04) : "rgba(242, 244, 251, 0.08)",
+    /* Nav chrome stays navy + light text (readable domain/title) even on atelier pages. */
+    "--hl-nav-bg": "rgba(22, 19, 42, 0.88)",
+    "--hl-nav-fg": "#f2f4fb",
+    "--hl-nav-fg-strong": "#fffdf9",
+    "--hl-nav-line": "rgba(242, 244, 251, 0.12)",
+    "--hl-nav-shadow": "0 10px 28px rgba(0, 0, 0, 0.28)",
+    "--hl-nav-ghost-border": "rgba(242, 244, 251, 0.28)",
+    "--hl-nav-ghost-bg": "rgba(242, 244, 251, 0.08)",
     "--hl-nav-primary-bg": atelier ? c.ink : "#fffdf9",
     "--hl-nav-primary-fg": atelier ? "#ffffff" : "#1b1730",
-    "--hl-nav-divider": atelier ? hexToRgba(c.ink, 0.12) : "rgba(242, 244, 251, 0.18)",
+    "--hl-nav-divider": "rgba(242, 244, 251, 0.18)",
     "--hl-nav-drawer-bg": atelier ? c.card : "#fffdf9",
     "--hl-nav-on-drawer": c.ink,
     "--hl-nav-wide-primary-bg": atelier ? c.ink : "#1b1730",

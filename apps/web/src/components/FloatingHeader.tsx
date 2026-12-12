@@ -442,6 +442,7 @@ export function FloatingHeader({
           >
             {showBrandMark ? (
               <Link
+                className="hl-floating-header__brand"
                 to={brandHref}
                 aria-label={
                   headerBrand ||
