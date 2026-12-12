@@ -36,6 +36,19 @@ const PREFIXES = [
 ] as const;
 const FALLBACK = "hu";
 
+/**
+ * Keys that must match shipped locale catalogs on every boot (marketing copy
+ * fixes). Boot seed is insert-only otherwise, so stale UiMessage rows linger.
+ */
+const FORCE_REFRESH_KEYS = [
+  "public.overview.plans.languages",
+  "public.overview.plans.languagesOne",
+  "public.overview.plans.fields.languages",
+  "public.overview.plans.municipal.languages",
+  "public.overview.plans.basic.badge",
+  "public.overview.lead",
+] as const;
+
 export type UiCatalogs = Record<string, Record<string, string>>;
 
 function isMessageKey(key: string): boolean {
@@ -74,12 +87,39 @@ export class UiCopyService implements OnModuleInit {
       skipDuplicates: true,
     });
     await this.importCollectionFooterSetting();
-    const result = await this.applyCatalogSync(shippedUiSeedCatalogs(), "missing");
+    const catalogs = shippedUiSeedCatalogs();
+    const result = await this.applyCatalogSync(catalogs, "missing");
+    const refreshed = await this.forceRefreshKeys(catalogs, FORCE_REFRESH_KEYS);
     this.logger.log(
-      `UiMessage seed: languages=${SHIPPED_UI_LANGS.join(",")} inserted≈${result.inserted}`
+      `UiMessage seed: languages=${SHIPPED_UI_LANGS.join(",")} inserted≈${result.inserted} refreshed=${refreshed}`
     );
     await this.pathSegments.ensureAllLanguagesSeeded();
     return { inserted: result.inserted };
+  }
+
+  /** Upsert a short allowlist so marketing copy fixes land without a replace sync. */
+  private async forceRefreshKeys(
+    catalogs: UiCatalogs,
+    keys: readonly string[]
+  ): Promise<number> {
+    let refreshed = 0;
+    for (const lang of SHIPPED_UI_LANGS) {
+      const messages = catalogs[lang];
+      if (!messages) continue;
+      for (const key of keys) {
+        const value = messages[key];
+        if (typeof value !== "string" || !value.trim()) continue;
+        const trimmed = value.slice(0, 8000);
+        await this.prisma.uiMessage.upsert({
+          where: { lang_key: { lang, key } },
+          create: { lang, key, value: trimmed },
+          update: { value: trimmed },
+        });
+        refreshed += 1;
+      }
+    }
+    this.clearCache();
+    return refreshed;
   }
 
   /** Keep a previously saved footer phrase when the key first appears in translations. */

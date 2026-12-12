@@ -30,7 +30,16 @@ export function useLandingText(lang: Lang) {
         return bundled;
       }
       const translated = String(t(`public.overview.${path}`, { defaultValue: "" }));
-      const primary = translated.trim() || bundled;
+      let primary = translated.trim() || bundled;
+      // Stale UiMessage: "{{count}} nyelv" (pre-nyelvesítés). Prefer bundled.
+      if (
+        path === "plans.languages" &&
+        bundled.trim() &&
+        /\{\{\s*count\s*\}\}\s*nyelv\s*$/i.test(primary) &&
+        !/nyelvesítés/i.test(primary)
+      ) {
+        primary = bundled;
+      }
       if (options?.count === undefined) return primary;
       return fillCountWithFallback(primary, bundled || primary, options.count);
     },

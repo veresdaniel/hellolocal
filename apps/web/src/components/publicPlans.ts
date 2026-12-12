@@ -230,7 +230,7 @@ export const PLAN_FIELD_LABEL_FIELDS: PlanCopyField[] = [
   field("plans.fields.price", ["Havi díj címke", "Monthly price label", "Monatspreis-Label"]),
   field("plans.fields.places", ["Helyek címke", "Places label", "Orte-Label"]),
   field("plans.fields.events", ["Programok címke", "Events label", "Termine-Label"]),
-  field("plans.fields.languages", ["Nyelvek címke", "Languages label", "Sprachen-Label"]),
+  field("plans.fields.languages", ["Nyelvesítés címke", "Localization label", "Lokalisierung-Label"]),
 ];
 
 export const PLAN_SECTION_FIELDS: PlanCopyField[] = [
