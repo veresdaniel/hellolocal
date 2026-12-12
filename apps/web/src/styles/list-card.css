@@ -16,6 +16,18 @@
   box-sizing: border-box;
 }
 
+.collection-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  align-items: center;
+  gap: 16px 24px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+}
+
 .collection-heading__title {
   margin: 0;
   min-width: 0;
@@ -26,17 +38,16 @@
   line-height: 1.15;
 }
 
-/* Search sits below the intro text — not glued to the title. */
-.collection-filter-block {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 0 28px;
-  box-sizing: border-box;
-}
-
 .collection-heading__search {
   width: 100%;
   margin: 0;
+  justify-self: end;
+}
+
+@container places (max-width: 720px) {
+  .collection-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @container places (min-width: 680px) {
