@@ -1,6 +1,14 @@
 // src/pages/admin/TagsPage.tsx — layout mirrors CategoriesPage (toolbar, form shell, desktop table, mobile cards).
 import { useState, useEffect } from "react";
-import { appendExtraLanguages, mergeTranslations, patchLang, readLang } from "../../utils/langFields";
+import {
+  emptyLangFields,
+  languagesOnForm,
+  mergeTranslations,
+  patchLang,
+  readLang,
+  translationsFromForm,
+} from "../../utils/langFields";
+import { useContentLanguages } from "../../hooks/useContentLanguages";
 import { useTranslation } from "react-i18next";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
 import { useConfirm } from "../../hooks/useConfirm";
@@ -22,14 +30,12 @@ import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload"
 import { AiAssistantPanel } from "../../components/AiAssistantPanel";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminFieldInfo } from "../../components/AdminFieldInfo";
-import { findTranslation } from "../../utils/langHelpers";
+import { SlugInput } from "../../components/SlugInput";
 import type { Lang } from "../../types/enums";
 
 interface Tag {
   id: string;
   siteId: string | null;
-  /** Auto from name; unique within global or one region. */
-  slug: string;
   isActive: boolean;
   sortOrder?: number;
   site?: {
@@ -41,18 +47,19 @@ interface Tag {
     id?: string;
     lang: string;
     name: string;
+    slug?: string | null;
     description: string | null;
   }>;
 }
 
-/** Client preview of server generateSlug (diacritics stripped loosely). */
-function previewTagSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+const TAG_LANG_FIELDS = ["name", "slug", "description"];
+
+function localeTagFields(tag: Tag, lang: string) {
+  return (
+    tag.translations.find((item) => item.lang === lang) ||
+    tag.translations.find((item) => item.lang === "hu") ||
+    tag.translations[0]
+  );
 }
 
 /** Exclusive list/form scope: global catalog or one region. */
@@ -79,24 +86,19 @@ export function TagsPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
-    nameHu: "",
-    nameEn: "",
-    nameDe: "",
-    descriptionHu: "",
-    descriptionEn: "",
-    descriptionDe: "",
+  const contentLanguages = useContentLanguages();
+  const uiLang = (i18n.language || "hu").split("-")[0];
+  const localeTagSlug = (tag: Tag) => localeTagFields(tag, uiLang)?.slug || "";
+  const [formData, setFormData] = useState(() => ({
+    ...emptyLangFields(contentLanguages, TAG_LANG_FIELDS),
     isActive: true,
     siteId: "" as string, // "" = global
-    slug: "",
-  });
+  }));
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  // Live preview from name; server allocates the final unique-per-scope slug on save.
-  const autoSlugPreview =
-    previewTagSlug(formData.nameHu || formData.nameEn || formData.nameDe) ||
-    formData.slug ||
-    "—";
+  const hasAnyName = languagesOnForm(formData, "name").some((lang) =>
+    readLang(formData, "name", lang).trim()
+  );
 
   const formActive = isCreating || !!editingId;
   const { saveDisabled } = useAdminFormSaveGate({
@@ -104,7 +106,7 @@ export function TagsPage() {
     mode: editingId ? "update" : "create",
     sessionKey: editingId || (isCreating ? "new" : null),
     value: formData,
-    requiredValid: Boolean(formData.nameHu.trim()),
+    requiredValid: hasAnyName,
   });
 
   const siteLabel = (siteId: string) => {
@@ -146,32 +148,27 @@ export function TagsPage() {
 
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
-    if (!formData.nameHu.trim()) errors.nameHu = t("admin.validation.hungarianNameRequired");
+    if (!hasAnyName) {
+      errors.name = t("admin.validation.nameRequired", {
+        defaultValue: "Legalább egy nyelven meg kell adni a nevet",
+      });
+    }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
-  const buildTranslations = () => {
-    const translations: Array<{ lang: string; name: string; description: string | null }> = [
-      { lang: "hu", name: formData.nameHu, description: formData.descriptionHu || null },
-    ];
-    if (formData.nameEn.trim()) {
-      translations.push({
-        lang: "en",
-        name: formData.nameEn,
-        description: formData.descriptionEn || null,
-      });
-    }
-    if (formData.nameDe.trim()) {
-      translations.push({
-        lang: "de",
-        name: formData.nameDe,
-        description: formData.descriptionDe || null,
-      });
-    }
-    appendExtraLanguages(translations, formData, "name", ["description"]);
-    return translations;
-  };
+  const buildTranslations = () =>
+    translationsFromForm(formData, contentLanguages, "name", ["slug", "description"]).map(
+      (row) => ({
+        lang: String(row.lang),
+        name: String(row.name),
+        slug: typeof row.slug === "string" && row.slug.trim() ? row.slug.trim() : null,
+        description:
+          typeof row.description === "string" && row.description.trim()
+            ? row.description
+            : null,
+      })
+    );
 
   const handleCreate = async () => {
     if (!validateForm()) return;
@@ -239,36 +236,24 @@ export function TagsPage() {
 
   const startEdit = (tag: Tag) => {
     setEditingId(tag.id);
-    const hu = findTranslation(tag.translations, "hu" as Lang);
-    const en = tag.translations.find((row) => row.lang === "en");
-    const de = tag.translations.find((row) => row.lang === "de");
-    setFormData({
-      nameHu: hu?.name || "",
-      nameEn: en?.name || "",
-      nameDe: de?.name || "",
-      descriptionHu: hu?.description || "",
-      descriptionEn: en?.description || "",
-      descriptionDe: de?.description || "",
-      isActive: tag.isActive,
-      siteId: tag.siteId || "",
-      slug: tag.slug || "",
-    });
-    setFormData((current) =>
-      mergeTranslations(current, tag.translations, ["name", "description"])
+    setFormData(
+      mergeTranslations(
+        {
+          ...emptyLangFields(contentLanguages, TAG_LANG_FIELDS),
+          isActive: tag.isActive,
+          siteId: tag.siteId || "",
+        },
+        tag.translations,
+        ["name", "slug", "description"]
+      )
     );
   };
 
   const resetForm = () => {
     setFormData({
-      nameHu: "",
-      nameEn: "",
-      nameDe: "",
-      descriptionHu: "",
-      descriptionEn: "",
-      descriptionDe: "",
+      ...emptyLangFields(contentLanguages, TAG_LANG_FIELDS),
       isActive: true,
       siteId: scopeFilter === "global" ? "" : scopeFilter,
-      slug: "",
     });
     setFormErrors({});
   };
@@ -398,7 +383,7 @@ export function TagsPage() {
               <div className="admin-form-compact-row">
                 <div className="admin-field admin-field--md">
                   <label htmlFor="tag-name-form">
-                    {t("common.name")} ({selectedLang.toUpperCase()}) *
+                    {t("common.name")} ({selectedLang.toUpperCase()})
                   </label>
                   <input
                     id="tag-name-form"
@@ -465,6 +450,26 @@ export function TagsPage() {
                   />
 
                   <div style={{ marginBottom: 16 }}>
+                    <SlugInput
+                      value={readLang(formData, "slug", selectedLang)}
+                      onChange={(value) => {
+                        setFormData(patchLang(formData, "slug", selectedLang, value));
+                      }}
+                      sourceName={readLang(formData, "name", selectedLang)}
+                      lang={selectedLang}
+                      label={t("admin.slug", { defaultValue: "Slug" })}
+                      placeholder="auto-generated-from-name"
+                      error={readLang(formErrors, "slug", selectedLang)}
+                    />
+                    <div className="admin-field__hint" style={{ marginTop: 6 }}>
+                      {t("admin.tagSlugHint", {
+                        defaultValue:
+                          "Per language in the database. Unique within global or the selected region for this language.",
+                      })}
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: 16 }}>
                     <label
                       style={{
                         display: "block",
@@ -496,28 +501,6 @@ export function TagsPage() {
               );
             }}
           </LanguageAwareForm>
-
-          <div className="admin-form-pair">
-            <div className="admin-field">
-              <label htmlFor="tag-slug-form">
-                {t("admin.slug", { defaultValue: "Slug" })}
-                <AdminFieldInfo
-                  text={t("admin.tagSlugHint", {
-                    defaultValue:
-                      "Generated automatically from the name. Unique within global or the selected region.",
-                  })}
-                />
-              </label>
-              <input
-                id="tag-slug-form"
-                type="text"
-                value={autoSlugPreview}
-                readOnly
-                disabled
-                style={{ opacity: 0.85, cursor: "default" }}
-              />
-            </div>
-          </div>
 
           <div className="admin-form-meta">
             <div className="admin-toggles-row">
@@ -654,7 +637,7 @@ export function TagsPage() {
                       <span style={{ fontSize: 18 }}>⋮⋮</span>
                     </td>
                     <td style={{ padding: 12 }}>{translation?.name || "-"}</td>
-                    <td style={{ padding: 12 }}>{tag.slug || "—"}</td>
+                    <td style={{ padding: 12 }}>{localeTagSlug(tag) || "—"}</td>
                     <td style={{ padding: 12 }}>
                       {tag.siteId ? siteLabel(tag.siteId) : t("admin.categoryScopeGlobal")}
                     </td>
@@ -728,7 +711,7 @@ export function TagsPage() {
                 tag.translations.find((row) => row.lang === "hu");
               return (
                 translation?.name.toLowerCase().includes(lowerQuery) ||
-                tag.slug?.toLowerCase().includes(lowerQuery) ||
+                localeTagSlug(tag)?.toLowerCase().includes(lowerQuery) ||
                 false
               );
             }}
@@ -748,7 +731,7 @@ export function TagsPage() {
               {
                 key: "slug",
                 label: t("admin.slug", { defaultValue: "Slug" }),
-                render: (tag) => tag.slug || "—",
+                render: (tag) => localeTagSlug(tag) || "—",
               },
               {
                 key: "scope",

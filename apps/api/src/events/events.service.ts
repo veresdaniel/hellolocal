@@ -145,7 +145,7 @@ export class EventsService {
     ) => {
       const requested = translations.find((t) => t.lang === site.lang);
       const hungarian = translations.find((t) => t.lang === "hu");
-      const translation = requested || hungarian;
+      const translation = requested || hungarian || translations[0];
       return translation?.[field] ?? null;
     };
 
@@ -423,7 +423,7 @@ export class EventsService {
     ) => {
       const requested = translations.find((t) => t.lang === site.lang);
       const hungarian = translations.find((t) => t.lang === "hu");
-      const translation = requested || hungarian;
+      const translation = requested || hungarian || translations[0];
       return translation?.[field] ?? null;
     };
 

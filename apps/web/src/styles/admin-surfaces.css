@@ -2342,3 +2342,194 @@ body:has(.admin-layout) h4 {
   font-size: 16px !important;
   line-height: 1;
 }
+
+
+/* Place price list (árlap) admin editor */
+.price-list-admin {
+  background: var(--admin-surface, #fff);
+  border-radius: 16px;
+  padding: clamp(20px, 4vw, 32px);
+  margin-top: 24px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.1);
+}
+
+.price-list-admin__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--admin-border-subtle, #e2e8f0);
+}
+
+.price-list-admin__title {
+  margin: 0;
+  font-size: clamp(18px, 4vw, 22px);
+  font-weight: 600;
+  color: var(--admin-ink, #0f172a);
+}
+
+.price-list-admin__status {
+  font-size: 14px;
+  font-weight: 500;
+}
+.price-list-admin__status--saved { color: #15803d; }
+.price-list-admin__status--dirty { color: #c2410c; }
+
+.price-list-admin__settings {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) 1fr;
+  gap: 16px 24px;
+  align-items: center;
+  margin-bottom: 28px;
+  padding: 16px 18px;
+  background: var(--admin-muted-surface, #f8fafc);
+  border-radius: 12px;
+}
+
+.price-list-admin__toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.price-list-admin__toggles .admin-check {
+  align-items: center;
+}
+
+.price-list-admin__empty {
+  text-align: center;
+  padding: clamp(40px, 8vw, 64px);
+  background: var(--admin-muted-surface, #f8fafc);
+  border-radius: 12px;
+  border: 2px dashed var(--admin-border-subtle, #ddd);
+}
+
+.price-list-admin__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.price-list-admin__block {
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--admin-muted-surface, #f8fafc);
+  border-radius: 12px;
+  border: 1px solid var(--admin-border-subtle, #e2e8f0);
+}
+
+.price-list-admin__block-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.price-list-admin__block-title {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: clamp(16px, 4vw, 18px);
+  font-weight: 600;
+}
+
+.price-list-admin__items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.price-list-admin__item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid var(--admin-border-subtle, #e2e8f0);
+}
+
+.price-list-admin__item-main {
+  display: grid;
+  grid-template-columns: 1fr minmax(7rem, 10rem) 2.5rem;
+  gap: 12px;
+  align-items: center;
+}
+
+.price-list-admin__item-label,
+.price-list-admin__item-price input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.price-list-admin__item-price {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.price-list-admin__item-price input {
+  text-align: right;
+  padding-right: 2.5rem;
+}
+
+.price-list-admin__currency-symbol {
+  position: absolute;
+  right: 10px;
+  color: #666;
+  pointer-events: none;
+}
+
+.price-list-admin__item-remove {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.price-list-admin__note {
+  margin-top: 28px;
+}
+
+.price-list-admin__note-editor {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.price-list-admin__saving {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--admin-primary);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 1000;
+}
+
+@media (max-width: 767px) {
+  .price-list-admin__settings {
+    grid-template-columns: 1fr;
+  }
+  .price-list-admin__item-main {
+    grid-template-columns: 1fr 40px;
+  }
+  .price-list-admin__item-price {
+    grid-column: 1 / -1;
+  }
+}

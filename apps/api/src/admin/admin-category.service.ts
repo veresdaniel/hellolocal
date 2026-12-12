@@ -3,17 +3,21 @@ import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
+import { generateSlug } from "../slug/slug.helper";
 import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
+
+export interface CategoryTranslationInput {
+  lang: Lang;
+  name: string;
+  slug?: string | null;
+  description?: string | null;
+}
 
 export interface CreateCategoryDto {
   /** null / omitted after normalize = global category */
   siteId?: string | null;
   parentId?: string | null;
-  translations: Array<{
-    lang: Lang;
-    name: string;
-    description?: string | null;
-  }>;
+  translations: CategoryTranslationInput[];
   isActive?: boolean;
   color?: string | null;
   order?: number;
@@ -23,11 +27,7 @@ export interface CreateCategoryDto {
 export interface UpdateCategoryDto {
   siteId?: string | null;
   parentId?: string | null;
-  translations?: Array<{
-    lang: Lang;
-    name: string;
-    description?: string | null;
-  }>;
+  translations?: CategoryTranslationInput[];
   isActive?: boolean;
   color?: string | null;
   order?: number;
@@ -62,6 +62,98 @@ export class AdminCategoryService {
 
   private sameScope(siteId: string | null | undefined, parentSiteId: string | null | undefined) {
     return (siteId ?? null) === (parentSiteId ?? null);
+  }
+
+  private exactScopeWhere(siteId: string | null): Prisma.CategoryWhereInput {
+    return siteId === null ? { siteId: null } : { siteId };
+  }
+
+  private normalizeTranslations(
+    rows: CategoryTranslationInput[] | undefined
+  ): CategoryTranslationInput[] {
+    if (!rows?.length) return [];
+    const out: CategoryTranslationInput[] = [];
+    for (const row of rows) {
+      const name = String(row.name || "").trim();
+      if (!name) continue;
+      const lang = String(row.lang || "")
+        .trim()
+        .toLowerCase()
+        .split("-")[0] as Lang;
+      if (!lang) continue;
+      const slugRaw = String(row.slug || "").trim();
+      out.push({
+        lang,
+        name,
+        slug: slugRaw || generateSlug(name) || "category",
+        description: row.description?.trim() ? row.description : null,
+      });
+    }
+    return out;
+  }
+
+  private async allocateSlug(
+    siteId: string | null,
+    lang: string,
+    baseNameOrSlug: string,
+    excludeCategoryId?: string
+  ) {
+    const base = generateSlug(baseNameOrSlug) || "category";
+    let candidate = base;
+    let n = 2;
+    for (;;) {
+      const hit = await this.prisma.categoryTranslation.findFirst({
+        where: {
+          lang,
+          slug: candidate,
+          category: {
+            AND: [
+              this.exactScopeWhere(siteId),
+              excludeCategoryId ? { id: { not: excludeCategoryId } } : {},
+            ],
+          },
+        },
+        select: { id: true },
+      });
+      if (!hit) return candidate;
+      candidate = `${base}-${n}`;
+      n += 1;
+      if (n > 200) {
+        throw new BadRequestException("Could not allocate a unique category slug in this scope");
+      }
+    }
+  }
+
+  private async prepareTranslations(
+    siteId: string | null,
+    rows: CategoryTranslationInput[],
+    excludeCategoryId?: string
+  ) {
+    const normalized = this.normalizeTranslations(rows);
+    if (!normalized.length) {
+      throw new BadRequestException("At least one language with a name is required");
+    }
+    const prepared: Array<{
+      lang: Lang;
+      name: string;
+      slug: string;
+      description: string | null;
+    }> = [];
+    for (const row of normalized) {
+      const slug = await this.allocateSlug(
+        siteId,
+        row.lang,
+        row.slug || row.name,
+        excludeCategoryId
+      );
+      prepared.push({
+        lang: row.lang,
+        name: row.name,
+        slug,
+        description: row.description ?? null,
+      });
+    }
+    return prepared;
   }
 
   async findAll(
@@ -174,6 +266,7 @@ export class AdminCategoryService {
     }
 
     const parentId = dto.parentId || null;
+    const translations = await this.prepareTranslations(siteId, dto.translations);
     let newOrder = dto.order;
     if (newOrder === undefined) {
       const siblings = await this.prisma.category.findMany({
@@ -183,7 +276,7 @@ export class AdminCategoryService {
       });
       newOrder = alphabeticalInsertIndex(
         siblings.map((row) => pickDisplayName(row.translations, row.id)),
-        pickDisplayName(dto.translations)
+        pickDisplayName(translations)
       );
       if (siblings.length > 0) {
         await this.prisma.category.updateMany({
@@ -202,10 +295,11 @@ export class AdminCategoryService {
         kind: dto.kind === "service" ? "service" : "place",
         order: newOrder,
         translations: {
-          create: dto.translations.map((t) => ({
+          create: translations.map((t) => ({
             lang: t.lang,
             name: t.name,
-            description: t.description ?? null,
+            slug: t.slug,
+            description: t.description,
           })),
         },
       },
@@ -318,7 +412,10 @@ export class AdminCategoryService {
     });
 
     if (dto.translations) {
-      for (const translation of dto.translations) {
+      const translations = await this.prepareTranslations(nextSiteId, dto.translations, id);
+      const keepLangs = translations.map((row) => row.lang);
+
+      for (const translation of translations) {
         await this.prisma.categoryTranslation.upsert({
           where: {
             categoryId_lang: {
@@ -328,16 +425,25 @@ export class AdminCategoryService {
           },
           update: {
             name: translation.name,
-            description: translation.description ?? null,
+            slug: translation.slug,
+            description: translation.description,
           },
           create: {
             categoryId: id,
             lang: translation.lang,
             name: translation.name,
-            description: translation.description ?? null,
+            slug: translation.slug,
+            description: translation.description,
           },
         });
       }
+
+      await this.prisma.categoryTranslation.deleteMany({
+        where: {
+          categoryId: id,
+          lang: { notIn: keepLangs },
+        },
+      });
     }
 
     return this.findOne(id);

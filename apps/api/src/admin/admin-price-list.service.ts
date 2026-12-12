@@ -14,10 +14,12 @@ export interface PriceListBlock {
     label: string;
     price: number | null;
     note?: string;
+    imageUrl?: string | null;
   }>;
 }
 
 export interface UpdatePriceListDto {
+  lang: string;
   blocks: PriceListBlock[];
   currency?: string;
   note?: string | null;
@@ -31,17 +33,20 @@ export class AdminPriceListService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Get price list for a place (admin)
+   * Get price list for a place + language (admin)
    */
-  async getPriceList(placeId: string, siteId: string, userId?: string): Promise<any> {
-    // Verify place exists and belongs to site
+  async getPriceList(
+    placeId: string,
+    siteId: string,
+    lang: string,
+    userId?: string
+  ): Promise<any> {
+    const normalizedLang = this.normalizeLang(lang);
+
     const place = await this.prisma.place.findFirst({
       where: {
         id: placeId,
         siteId,
-      },
-      include: {
-        priceList: true,
       },
     });
 
@@ -49,20 +54,27 @@ export class AdminPriceListService {
       throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_PLACE);
     }
 
-    // Check permissions if userId is provided
     if (userId) {
-      // Check if user has access to this place
       const hasAccess = await this.hasPlaceAccess(userId, placeId, siteId);
       if (!hasAccess) {
         throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN_NO_PLACE_ACCESS);
       }
     }
 
-    return place.priceList || null;
+    const priceList = await this.prisma.placePriceList.findUnique({
+      where: {
+        placeId_lang: {
+          placeId,
+          lang: normalizedLang,
+        },
+      },
+    });
+
+    return priceList || null;
   }
 
   /**
-   * Upsert price list for a place (admin)
+   * Upsert price list for a place + language (admin)
    */
   async upsertPriceList(
     placeId: string,
@@ -70,7 +82,8 @@ export class AdminPriceListService {
     dto: UpdatePriceListDto,
     userId?: string
   ): Promise<any> {
-    // Verify place exists and belongs to site
+    const normalizedLang = this.normalizeLang(dto.lang);
+
     const place = await this.prisma.place.findFirst({
       where: {
         id: placeId,
@@ -82,7 +95,6 @@ export class AdminPriceListService {
       throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_PLACE);
     }
 
-    // Check permissions if userId is provided
     if (userId) {
       const hasAccess = await this.hasPlaceAccess(userId, placeId, siteId);
       if (!hasAccess) {
@@ -90,12 +102,11 @@ export class AdminPriceListService {
       }
     }
 
-    // Validate blocks structure
     this.validateBlocks(dto.blocks);
 
-    // Prepare data
     const data: any = {
       placeId,
+      lang: normalizedLang,
       blocks: dto.blocks,
     };
 
@@ -115,17 +126,29 @@ export class AdminPriceListService {
       data.requireAuth = dto.requireAuth;
     }
 
-    // Upsert price list
     return this.prisma.placePriceList.upsert({
-      where: { placeId },
+      where: {
+        placeId_lang: {
+          placeId,
+          lang: normalizedLang,
+        },
+      },
       update: data,
       create: data,
     });
   }
 
-  /**
-   * Validate blocks structure
-   */
+  private normalizeLang(lang: string | undefined): string {
+    const trimmed = String(lang || "hu")
+      .trim()
+      .toLowerCase()
+      .split("-")[0];
+    if (!trimmed || trimmed.length > 8) {
+      throw new BadRequestException("Invalid language code");
+    }
+    return trimmed;
+  }
+
   private validateBlocks(blocks: PriceListBlock[]): void {
     if (!Array.isArray(blocks)) {
       throw new BadRequestException("Blocks must be an array");
@@ -156,15 +179,17 @@ export class AdminPriceListService {
             throw new BadRequestException("Price cannot exceed 9,999,999");
           }
         }
+
+        if (item.imageUrl !== undefined && item.imageUrl !== null) {
+          if (typeof item.imageUrl !== "string") {
+            throw new BadRequestException("imageUrl must be a string or null");
+          }
+        }
       }
     }
   }
 
-  /**
-   * Check if user has access to place (site admin or place owner/manager/editor)
-   */
   private async hasPlaceAccess(userId: string, placeId: string, siteId: string): Promise<boolean> {
-    // Check global user role first - superadmin has access to everything
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { role: true },
@@ -174,12 +199,10 @@ export class AdminPriceListService {
       return false;
     }
 
-    // Superadmin has access to everything
     if (user.role === UserRole.superadmin) {
       return true;
     }
 
-    // Check site membership (site admin/editor)
     const siteMembership = await this.prisma.siteMembership.findUnique({
       where: {
         siteId_userId: {
@@ -196,7 +219,6 @@ export class AdminPriceListService {
       return true;
     }
 
-    // Check place membership (owner/manager/editor)
     const placeMembership = await this.prisma.placeMembership.findUnique({
       where: {
         placeId_userId: {
@@ -215,7 +237,6 @@ export class AdminPriceListService {
       return true;
     }
 
-    // Check if user is place owner
     const place = await this.prisma.place.findUnique({
       where: { id: placeId },
       select: { ownerId: true },

@@ -6,24 +6,23 @@ import { Lang } from "../common/language-code";
 import { generateSlug } from "../slug/slug.helper";
 import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 
+export interface TagTranslationInput {
+  lang: Lang;
+  name: string;
+  slug?: string | null;
+  description?: string | null;
+}
+
 export interface CreateTagDto {
   /** null / omitted after normalize = global tag */
   siteId?: string | null;
-  translations: Array<{
-    lang: Lang;
-    name: string;
-    description?: string | null;
-  }>;
+  translations: TagTranslationInput[];
   isActive?: boolean;
 }
 
 export interface UpdateTagDto {
   siteId?: string | null;
-  translations?: Array<{
-    lang: Lang;
-    name: string;
-    description?: string | null;
-  }>;
+  translations?: TagTranslationInput[];
   isActive?: boolean;
 }
 
@@ -56,20 +55,31 @@ export class AdminTagService {
     return siteId === null ? { siteId: null } : { siteId };
   }
 
-  /** Prefer HU name, else first translation, for slug + uniqueness checks. */
-  private primaryName(
-    translations: Array<{ lang: string; name: string }> | undefined,
-    fallback = ""
-  ): string {
-    if (!translations?.length) return fallback;
-    const hu = translations.find((row) => row.lang === "hu" && row.name?.trim());
-    if (hu?.name?.trim()) return hu.name.trim();
-    const any = translations.find((row) => row.name?.trim());
-    return any?.name?.trim() || fallback;
+  private normalizeTranslations(rows: TagTranslationInput[] | undefined): TagTranslationInput[] {
+    if (!rows?.length) return [];
+    const out: TagTranslationInput[] = [];
+    for (const row of rows) {
+      const name = String(row.name || "").trim();
+      if (!name) continue;
+      const lang = String(row.lang || "")
+        .trim()
+        .toLowerCase()
+        .split("-")[0] as Lang;
+      if (!lang) continue;
+      const slugRaw = String(row.slug || "").trim();
+      out.push({
+        lang,
+        name,
+        slug: slugRaw || generateSlug(name) || "tag",
+        description: row.description?.trim() ? row.description : null,
+      });
+    }
+    return out;
   }
 
   private async assertUniqueNameInScope(args: {
     siteId: string | null;
+    lang: string;
     name: string;
     excludeId?: string;
   }) {
@@ -83,6 +93,7 @@ export class AdminTagService {
           {
             translations: {
               some: {
+                lang: args.lang,
                 name: { equals: name, mode: "insensitive" },
               },
             },
@@ -93,24 +104,32 @@ export class AdminTagService {
     });
     if (clash) {
       throw new BadRequestException(
-        "A tag with this name already exists in this scope (global or region)."
+        "A tag with this name already exists in this scope for this language."
       );
     }
   }
 
-  /** Allocate a slug unique within the exact scope (global or one region). */
-  private async allocateSlug(siteId: string | null, baseName: string, excludeId?: string) {
-    const base = generateSlug(baseName) || "tag";
+  /** Allocate a slug unique within scope + language. */
+  private async allocateSlug(
+    siteId: string | null,
+    lang: string,
+    baseNameOrSlug: string,
+    excludeTagId?: string
+  ) {
+    const base = generateSlug(baseNameOrSlug) || "tag";
     let candidate = base;
     let n = 2;
     for (;;) {
-      const hit = await this.prisma.tag.findFirst({
+      const hit = await this.prisma.tagTranslation.findFirst({
         where: {
-          AND: [
-            this.exactScopeWhere(siteId),
-            { slug: candidate },
-            excludeId ? { id: { not: excludeId } } : {},
-          ],
+          lang,
+          slug: candidate,
+          tag: {
+            AND: [
+              this.exactScopeWhere(siteId),
+              excludeTagId ? { id: { not: excludeTagId } } : {},
+            ],
+          },
         },
         select: { id: true },
       });
@@ -121,6 +140,39 @@ export class AdminTagService {
         throw new BadRequestException("Could not allocate a unique tag slug in this scope");
       }
     }
+  }
+
+  private async prepareTranslations(
+    siteId: string | null,
+    rows: TagTranslationInput[],
+    excludeTagId?: string
+  ) {
+    const normalized = this.normalizeTranslations(rows);
+    if (!normalized.length) {
+      throw new BadRequestException("At least one language with a name is required");
+    }
+    const prepared: Array<{
+      lang: Lang;
+      name: string;
+      slug: string;
+      description: string | null;
+    }> = [];
+    for (const row of normalized) {
+      await this.assertUniqueNameInScope({
+        siteId,
+        lang: row.lang,
+        name: row.name,
+        excludeId: excludeTagId,
+      });
+      const slug = await this.allocateSlug(siteId, row.lang, row.slug || row.name, excludeTagId);
+      prepared.push({
+        lang: row.lang,
+        name: row.name,
+        slug,
+        description: row.description ?? null,
+      });
+    }
+    return prepared;
   }
 
   async findAll(
@@ -197,12 +249,7 @@ export class AdminTagService {
       }
     }
 
-    const primaryName = this.primaryName(dto.translations);
-    if (!primaryName) {
-      throw new BadRequestException("Tag name is required");
-    }
-    await this.assertUniqueNameInScope({ siteId, name: primaryName });
-    const slug = await this.allocateSlug(siteId, primaryName);
+    const translations = await this.prepareTranslations(siteId, dto.translations);
 
     const siblings = await this.prisma.tag.findMany({
       where: { siteId },
@@ -211,7 +258,7 @@ export class AdminTagService {
     });
     const sortOrder = alphabeticalInsertIndex(
       siblings.map((row) => pickDisplayName(row.translations, row.id)),
-      pickDisplayName(dto.translations)
+      pickDisplayName(translations)
     );
     if (siblings.length > 0) {
       await this.prisma.tag.updateMany({
@@ -223,14 +270,14 @@ export class AdminTagService {
     return this.prisma.tag.create({
       data: {
         siteId,
-        slug,
         isActive: dto.isActive ?? true,
         sortOrder,
         translations: {
-          create: dto.translations.map((t) => ({
+          create: translations.map((t) => ({
             lang: t.lang,
             name: t.name,
-            description: t.description ?? null,
+            slug: t.slug,
+            description: t.description,
           })),
         },
       },
@@ -266,18 +313,7 @@ export class AdminTagService {
       }
     }
 
-    const nextTranslations = dto.translations
-      ? dto.translations.map((row) => ({ lang: row.lang, name: row.name }))
-      : existing.translations.map((row) => ({ lang: row.lang, name: row.name }));
-    const primaryName = this.primaryName(nextTranslations, existing.slug);
-    await this.assertUniqueNameInScope({
-      siteId: nextSiteId,
-      name: primaryName,
-      excludeId: id,
-    });
-    const slug = await this.allocateSlug(nextSiteId, primaryName, id);
-
-    const updateData: Prisma.TagUpdateInput = { slug };
+    const updateData: Prisma.TagUpdateInput = {};
     if (dto.siteId !== undefined) {
       updateData.site = nextSiteId ? { connect: { id: nextSiteId } } : { disconnect: true };
     }
@@ -285,13 +321,18 @@ export class AdminTagService {
       updateData.isActive = dto.isActive;
     }
 
-    await this.prisma.tag.update({
-      where: { id },
-      data: updateData,
-    });
+    if (Object.keys(updateData).length) {
+      await this.prisma.tag.update({
+        where: { id },
+        data: updateData,
+      });
+    }
 
     if (dto.translations) {
-      for (const translation of dto.translations) {
+      const translations = await this.prepareTranslations(nextSiteId, dto.translations, id);
+      const keepLangs = translations.map((row) => row.lang);
+
+      for (const translation of translations) {
         await this.prisma.tagTranslation.upsert({
           where: {
             tagId_lang: {
@@ -301,16 +342,25 @@ export class AdminTagService {
           },
           update: {
             name: translation.name,
-            description: translation.description ?? null,
+            slug: translation.slug,
+            description: translation.description,
           },
           create: {
             tagId: id,
             lang: translation.lang,
             name: translation.name,
-            description: translation.description ?? null,
+            slug: translation.slug,
+            description: translation.description,
           },
         });
       }
+
+      await this.prisma.tagTranslation.deleteMany({
+        where: {
+          tagId: id,
+          lang: { notIn: keepLangs },
+        },
+      });
     }
 
     return this.findOne(id);
@@ -344,10 +394,7 @@ export class AdminTagService {
     return { message: "Tag deleted successfully" };
   }
 
-  async reorder(
-    scope: TagScopeFilter,
-    updates: Array<{ id: string; sortOrder: number }>
-  ) {
+  async reorder(scope: TagScopeFilter, updates: Array<{ id: string; sortOrder: number }>) {
     const siteId = scope === "global" ? null : scope;
     const tagIds = updates.map((u) => u.id);
     const tags = await this.prisma.tag.findMany({
@@ -372,8 +419,8 @@ export class AdminTagService {
   }
 
   /**
-   * Find an existing tag by name (case-insensitive) in the create scope, or create it.
-   * Used by autocomplete create-on-type.
+   * Autocomplete create-on-type: reuse existing name in scope+lang or insert a new tag.
+   * Creates a single DB translation row for that language (name + auto slug).
    */
   async findOrCreateByName(args: {
     siteId: string | null;
@@ -404,7 +451,6 @@ export class AdminTagService {
       },
     } as const;
 
-    // Exact scope first (no duplicate in same region/global), then reusable global.
     const exact = await this.prisma.tag.findFirst({
       where: { AND: [this.exactScopeWhere(args.siteId), nameMatch] },
       include,

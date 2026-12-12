@@ -461,23 +461,24 @@ model CategoryTranslation {
   lang       String @db.VarChar(8)
 
   name        String
+  /** URL/filter slug for this language; unique within scope + lang (enforced in app). */
+  slug        String
   description String? // HTML
 
   category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@unique([categoryId, lang])
   @@index([lang])
+  @@index([lang, slug])
 }
 
 // Tag catalog: null siteId = global (every region); otherwise region-scoped.
 // Assignment under Place/Event/Collection via *Tag join tables (not a geo child).
-// slug is unique within scope (partial unique indexes in SQL: global vs region).
+// Per-language slug lives on TagTranslation (unique within scope + lang in app code).
 model Tag {
   id        String  @id @default(cuid())
   // null = global (available to every region); otherwise region-scoped
   siteId    String?
-  /** Auto from display name; unique per siteId (or among globals when siteId is null). */
-  slug      String
   isActive  Boolean @default(true)
   sortOrder Int     @default(0)
 
@@ -492,7 +493,6 @@ model Tag {
 
   @@index([siteId])
   @@index([siteId, sortOrder])
-  @@index([slug])
 }
 
 model TagTranslation {
@@ -501,12 +501,15 @@ model TagTranslation {
   lang  String @db.VarChar(8)
 
   name        String
+  /** Slug for this language; unique within tag scope + lang (enforced in app). */
+  slug        String
   description String? // HTML
 
   tag Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@unique([tagId, lang])
   @@index([lang])
+  @@index([lang, slug])
 }
 
 model PriceBand {
@@ -553,6 +556,8 @@ model Place {
   parentPlaceId String?
   isActive   Boolean @default(false)
   isCrawlable Boolean @default(true)
+  // Opt-in: when false, admin hides the price-list editor entry and public skips árlap.
+  hasPriceList Boolean @default(false)
   // Manual admin order. 0 means unset; a drag rewrites the filtered list to 0..n.
   sortOrder Int @default(0)
 
@@ -620,7 +625,7 @@ model Place {
   subscription         PlaceSubscription?
   galleries            Gallery[]
   ratings              PlaceRating[]
-  priceList            PlacePriceList?
+  priceLists           PlacePriceList[]
   products             Product[]
   analyticsDaily       AnalyticsDaily[]
   productClickDaily    ProductClickDaily[]
@@ -675,12 +680,14 @@ model ProductTranslation {
   @@index([productId])
 }
 
-// Price list for places
+// Price list for places — one row per place + language
 model PlacePriceList {
   id          String  @id @default(cuid())
-  placeId     String  @unique
+  placeId     String
+  lang        String  @default("hu") @db.VarChar(8)
   currency    String  @default("HUF") // optional override for platform setting
-  blocks      Json // [{ title: string, items: [{ label: string, price: number|null, note?: string }] }]
+  // [{ title, items: [{ label, price, note?, imageUrl? }] }]
+  blocks      Json
   note        String? // Rich text note at the end (HTML)
   isActive    Boolean @default(true)
   isEnabled   Boolean @default(true) // Feature flag: can disable price list module
@@ -691,7 +698,9 @@ model PlacePriceList {
 
   place Place @relation(fields: [placeId], references: [id], onDelete: Cascade)
 
+  @@unique([placeId, lang])
   @@index([placeId])
+  @@index([placeId, lang])
   @@index([isActive])
   @@index([isEnabled])
 }

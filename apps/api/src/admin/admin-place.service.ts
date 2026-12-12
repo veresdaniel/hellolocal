@@ -87,6 +87,7 @@ export interface CreatePlaceDto {
   }>;
   isActive?: boolean;
   isCrawlable?: boolean;
+  hasPriceList?: boolean;
   heroImage?: string | null;
   cardImage?: string | null;
   mapImage?: string | null;
@@ -138,6 +139,7 @@ export interface UpdatePlaceDto {
   }>;
   isActive?: boolean;
   isCrawlable?: boolean;
+  hasPriceList?: boolean;
   heroImage?: string | null;
   cardImage?: string | null;
   mapImage?: string | null;
@@ -746,6 +748,7 @@ export class AdminPlaceService {
             : dto.featuredUntil
           : null,
         isActive: dto.isActive ?? false,
+        hasPriceList: dto.hasPriceList ?? false,
         sortOrder,
         translations: {
           create: translations.map((t) => ({
@@ -968,6 +971,7 @@ export class AdminPlaceService {
     // Gallery is now managed via Gallery entities and shortcodes, not place.gallery array
     if (restData.isActive !== undefined) updateData.isActive = restData.isActive;
     if (restData.isCrawlable !== undefined) updateData.isCrawlable = restData.isCrawlable;
+    if (restData.hasPriceList !== undefined) updateData.hasPriceList = restData.hasPriceList;
     if (restData.ratingAvg !== undefined) updateData.ratingAvg = restData.ratingAvg;
     if (restData.ratingCount !== undefined) updateData.ratingCount = restData.ratingCount;
     if (restData.extras !== undefined) updateData.extras = restData.extras;

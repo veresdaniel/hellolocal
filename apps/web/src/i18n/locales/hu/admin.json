@@ -22,6 +22,8 @@
   "places": "Helyek",
   "priceList": "Árlap",
   "priceListDesc": "Árlista kezelése",
+  "hasPriceList": "Van árlap",
+  "hasPriceListDescription": "Ha be van kapcsolva, megjelenik az árlap szerkesztő a listában. Alapból ki van kapcsolva.",
   "analyticsLabel": "Analytics",
   "newBlock": "Új blokk",
   "newItem": "Új elem",

@@ -7,22 +7,39 @@ export class PlacesPriceListService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Get price list for a place (public)
+   * Get price list for a place + language (public)
    * Only returns if:
+   * - place.hasPriceList is true
    * - isEnabled is true
    * - isActive is true
    * - has at least one block with at least one item
    * - requireAuth is false OR user is authenticated (handled by controller/guard)
    */
-  async getPriceList(placeId: string, siteId: string, requireAuth: boolean = false): Promise<any> {
+  async getPriceList(
+    placeId: string,
+    siteId: string,
+    lang: string,
+    requireAuth: boolean = false
+  ): Promise<any> {
+    const normalizedLang = String(lang || "hu")
+      .trim()
+      .toLowerCase()
+      .split("-")[0];
+
     const priceList = await this.prisma.placePriceList.findUnique({
-      where: { placeId },
+      where: {
+        placeId_lang: {
+          placeId,
+          lang: normalizedLang,
+        },
+      },
       include: {
         place: {
           select: {
             id: true,
             siteId: true,
             isActive: true,
+            hasPriceList: true,
           },
         },
       },
@@ -32,22 +49,22 @@ export class PlacesPriceListService {
       return null;
     }
 
-    // Verify place belongs to site and is active
     if (priceList.place.siteId !== siteId || !priceList.place.isActive) {
       throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND_PLACE);
     }
 
-    // Check if module is enabled
+    if (!priceList.place.hasPriceList) {
+      return null;
+    }
+
     if (!priceList.isEnabled) {
       return null;
     }
 
-    // Check if price list is active
     if (!priceList.isActive) {
       return null;
     }
 
-    // Check if price list has content (at least one block with at least one item)
     const blocks = priceList.blocks as any[];
     if (!Array.isArray(blocks) || blocks.length === 0) {
       return null;
@@ -61,34 +78,60 @@ export class PlacesPriceListService {
       return null;
     }
 
-    // Check authentication requirement
     if (priceList.requireAuth && !requireAuth) {
       throw new ForbiddenException("Authentication required to view price list");
     }
 
-    // Return price list (without place relation)
+    // Public payload: omit per-item imageUrl (admin-only CDN asset; no public image UI)
+    const publicBlocks = blocks.map((block) => ({
+      title: block.title,
+      items: Array.isArray(block.items)
+        ? block.items.map((item: any) => ({
+            label: item.label,
+            price: item.price ?? null,
+            note: item.note,
+          }))
+        : [],
+    }));
+
     return {
       id: priceList.id,
       placeId: priceList.placeId,
+      lang: priceList.lang,
       currency: priceList.currency,
-      blocks: priceList.blocks,
+      blocks: publicBlocks,
       note: priceList.note,
     };
   }
 
   /**
-   * Check if place has a valid price list (for hasPriceList flag)
+   * Check if place has a valid price list for the given language (for hasPriceList flag)
    */
-  async hasPriceList(placeId: string, siteId: string): Promise<boolean> {
+  async hasPriceList(placeId: string, siteId: string, lang: string): Promise<boolean> {
+    const normalizedLang = String(lang || "hu")
+      .trim()
+      .toLowerCase()
+      .split("-")[0];
+
+    const place = await this.prisma.place.findFirst({
+      where: {
+        id: placeId,
+        siteId,
+        isActive: true,
+        hasPriceList: true,
+      },
+      select: { id: true },
+    });
+
+    if (!place) {
+      return false;
+    }
+
     const priceList = await this.prisma.placePriceList.findUnique({
-      where: { placeId },
-      include: {
-        place: {
-          select: {
-            id: true,
-            siteId: true,
-            isActive: true,
-          },
+      where: {
+        placeId_lang: {
+          placeId,
+          lang: normalizedLang,
         },
       },
     });
@@ -97,31 +140,15 @@ export class PlacesPriceListService {
       return false;
     }
 
-    // Verify place belongs to site and is active
-    if (priceList.place.siteId !== siteId || !priceList.place.isActive) {
+    if (!priceList.isEnabled || !priceList.isActive) {
       return false;
     }
 
-    // Check if module is enabled
-    if (!priceList.isEnabled) {
-      return false;
-    }
-
-    // Check if price list is active
-    if (!priceList.isActive) {
-      return false;
-    }
-
-    // Check if price list has content
     const blocks = priceList.blocks as any[];
     if (!Array.isArray(blocks) || blocks.length === 0) {
       return false;
     }
 
-    const hasContent = blocks.some((block) => {
-      return Array.isArray(block.items) && block.items.length > 0;
-    });
-
-    return hasContent;
+    return blocks.some((block) => Array.isArray(block.items) && block.items.length > 0);
   }
 }

@@ -22,6 +22,8 @@
   "places": "Places",
   "priceList": "Price List",
   "priceListDesc": "Manage price list",
+  "hasPriceList": "Has price list",
+  "hasPriceListDescription": "When enabled, the price list editor appears in the places table. Off by default.",
   "analyticsLabel": "Analytics",
   "newBlock": "New Block",
   "newItem": "New Item",

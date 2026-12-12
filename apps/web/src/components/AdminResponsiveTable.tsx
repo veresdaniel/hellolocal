@@ -48,6 +48,7 @@ export interface AdminResponsiveTableProps<T> {
   onView?: (item: T) => void;
   onAnalytics?: (item: T) => void;
   onPriceList?: (item: T) => void;
+  shouldShowPriceList?: (item: T) => boolean;
   onStatus?: (item: T) => void;
   statusLabel?: string | ((item: T) => string);
   statusKind?: (item: T) => "activate" | "deactivate";
@@ -90,6 +91,7 @@ export function AdminResponsiveTable<T>({
   onView,
   onAnalytics,
   onPriceList,
+  shouldShowPriceList,
   onStatus,
   statusLabel,
   statusKind,
@@ -189,6 +191,7 @@ export function AdminResponsiveTable<T>({
         onView={onView}
         onAnalytics={onAnalytics}
         onPriceList={onPriceList}
+        showPriceList={shouldShowPriceList}
         onStatus={onStatus}
         statusLabel={statusLabel}
         statusKind={statusKind}

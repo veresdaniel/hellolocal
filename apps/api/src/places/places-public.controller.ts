@@ -86,9 +86,9 @@ export class PlacesPublicController {
   ) {
     assertLang(lang);
     const place = await this.placesService.detail({ lang, siteKey, slug });
-    // Add hasPriceList flag
+    // Add hasPriceList flag (opt-in on Place + valid content for this language)
     const site = await this.placesService["siteResolver"].resolve({ lang, siteKey });
-    const hasPriceList = await this.priceListService.hasPriceList(place.id, site.siteId);
+    const hasPriceList = await this.priceListService.hasPriceList(place.id, site.siteId, lang);
     return {
       ...place,
       hasPriceList,
@@ -114,9 +114,9 @@ export class PlacesPublicController {
   ) {
     assertLang(lang);
     const place = await this.placesService.detailById({ lang, siteKey, placeId });
-    // Add hasPriceList flag
+    // Add hasPriceList flag (opt-in on Place + valid content for this language)
     const site = await this.placesService["siteResolver"].resolve({ lang, siteKey });
-    const hasPriceList = await this.priceListService.hasPriceList(placeId, site.siteId);
+    const hasPriceList = await this.priceListService.hasPriceList(placeId, site.siteId, lang);
     return {
       ...place,
       hasPriceList,
@@ -140,7 +140,7 @@ export class PlacesPublicController {
     assertLang(lang);
     const site = await this.placesService["siteResolver"].resolve({ lang, siteKey });
     // For public endpoint, requireAuth is false (no authentication check)
-    return this.priceListService.getPriceList(placeId, site.siteId, false);
+    return this.priceListService.getPriceList(placeId, site.siteId, lang, false);
   }
 
   /**

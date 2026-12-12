@@ -1,7 +1,15 @@
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 // src/pages/admin/CategoriesPage.tsx
 import { useState, useEffect } from "react";
-import { appendExtraLanguages, mergeTranslations, patchLang, readLang } from "../../utils/langFields";
+import {
+  emptyLangFields,
+  languagesOnForm,
+  mergeTranslations,
+  patchLang,
+  readLang,
+  translationsFromForm,
+} from "../../utils/langFields";
+import { useContentLanguages } from "../../hooks/useContentLanguages";
 import { useTranslation } from "react-i18next";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
 import { useConfirm } from "../../hooks/useConfirm";
@@ -31,6 +39,7 @@ import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload"
 import { AiAssistantPanel } from "../../components/AiAssistantPanel";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminFieldInfo } from "../../components/AdminFieldInfo";
+import { SlugInput } from "../../components/SlugInput";
 import { findTranslation } from "../../utils/langHelpers";
 import type { Lang} from "../../types/enums";
 
@@ -53,8 +62,19 @@ interface Category {
     id: string;
     lang: string;
     name: string;
+    slug?: string | null;
     description: string | null;
   }>;
+}
+
+const CATEGORY_LANG_FIELDS = ["name", "slug", "description"];
+
+function localeCategoryFields(category: Category, lang: string) {
+  return (
+    category.translations.find((item) => item.lang === lang) ||
+    category.translations.find((item) => item.lang === "hu") ||
+    category.translations[0]
+  );
 }
 
 /** Exclusive list/form scope: global catalog or one region. */
@@ -83,20 +103,23 @@ export function CategoriesPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
-    nameHu: "",
-    nameEn: "",
-    nameDe: "",
-    descriptionHu: "",
-    descriptionEn: "",
-    descriptionDe: "",
+  const contentLanguages = useContentLanguages();
+  const uiLang = (i18n.language || "hu").split("-")[0];
+  const localeCategorySlug = (category: Category) =>
+    localeCategoryFields(category, uiLang)?.slug || "";
+  const [formData, setFormData] = useState(() => ({
+    ...emptyLangFields(contentLanguages, CATEGORY_LANG_FIELDS),
     isActive: true,
     color: "",
     parentId: "" as string | "",
     kind: "place" as "place" | "service",
     siteId: "" as string, // "" = global
-  });
+  }));
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const hasAnyName = languagesOnForm(formData, "name").some((lang) =>
+    readLang(formData, "name", lang).trim()
+  );
 
   const formActive = isCreating || !!editingId;
   const { saveDisabled } = useAdminFormSaveGate({
@@ -104,8 +127,21 @@ export function CategoriesPage() {
     mode: editingId ? "update" : "create",
     sessionKey: editingId || (isCreating ? "new" : null),
     value: formData,
-    requiredValid: Boolean(formData.nameHu.trim()),
+    requiredValid: hasAnyName,
   });
+
+  const buildTranslations = () =>
+    translationsFromForm(formData, contentLanguages, "name", ["slug", "description"]).map(
+      (row) => ({
+        lang: String(row.lang),
+        name: String(row.name),
+        slug: typeof row.slug === "string" && row.slug.trim() ? row.slug.trim() : null,
+        description:
+          typeof row.description === "string" && row.description.trim()
+            ? row.description
+            : null,
+      })
+    );
 
   const siteLabel = (siteId: string) => {
     const site = sites.find((s) => s.id === siteId);
@@ -158,8 +194,11 @@ export function CategoriesPage() {
 
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
-    if (!formData.nameHu.trim()) errors.nameHu = t("admin.validation.hungarianNameRequired");
-    // English and German are optional
+    if (!hasAnyName) {
+      errors.name = t("admin.validation.nameRequired", {
+        defaultValue: "Legalább egy nyelven meg kell adni a nevet",
+      });
+    }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -168,31 +207,13 @@ export function CategoriesPage() {
     if (!validateForm()) return;
 
     try {
-      const translations: Array<{ lang: string; name: string; description: string | null }> = [
-        { lang: "hu", name: formData.nameHu, description: formData.descriptionHu || null },
-      ];
-      if (formData.nameEn.trim()) {
-        translations.push({
-          lang: "en",
-          name: formData.nameEn,
-          description: formData.descriptionEn || null,
-        });
-      }
-      if (formData.nameDe.trim()) {
-        translations.push({
-          lang: "de",
-          name: formData.nameDe,
-          description: formData.descriptionDe || null,
-        });
-      }
-      appendExtraLanguages(translations, formData, "name", ["description"]);
       // siteId must be sent (not legacy tenantId) — otherwise API falls back to another region.
       const nextScope: CategoryScope = formData.siteId.trim() || "global";
       await createCategory({
         siteId: formData.siteId.trim() || null,
         parentId: formData.parentId || null,
         kind: formData.kind,
-        translations,
+        translations: buildTranslations(),
         isActive: formData.isActive,
         color: formData.color || null,
       });
@@ -215,30 +236,12 @@ export function CategoriesPage() {
     if (!validateForm()) return;
 
     try {
-      const translations: Array<{ lang: string; name: string; description: string | null }> = [
-        { lang: "hu", name: formData.nameHu, description: formData.descriptionHu || null },
-      ];
-      if (formData.nameEn.trim()) {
-        translations.push({
-          lang: "en",
-          name: formData.nameEn,
-          description: formData.descriptionEn || null,
-        });
-      }
-      if (formData.nameDe.trim()) {
-        translations.push({
-          lang: "de",
-          name: formData.nameDe,
-          description: formData.descriptionDe || null,
-        });
-      }
-      appendExtraLanguages(translations, formData, "name", ["description"]);
       const nextScope: CategoryScope = formData.siteId.trim() || "global";
       await updateCategory(id, {
         siteId: formData.siteId.trim() || null,
         parentId: formData.parentId || null,
         kind: formData.kind,
-        translations,
+        translations: buildTranslations(),
         isActive: formData.isActive,
         color: formData.color || null,
       });
@@ -287,35 +290,25 @@ export function CategoriesPage() {
 
   const startEdit = (category: Category) => {
     setEditingId(category.id);
-    const hu = findTranslation(category.translations, "hu" as Lang);
-    const en = findTranslation(category.translations, "en" as Lang);
-    const de = findTranslation(category.translations, "de" as Lang);
-    setFormData({
-      nameHu: hu?.name || "",
-      nameEn: en?.name || "",
-      nameDe: de?.name || "",
-      descriptionHu: hu?.description || "",
-      descriptionEn: en?.description || "",
-      descriptionDe: de?.description || "",
-      isActive: category.isActive,
-      color: category.color || "",
-      parentId: category.parentId || "",
-      kind: category.kind === "service" ? "service" : "place",
-      siteId: category.siteId || "",
-    });
-    setFormData((current) =>
-      mergeTranslations(current, category.translations, ["name", "description"])
+    setFormData(
+      mergeTranslations(
+        {
+          ...emptyLangFields(contentLanguages, CATEGORY_LANG_FIELDS),
+          isActive: category.isActive,
+          color: category.color || "",
+          parentId: category.parentId || "",
+          kind: category.kind === "service" ? "service" : "place",
+          siteId: category.siteId || "",
+        },
+        category.translations,
+        ["name", "slug", "description"]
+      )
     );
   };
 
   const resetForm = () => {
     setFormData({
-      nameHu: "",
-      nameEn: "",
-      nameDe: "",
-      descriptionHu: "",
-      descriptionEn: "",
-      descriptionDe: "",
+      ...emptyLangFields(contentLanguages, CATEGORY_LANG_FIELDS),
       isActive: true,
       color: "",
       parentId: "",
@@ -432,7 +425,7 @@ export function CategoriesPage() {
               <div className="admin-form-compact-row">
                 <div className="admin-field admin-field--md">
                   <label htmlFor="category-name-form">
-                    {t("common.name")} ({selectedLang.toUpperCase()}) *
+                    {t("common.name")} ({selectedLang.toUpperCase()})
                   </label>
                   <input
                     id="category-name-form"
@@ -497,6 +490,26 @@ export function CategoriesPage() {
                     setFormData((prev) => patchLang(prev, "description", selectedLang, text));
                   }}
                 />
+
+                <div style={{ marginBottom: 16 }}>
+                  <SlugInput
+                    value={readLang(formData, "slug", selectedLang)}
+                    onChange={(value) => {
+                      setFormData(patchLang(formData, "slug", selectedLang, value));
+                    }}
+                    sourceName={readLang(formData, "name", selectedLang)}
+                    lang={selectedLang}
+                    label={t("admin.slug", { defaultValue: "Slug" })}
+                    placeholder="auto-generated-from-name"
+                    error={readLang(formErrors, "slug", selectedLang)}
+                  />
+                  <div className="admin-field__hint" style={{ marginTop: 6 }}>
+                    {t("admin.categorySlugHint", {
+                      defaultValue:
+                        "Per language in the database. Unique within global or the selected region for this language.",
+                    })}
+                  </div>
+                </div>
 
                 <div style={{ marginBottom: 16 }}>
                   <label

@@ -90,6 +90,7 @@ interface Place {
   priceBandId: string | null;
   isActive: boolean;
   isCrawlable?: boolean;
+  hasPriceList?: boolean;
   plan?: "free" | "basic" | "pro";
   ownerId?: string | null;
   owner?: { id: string; isActive: boolean; role: string; email?: string } | null;
@@ -344,6 +345,7 @@ export function PlacesPage() {
     // Public list/map only show active places — admin creates start published.
     isActive: true,
     isCrawlable: true,
+    hasPriceList: false,
     plan: "free" as "free" | "basic" | "pro",
     isFeatured: false,
     featuredUntil: "",
@@ -634,6 +636,7 @@ export function PlacesPage() {
         lng: formData.lng ? parseFloat(formData.lng) : null,
         isActive: formData.isActive,
         isCrawlable: formData.isCrawlable,
+        hasPriceList: formData.hasPriceList,
         plan: formData.plan,
         isFeatured: formData.isFeatured,
         featuredUntil: formData.featuredUntil
@@ -693,6 +696,7 @@ export function PlacesPage() {
           lng: formData.lng ? parseFloat(formData.lng) : null,
           isActive: formData.isActive,
         isCrawlable: formData.isCrawlable,
+          hasPriceList: formData.hasPriceList,
           plan: formData.plan,
           isFeatured: formData.isFeatured,
           featuredUntil: formData.featuredUntil
@@ -816,6 +820,7 @@ export function PlacesPage() {
       lng: place.lng?.toString() || "",
       isActive: place.isActive,
       isCrawlable: place.isCrawlable !== false,
+      hasPriceList: Boolean(place.hasPriceList),
       plan: place.plan || "free",
       isFeatured: place.isFeatured || false,
       featuredUntil: place.featuredUntil
@@ -856,6 +861,7 @@ export function PlacesPage() {
       lng: "",
       isActive: true,
       isCrawlable: true,
+      hasPriceList: false,
       plan: "free",
       isFeatured: false,
       featuredUntil: "",
@@ -950,6 +956,7 @@ export function PlacesPage() {
           lng: "",
           isActive: true,
           isCrawlable: true,
+          hasPriceList: false,
           plan: "free" as "free" | "basic" | "pro",
           isFeatured: false,
           featuredUntil: "",
@@ -1645,6 +1652,29 @@ export function PlacesPage() {
                 checked={formData.isCrawlable}
                 onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
               />
+              <div className="admin-toggle">
+                <label className="admin-toggle__label">
+                  <input
+                    type="checkbox"
+                    className="admin-toggle__input"
+                    checked={Boolean(formData.hasPriceList)}
+                    onChange={(e) =>
+                      setFormData({ ...formData, hasPriceList: e.target.checked })
+                    }
+                  />
+                  <span className="admin-toggle__text">
+                    <span className="admin-toggle__title">
+                      {t("admin.hasPriceList", { defaultValue: "Van árlap" })}
+                    </span>
+                    <span className="admin-toggle__hint">
+                      {t("admin.hasPriceListDescription", {
+                        defaultValue:
+                          "Ha be van kapcsolva, megjelenik az árlap szerkesztő a listában. Alapból ki van kapcsolva.",
+                      })}
+                    </span>
+                  </span>
+                </label>
+              </div>
             </AdminCollapsibleSection>
 
             <AdminCollapsibleSection title={t("admin.formSections.domain")}>
@@ -1951,38 +1981,39 @@ export function PlacesPage() {
               key: "priceList",
               label: t("admin.priceList"),
               align: "right" as const,
-              render: (place) => (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/${i18n.language || "hu"}/admin/places/${place.id}/pricelist`);
-                  }}
-                  style={{
-                    padding: "6px 12px",
-                    background: "var(--admin-danger, #b91c1c)",
-                    color: "var(--hl-on-dark-strong, #ffffff)",
-                    border: "none",
-                    borderRadius: 6,
-                    cursor: "pointer",
-                    fontSize: "clamp(13px, 3vw, 15px)",
-                    fontWeight: 600,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    transition: "all 0.2s ease",
-                    boxShadow: "0 2px 8px rgba(245, 87, 108, 0.3)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = "translateY(-1px)";
-                    e.currentTarget.style.boxShadow = "0 4px 12px rgba(245, 87, 108, 0.4)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = "0 2px 8px rgba(245, 87, 108, 0.3)";
-                  }}
-                >
-                  {t("admin.priceList")}
-                </button>
-              ),
+              render: (place) =>
+                place.hasPriceList ? (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/${i18n.language || "hu"}/admin/places/${place.id}/pricelist`);
+                    }}
+                    style={{
+                      padding: "6px 12px",
+                      background: "var(--admin-danger, #b91c1c)",
+                      color: "var(--hl-on-dark-strong, #ffffff)",
+                      border: "none",
+                      borderRadius: 6,
+                      cursor: "pointer",
+                      fontSize: "clamp(13px, 3vw, 15px)",
+                      fontWeight: 600,
+                      fontFamily:
+                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                      transition: "all 0.2s ease",
+                      boxShadow: "0 2px 8px rgba(245, 87, 108, 0.3)",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = "translateY(-1px)";
+                      e.currentTarget.style.boxShadow = "0 4px 12px rgba(245, 87, 108, 0.4)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "translateY(0)";
+                      e.currentTarget.style.boxShadow = "0 2px 8px rgba(245, 87, 108, 0.3)";
+                    }}
+                  >
+                    {t("admin.priceList")}
+                  </button>
+                ) : null,
             },
           ]}
           cardTitle={(place) => {
@@ -2049,6 +2080,7 @@ export function PlacesPage() {
           onPriceList={(place) =>
             navigate(`/${i18n.language || "hu"}/admin/places/${place.id}/pricelist`)
           }
+          shouldShowPriceList={(place) => Boolean(place.hasPriceList)}
           onAnalytics={(place) =>
             navigate(`/${i18n.language || "hu"}/admin/places/${place.id}/analytics`)
           }

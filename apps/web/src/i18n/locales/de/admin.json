@@ -18,6 +18,8 @@
   "places": "Orte",
   "priceList": "Preisliste",
   "priceListDesc": "Preisliste verwalten",
+  "hasPriceList": "Hat Preisliste",
+  "hasPriceListDescription": "Wenn aktiv, erscheint der Preislisten-Editor in der Orte-Tabelle. Standardmäßig aus.",
   "analyticsLabel": "Analytics",
   "newBlock": "Neuer Block",
   "newItem": "Neues Element",

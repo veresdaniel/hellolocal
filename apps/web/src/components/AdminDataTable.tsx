@@ -52,6 +52,7 @@ export type AdminDataTableProps<T> = {
   onView?: (item: T) => void;
   onAnalytics?: (item: T) => void;
   onPriceList?: (item: T) => void;
+  showPriceList?: (item: T) => boolean;
   onStatus?: (item: T) => void;
   statusLabel?: string | ((item: T) => string);
   statusKind?: (item: T) => "activate" | "deactivate";
@@ -91,6 +92,7 @@ export function AdminDataTable<T>({
   onView,
   onAnalytics,
   onPriceList,
+  showPriceList,
   onStatus,
   statusLabel,
   statusKind,
@@ -206,7 +208,10 @@ export function AdminDataTable<T>({
 
   const renderRowActions = (item: T) => {
     // Price list stays a dedicated desktop column; icon only on mobile cards.
-    const priceListAction = isMobile && onPriceList ? () => onPriceList(item) : undefined;
+    const priceListAction =
+      isMobile && onPriceList && (!showPriceList || showPriceList(item))
+        ? () => onPriceList(item)
+        : undefined;
     if (onView || onAnalytics || priceListAction || onStatus || onEdit || onDelete) {
       return (
         <AdminRowActions

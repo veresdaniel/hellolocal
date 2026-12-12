@@ -1,21 +1,19 @@
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
-// src/pages/admin/PlacePriceListPage.tsx
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useAdminSite } from "../../contexts/useAdminSite";
 import { useToast } from "../../contexts/ToastContext";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { AdminImageField } from "../../components/AdminImageField";
 import {
   getPlace,
   getPlacePriceList,
   getPlatformCurrencies,
   updatePlacePriceList,
   type PriceListBlock,
-  type PriceList,
   type PlatformCurrency,
 } from "../../api/admin.api";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
@@ -24,9 +22,18 @@ import { usePlatformSettings } from "../../app/site/usePlatformSettings";
 import type { Lang } from "../../types/enums";
 import { useSiteContext } from "../../app/site/useSiteContext";
 import { intlLocaleForLang } from "../../utils/intlLocale";
+import { useContentLanguages } from "../../hooks/useContentLanguages";
+import { languageLabel } from "../../utils/langFields";
+
+type PriceListItem = {
+  label: string;
+  price: number | null;
+  note?: string;
+  imageUrl?: string | null;
+};
 
 export function PlacePriceListPage() {
-  const {t, i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   const { placeId } = useParams<{ placeId: string }>();
   const navigate = useNavigate();
   const { selectedSiteId } = useAdminSite();
@@ -34,6 +41,8 @@ export function PlacePriceListPage() {
   const { lang } = useSiteContext();
   usePageTitle("admin.priceList");
 
+  const contentLanguages = useContentLanguages();
+  const [editLang, setEditLang] = useState<Lang>((lang || "hu").split("-")[0] as Lang);
   const [blocks, setBlocks] = useState<PriceListBlock[]>([]);
   const [currency, setCurrency] = useState<string>("HUF");
   const [note, setNote] = useState<string>("");
@@ -42,8 +51,8 @@ export function PlacePriceListPage() {
   const [requireAuth, setRequireAuth] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const pendingLangSwitch = useRef<Lang | null>(null);
 
-  // Load platform settings for currency formatting
   const { data: platformSettings } = usePlatformSettings({
     lang: lang || "hu",
     siteKey: "",
@@ -54,7 +63,6 @@ export function PlacePriceListPage() {
     queryFn: getPlatformCurrencies,
   });
 
-  // Load place data
   const { data: place, isLoading: isLoadingPlace } = useQuery({
     queryKey: ["place", placeId, selectedSiteId],
     queryFn: () => {
@@ -64,23 +72,21 @@ export function PlacePriceListPage() {
     enabled: !!placeId,
   });
 
-  // Load price list
   const {
     data: priceList,
     isLoading: isLoadingPriceList,
     refetch,
     error: priceListError,
   } = useQuery({
-    queryKey: ["priceList", placeId, selectedSiteId],
+    queryKey: ["priceList", placeId, selectedSiteId, editLang],
     queryFn: () => {
       if (!placeId || !selectedSiteId) throw new Error("Missing placeId or siteId");
-      return getPlacePriceList(placeId, selectedSiteId);
+      return getPlacePriceList(placeId, selectedSiteId, editLang);
     },
-    enabled: !!placeId && !!selectedSiteId,
-    retry: false, // Don't retry on error - if price list doesn't exist, it's fine
+    enabled: !!placeId && !!selectedSiteId && !!editLang,
+    retry: false,
   });
 
-  // Handle price list data changes (React Query v5 - no onSuccess callback)
   useEffect(() => {
     if (priceList) {
       setBlocks(priceList.blocks || []);
@@ -91,8 +97,6 @@ export function PlacePriceListPage() {
       setRequireAuth(priceList.requireAuth ?? false);
       setHasUnsavedChanges(false);
     } else if (!isLoadingPriceList && !priceListError) {
-      // Empty state - initialize with empty blocks (only if loading is complete and no error)
-      // If there's an error, keep the current state to avoid clearing user input
       setBlocks([]);
       setCurrency("HUF");
       setNote("");
@@ -101,7 +105,7 @@ export function PlacePriceListPage() {
       setRequireAuth(false);
       setHasUnsavedChanges(false);
     }
-  }, [priceList, isLoadingPriceList, priceListError]);
+  }, [priceList, isLoadingPriceList, priceListError, editLang]);
 
   const handleSave = async () => {
     if (!placeId || !selectedSiteId) return;
@@ -111,6 +115,7 @@ export function PlacePriceListPage() {
       await updatePlacePriceList(
         placeId,
         {
+          lang: editLang,
           blocks,
           currency,
           note: note || null,
@@ -123,10 +128,14 @@ export function PlacePriceListPage() {
       setHasUnsavedChanges(false);
       showToast(t("admin.messages.priceListUpdated"), "success");
       await refetch();
+      if (pendingLangSwitch.current) {
+        const next = pendingLangSwitch.current;
+        pendingLangSwitch.current = null;
+        setEditLang(next);
+      }
     } catch (err: any) {
       let errorMessage =
         err?.response?.data?.message || err?.message || t("admin.errors.updatePriceListFailed");
-      // Translate common backend error messages
       if (
         errorMessage === "You do not have access to this place" ||
         errorMessage.includes("do not have access to this place")
@@ -137,6 +146,25 @@ export function PlacePriceListPage() {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const requestLangChange = (next: Lang) => {
+    if (next === editLang) return;
+    if (hasUnsavedChanges) {
+      const saveFirst = window.confirm(t("admin.priceListUnsavedSwitch", {
+        defaultValue: "Mentetlen változások vannak. Mented mielőtt nyelvet váltasz?",
+      }));
+      if (saveFirst) {
+        pendingLangSwitch.current = next;
+        void handleSave();
+        return;
+      }
+      const discard = window.confirm(t("admin.priceListDiscardSwitch", {
+        defaultValue: "Elveted a változásokat és váltasz nyelvet?",
+      }));
+      if (!discard) return;
+    }
+    setEditLang(next);
   };
 
   const handleAddBlock = () => {
@@ -160,7 +188,7 @@ export function PlacePriceListPage() {
 
   const handleAddItem = (blockIndex: number) => {
     const newBlocks = [...blocks];
-    newBlocks[blockIndex].items.push({ label: "", price: null });
+    newBlocks[blockIndex].items.push({ label: "", price: null, imageUrl: "" });
     setBlocks(newBlocks);
     setHasUnsavedChanges(true);
   };
@@ -172,11 +200,7 @@ export function PlacePriceListPage() {
     setHasUnsavedChanges(true);
   };
 
-  const handleUpdateItem = (
-    blockIndex: number,
-    itemIndex: number,
-    item: { label: string; price: number | null; note?: string }
-  ) => {
+  const handleUpdateItem = (blockIndex: number, itemIndex: number, item: PriceListItem) => {
     const newBlocks = [...blocks];
     newBlocks[blockIndex].items[itemIndex] = item;
     setBlocks(newBlocks);
@@ -185,15 +209,15 @@ export function PlacePriceListPage() {
 
   const getPlaceName = () => {
     if (!place) return "";
-    const currentLang = (lang || "hu").split("-")[0] as Lang;
+    const currentLang = (editLang || lang || "hu").split("-")[0] as Lang;
     const translation =
-      place.translations?.find((t) => t.lang === currentLang) ||
-      place.translations?.find((t) => t.lang === "hu");
+      place.translations?.find((row) => row.lang === currentLang) ||
+      place.translations?.find((row) => row.lang === "hu");
     return translation?.name || "-";
   };
 
-  // Platform settings may not have platform property in all contexts
-  const platformLocale = (platformSettings as any)?.platform?.locale || intlLocaleForLang(i18n.language);
+  const platformLocale =
+    (platformSettings as any)?.platform?.locale || intlLocaleForLang(i18n.language);
   const platformCurrency = (platformSettings as any)?.platform?.currency || "HUF";
 
   const currencyOptions = useMemo((): PlatformCurrency[] => {
@@ -210,7 +234,7 @@ export function PlacePriceListPage() {
     return list;
   }, [platformCurrencies, currency]);
 
-  if (isLoadingPlace || isLoadingPriceList) {
+  if (isLoadingPlace || (isLoadingPriceList && !hasUnsavedChanges)) {
     return null;
   }
 
@@ -225,12 +249,10 @@ export function PlacePriceListPage() {
     );
   }
 
-  // Log error if price list loading failed (but don't block the UI - allow creating new price list)
   if (priceListError) {
     console.warn("[PlacePriceListPage] Error loading price list:", priceListError);
   }
 
-  // Show warning if selectedSiteId is missing
   if (!selectedSiteId) {
     return (
       <div className="admin-page-content">
@@ -256,468 +278,257 @@ export function PlacePriceListPage() {
         backTo={`/${lang}/admin/places`}
       />
 
-      <div
-        className="admin-form-shell"
-        style={{
-          background: "white",
-          borderRadius: 16,
-          padding: "clamp(24px, 5vw, 32px)",
-          marginTop: 24,
-          boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
-          border: "1px solid rgba(37, 99, 235, 0.1)",
-        }}
-      >
-        {/* Header with title and saved status */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 32,
-            paddingBottom: 16,
-            borderBottom: "1px solid #e0e0e0",
-          }}
-        >
-          <h3
-            style={{
-              fontSize: "clamp(18px, 4vw, 22px)",
-              fontWeight: 600,
-              color: "#333",
-              margin: 0,
-              fontFamily:
-                "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
-          >
-            {t("admin.priceList")} - {getPlaceName()}
+      <div className="admin-form-shell price-list-admin">
+        <div className="price-list-admin__header">
+          <h3 className="price-list-admin__title">
+            {t("admin.priceList")} — {getPlaceName()}
           </h3>
-          {!hasUnsavedChanges && priceList && (
-            <span
-              style={{
-                fontSize: "clamp(14px, 3.5vw, 16px)",
-                color: "#28a745",
-                fontWeight: 500,
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              }}
-            >
-              {t("admin.saved")}
-            </span>
-          )}
-          {hasUnsavedChanges && (
-            <span
-              style={{
-                fontSize: "clamp(14px, 3.5vw, 16px)",
-                color: "#ff9800",
-                fontWeight: 500,
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-              }}
-            >
-              {t("admin.unsavedChanges")}
-            </span>
-          )}
+          <span
+            className={`price-list-admin__status ${
+              hasUnsavedChanges
+                ? "price-list-admin__status--dirty"
+                : "price-list-admin__status--saved"
+            }`}
+          >
+            {hasUnsavedChanges ? t("admin.unsavedChanges") : priceList ? t("admin.saved") : null}
+          </span>
         </div>
 
-        {/* Settings */}
-        <div style={{ marginBottom: 32, padding: "20px", background: "#f8f9fa", borderRadius: 12 }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
-              gap: 16,
-            }}
+        <div className="admin-lang-row price-list-admin__lang">
+          <label className="admin-label-inline">{t("admin.language")}:</label>
+          <select
+            value={editLang}
+            onChange={(e) => requestLangChange(e.target.value as Lang)}
+            aria-label={t("admin.language")}
           >
-            <div>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: 8,
-                  fontSize: "clamp(14px, 3.5vw, 16px)",
-                  fontWeight: 500,
-                }}
-              >
-                {t("admin.currency")}
-              </label>
-              <AdminAutocomplete
-                value={currency || platformCurrency}
-                options={
-                  currencyOptions.length === 0
-                    ? [{ value: currency || platformCurrency, label: currency || platformCurrency }]
-                    : currencyOptions.map((c) => ({
-                        value: c.code,
-                        label: `${c.code}${c.symbol ? ` (${c.symbol})` : ""} — ${c.name}`,
-                      }))
-                }
-                onChange={(code) => {
-                  setCurrency(code);
-                  setHasUnsavedChanges(true);
-                }}
-              />
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <input
-                type="checkbox"
-                id="isActive"
-                checked={isActive}
-                onChange={(e) => {
-                  setIsActive(e.target.checked);
-                  setHasUnsavedChanges(true);
-                }}
-                style={{ width: 20, height: 20, cursor: "pointer" }}
-              />
-              <label
-                htmlFor="isActive"
-                style={{ fontSize: "clamp(14px, 3.5vw, 16px)", cursor: "pointer" }}
-              >
-                {t("admin.active")}
-              </label>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <input
-                type="checkbox"
-                id="isEnabled"
-                checked={isEnabled}
-                onChange={(e) => {
-                  setIsEnabled(e.target.checked);
-                  setHasUnsavedChanges(true);
-                }}
-                style={{ width: 20, height: 20, cursor: "pointer" }}
-              />
-              <label
-                htmlFor="isEnabled"
-                style={{ fontSize: "clamp(14px, 3.5vw, 16px)", cursor: "pointer" }}
-              >
-                {t("admin.enabled")}
-              </label>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <input
-                type="checkbox"
-                id="requireAuth"
-                checked={requireAuth}
-                onChange={(e) => {
-                  setRequireAuth(e.target.checked);
-                  setHasUnsavedChanges(true);
-                }}
-                style={{ width: 20, height: 20, cursor: "pointer" }}
-              />
-              <label
-                htmlFor="requireAuth"
-                style={{ fontSize: "clamp(14px, 3.5vw, 16px)", cursor: "pointer" }}
-              >
-                {t("admin.requireAuth")}
-              </label>
-            </div>
-          </div>
+            {contentLanguages.map((code) => (
+              <option key={code} value={code}>
+                {t(`admin.languageNames.${code}`, {
+                  defaultValue: languageLabel(code, i18n.language),
+                })}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Blocks */}
-        {blocks.length === 0 ? (
-          <div
-            style={{
-              textAlign: "center",
-              padding: "clamp(48px, 10vw, 64px)",
-              background: "#f8f9fa",
-              borderRadius: 12,
-              border: "2px dashed #ddd",
-            }}
-          >
-            <p style={{ fontSize: "clamp(16px, 4vw, 18px)", color: "#666", marginBottom: 24 }}>
-              {t("admin.noPriceList")}
-            </p>
-            <button
-              onClick={handleAddBlock}
-              style={{
-                padding: "12px 24px",
-                background: "var(--admin-primary)",
-                color: "white",
-                border: "none",
-                borderRadius: 8,
-                cursor: "pointer",
-                fontSize: "clamp(14px, 3.5vw, 16px)",
-                fontWeight: 600,
-                fontFamily: "'Inter', system-ui, sans-serif",
-                boxShadow: "0 4px 12px rgba(15, 23, 42, 0.18)",
-                transition: "all 0.3s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 6px 20px rgba(15, 23, 42, 0.24)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 4px 12px rgba(15, 23, 42, 0.18)";
-              }}
-            >
-              + {t("admin.newBlock")}
-            </button>
-          </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-            {blocks.map((block, blockIndex) => (
-              <div
-                key={blockIndex}
-                style={{
-                  padding: "clamp(20px, 4vw, 24px)",
-                  background: "#f8f9fa",
-                  borderRadius: 12,
-                  border: "1px solid #e0e0e0",
-                }}
-              >
-                <div
-                  style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "flex-start" }}
-                >
-                  <input
-                    type="text"
-                    value={block.title}
-                    onChange={(e) => {
-                      handleUpdateBlock(blockIndex, { ...block, title: e.target.value });
-                    }}
-                    placeholder={t("admin.blockTitle")}
-                    style={{
-                      flex: 1,
-                      padding: "10px 14px",
-                      border: "1px solid #ddd",
-                      borderRadius: 8,
-                      fontSize: "clamp(16px, 4vw, 18px)",
-                      fontWeight: 600,
-                      fontFamily: "'Inter', system-ui, sans-serif",
+        <>
+              <div className="price-list-admin__settings">
+                <div className="price-list-admin__currency">
+                  <label className="admin-field__label">{t("admin.currency")}</label>
+                  <AdminAutocomplete
+                    value={currency || platformCurrency}
+                    options={
+                      currencyOptions.length === 0
+                        ? [
+                            {
+                              value: currency || platformCurrency,
+                              label: currency || platformCurrency,
+                            },
+                          ]
+                        : currencyOptions.map((c) => ({
+                            value: c.code,
+                            label: `${c.code}${c.symbol ? ` (${c.symbol})` : ""} — ${c.name}`,
+                          }))
+                    }
+                    onChange={(code) => {
+                      setCurrency(code);
+                      setHasUnsavedChanges(true);
                     }}
                   />
-                  <button
-                    onClick={() => handleRemoveBlock(blockIndex)}
-                    style={{
-                      padding: "8px 16px",
-                      background: "#dc3545",
-                      color: "white",
-                      border: "none",
-                      borderRadius: 8,
-                      cursor: "pointer",
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      fontWeight: 500,
-                      fontFamily: "'Inter', system-ui, sans-serif",
-                    }}
-                  >
-                    {t("common.delete")}
-                  </button>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  {block.items.map((item, itemIndex) => (
-                    <div
-                      key={itemIndex}
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "1fr auto 40px",
-                        gap: 12,
-                        alignItems: "center",
-                        padding: "12px",
-                        background: "white",
-                        borderRadius: 8,
-                        border: "1px solid #e0e0e0",
+                <div className="price-list-admin__toggles">
+                  <label className="admin-check">
+                    <input
+                      type="checkbox"
+                      checked={isActive}
+                      onChange={(e) => {
+                        setIsActive(e.target.checked);
+                        setHasUnsavedChanges(true);
                       }}
-                    >
-                      <input
-                        type="text"
-                        value={item.label}
-                        onChange={(e) => {
-                          handleUpdateItem(blockIndex, itemIndex, {
-                            ...item,
-                            label: e.target.value,
-                          });
-                        }}
-                        placeholder={t("admin.itemLabel")}
-                        style={{
-                          padding: "8px 12px",
-                          border: "1px solid #ddd",
-                          borderRadius: 6,
-                          fontSize: "clamp(14px, 3.5vw, 16px)",
-                          fontFamily: "'Inter', system-ui, sans-serif",
-                        }}
-                      />
-                      <div
-                        style={{
-                          position: "relative",
-                          display: "flex",
-                          alignItems: "center",
-                          width: "160px",
-                        }}
-                      >
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          max="9999999"
-                          value={item.price ?? ""}
-                          onChange={(e) => {
-                            const value = e.target.value === "" ? null : parseFloat(e.target.value);
-                            handleUpdateItem(blockIndex, itemIndex, { ...item, price: value });
-                          }}
-                          placeholder={t("admin.price")}
-                          style={{
-                            width: "100%",
-                            padding: "8px 12px",
-                            paddingRight:
-                              item.price !== null && item.price !== undefined ? "50px" : "12px",
-                            border: "1px solid #ddd",
-                            borderRadius: 6,
-                            fontSize: "clamp(14px, 3.5vw, 16px)",
-                            fontFamily: "'Inter', system-ui, sans-serif",
-                            textAlign: "right",
-                          }}
-                        />
-                        {item.price !== null && item.price !== undefined && (
-                          <span
-                            style={{
-                              position: "absolute",
-                              right: "12px",
-                              fontSize: "clamp(14px, 3.5vw, 16px)",
-                              color: "#666",
-                              pointerEvents: "none",
-                              userSelect: "none",
-                            }}
-                          >
-                            {(() => {
-                              const formatted = formatMoney(item.price, {
-                                locale: platformLocale,
-                                currency: currency || platformCurrency,
-                              });
-                              // Extract currency symbol from formatted string (remove numbers, spaces, commas, dots)
-                              return (
-                                formatted.replace(/[\d.,\s]/g, "").trim() ||
-                                currency ||
-                                platformCurrency
-                              );
-                            })()}
-                          </span>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => handleRemoveItem(blockIndex, itemIndex)}
-                        style={{
-                          padding: "6px 12px",
-                          background: "#dc3545",
-                          color: "white",
-                          border: "none",
-                          borderRadius: 6,
-                          cursor: "pointer",
-                          fontSize: "clamp(12px, 3vw, 14px)",
-                          fontFamily: "'Inter', system-ui, sans-serif",
-                          width: "40px",
-                          height: "40px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexShrink: 0,
-                        }}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    onClick={() => handleAddItem(blockIndex)}
-                    style={{
-                      padding: "10px 16px",
-                      background: "#28a745",
-                      color: "white",
-                      border: "none",
-                      borderRadius: 8,
-                      cursor: "pointer",
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      fontWeight: 500,
-                      fontFamily: "'Inter', system-ui, sans-serif",
-                      alignSelf: "flex-start",
-                    }}
-                  >
-                    + {t("admin.newItem")}
-                  </button>
+                    />
+                    <span>{t("admin.active")}</span>
+                  </label>
+                  <label className="admin-check">
+                    <input
+                      type="checkbox"
+                      checked={isEnabled}
+                      onChange={(e) => {
+                        setIsEnabled(e.target.checked);
+                        setHasUnsavedChanges(true);
+                      }}
+                    />
+                    <span>{t("admin.enabled")}</span>
+                  </label>
+                  <label className="admin-check">
+                    <input
+                      type="checkbox"
+                      checked={requireAuth}
+                      onChange={(e) => {
+                        setRequireAuth(e.target.checked);
+                        setHasUnsavedChanges(true);
+                      }}
+                    />
+                    <span>{t("admin.requireAuth")}</span>
+                  </label>
                 </div>
               </div>
-            ))}
 
-            <button
-              onClick={handleAddBlock}
-              style={{
-                padding: "12px 24px",
-                background: "var(--admin-primary)",
-                color: "white",
-                border: "none",
-                borderRadius: 8,
-                cursor: "pointer",
-                fontSize: "clamp(14px, 3.5vw, 16px)",
-                fontWeight: 600,
-                fontFamily: "'Inter', system-ui, sans-serif",
-                boxShadow: "0 4px 12px rgba(15, 23, 42, 0.18)",
-                transition: "all 0.3s ease",
-                alignSelf: "flex-start",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 6px 20px rgba(15, 23, 42, 0.24)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 4px 12px rgba(15, 23, 42, 0.18)";
-              }}
-            >
-              + {t("admin.newBlock")}
-            </button>
-          </div>
-        )}
+              {blocks.length === 0 ? (
+                <div className="price-list-admin__empty">
+                  <p>{t("admin.noPriceList")}</p>
+                  <button type="button" className="admin-btn admin-btn--primary" onClick={handleAddBlock}>
+                    + {t("admin.newBlock")}
+                  </button>
+                </div>
+              ) : (
+                <div className="price-list-admin__blocks">
+                  {blocks.map((block, blockIndex) => (
+                    <div key={blockIndex} className="price-list-admin__block">
+                      <div className="price-list-admin__block-head">
+                        <input
+                          type="text"
+                          value={block.title}
+                          onChange={(e) => {
+                            handleUpdateBlock(blockIndex, { ...block, title: e.target.value });
+                          }}
+                          placeholder={t("admin.blockTitle")}
+                          className="price-list-admin__block-title"
+                        />
+                        <button
+                          type="button"
+                          className="admin-btn admin-btn--danger"
+                          onClick={() => handleRemoveBlock(blockIndex)}
+                        >
+                          {t("common.delete")}
+                        </button>
+                      </div>
 
-        {/* Note (Rich Text) */}
-        <div style={{ marginTop: 32 }}>
-          <label
-            style={{
-              display: "block",
-              marginBottom: 12,
-              fontSize: "clamp(16px, 4vw, 18px)",
-              fontWeight: 600,
-              color: "#333",
-            }}
-          >
-            {t("admin.note")}
-          </label>
-          <div style={{ border: "1px solid #ddd", borderRadius: 8, overflow: "hidden" }}>
-            <TipTapEditorWithUpload
-              value={note}
-              onChange={(html) => {
-                setNote(html);
-                setHasUnsavedChanges(true);
-              }}
-              placeholder={t("admin.notePlaceholder")}
-              aiDraft={{
-                kind: "place",
-                field: "description",
-                lang: lang || "hu",
-                siteId: selectedSiteId || undefined,
-                placeId: placeId || undefined,
-                name: getPlaceName() || placeId,
-                contextHints: "Price list note for visitors",
-              }}
-            />
-          </div>
-        </div>
+                      <div className="price-list-admin__items">
+                        {block.items.map((item, itemIndex) => (
+                          <div key={itemIndex} className="price-list-admin__item">
+                            <div className="price-list-admin__item-main">
+                              <input
+                                type="text"
+                                value={item.label}
+                                onChange={(e) => {
+                                  handleUpdateItem(blockIndex, itemIndex, {
+                                    ...item,
+                                    label: e.target.value,
+                                  });
+                                }}
+                                placeholder={t("admin.itemLabel")}
+                                className="price-list-admin__item-label"
+                              />
+                              <div className="price-list-admin__item-price">
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  max="9999999"
+                                  value={item.price ?? ""}
+                                  onChange={(e) => {
+                                    const value =
+                                      e.target.value === "" ? null : parseFloat(e.target.value);
+                                    handleUpdateItem(blockIndex, itemIndex, {
+                                      ...item,
+                                      price: value,
+                                    });
+                                  }}
+                                  placeholder={t("admin.price")}
+                                />
+                                {item.price !== null && item.price !== undefined ? (
+                                  <span className="price-list-admin__currency-symbol">
+                                    {(() => {
+                                      const formatted = formatMoney(item.price, {
+                                        locale: platformLocale,
+                                        currency: currency || platformCurrency,
+                                      });
+                                      return (
+                                        formatted.replace(/[\d.,\s]/g, "").trim() ||
+                                        currency ||
+                                        platformCurrency
+                                      );
+                                    })()}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <button
+                                type="button"
+                                className="admin-btn admin-btn--danger price-list-admin__item-remove"
+                                onClick={() => handleRemoveItem(blockIndex, itemIndex)}
+                                aria-label={t("common.delete")}
+                              >
+                                ×
+                              </button>
+                            </div>
+                            <AdminImageField
+                              label={t("admin.priceListItemImage", {
+                                defaultValue: "Kép (opcionális)",
+                              })}
+                              value={item.imageUrl || ""}
+                              onChange={(url) => {
+                                handleUpdateItem(blockIndex, itemIndex, {
+                                  ...item,
+                                  imageUrl: url || null,
+                                });
+                              }}
+                              folder="price-list"
+                              description={t("admin.priceListItemImageHint", {
+                                defaultValue: "CDN feltöltés — nem jelenik meg a publikus árlapon.",
+                              })}
+                            />
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          className="admin-btn admin-btn--secondary"
+                          onClick={() => handleAddItem(blockIndex)}
+                        >
+                          + {t("admin.newItem")}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn--primary"
+                    onClick={handleAddBlock}
+                  >
+                    + {t("admin.newBlock")}
+                  </button>
+                </div>
+              )}
+
+              <div className="price-list-admin__note">
+                <label className="admin-field__label">{t("admin.note")}</label>
+                <div className="price-list-admin__note-editor">
+                  <TipTapEditorWithUpload
+                    value={note}
+                    onChange={(html) => {
+                      setNote(html);
+                      setHasUnsavedChanges(true);
+                    }}
+                    placeholder={t("admin.notePlaceholder")}
+                    aiDraft={{
+                      kind: "place",
+                      field: "description",
+                      lang: editLang || "hu",
+                      siteId: selectedSiteId || undefined,
+                      placeId: placeId || undefined,
+                      name: getPlaceName() || placeId,
+                      contextHints: "Price list note for visitors",
+                    }}
+                  />
+                </div>
+              </div>
+        </>
       </div>
 
-      {isSaving && (
-        <div
-          style={{
-            position: "fixed",
-            top: 20,
-            right: 20,
-            background: "var(--admin-primary)",
-            color: "white",
-            padding: "12px 24px",
-            borderRadius: 8,
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-            zIndex: 1000,
-          }}
-        >
-          {t("admin.saving")}...
-        </div>
-      )}
+      {isSaving ? (
+        <div className="price-list-admin__saving">{t("admin.saving")}...</div>
+      ) : null}
     </div>
   );
 }

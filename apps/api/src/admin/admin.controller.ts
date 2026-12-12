@@ -1189,6 +1189,7 @@ export class AdminController {
   async getPlacePriceList(
     @Param("placeId") placeId: string,
     @Query("siteId") siteIdParam: string | undefined,
+    @Query("lang") langParam: string | undefined,
     @CurrentUser() user: { id: string; siteIds: string[] }
   ) {
     const siteId = siteIdParam || user.siteIds[0];
@@ -1198,7 +1199,7 @@ export class AdminController {
     if (!user.siteIds.includes(siteId)) {
       throw new Error("User does not have access to this site");
     }
-    return this.priceListService.getPriceList(placeId, siteId, user.id);
+    return this.priceListService.getPriceList(placeId, siteId, langParam || "hu", user.id);
   }
 
   @Put("/places/:placeId/pricelist")

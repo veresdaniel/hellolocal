@@ -143,7 +143,12 @@ export function getCategory(id: string) {
 export function createCategory(data: {
   siteId?: string | null;
   parentId?: string | null;
-  translations: Array<{ lang: string; name: string; description?: string | null }>;
+  translations: Array<{
+    lang: string;
+    name: string;
+    slug?: string | null;
+    description?: string | null;
+  }>;
   isActive?: boolean;
   color?: string | null;
   order?: number;
@@ -157,7 +162,12 @@ export function updateCategory(
   data: {
     siteId?: string | null;
     parentId?: string | null;
-    translations?: Array<{ lang: string; name: string; description?: string | null }>;
+    translations?: Array<{
+      lang: string;
+      name: string;
+      slug?: string | null;
+      description?: string | null;
+    }>;
     isActive?: boolean;
     color?: string | null;
     order?: number;
@@ -210,7 +220,12 @@ export function getTag(id: string) {
 
 export function createTag(data: {
   siteId?: string | null;
-  translations: Array<{ lang: string; name: string; description?: string | null }>;
+  translations: Array<{
+    lang: string;
+    name: string;
+    slug?: string | null;
+    description?: string | null;
+  }>;
   isActive?: boolean;
 }) {
   return apiPost<any>("/admin/tags", data);
@@ -229,7 +244,12 @@ export function updateTag(
   id: string,
   data: {
     siteId?: string | null;
-    translations?: Array<{ lang: string; name: string; description?: string | null }>;
+    translations?: Array<{
+      lang: string;
+      name: string;
+      slug?: string | null;
+      description?: string | null;
+    }>;
     isActive?: boolean;
   }
 ) {
@@ -384,12 +404,14 @@ export interface PriceListBlock {
     label: string;
     price: number | null;
     note?: string;
+    imageUrl?: string | null;
   }>;
 }
 
 export interface PriceList {
   id: string;
   placeId: string;
+  lang: string;
   currency: string;
   blocks: PriceListBlock[];
   note: string | null;
@@ -401,6 +423,7 @@ export interface PriceList {
 }
 
 export interface UpdatePriceListDto {
+  lang: string;
   blocks: PriceListBlock[];
   currency?: string;
   note?: string | null;
@@ -409,12 +432,19 @@ export interface UpdatePriceListDto {
   requireAuth?: boolean;
 }
 
-export function getPlacePriceList(placeId: string, siteId?: string) {
-  const params = siteId ? `?siteId=${siteId}` : "";
-  return apiGet<PriceList | null>(`/admin/places/${placeId}/pricelist${params}`);
+export function getPlacePriceList(placeId: string, siteId?: string, lang?: string) {
+  const params = new URLSearchParams();
+  if (siteId) params.append("siteId", siteId);
+  if (lang) params.append("lang", lang);
+  const query = params.toString();
+  return apiGet<PriceList | null>(`/admin/places/${placeId}/pricelist${query ? `?${query}` : ""}`);
 }
 
-export function updatePlacePriceList(placeId: string, data: UpdatePriceListDto, siteId?: string) {
+export function updatePlacePriceList(
+  placeId: string,
+  data: UpdatePriceListDto,
+  siteId?: string
+) {
   const params = siteId ? `?siteId=${siteId}` : "";
   return apiPut<PriceList>(`/admin/places/${placeId}/pricelist${params}`, data);
 }
