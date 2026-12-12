@@ -33,9 +33,10 @@ import { SafeHtml } from "./SafeHtml";
 import { useFiltersStore } from "../stores/useFiltersStore";
 import { hasVisibleHtml } from "../utils/hasVisibleHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
-import { buildUrl, categorySelected, townExploreHref } from "../app/urls";
+import { buildUrl, categoryKey, categorySelected, townExploreHref } from "../app/urls";
 import { collectionSlugFromPath } from "../app/entityPaths";
 import { formatPublicHeading, samePublicHref } from "../utils/publicHeading";
+import { filterExploreChipsForPage } from "../utils/listChipTopic";
 
 interface PlacesListViewProps {
   onMapViewClick: () => void;
@@ -473,6 +474,13 @@ export function PlacesListView({
     : "";
   const showListIntro = Boolean(customIntro || listLead);
   const currentCollectionSlug = collectionSlugFromPath(location.pathname) || "";
+  const pageCategoryKeys = useMemo(
+    () =>
+      selectedCategories
+        .map((item) => categoryKey(item))
+        .filter(Boolean),
+    [selectedCategories]
+  );
   const { data: exploreCollections = [] } = useQuery({
     queryKey: [
       "exploreCollections",
@@ -480,13 +488,18 @@ export function PlacesListView({
       siteKey,
       mapTownSlug || "",
       currentCollectionSlug || "",
+      pageCategoryKeys.join(","),
     ],
     queryFn: () =>
       getExploreCollections(
         lang,
         siteKey || "default",
         mapTownSlug,
-        currentCollectionSlug || null
+        currentCollectionSlug || null,
+        {
+          excludeTownSlug: mapTownSlug || null,
+          excludeCategoryKeys: pageCategoryKeys,
+        }
       ),
     // Town list: town chips (API falls back to region). Region list: region chips.
     enabled: !!siteKey,
@@ -494,11 +507,27 @@ export function PlacesListView({
   });
   const listCollectionChips = useMemo(
     () =>
-      exploreCollections.filter((item) => {
-        const href = buildUrl({ lang, path: item.slug });
-        return !samePublicHref(href, currentListHref);
-      }),
-    [exploreCollections, lang, currentListHref]
+      filterExploreChipsForPage(
+        exploreCollections.map((item) => ({
+          ...item,
+          href: buildUrl({ lang, path: item.slug }),
+        })),
+        {
+          href: currentListHref,
+          townSlug: mapTownSlug,
+          townName: townRecord?.name || null,
+          categoryKeys: pageCategoryKeys,
+        },
+        samePublicHref
+      ),
+    [
+      exploreCollections,
+      lang,
+      currentListHref,
+      mapTownSlug,
+      townRecord?.name,
+      pageCategoryKeys,
+    ]
   );
   const discoverHeading = useMemo(() => {
     const name = formatPublicHeading(viewTitle || platformSettings?.siteName || "");

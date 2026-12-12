@@ -36,16 +36,26 @@ export class CollectionsPublicController {
     @Query("lang") langParam?: string,
     @Query("site") site?: string,
     @Query("town") town?: string,
-    @Query("exclude") exclude?: string
+    @Query("exclude") exclude?: string,
+    @Query("excludeTown") excludeTown?: string,
+    @Query("excludeCategory") excludeCategory?: string | string[]
   ) {
     const lang = langParam ? requireLang(langParam) : langOrDefault(undefined);
     const siteSlug = String(site || "").trim();
     if (!siteSlug) return [];
+    const excludeCategoryKeys = Array.isArray(excludeCategory)
+      ? excludeCategory
+      : String(excludeCategory || "")
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
     return this.collectionsService.listForExplore({
       lang,
       siteSlug,
       townSlug: town,
       excludeSlug: exclude,
+      excludeTownSlug: excludeTown,
+      excludeCategoryKeys,
     });
   }
 

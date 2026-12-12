@@ -163,16 +163,28 @@ export interface PublicTownsResponse {
   towns: PublicTown[];
 }
 
+export type ExploreCollectionChip = {
+  slug: string;
+  title: string;
+  townSlugs?: string[];
+  categoryKeys?: string[];
+};
+
 export function getExploreCollections(
   lang: string,
   siteKey: string,
   townSlug?: string | null,
-  excludeSlug?: string | null
+  excludeSlug?: string | null,
+  opts?: { excludeTownSlug?: string | null; excludeCategoryKeys?: string[] | null }
 ) {
   const params = new URLSearchParams({ lang, site: siteKey });
   if (townSlug) params.set("town", townSlug);
   if (excludeSlug) params.set("exclude", excludeSlug);
-  return apiGetPublic<Array<{ slug: string; title: string }>>(
+  if (opts?.excludeTownSlug) params.set("excludeTown", opts.excludeTownSlug);
+  if (opts?.excludeCategoryKeys?.length) {
+    params.set("excludeCategory", opts.excludeCategoryKeys.join(","));
+  }
+  return apiGetPublic<ExploreCollectionChip[]>(
     `/public/collections/for-list?${params.toString()}`
   );
 }

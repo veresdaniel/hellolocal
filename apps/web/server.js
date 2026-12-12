@@ -857,6 +857,9 @@ app.get('*', async (req, res, next) => {
         requestProto: forwardProto,
         resolvedHost: customDomain,
         mapView: mapBoot,
+        search: String(req.url || "").includes("?")
+          ? req.url.slice(req.url.indexOf("?"))
+          : "",
       }),
     ]);
     // Admin-renamed slug → 301 to the latest primary path (no legacy /hely/ redirects).

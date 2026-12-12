@@ -184,6 +184,56 @@ function renderSitesBody(lang, sites, labels) {
     </main>`;
 }
 
+function categoryKey(name) {
+  return String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}
+
+function foldTopic(raw) {
+  return String(raw || "")
+    .trim()
+    .toLocaleLowerCase("hu-HU")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Drop curator chips that match the open town+category filter (or same path). */
+function filterExploreCollections(collections, opts = {}) {
+  const town = String(opts.townSlug || "").trim().toLowerCase();
+  const townName = foldTopic(opts.townName || "");
+  const categories = (opts.categoryKeys || []).map(categoryKey).filter(Boolean);
+  const currentPath =
+    String(opts.currentPath || "")
+      .split("?")[0]
+      .replace(/\/+$/, "") || "/";
+  const lang = opts.lang || "hu";
+  return (collections || []).filter((item) => {
+    const href = `/${lang}/${item.slug}`.replace(/\/+$/, "") || "/";
+    if (href === currentPath) return false;
+    if (!town || !categories.length) return true;
+    const text = foldTopic(`${item.slug || ""} ${item.title || ""}`);
+    const townHit =
+      (item.townSlugs || []).some((slug) => String(slug).toLowerCase() === town) ||
+      text.includes(foldTopic(town)) ||
+      (townName && (text.includes(townName) || text.includes(`${townName}en`)));
+    if (!townHit) return true;
+    const categoryHit = categories.some((key) => {
+      const spaced = foldTopic(key.replace(/-/g, " "));
+      return (
+        (item.categoryKeys || []).some((itemKey) => categoryKey(itemKey) === key) ||
+        text.includes(spaced) ||
+        text.includes(foldTopic(key))
+      );
+    });
+    return !categoryHit;
+  });
+}
+
 /** Sentence-case slug/all-lowercase labels (`templomok` → `Templomok`). */
 function formatPublicHeading(raw) {
   const text = String(raw || "")
@@ -390,14 +440,16 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
       <p class="places-discover__intro-copy">${escapeHtml(listLead(lang, opts.leadName || title))}</p>
       ${
         Array.isArray(opts.collections) && opts.collections.length
-          ? `<nav class="places-discover__collections" aria-label="${escapeHtml(lang === "de" ? "Kuratierte Listen" : lang === "en" ? "Curated lists" : "Válogatott listák")}"><ul>${opts.collections
-              .filter((item) => {
-                const href = `/${lang}/${item.slug}`.replace(/\/+$/, "") || "/";
-                const current = String(opts.currentPath || "")
-                  .split("?")[0]
-                  .replace(/\/+$/, "") || "/";
-                return href !== current;
-              })
+          ? `<nav class="places-discover__collections" aria-label="${escapeHtml(lang === "de" ? "Kuratierte Listen" : lang === "en" ? "Curated lists" : "Válogatott listák")}"><ul>${filterExploreCollections(
+              opts.collections,
+              {
+                lang,
+                currentPath: opts.currentPath,
+                townSlug: opts.townSlug || townSlug,
+                townName: opts.townName || opts.leadName,
+                categoryKeys: opts.categoryKeys || [],
+              }
+            )
               .map(
                 (item) =>
                   `<li><a href="${escapeHtml(`/${lang}/${item.slug}`)}">${escapeHtml(formatPublicHeading(item.title))}</a></li>`
@@ -583,6 +635,7 @@ export async function buildPublicContentHtml({
   requestProto = "https",
   resolvedHost = null,
   mapView = false,
+  search = "",
 }) {
   let route = parsePublicPath(pathname);
   const base = String(apiUrl || "").replace(/\/$/, "");
@@ -692,9 +745,24 @@ export async function buildPublicContentHtml({
           ? fetchPublicJson(`${base}/api/public/${route.lang}/${key}/towns`, 1200, forward)
           : null,
         fetchPublicJson(
-          route.kind === "town"
-            ? `${base}/api/public/collections/for-list?lang=${route.lang}&site=${key}&town=${encodeURIComponent(route.slug)}`
-            : `${base}/api/public/collections/for-list?lang=${route.lang}&site=${key}`,
+          (() => {
+            const params = new URLSearchParams({
+              lang: route.lang,
+              site: route.siteKey,
+            });
+            if (route.kind === "town" && route.slug) params.set("town", route.slug);
+            const qs = String(search || "").replace(/^\?/, "");
+            const categoryKeys = new URLSearchParams(qs)
+              .getAll("category")
+              .flatMap((value) => String(value).split(","))
+              .map((value) => categoryKey(value))
+              .filter(Boolean);
+            if (route.kind === "town" && route.slug && categoryKeys.length) {
+              params.set("excludeTown", route.slug);
+              params.set("excludeCategory", categoryKeys.join(","));
+            }
+            return `${base}/api/public/collections/for-list?${params.toString()}`;
+          })(),
           1200,
           forward
         ),
@@ -713,6 +781,11 @@ export async function buildPublicContentHtml({
         route.kind === "town"
           ? townRows.find((town) => town?.slug === route.slug)?.name || route.slug
           : platform?.site?.name;
+      const pageCategoryKeys = new URLSearchParams(String(search || "").replace(/^\?/, ""))
+        .getAll("category")
+        .flatMap((value) => String(value).split(","))
+        .map((value) => categoryKey(value))
+        .filter(Boolean);
       const region = renderRegionBody(
         route.lang,
         route.siteKey,
@@ -726,6 +799,9 @@ export async function buildPublicContentHtml({
           leadName: formatPublicHeading(townName || ""),
           collections: asList(collections),
           currentPath: pathname,
+          townSlug: route.kind === "town" ? route.slug : "",
+          townName,
+          categoryKeys: pageCategoryKeys,
         }
       );
       if (isMap || mapView) {

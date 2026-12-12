@@ -319,6 +319,9 @@ export class CollectionsService {
     townSlug?: string | null;
     /** Omit the list the visitor is already on (self-chip). */
     excludeSlug?: string | null;
+    /** Hide curator chips that cover this town + category filter. */
+    excludeTownSlug?: string | null;
+    excludeCategoryKeys?: string[] | null;
   }) {
     const lang = langOrDefault(args.lang);
     const site = await this.prisma.site.findFirst({
@@ -342,21 +345,117 @@ export class CollectionsService {
       townId = town.entityId;
     }
 
-    const mapRows = (
+    const categoryKey = (name: string | null | undefined) =>
+      String(name || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "-");
+
+    const mapRows = async (
       rows: Array<{
+        id: string;
         slug: string;
         translations: Array<{ lang: string; title: string }>;
       }>
-    ) =>
-      rows
+    ) => {
+      if (!rows.length) return [] as Array<{
+        slug: string;
+        title: string;
+        townSlugs: string[];
+        categoryKeys: string[];
+      }>;
+
+      const collectionIds = rows.map((row) => row.id);
+      const itemRows = await this.prisma.collectionItem.findMany({
+        where: {
+          collectionId: { in: collectionIds },
+          place: { isActive: true, siteId: site.id },
+        },
+        select: {
+          collectionId: true,
+          place: {
+            select: {
+              townId: true,
+              category: {
+                select: {
+                  translations: {
+                    where: { lang: { in: [lang, "hu"] } },
+                    select: { lang: true, name: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      const townIds = [
+        ...new Set(
+          itemRows
+            .map((item) => item.place?.townId)
+            .filter((id): id is string => Boolean(id))
+        ),
+      ];
+      const townSlugRows = townIds.length
+        ? await this.prisma.slug.findMany({
+            where: {
+              entityId: { in: townIds },
+              entityType: SlugEntityType.town,
+              isActive: true,
+              isPrimary: true,
+            },
+            select: { entityId: true, lang: true, slug: true },
+          })
+        : [];
+      const townSlugFor = (entityId: string) => {
+        const matches = townSlugRows.filter((row) => row.entityId === entityId);
+        return (
+          matches.find((row) => row.lang === lang)?.slug ||
+          matches.find((row) => row.lang === "hu")?.slug ||
+          matches[0]?.slug ||
+          ""
+        );
+      };
+
+      const topicByCollection = new Map<
+        string,
+        { townSlugs: Set<string>; categoryKeys: Set<string> }
+      >();
+      for (const item of itemRows) {
+        const bucket =
+          topicByCollection.get(item.collectionId) ||
+          (() => {
+            const next = { townSlugs: new Set<string>(), categoryKeys: new Set<string>() };
+            topicByCollection.set(item.collectionId, next);
+            return next;
+          })();
+        const town = item.place?.townId ? townSlugFor(item.place.townId) : "";
+        if (town) bucket.townSlugs.add(town);
+        const catRows = item.place?.category?.translations || [];
+        const catName =
+          catRows.find((row) => row.lang === lang)?.name ||
+          catRows.find((row) => row.lang === "hu")?.name ||
+          "";
+        const key = categoryKey(catName);
+        if (key) bucket.categoryKeys.add(key);
+      }
+
+      return rows
         .map((row) => {
           const title =
             row.translations.find((item) => item.lang === lang)?.title ||
             row.translations.find((item) => item.lang === "hu")?.title ||
             row.slug;
-          return { slug: row.slug, title };
+          const topic = topicByCollection.get(row.id);
+          return {
+            slug: row.slug,
+            title,
+            townSlugs: [...(topic?.townSlugs || [])],
+            categoryKeys: [...(topic?.categoryKeys || [])],
+          };
         })
         .filter((row) => row.slug && row.title);
+    };
 
     const query = (scopedTownId?: string) =>
       this.prisma.collection.findMany({
@@ -375,6 +474,7 @@ export class CollectionsService {
         orderBy: [{ order: "asc" }, { slug: "asc" }],
         take: 24,
         select: {
+          id: true,
           slug: true,
           translations: {
             where: { lang: { in: [lang, "hu"] } },
@@ -383,16 +483,35 @@ export class CollectionsService {
         },
       });
 
-    let items = mapRows(await query(townId));
+    let items = await mapRows(await query(townId));
     // Town list with no town-scoped curator pages → regional chips.
     if (townId && items.length === 0) {
-      items = mapRows(await query());
+      items = await mapRows(await query());
     }
 
     const exclude = String(args.excludeSlug || "").trim();
-    const pool = exclude ? items.filter((item) => item.slug !== exclude) : items;
+    const excludeTown = String(args.excludeTownSlug || "").trim().toLowerCase();
+    const excludeCategories = (args.excludeCategoryKeys || [])
+      .map((item) => categoryKey(item))
+      .filter(Boolean);
+    let pool = exclude ? items.filter((item) => item.slug !== exclude) : items;
+    // Drop curator lists that are the same town+category topic as the open filter.
+    if (excludeTown && excludeCategories.length) {
+      pool = pool.filter((item) => {
+        const townHit = item.townSlugs.some((slug) => slug.toLowerCase() === excludeTown);
+        if (!townHit) return true;
+        const categoryHit = item.categoryKeys.some((key) =>
+          excludeCategories.includes(categoryKey(key))
+        );
+        return !categoryHit;
+      });
+    }
     const day = new Date().toISOString().slice(0, 10);
-    return pickExploreChips(pool, 2, `${args.siteSlug}:${townSlug || ""}:${exclude}:${day}`);
+    return pickExploreChips(
+      pool,
+      2,
+      `${args.siteSlug}:${townSlug || ""}:${exclude}:${excludeTown}:${excludeCategories.join(",")}:${day}`
+    );
   }
 }
 
