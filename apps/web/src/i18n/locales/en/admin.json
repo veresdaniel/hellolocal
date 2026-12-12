@@ -518,6 +518,7 @@
   "sessionTimeRemaining": "Time remaining: {{time}}",
   "extendSession": "Extend",
   "extending": "Extending...",
+  "sessionExtendFailed": "Could not extend the session. Try again, or sign in again.",
   "defaultLanguage": "Default Language",
   "defaultLanguageDescription": "This language will be the default for both the public and admin interfaces.",
   "languageNames": {

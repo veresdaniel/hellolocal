@@ -517,6 +517,7 @@
   "sessionTimeRemaining": "Verbleibende Zeit: {{time}}",
   "extendSession": "Verlängern",
   "extending": "Verlängern...",
+  "sessionExtendFailed": "Die Sitzung konnte nicht verlängert werden. Bitte erneut versuchen oder neu anmelden.",
   "defaultLanguage": "Standardsprache",
   "defaultLanguageDescription": "Diese Sprache wird die Standardsprache für sowohl die öffentliche als auch die Admin-Oberfläche sein.",
   "languageNames": {

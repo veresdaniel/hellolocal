@@ -46,9 +46,45 @@ interface AuthState {
   refreshUser: () => Promise<void>;
   loadUserFromStorage: () => Promise<void>;
   refreshTokenIfNeeded: () => Promise<boolean>;
+  /** Always refresh tokens (session modal). Single-flight; suppresses re-warn briefly. */
+  extendSession: () => Promise<boolean>;
 
   // Derived
   isAuthenticated: boolean;
+}
+
+/** Shared refresh lock — concurrent callers share one round-trip (token rotation). */
+let refreshInFlight: Promise<boolean> | null = null;
+/** After a successful extend, suppress the expiry modal for a short window. */
+let sessionExtendedAt = 0;
+
+export function getSessionExtendedAt(): number {
+  return sessionExtendedAt;
+}
+
+async function runTokenRefresh(): Promise<boolean> {
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    try {
+      if (typeof localStorage === "undefined") return false;
+      const refreshTokenValue = localStorage.getItem(REFRESH_TOKEN_KEY);
+      if (!refreshTokenValue) return false;
+
+      const data = await refreshToken({ refreshToken: refreshTokenValue });
+      localStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
+      localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
+      sessionExtendedAt = Date.now();
+      return true;
+    } catch (error) {
+      console.error("[AuthStore] Token refresh failed", error);
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
 }
 
 /**
@@ -359,23 +395,18 @@ export const useAuthStore = create<AuthState>()(
             if (typeof localStorage === "undefined") return false;
 
             const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
-            const refreshTokenValue = localStorage.getItem(REFRESH_TOKEN_KEY);
-
-            if (!accessToken || !refreshTokenValue) return false;
+            if (!accessToken || !localStorage.getItem(REFRESH_TOKEN_KEY)) return false;
 
             try {
               const payload = JSON.parse(atob(accessToken.split(".")[1]));
               const expiresAt = payload.exp * 1000;
-              const now = Date.now();
-              const timeUntilExpiry = expiresAt - now;
+              const timeUntilExpiry = expiresAt - Date.now();
 
               // If token expires in less than 5 minutes, refresh it
               if (timeUntilExpiry < 5 * 60 * 1000 && timeUntilExpiry > 0) {
-                const data = await refreshToken({ refreshToken: refreshTokenValue });
-                localStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
-                localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
-                get().setShowSessionModal(false);
-                return true;
+                const ok = await runTokenRefresh();
+                if (ok) get().setShowSessionModal(false);
+                return ok;
               }
             } catch (error) {
               console.error("[AuthStore] Invalid token format", error);
@@ -384,6 +415,12 @@ export const useAuthStore = create<AuthState>()(
             console.error("[AuthStore] Error refreshing token", error);
           }
           return false;
+        },
+
+        extendSession: async () => {
+          const ok = await runTokenRefresh();
+          if (ok) get().setShowSessionModal(false);
+          return ok;
         },
 
         refreshUser: async () => {

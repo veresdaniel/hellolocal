@@ -4,11 +4,14 @@
  */
 import { useEffect, ReactNode } from "react";
 import { AuthContext, type AuthContextType } from "./AuthContext.shared";
-import { useAuthStore } from "../stores/authStore";
+import { getSessionExtendedAt, useAuthStore } from "../stores/authStore";
 import { TIMING } from "../app/config";
 import { SessionExpirationModal } from "../components/SessionExpirationModal";
 import { getTokenExpiration } from "../utils/tokenUtils";
 import { ACCESS_TOKEN_KEY } from "../constants/authStorage";
+
+/** After a successful extend, do not re-open the modal for this long. */
+const SESSION_EXTEND_COOLDOWN_MS = 2 * 60 * 1000;
 
 /** Provide auth state + session warning modal to the app tree. */
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -23,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadUserFromStorage,
     setShowSessionModal,
     refreshTokenIfNeeded,
+    extendSession,
   } = useAuthStore();
 
   // Load user from storage on mount
@@ -46,6 +50,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // User just extended — keep the modal closed while the new token settles.
+      if (Date.now() - getSessionExtendedAt() < SESSION_EXTEND_COOLDOWN_MS) {
+        setShowSessionModal(false);
+        return;
+      }
+
       const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
       if (!accessToken) {
         setShowSessionModal(false);
@@ -60,10 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const now = Date.now();
       const timeUntilExpiry = expirationTime - now;
-      const thirtySeconds = 30 * 1000; // 30 seconds
+      const warningMs = TIMING.SESSION_WARNING_THRESHOLD_MS;
 
-      // Show modal if token expires in less than 30 seconds
-      if (timeUntilExpiry < thirtySeconds && timeUntilExpiry > 0) {
+      // Show modal if token expires within the warning window
+      if (timeUntilExpiry <= warningMs && timeUntilExpiry > 0) {
         setShowSessionModal(true);
       } else {
         setShowSessionModal(false);
@@ -138,7 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
       {showSessionModal && (
         <SessionExpirationModal
-          onExtend={() => setShowSessionModal(false)}
+          onExtend={async () => extendSession()}
           onDismiss={() => setShowSessionModal(false)}
         />
       )}

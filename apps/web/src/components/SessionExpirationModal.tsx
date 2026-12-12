@@ -2,18 +2,19 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { TIMING } from "../app/config";
-import { refreshToken } from "../api/auth.api";
 import { getTokenExpiration } from "../utils/tokenUtils";
-import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from "../constants/authStorage";
+import { ACCESS_TOKEN_KEY } from "../constants/authStorage";
 
 interface SessionExpirationModalProps {
-  onExtend: () => void;
+  /** Refresh tokens. Return true on success so the parent can close the modal. */
+  onExtend: () => boolean | Promise<boolean | void> | void;
   onDismiss: () => void;
 }
 
 export function SessionExpirationModal({ onExtend, onDismiss }: SessionExpirationModalProps) {
   const { t } = useTranslation();
   const [isExtending, setIsExtending] = useState(false);
+  const [extendError, setExtendError] = useState<string | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const intervalRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -114,26 +115,22 @@ export function SessionExpirationModal({ onExtend, onDismiss }: SessionExpiratio
   }, []);
 
   const handleExtend = useCallback(async () => {
+    if (isExtending) return;
     setIsExtending(true);
+    setExtendError(null);
     try {
-      const refreshTokenValue = localStorage.getItem(REFRESH_TOKEN_KEY);
-      if (!refreshTokenValue) {
-        throw new Error("No refresh token available");
+      const result = await onExtend();
+      // Parent closes the modal on success; keep it open on failure so it doesn't loop.
+      if (result === false) {
+        setExtendError(t("admin.sessionExtendFailed"));
       }
-
-      const data = await refreshToken({ refreshToken: refreshTokenValue });
-      localStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
-      localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
-
-      onExtend();
     } catch (error) {
       console.error("[SessionExpirationModal] Failed to extend session", error);
-      // Still call onExtend to dismiss modal, but user will be logged out soon
-      onExtend();
+      setExtendError(t("admin.sessionExtendFailed"));
     } finally {
       setIsExtending(false);
     }
-  }, [onExtend]);
+  }, [isExtending, onExtend, t]);
 
   const formatTime = (ms: number) => {
     const seconds = Math.floor(ms / 1000);
@@ -255,6 +252,20 @@ export function SessionExpirationModal({ onExtend, onDismiss }: SessionExpiratio
                 {t("admin.sessionTimeRemaining", { time: formatTime(timeRemaining) })}
               </div>
             )}
+            {extendError ? (
+              <div
+                role="alert"
+                style={{
+                  marginTop: "clamp(8px, 2vw, 12px)",
+                  fontSize: "clamp(13px, 3.2vw, 15px)",
+                  color: "#b91c1c",
+                  fontWeight: 600,
+                  lineHeight: 1.4,
+                }}
+              >
+                {extendError}
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -267,7 +278,8 @@ export function SessionExpirationModal({ onExtend, onDismiss }: SessionExpiratio
           }}
         >
           <button
-            onClick={handleExtend}
+            type="button"
+            onClick={() => void handleExtend()}
             disabled={isExtending}
             style={{
               flex: 1,

@@ -604,6 +604,7 @@
   "sessionTimeRemaining": "Hátralévő idő: {{time}}",
   "extendSession": "Hosszabbítom",
   "extending": "Hosszabbítás...",
+  "sessionExtendFailed": "Nem sikerült meghosszabbítani a munkamenetet. Próbáld újra, vagy jelentkezz be újra.",
   "languageNames": {
     "hu": "Magyar",
     "en": "Angol",
