@@ -253,8 +253,10 @@ export function FloatingHeader({
   // If context is not available (e.g., on TenantsListPage), use undefined
   const platformSettings = usePlatformSettingsContextOptional();
 
-  const { title: siteName, crumbs } = useViewHeading();
+  const { title: siteName, crumbs, pending: headingPending } = useViewHeading();
   const brandBadgeIcon = platformSettings?.placeholders.avatar;
+  // Trail pages: hide the logo/brand until crumbs are ready (avoids logo→breadcrumb flash).
+  const showBrandMark = !headingPending && !(crumbs && crumbs.length > 0);
   const [logoError, setLogoError] = useState(false);
 
   // Detect mobile viewport
@@ -448,18 +450,14 @@ export function FloatingHeader({
               boxSizing: "border-box",
             }}
           >
-            {(brandBadgeIcon && !logoError) || !crumbs ? (
+            {showBrandMark ? (
               <Link
                 to={brandHref}
                 aria-label={
-                  crumbs
-                    ? platformSettings?.site.name ||
-                      t("common.siteName", { defaultValue: "HelloLocal" }) ||
-                      "HelloLocal"
-                    : headerBrand ||
-                      siteName ||
-                      t("common.siteName", { defaultValue: "HelloLocal" }) ||
-                      "HelloLocal"
+                  headerBrand ||
+                  siteName ||
+                  t("common.siteName", { defaultValue: "HelloLocal" }) ||
+                  "HelloLocal"
                 }
                 style={{
                   textDecoration: "none",
@@ -502,7 +500,7 @@ export function FloatingHeader({
                   />
                 )}
                 {/* On list discovery the site name lives in the page title; keep logo or product brand only. */}
-                {!crumbs && (!isListDiscover || !brandBadgeIcon || logoError) && (
+                {(!isListDiscover || !brandBadgeIcon || logoError) && (
                   <span
                     style={{
                       display: "inline-flex",
