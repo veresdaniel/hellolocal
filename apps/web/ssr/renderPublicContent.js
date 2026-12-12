@@ -404,11 +404,6 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
  * Place/event: hero + fixed nav chrome (matches FloatingHeader) so the menu
  * does not pop in and shift the hero when the SPA reveals.
  */
-/** Full-viewport map still for lab LCP — MapLibre must not be the LCP element. */
-export function visibleMapLcpHtml() {
-  return `<div id="hl-lcp" style="box-sizing:border-box;position:fixed;inset:0;z-index:1;background:#1b1730"><img alt="" width="960" height="615" src="/marketing/map-szeged-480.webp" srcset="/marketing/map-szeged-480.webp 480w, /marketing/map-szeged-720.webp 720w, /marketing/map-szeged-960.webp 960w" sizes="100vw" loading="eager" decoding="sync" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block" /></div>`;
-}
-
 function visibleLcpHtml(title, lead, hero, opts = {}) {
   const safeTitle = escapeHtml(plainText(title));
   const safeLead = escapeHtml(clip(plainText(lead), 700));
@@ -685,17 +680,6 @@ export async function buildPublicContentHtml({
         route.kind === "town" ? route.slug : "",
         { exploreShell, leadName: townName, collections: asList(collections) }
       );
-      if (isMap) {
-        return wrap(
-          region.html,
-          "/marketing/map-szeged-480.webp",
-          {
-            siteTheme: platform?.siteTheme ?? null,
-            brandTheme: platform?.brand?.theme ?? null,
-          },
-          visibleMapLcpHtml()
-        );
-      }
       return wrap(region.html, region.lcpImage, {
         siteTheme: platform?.siteTheme ?? null,
         brandTheme: platform?.brand?.theme ?? null,

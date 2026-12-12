@@ -25,7 +25,6 @@ import {
   injectRootContent,
   isAdminPath,
   loadPlatform,
-  visibleMapLcpHtml,
 } from './ssr/renderPublicContent.js';
 import { injectHostBootstrap, injectPublicShellHead } from './ssr/publicShellCss.js';
 import {
@@ -855,11 +854,10 @@ app.get('*', async (req, res, next) => {
     }
     const contentBody = content?.html || null;
     const pageChunk = pageChunkForKind(content?.kind || customDomain?.kind);
+    const lcpImage = content?.lcpImage || null;
     const mapBoot =
       /\/(terkep|map|karte)\/?$/.test(req.path) ||
       /(?:^|[?&])view=map(?:&|$)/.test(String(req.url || "").split("?")[1] || "");
-    const lcpImage =
-      content?.lcpImage || (mapBoot ? "/marketing/map-szeged-480.webp" : null);
     let html = applySocialMeta(readShell(), meta);
     if (schema) {
       const json = JSON.stringify(schema).replace(/</g, '\\u003c');
@@ -868,8 +866,6 @@ app.get('*', async (req, res, next) => {
     html = injectRootContent(html, contentBody);
     if (content?.lcpHtml && !html.includes('id="hl-lcp"')) {
       html = html.replace(/<div id="root"/i, `${content.lcpHtml}<div id="root"`);
-    } else if (mapBoot && !html.includes('id="hl-lcp"')) {
-      html = html.replace(/<div id="root"/i, `${visibleMapLcpHtml()}<div id="root"`);
     }
     if (customDomain) {
       html = injectHostBootstrap(html, customDomain);
