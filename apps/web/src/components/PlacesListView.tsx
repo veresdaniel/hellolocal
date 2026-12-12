@@ -769,6 +769,14 @@ export function PlacesListView({
         .places-discover__filters .map-filters-inline--toolbar .map-dock__filter-group {
           display: contents;
         }
+        /* Keep quick filters as one box so margin before Most nyitva survives display:contents. */
+        .places-discover__filters .map-filters-inline--toolbar .map-dock__filter-group--quick {
+          display: inline-flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+          margin-inline-start: 16px;
+        }
         .places-discover__filters .map-filters-inline--toolbar .map-dock__chip,
         .places-discover__filters .map-filters-inline--toolbar .map-dock__chip-label {
           font-family: "Source Sans 3", Inter, system-ui, sans-serif;
@@ -825,8 +833,13 @@ export function PlacesListView({
             padding: 0;
           }
           .places-discover__filters .map-filters-inline--toolbar .map-dock__filter-group,
-          .places-discover__filters .map-filters-inline--toolbar .map-dock__filter-group--kind {
+          .places-discover__filters .map-filters-inline--toolbar .map-dock__filter-group--kind,
+          .places-discover__filters .map-filters-inline--toolbar .map-dock__filter-group--quick {
             flex: 1 1 100%;
+          }
+          .places-discover__filters .map-filters-inline--toolbar .map-dock__filter-group--quick {
+            margin-inline-start: 0;
+            margin-block-start: 8px;
           }
           .places-discover__filters .map-filters-inline--toolbar .map-dock__chip-label {
             margin: 0;

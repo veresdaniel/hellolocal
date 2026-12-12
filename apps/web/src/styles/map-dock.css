@@ -380,6 +380,11 @@
   margin-inline: 10px;
 }
 
+/* Quick toggles (open now, rain, …) are a different job from section chips. */
+.map-dock__filter-group--quick {
+  margin-inline-start: 10px;
+}
+
 .map-dock__filter-group .map-dock__chip-label,
 .map-filters-inline .map-dock__filter-group .map-dock__chip-label {
   margin: 0 2px 0 0;
