@@ -11,6 +11,13 @@ import { usePlatformSettingsContextOptional } from "../../context/PlatformSettin
 import { openCookieConsentSettings } from "../../lib/cookieConsent";
 import { useFooterBrand } from "./footerBrand";
 
+function copyrightHost(): string {
+  if (typeof window === "undefined") return "";
+  const host = window.location.hostname.replace(/^www\./i, "");
+  if (!host || host === "localhost" || host === "127.0.0.1") return "";
+  return host;
+}
+
 export function Footer({
   lang,
   siteSlug,
@@ -45,6 +52,7 @@ export function Footer({
   const footerBrand = useFooterBrand();
   const siteName =
     footerBrand.label !== null ? footerBrand.label || "" : platformSettings?.site?.name;
+  const copyrightName = copyrightHost() || siteName;
   const brandBadgeIcon =
     footerBrand.label !== null ? undefined : platformSettings?.placeholders?.avatar;
   const [logoError, setLogoError] = useState(false);
@@ -393,7 +401,7 @@ export function Footer({
             <div className="hl-footer__bar">
               <span>
                 © {currentYear}
-                {siteName ? ` ${siteName}` : ""}
+                {copyrightName ? ` ${copyrightName}` : ""}
               </span>
               <span>{t("public.footer.rights") || "Minden jog fenntartva."}</span>
             </div>
