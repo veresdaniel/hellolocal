@@ -37,6 +37,7 @@ import { useViewHeading } from "../app/viewTitle";
 import { HeaderCrumb } from "./HeaderCrumb";
 import { openCookieConsentSettings } from "../lib/cookieConsent";
 import { trackGtmAuthClick, trackGtmSelectContent } from "../lib/gtmEvents";
+import { claimBootNavChrome } from "../lib/bootNavChrome";
 
 interface FloatingHeaderProps {
   onMapViewClick?: () => void;
@@ -75,7 +76,9 @@ export function FloatingHeader({
   const { reloadSites } = useAdminSite();
   const { showToast } = useToast();
   const [isVisible, setIsVisible] = useState(true);
+  const [scrollReady, setScrollReady] = useState(false);
   const lastScrollYRef = useRef(0);
+  const scrollHideArmedRef = useRef(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   // Sync width before paint so PWA/mobile never flashes desktop chrome (or no hamburger).
   const [isMobile, setIsMobile] = useState(() =>
@@ -251,8 +254,9 @@ export function FloatingHeader({
     !(crumbs && crumbs.length > 0) && (!headingPending || isCollectionPage);
   const [logoError, setLogoError] = useState(false);
 
-  // Detect mobile viewport
+  // Detect mobile viewport + claim HTML boot chrome before paint (no blank gap).
   useLayoutEffect(() => {
+    claimBootNavChrome();
     const checkMobile = () => {
       setIsMobile(window.innerWidth < BREAKPOINTS.tablet);
     };
@@ -261,11 +265,17 @@ export function FloatingHeader({
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // PWA/iOS can fire a synthetic scroll on launch and tuck the bar away before first paint.
-  // Keep the header visible at the top, and re-show on resume / pageshow / orientation.
+  // Keep nav locked visible through launch / PWA resume. Scroll-hide only after a grace window
+  // so iOS synthetic scroll cannot tuck the bar away for seconds on cold start.
   useEffect(() => {
     lastScrollYRef.current = window.scrollY || 0;
     setIsVisible(true);
+    scrollHideArmedRef.current = false;
+
+    const armId = window.setTimeout(() => {
+      scrollHideArmedRef.current = true;
+      setScrollReady(true);
+    }, 2800);
 
     const show = () => setIsVisible(true);
     const handleScroll = () => {
@@ -274,12 +284,16 @@ export function FloatingHeader({
       const delta = currentScrollY - last;
       lastScrollYRef.current = currentScrollY;
 
+      if (!scrollHideArmedRef.current) {
+        setIsVisible(true);
+        return;
+      }
       if (currentScrollY < 80) {
         setIsVisible(true);
         return;
       }
       // Ignore tiny iOS rubber-band / chrome-resize jitter.
-      if (Math.abs(delta) < 6) return;
+      if (Math.abs(delta) < 8) return;
       if (delta > 0) setIsVisible(false);
       else setIsVisible(true);
     };
@@ -293,6 +307,7 @@ export function FloatingHeader({
     window.addEventListener("focus", show);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      window.clearTimeout(armId);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("pageshow", show);
       window.removeEventListener("focus", show);
@@ -423,6 +438,7 @@ export function FloatingHeader({
       <header
         className="hl-floating-header"
         data-hidden={isVisible ? "false" : "true"}
+        data-ready={scrollReady ? "true" : "false"}
         style={{
           position: "fixed",
           // `top` is owned by `.hl-floating-header` / `[data-hidden]` — do not inline it
@@ -1082,25 +1098,28 @@ export function FloatingHeader({
                     t("common.siteName", { defaultValue: "HelloLocal" }) ||
                     "HelloLocal"}
                 </p>
-                <button
-                  type="button"
-                  className="hl-mobile-drawer__close"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  aria-label={t("public.close")}
-                >
-                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-                    <path
-                      d="M4.5 4.5 13.5 13.5M13.5 4.5 4.5 13.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </button>
+                <div className="hl-mobile-drawer__header-tools">
+                  <LanguageSelector />
+                  <button
+                    type="button"
+                    className="hl-mobile-drawer__close"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    aria-label={t("public.close")}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+                      <path
+                        d="M4.5 4.5 13.5 13.5M13.5 4.5 4.5 13.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               <div className="hl-mobile-drawer__actions">
@@ -1123,7 +1142,7 @@ export function FloatingHeader({
                     {user && showAuthButtons && hasActiveSite ? (
                       <Link
                         to={buildUrl({ lang, path: "admin" })}
-                        className="hl-mobile-drawer__btn hl-mobile-drawer__btn--primary"
+                        className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         {t("admin.dashboard")}
@@ -1198,7 +1217,7 @@ export function FloatingHeader({
                     !location.pathname.includes("/admin") ? (
                       <button
                         type="button"
-                        className="hl-mobile-drawer__btn hl-mobile-drawer__btn--accent"
+                        className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
                         onClick={() => {
                           trackGtmSelectContent(isOnMapView ? "list_view" : "map_view");
                           openExplore(isOnMapView ? "list" : "map");
@@ -1212,9 +1231,6 @@ export function FloatingHeader({
               </div>
 
               <div className="hl-mobile-drawer__meta">
-                <div className="hl-mobile-drawer__lang">
-                  <LanguageSelector />
-                </div>
                 {(
                   [
                     {
@@ -1266,14 +1282,13 @@ export function FloatingHeader({
               </div>
 
               {user && showAuthButtons ? (
-                <>
-                  <div className="hl-mobile-drawer__user">
+                <div className="hl-mobile-drawer__account">
+                  <p className="hl-mobile-drawer__user">
                     {user.username || user.email || t("admin.user") || "User"}
-                  </div>
+                  </p>
                   <button
                     type="button"
-                    className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
-                    style={{ marginTop: 6 }}
+                    className="hl-mobile-drawer__btn hl-mobile-drawer__btn--ghost"
                     onClick={async () => {
                       setIsMobileMenuOpen(false);
                       if (authContext) await authContext.logout(true);
@@ -1281,7 +1296,7 @@ export function FloatingHeader({
                   >
                     {t("admin.logout")}
                   </button>
-                </>
+                </div>
               ) : null}
             </nav>,
             document.body

@@ -23,6 +23,7 @@ import { isSuperadmin } from "../utils/roleHelpers";
 import { resetMobileViewportZoom } from "../utils/resetMobileViewportZoom";
 import { useAdminLocale } from "../i18n/useAdminLocale";
 import type { UserRole } from "../types/enums";
+import { claimBootNavChrome } from "../lib/bootNavChrome";
 import "../styles/sessionWarning.css";
 import "../styles/admin-surfaces.css";
 import "../styles/admin-inputs.css";
@@ -35,6 +36,11 @@ interface AdminLayoutProps {
 export function AdminLayout({ children }: AdminLayoutProps) {
   // Track if component is unmounting to prevent hook errors during logout/navigation
   const isUnmountingRef = useRef(false);
+
+  // Drop the public HTML boot bar — admin has its own chrome.
+  useEffect(() => {
+    claimBootNavChrome();
+  }, []);
 
   const { t, i18n } = useTranslation();
   const adminCopyReady = useAdminLocale();

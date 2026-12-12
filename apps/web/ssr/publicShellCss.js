@@ -49,6 +49,13 @@ body{margin:0;min-height:100vh;font-family:var(--font-body);-webkit-font-smoothi
 #root>.hl-ssr-explore .places-grid{display:grid;grid-template-columns:1fr;gap:16px}
 @media (max-width:720px){#root>.hl-ssr-explore .collection-heading{grid-template-columns:minmax(0,1fr)}}
 html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore>.collection-heading)){visibility:hidden!important;pointer-events:none}
+/* Instant public nav (mirrors index.html). Survives spa-pending because it is outside #root. */
+.hl-nav-chrome{position:fixed;top:0;left:0;right:0;z-index:1000;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:calc(env(safe-area-inset-top,0px) + 56px);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;background:rgba(22,19,42,.92);border-bottom:1px solid rgba(242,244,251,.12);box-shadow:0 10px 28px rgba(0,0,0,.28);color:#fffdf9;pointer-events:none}
+.hl-nav-chrome__brand{font-family:Poppins,system-ui,sans-serif;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#fffdf9}
+.hl-nav-chrome__burger{position:relative;flex:none;width:24px;height:18px}
+.hl-nav-chrome__burger::before,.hl-nav-chrome__burger::after,.hl-nav-chrome__burger>i{content:"";position:absolute;left:0;right:0;height:2px;background:#fffdf9;border-radius:1px}
+.hl-nav-chrome__burger::before{top:0}.hl-nav-chrome__burger>i{top:8px;display:block}.hl-nav-chrome__burger::after{bottom:0}
+html.hl-boot-admin .hl-nav-chrome,html.hl-nav-live .hl-nav-chrome{display:none!important}
 `;
 
 /**

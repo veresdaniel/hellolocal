@@ -330,10 +330,15 @@
    * the first tap — leaving the nav blank on cold start.
    */
   top: 0;
-  transition: top 0.28s ease;
+  /* No transition on first paint — avoids slide-in CLS after boot chrome handoff. */
+  transition: none;
   will-change: auto;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+}
+
+.hl-floating-header[data-ready="true"] {
+  transition: top 0.28s ease;
 }
 
 .hl-floating-header[data-hidden="true"] {

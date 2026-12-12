@@ -433,10 +433,9 @@ function visibleLcpHtml(title, lead, hero, opts = {}) {
     : "";
   if (opts.heroOnly) {
     if (!img) return "";
-    // Fixed bar reserves the same slot as FloatingHeader (fixed, ~64–72px).
-    const nav =
-      `<div aria-hidden="true" style="box-sizing:border-box;position:fixed;top:0;left:0;right:0;z-index:1000;height:clamp(60px,8vw,72px);background:rgba(22,19,42,0.78);border-bottom:1px solid rgba(242,244,251,0.12);pointer-events:none"></div>`;
-    return `<div id="hl-lcp" style="box-sizing:border-box;width:100%;margin:0;padding:0">${nav}${img}</div>`;
+    // Nav slot is `#hl-nav-chrome` in index.html (instant paint). Do not stack a
+    // second fixed bar here — that caused a double-height jump on SPA reveal.
+    return `<div id="hl-lcp" style="box-sizing:border-box;width:100%;margin:0;padding:0">${img}</div>`;
   }
   return `<div id="hl-lcp" style="box-sizing:border-box;min-height:100vh;background:#f6f4ef;color:#1b1730;font-family:'Source Sans 3',system-ui,sans-serif">
     ${img}
