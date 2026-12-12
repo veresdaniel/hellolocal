@@ -575,8 +575,16 @@ export function PlacesListView({
           background: transparent;
           padding: clamp(68px, 7vw, 80px) var(--pd-3) var(--pd-5);
         }
-        .places-discover__title {
+        .places-discover__heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px 24px;
+          flex-wrap: wrap;
           margin: 0 0 var(--pd-3);
+        }
+        .places-discover__title {
+          margin: 0;
           min-height: 1.2em;
           font-size: clamp(28px, 2.2vw, 44px);
           font-weight: 700;
@@ -878,14 +886,27 @@ export function PlacesListView({
             grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
-        .places-discover__collections { margin: 12px 0 0; }
+        .places-discover__collections { margin: 0 0 0 auto; }
         .places-discover__collections ul {
           display: flex;
           flex-wrap: wrap;
+          justify-content: flex-end;
           gap: 8px;
           margin: 0;
           padding: 0;
           list-style: none;
+        }
+        @media (max-width: 720px) {
+          .places-discover__heading {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+          .places-discover__collections {
+            margin-left: 0;
+          }
+          .places-discover__collections ul {
+            justify-content: flex-start;
+          }
         }
         .places-discover__collections a {
           display: inline-block;
@@ -909,6 +930,7 @@ export function PlacesListView({
       `}</style>
       <div className="places-discover">
         <div className="places-list hl-public-width">
+          <div className="places-discover__heading">
           <h1 className="places-discover__title">
             {(viewTitle || platformSettings?.siteName)
               ? t("public.explore.siteTitle", {
@@ -917,6 +939,20 @@ export function PlacesListView({
                 })
               : t("public.explore.title")}
           </h1>
+          {exploreCollections.length > 0 ? (
+            <nav className="places-discover__collections" aria-label={t("public.explore.collectionsLabel")}>
+              <ul>
+                {exploreCollections.map((item) => (
+                  <li key={item.slug}>
+                    <Link to={buildUrl({ lang, path: item.slug })} state={{ collection: { slug: item.slug, title: item.title } }}>
+                      {item.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
+          </div>
           {/* Hold discover chrome until site settings settle so listIntro
               does not insert a large block under the title after first paint. */}
           {isPlatformSettingsPending ? (
@@ -964,19 +1000,6 @@ export function PlacesListView({
                 ) : (
                   <p className="places-discover__intro-copy">{listLead}</p>
                 )}
-                {exploreCollections.length > 0 ? (
-                  <nav className="places-discover__collections" aria-label={t("public.explore.collectionsLabel")}>
-                    <ul>
-                      {exploreCollections.map((item) => (
-                        <li key={item.slug}>
-                          <Link to={buildUrl({ lang, path: item.slug })} state={{ collection: { slug: item.slug, title: item.title } }}>
-                            {item.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                ) : null}
                 {renderDiscoverControls(true)}
               </div>
             </section>
