@@ -1,8 +1,7 @@
 // src/pages/admin/TagsPage.tsx
 import { useState, useEffect } from "react";
-import { appendExtraLanguages, patchLang, readLang } from "../../utils/langFields";
+import { appendExtraLanguages, mergeTranslations, patchLang, readLang } from "../../utils/langFields";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
 import { useConfirm } from "../../hooks/useConfirm";
 import { useAdminSite } from "../../contexts/useAdminSite";
@@ -11,42 +10,45 @@ import { useToast } from "../../contexts/ToastContext";
 import { getTags, createTag, updateTag, deleteTag, reorderTags } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
+import { AdminFieldInfo } from "../../components/AdminFieldInfo";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
-import { LoadingSpinner } from "../../components/LoadingSpinner";
-import { Pagination } from "../../components/Pagination";
-import {
-  AdminResponsiveTable,
-  type TableColumn,
-  type CardField,
-} from "../../components/AdminResponsiveTable";
+import { AdminResponsiveTable, type CardField } from "../../components/AdminResponsiveTable";
 import { reorderRows } from "../../components/reorderRows";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { findTranslation } from "../../utils/langHelpers";
-import type { Lang} from "../../types/enums";
+import type { Lang } from "../../types/enums";
 
 interface Tag {
   id: string;
-  tenantId: string;
+  siteId: string | null;
   isActive: boolean;
-  translations: Array<{
+  sortOrder?: number;
+  site?: {
     id: string;
+    slug: string;
+    translations?: Array<{ lang: string; name: string }>;
+  } | null;
+  translations: Array<{
+    id?: string;
     lang: string;
     name: string;
     description: string | null;
   }>;
 }
 
+/** Exclusive list/form scope: global catalog or one region. */
+type TagScope = "global" | string;
+
 export function TagsPage() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const { selectedSiteId, isLoading: isSiteLoading } = useAdminSite();
+  const { selectedSiteId, sites, isLoading: isSiteLoading } = useAdminSite();
   const { showToast } = useToast();
   const confirm = useConfirm();
   usePageTitle("admin.tags");
   const [tags, setTags] = useState<Tag[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const [scopeFilter, setScopeFilter] = useState<TagScope>(() => selectedSiteId || "global");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [pagination, setPagination] = useState({
@@ -63,52 +65,40 @@ export function TagsPage() {
     descriptionEn: "",
     descriptionDe: "",
     isActive: true,
+    siteId: "" as string, // "" = global
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const siteLabel = (siteId: string) => {
+    const site = sites.find((s) => s.id === siteId);
+    if (!site) return siteId;
+    const lang = (i18n.language || "hu").split("-")[0];
+    const name =
+      site.translations?.find((row) => row.lang === lang)?.name ||
+      site.translations?.find((row) => row.lang === "hu")?.name;
+    return name || site.slug || siteId;
+  };
 
   useEffect(() => {
     if (selectedSiteId) {
-      // Reset to first page when site changes
+      setScopeFilter((prev) => (prev === "global" ? prev : selectedSiteId));
       setPagination((prev) => ({ ...prev, page: 1 }));
-    } else {
-      // Reset loading state if no site
-      setIsLoading(false);
     }
   }, [selectedSiteId]);
 
   useEffect(() => {
-    if (selectedSiteId) {
-      loadTags();
-    }
+    void loadTags();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSiteId, pagination.page, pagination.limit]);
+  }, [scopeFilter, pagination.page, pagination.limit]);
 
-  const loadTags = async () => {
-    if (!selectedSiteId) return;
+  const loadTags = async (scope: TagScope = scopeFilter, page = pagination.page) => {
     setIsLoading(true);
     try {
-      const response = await getTags(selectedSiteId, pagination.page, pagination.limit);
-      // Backend always returns paginated response now
-      if (Array.isArray(response)) {
-        // Fallback for backward compatibility (should not happen)
-        setTags(response);
-        setPagination((prev) => ({ ...prev, total: response.length, totalPages: 1 }));
-      } else {
-        setTags(response.tags || []);
-        const total = response.pagination?.total ?? 0;
-        setPagination((prev) => ({
-          page: prev.page,
-          limit: prev.limit,
-          total,
-          totalPages: Math.max(1, Math.ceil(total / prev.limit) || 1),
-        }));
-      }
+      const response = await getTags(undefined, page, pagination.limit, { scope });
+      setTags(response.tags || []);
+      setPagination(
+        response.pagination || { page, limit: pagination.limit, total: 0, totalPages: 0 }
+      );
     } catch (err) {
       showToast(err instanceof Error ? err.message : t("admin.errors.loadTagsFailed"), "error");
     } finally {
@@ -119,44 +109,46 @@ export function TagsPage() {
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
     if (!formData.nameHu.trim()) errors.nameHu = t("admin.validation.hungarianNameRequired");
-    // English and German are optional
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
-  const handleCreate = async () => {
-    if (!selectedSiteId) return;
-    if (!validateForm()) return;
+  const buildTranslations = () => {
+    const translations: Array<{ lang: string; name: string; description: string | null }> = [
+      { lang: "hu", name: formData.nameHu, description: formData.descriptionHu || null },
+    ];
+    if (formData.nameEn.trim()) {
+      translations.push({
+        lang: "en",
+        name: formData.nameEn,
+        description: formData.descriptionEn || null,
+      });
+    }
+    if (formData.nameDe.trim()) {
+      translations.push({
+        lang: "de",
+        name: formData.nameDe,
+        description: formData.descriptionDe || null,
+      });
+    }
+    appendExtraLanguages(translations, formData, "name", ["description"]);
+    return translations;
+  };
 
+  const handleCreate = async () => {
+    if (!validateForm()) return;
     try {
-      const translations: Array<{
-        lang: Lang;
-        name: string;
-        description: string | null;
-      }> = [{ lang: "hu", name: formData.nameHu, description: formData.descriptionHu || null }];
-      if (formData.nameEn.trim()) {
-        translations.push({
-          lang: "en",
-          name: formData.nameEn,
-          description: formData.descriptionEn || null,
-        });
-      }
-      if (formData.nameDe.trim()) {
-        translations.push({
-          lang: "de",
-          name: formData.nameDe,
-          description: formData.descriptionDe || null,
-        });
-      }
+      const nextScope: TagScope = formData.siteId.trim() || "global";
       await createTag({
-        siteId: selectedSiteId,
-        translations,
+        siteId: formData.siteId.trim() || null,
+        translations: buildTranslations(),
         isActive: formData.isActive,
       });
       setIsCreating(false);
       resetForm();
-      await loadTags();
-      // Notify global cache manager that tags have changed
+      setScopeFilter(nextScope);
+      setPagination((prev) => ({ ...prev, page: 1 }));
+      await loadTags(nextScope, 1);
       notifyEntityChanged("tags");
       showToast(t("admin.messages.tagCreated"), "success");
     } catch (err) {
@@ -166,35 +158,18 @@ export function TagsPage() {
 
   const handleUpdate = async (id: string) => {
     if (!validateForm()) return;
-
     try {
-      const translations: Array<{
-        lang: Lang;
-        name: string;
-        description: string | null;
-      }> = [{ lang: "hu", name: formData.nameHu, description: formData.descriptionHu || null }];
-      if (formData.nameEn.trim()) {
-        translations.push({
-          lang: "en",
-          name: formData.nameEn,
-          description: formData.descriptionEn || null,
-        });
-      }
-      if (formData.nameDe.trim()) {
-        translations.push({
-          lang: "de",
-          name: formData.nameDe,
-          description: formData.descriptionDe || null,
-        });
-      }
+      const nextScope: TagScope = formData.siteId.trim() || "global";
       await updateTag(id, {
-        translations,
+        siteId: formData.siteId.trim() || null,
+        translations: buildTranslations(),
         isActive: formData.isActive,
       });
       setEditingId(null);
       resetForm();
-      await loadTags();
-      // Notify global cache manager that tags have changed
+      setScopeFilter(nextScope);
+      setPagination((prev) => ({ ...prev, page: 1 }));
+      await loadTags(nextScope, 1);
       notifyEntityChanged("tags");
       showToast(t("admin.messages.tagUpdated"), "success");
     } catch (err) {
@@ -213,13 +188,10 @@ export function TagsPage() {
       confirmVariant: "danger",
       size: "medium",
     });
-
     if (!confirmed) return;
-
     try {
       await deleteTag(id);
       await loadTags();
-      // Notify global cache manager that tags have changed
       notifyEntityChanged("tags");
       showToast(t("admin.messages.tagDeleted"), "success");
     } catch (err) {
@@ -230,8 +202,8 @@ export function TagsPage() {
   const startEdit = (tag: Tag) => {
     setEditingId(tag.id);
     const hu = findTranslation(tag.translations, "hu" as Lang);
-    const en = tag.translations.find((t) => t.lang === "en");
-    const de = tag.translations.find((t) => t.lang === "de");
+    const en = tag.translations.find((row) => row.lang === "en");
+    const de = tag.translations.find((row) => row.lang === "de");
     setFormData({
       nameHu: hu?.name || "",
       nameEn: en?.name || "",
@@ -240,7 +212,11 @@ export function TagsPage() {
       descriptionEn: en?.description || "",
       descriptionDe: de?.description || "",
       isActive: tag.isActive,
+      siteId: tag.siteId || "",
     });
+    setFormData((current) =>
+      mergeTranslations(current, tag.translations, ["name", "description"])
+    );
   };
 
   const resetForm = () => {
@@ -252,17 +228,57 @@ export function TagsPage() {
       descriptionEn: "",
       descriptionDe: "",
       isActive: true,
+      siteId: scopeFilter === "global" ? "" : scopeFilter,
     });
     setFormErrors({});
   };
 
-  // Wait for site context to initialize
+  const scopeSelect = (value: string, onChange: (next: string) => void, id?: string) => (
+    <select
+      id={id}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      style={{
+        width: "auto",
+        minWidth: "11rem",
+        maxWidth: "18rem",
+        fontSize: 16,
+        border: "1px solid #ddd",
+        borderRadius: 8,
+        boxSizing: "border-box",
+      }}
+    >
+      <option value="">{t("admin.categoryScopeGlobal")}</option>
+      {sites.map((site) => (
+        <option key={site.id} value={site.id}>
+          {siteLabel(site.id)}
+        </option>
+      ))}
+    </select>
+  );
+
+  const scopeFilterBar = (
+    <div
+      className="admin-list-filters admin-list-filters--in-surface"
+      role="search"
+      aria-label={t("admin.categoryScope")}
+    >
+      <div className="admin-list-filters__field">
+        <label htmlFor="tag-scope-filter">{t("admin.categoryScope")}</label>
+        {scopeSelect(
+          scopeFilter === "global" ? "" : scopeFilter,
+          (next) => {
+            setScopeFilter(next.trim() ? next : "global");
+            setPagination((prev) => ({ ...prev, page: 1 }));
+          },
+          "tag-scope-filter"
+        )}
+      </div>
+    </div>
+  );
+
   if (isSiteLoading) {
     return null;
-  }
-
-  if (!selectedSiteId) {
-    return <div style={{ padding: 24 }}>{t("admin.table.pleaseSelectSite")}</div>;
   }
 
   return (
@@ -282,7 +298,6 @@ export function TagsPage() {
           setIsCreating(false);
           setEditingId(null);
           resetForm();
-          // Back button will handle navigation
         }}
         saveLabel={editingId ? t("common.update") : t("common.create")}
       />
@@ -305,8 +320,7 @@ export function TagsPage() {
               color: "var(--admin-primary)",
               fontSize: "clamp(18px, 4vw, 22px)",
               fontWeight: 700,
-              fontFamily:
-                "var(--admin-font-display)",
+              fontFamily: "var(--admin-font-display)",
             }}
           >
             {editingId ? t("admin.forms.editTag") : t("admin.forms.newTag")}
@@ -316,14 +330,20 @@ export function TagsPage() {
             header={(languageSelect, selectedLang) => (
               <div className="admin-form-compact-row">
                 <div className="admin-field admin-field--md">
-                  <label>
+                  <label htmlFor="tag-name-form">
                     {t("common.name")} ({selectedLang.toUpperCase()}) *
                   </label>
                   <input
+                    id="tag-name-form"
                     type="text"
                     value={readLang(formData, "name", selectedLang)}
                     onChange={(e) => {
                       setFormData(patchLang(formData, "name", selectedLang, e.target.value));
+                    }}
+                    style={{
+                      border: readLang(formErrors, "name", selectedLang)
+                        ? "1px solid #dc3545"
+                        : undefined,
                     }}
                   />
                   {readLang(formErrors, "name", selectedLang) ? (
@@ -332,10 +352,29 @@ export function TagsPage() {
                     </div>
                   ) : null}
                 </div>
-                <div className="admin-field admin-field--xs">
-                  <label>{t("admin.language")}</label>
-                  {languageSelect}
+
+                <div className="admin-field admin-field--sm">
+                  <label htmlFor="tag-scope-form">
+                    {t("admin.categoryScope")} *
+                    <AdminFieldInfo text={t("admin.categoryScopeHint")} />
+                  </label>
+                  {scopeSelect(
+                    formData.siteId,
+                    (next) => {
+                      const nextScope: TagScope = next.trim() ? next : "global";
+                      setFormData({ ...formData, siteId: next });
+                      setScopeFilter(nextScope);
+                      setPagination((prev) => ({ ...prev, page: 1 }));
+                    },
+                    "tag-scope-form"
+                  )}
                 </div>
+
+                <div className="admin-field admin-field--xs">
+                  <label htmlFor="tag-lang-form">{t("admin.language")}</label>
+                  <div id="tag-lang-form">{languageSelect}</div>
+                </div>
+
                 <AdminActiveToggle
                   checked={formData.isActive}
                   onChange={(isActive) => setFormData({ ...formData, isActive })}
@@ -367,7 +406,7 @@ export function TagsPage() {
                     kind: "tag",
                     field: "description",
                     lang: selectedLang,
-                    siteId: selectedSiteId || undefined,
+                    siteId: formData.siteId.trim() || undefined,
                     name: readLang(formData, "name", selectedLang),
                   }}
                 />
@@ -378,104 +417,114 @@ export function TagsPage() {
       )}
 
       {!isCreating && !editingId && (
-        <AdminResponsiveTable<Tag>
-          data={tags}
-          getItemId={(tag) => tag.id}
-          onReorder={(ids) => {
-            setTags((prev) => reorderRows(prev, ids));
-            if (!selectedSiteId) return;
-            void reorderTags(
-              selectedSiteId,
-              ids.map((id, sortOrder) => ({ id, sortOrder }))
-            );
-          }}
-          searchQuery={searchQuery}
-          searchPlaceholder={t("admin.searchPlaceholders.tags")}
-          onSearchChange={(query) => {
-            setSearchQuery(query);
-            setPagination((prev) => ({ ...prev, page: 1 }));
-          }}
-          isLoading={isLoading}
-          filterFn={(tag, query) => {
-            const lowerQuery = query.toLowerCase();
-            const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
-            const translation =
-              findTranslation(tag.translations, currentLang) ||
-              findTranslation(tag.translations, "hu" as Lang);
-            return translation?.name.toLowerCase().includes(lowerQuery);
-          }}
-          columns={[
-            {
-              key: "name",
-              label: t("common.name"),
-              render: (tag) => {
-                const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
-                const translation =
-                  tag.translations.find((t) => t.lang === currentLang) ||
-                  tag.translations.find((t) => t.lang === "hu");
-                return translation?.name || "-";
+        <>
+          {scopeFilterBar}
+          <AdminResponsiveTable<Tag>
+            data={tags}
+            getItemId={(tag) => tag.id}
+            onReorder={(ids) => {
+              setTags((prev) => reorderRows(prev, ids));
+              void reorderTags(
+                scopeFilter,
+                ids.map((id, sortOrder) => ({ id, sortOrder }))
+              );
+            }}
+            searchQuery={searchQuery}
+            searchPlaceholder={t("admin.searchPlaceholders.tags")}
+            onSearchChange={(query) => {
+              setSearchQuery(query);
+              setPagination((prev) => ({ ...prev, page: 1 }));
+            }}
+            isLoading={isLoading}
+            filterFn={(tag, query) => {
+              const lowerQuery = query.toLowerCase();
+              const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
+              const translation =
+                findTranslation(tag.translations, currentLang) ||
+                findTranslation(tag.translations, "hu" as Lang);
+              return translation?.name.toLowerCase().includes(lowerQuery) || false;
+            }}
+            columns={[
+              {
+                key: "name",
+                label: t("common.name"),
+                render: (tag) => {
+                  const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
+                  const translation =
+                    tag.translations.find((row) => row.lang === currentLang) ||
+                    tag.translations.find((row) => row.lang === "hu");
+                  return translation?.name || "-";
+                },
               },
-            },
-            {
-              key: "status",
-              label: t("admin.table.status"),
-              render: (tag) => (
-                <span
-                  style={{
-                    padding: "4px 8px",
-                    borderRadius: 4,
-                    background: tag.isActive
-                      ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                      : "#6c757d",
-                    color: "var(--hl-on-dark-strong, #ffffff)",
-                    fontSize: 12,
-                    fontWeight: 600,
-                  }}
-                >
-                  {tag.isActive ? t("common.active") : t("common.inactive")}
-                </span>
-              ),
-            },
-          ]}
-          cardTitle={(tag) => {
-            const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
-            const translation =
-              findTranslation(tag.translations, currentLang) ||
-              findTranslation(tag.translations, "hu" as Lang);
-            return translation?.name || "-";
-          }}
-          cardSubtitle={(tag) => `#${tag.id.slice(0, 8)}`}
-          cardMeta={(tag) => (
-            <span
-              style={{
-                display: "inline-block",
-                padding: "4px 10px",
-                borderRadius: 999,
-                background: tag.isActive
-                  ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                  : "#6c757d",
-                color: "var(--hl-on-dark-strong, #ffffff)",
-                fontSize: 12,
-                fontWeight: 600,
-                lineHeight: 1.3,
-              }}
-            >
-              {tag.isActive ? t("common.active") : t("common.inactive")}
-            </span>
-          )}
-          cardFields={[]}
-          onEdit={startEdit}
-          onDelete={(tag) => handleDelete(tag.id)}
-          error={null}
-          pagination={{
-            page: pagination.page,
-            limit: pagination.limit,
-            total: pagination.total,
-            totalPages: pagination.totalPages,
-            onPageChange: (page) => setPagination((prev) => ({ ...prev, page })),
-            onLimitChange: (limit) => setPagination((prev) => ({ ...prev, limit, page: 1 })),
-          }}
-        />
+              {
+                key: "scope",
+                label: t("admin.categoryScope"),
+                render: (tag) =>
+                  tag.siteId ? siteLabel(tag.siteId) : t("admin.categoryScopeGlobal"),
+              },
+              {
+                key: "status",
+                label: t("admin.table.status"),
+                render: (tag) => (
+                  <span
+                    style={{
+                      padding: "4px 8px",
+                      borderRadius: 4,
+                      background: tag.isActive
+                        ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                        : "#6c757d",
+                      color: "var(--hl-on-dark-strong, #ffffff)",
+                      fontSize: 12,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {tag.isActive ? t("common.active") : t("common.inactive")}
+                  </span>
+                ),
+              },
+            ]}
+            cardTitle={(tag) => {
+              const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
+              const translation =
+                findTranslation(tag.translations, currentLang) ||
+                findTranslation(tag.translations, "hu" as Lang);
+              return translation?.name || "-";
+            }}
+            cardSubtitle={(tag) =>
+              tag.siteId ? siteLabel(tag.siteId) : t("admin.categoryScopeGlobal")
+            }
+            cardMeta={(tag) => (
+              <span
+                style={{
+                  display: "inline-block",
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                  background: tag.isActive
+                    ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                    : "#6c757d",
+                  color: "var(--hl-on-dark-strong, #ffffff)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  lineHeight: 1.3,
+                }}
+              >
+                {tag.isActive ? t("common.active") : t("common.inactive")}
+              </span>
+            )}
+            cardFields={[] as CardField<Tag>[]}
+            onEdit={startEdit}
+            onDelete={(tag) => handleDelete(tag.id)}
+            error={null}
+            pagination={{
+              page: pagination.page,
+              limit: pagination.limit,
+              total: pagination.total,
+              totalPages: pagination.totalPages,
+              onPageChange: (page) => setPagination((prev) => ({ ...prev, page })),
+              onLimitChange: (limit) => setPagination((prev) => ({ ...prev, limit, page: 1 })),
+            }}
+          />
+        </>
       )}
     </div>
   );
