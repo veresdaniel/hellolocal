@@ -559,13 +559,13 @@ export async function buildPublicContentHtml({
         route.kind === "town"
           ? fetchPublicJson(`${base}/api/public/${route.lang}/${key}/towns`, 1200, forward)
           : null,
-        route.kind === "town"
-          ? fetchPublicJson(
-              `${base}/api/public/collections/for-list?lang=${route.lang}&site=${key}&town=${encodeURIComponent(route.slug)}`,
-              1200,
-              forward
-            )
-          : null,
+        fetchPublicJson(
+          route.kind === "town"
+            ? `${base}/api/public/collections/for-list?lang=${route.lang}&site=${key}&town=${encodeURIComponent(route.slug)}`
+            : `${base}/api/public/collections/for-list?lang=${route.lang}&site=${key}`,
+          1200,
+          forward
+        ),
       ]);
       if (!platform?.site && !asList(places).length && !asList(events).length) return null;
       // Explore shell only on custom-host home (list), not map path segments.

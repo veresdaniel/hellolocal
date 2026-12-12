@@ -297,7 +297,12 @@ export class CollectionsService {
     };
   }
 
-  /** Active curator lists that include a place in this region, or in one town. */
+  /**
+   * Curator chips for town/region list headers.
+   * Town pages: town-scoped lists first; if none, fall back to the region.
+   * Region pages: region-scoped lists. Always at most 2, shuffled with a
+   * daily seed so SSR and CSR agree for the day.
+   */
   async listForExplore(args: { lang: Lang; siteSlug: string; townSlug?: string | null }) {
     const lang = langOrDefault(args.lang);
     const site = await this.prisma.site.findFirst({
@@ -305,8 +310,8 @@ export class CollectionsService {
       select: { id: true },
     });
     if (!site) return [];
-    let townId: string | undefined;
     const townSlug = String(args.townSlug || "").trim();
+    let townId: string | undefined;
     if (townSlug) {
       const town = await this.prisma.slug.findFirst({
         where: {
@@ -320,34 +325,76 @@ export class CollectionsService {
       if (!town) return [];
       townId = town.entityId;
     }
-    const rows = await this.prisma.collection.findMany({
-      where: {
-        isActive: true,
-        items: {
-          some: {
-            place: {
-              siteId: site.id,
-              isActive: true,
-              ...(townId ? { townId } : {}),
+
+    const mapRows = (
+      rows: Array<{
+        slug: string;
+        translations: Array<{ lang: string; title: string }>;
+      }>
+    ) =>
+      rows
+        .map((row) => {
+          const title =
+            row.translations.find((item) => item.lang === lang)?.title ||
+            row.translations.find((item) => item.lang === "hu")?.title ||
+            row.slug;
+          return { slug: row.slug, title };
+        })
+        .filter((row) => row.slug && row.title);
+
+    const query = (scopedTownId?: string) =>
+      this.prisma.collection.findMany({
+        where: {
+          isActive: true,
+          items: {
+            some: {
+              place: {
+                siteId: site.id,
+                isActive: true,
+                ...(scopedTownId ? { townId: scopedTownId } : {}),
+              },
             },
           },
         },
-      },
-      orderBy: [{ order: "asc" }, { slug: "asc" }],
-      take: 12,
-      select: {
-        slug: true,
-        translations: { where: { lang: { in: [lang, "hu"] } }, select: { lang: true, title: true } },
-      },
-    });
-    return rows
-      .map((row) => {
-        const title =
-          row.translations.find((item) => item.lang === lang)?.title ||
-          row.translations.find((item) => item.lang === "hu")?.title ||
-          row.slug;
-        return { slug: row.slug, title };
-      })
-      .filter((row) => row.slug && row.title);
+        orderBy: [{ order: "asc" }, { slug: "asc" }],
+        take: 24,
+        select: {
+          slug: true,
+          translations: {
+            where: { lang: { in: [lang, "hu"] } },
+            select: { lang: true, title: true },
+          },
+        },
+      });
+
+    let items = mapRows(await query(townId));
+    // Town list with no town-scoped curator pages → regional chips.
+    if (townId && items.length === 0) {
+      items = mapRows(await query());
+    }
+
+    const day = new Date().toISOString().slice(0, 10);
+    return pickExploreChips(items, 2, `${args.siteSlug}:${townSlug || ""}:${day}`);
   }
+}
+
+/** Deterministic Fisher–Yates pick so SSR/CSR share the same chips for a day. */
+function pickExploreChips<T extends { slug: string }>(
+  items: T[],
+  limit: number,
+  seed: string
+): T[] {
+  if (items.length <= limit) return items;
+  const pool = [...items];
+  let state = 0;
+  for (let i = 0; i < seed.length; i++) state = (state * 31 + seed.charCodeAt(i)) >>> 0;
+  const next = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, limit);
 }
