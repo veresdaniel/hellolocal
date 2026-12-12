@@ -576,7 +576,11 @@ export function FloatingHeader({
                 aria-hidden={reserveVisitorLinks || undefined}
               >
                 {isOverview && (
-                  <button type="button" onClick={scrollToDemo} style={menuButton(true, false)}>
+                  <button
+                    type="button"
+                    className="hl-pill hl-pill--sm hl-pill--outline"
+                    onClick={scrollToDemo}
+                  >
                     {t("public.overview.demo.submit")}
                   </button>
                 )}

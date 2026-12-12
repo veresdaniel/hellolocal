@@ -42,9 +42,10 @@
 
 /*
  * Shared platform pill button.
- * Variants: --on-dark (white on navy), --on-cream (blue on cream), --ghost.
+ * Variants: --on-dark, --outline (white ring on navy), --on-cream, --ghost.
  */
 .hl-pill {
+  appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -53,6 +54,7 @@
   padding: 0 18px;
   border-radius: 999px;
   border: 1px solid transparent;
+  font: inherit;
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -87,6 +89,22 @@
   background: transparent;
   border-color: var(--hl-on-dark-strong, #ffffff);
   color: var(--hl-on-dark-strong, #ffffff);
+  box-shadow: none;
+}
+
+/* Navy backdrop: transparent + white ring → hover white fill, blue text. */
+.hl-pill--outline {
+  background: transparent;
+  border-color: var(--hl-on-dark-strong, #ffffff);
+  color: var(--hl-on-dark-strong, #ffffff);
+  box-shadow: none;
+}
+
+.hl-pill--outline:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--hl-on-dark-strong, #ffffff);
+  border-color: var(--hl-on-dark-strong, #ffffff);
+  color: var(--hl-blue, #3d5a9a);
   box-shadow: none;
 }
 

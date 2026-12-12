@@ -262,7 +262,11 @@ export function DemoRequestForm() {
                 className="overview-demo__trust overview-demo__trust--foot"
                 as="div"
               />
-              <button className="overview-demo__submit" type="submit" disabled={sending}>
+              <button
+                className="hl-pill hl-pill--outline overview-demo__submit"
+                type="submit"
+                disabled={sending}
+              >
                 <LandingInline
                   html={
                     sending ? t("public.overview.demo.sending") : t("public.overview.demo.submit")
