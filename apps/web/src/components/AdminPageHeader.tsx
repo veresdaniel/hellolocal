@@ -150,6 +150,9 @@ export function AdminPageHeader({
             style={{
               padding: "10px 20px",
               fontSize: "clamp(14px, 3.5vw, 16px)",
+              maxWidth: "100%",
+              whiteSpace: "normal",
+              boxSizing: "border-box",
             }}
           >
             + {newButtonLabel || t("admin.forms.newItem")}

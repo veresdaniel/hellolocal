@@ -39,7 +39,7 @@ export interface AdminResponsiveTableProps<T> {
 
   cardTitle: (item: T) => ReactNode;
   cardSubtitle?: (item: T) => ReactNode;
-  /** Compact chips under the subtitle (status pills, etc.). */
+  /** Status chips: beside the title on desktop cards, full-width under the title on mobile. */
   cardMeta?: (item: T) => ReactNode;
   cardFields?: CardField<T>[];
 

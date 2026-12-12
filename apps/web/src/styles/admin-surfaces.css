@@ -448,9 +448,47 @@ body:has(.admin-layout) h4 {
 
   .admin-page-toolbar {
     flex-wrap: wrap;
+    align-items: stretch;
     padding-inline: 0;
     gap: 8px;
     margin-bottom: 10px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-page-toolbar > .admin-btn,
+  .admin-page-toolbar > .admin-back {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* Keep Új / save actions inside the viewport — never a side-by-side overflow. */
+  .admin-page-toolbar__actions,
+  .admin-page-header__actions {
+    flex: 1 1 100%;
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .admin-page-toolbar__actions:empty,
+  .admin-page-header__actions:empty {
+    display: none;
+  }
+
+  .admin-page-toolbar__actions .admin-btn,
+  .admin-page-header__actions .admin-btn {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    height: auto;
   }
 
   /* Wizard body already sits in .admin-main gutters — keep title/card flush with Vissza */
@@ -690,15 +728,14 @@ body:has(.admin-layout) h4 {
 
   .admin-page-toolbar .admin-btn,
   .admin-page-toolbar__actions .admin-btn,
-  .admin-page-toolbar a.admin-btn {
+  .admin-page-toolbar a.admin-btn,
+  .admin-page-header__actions .admin-btn {
     min-height: 48px;
-    flex: 1 1 auto;
   }
 
   .admin-page-toolbar__actions {
     flex-wrap: wrap;
     gap: 8px;
-    width: 100%;
   }
 
   .admin-row {

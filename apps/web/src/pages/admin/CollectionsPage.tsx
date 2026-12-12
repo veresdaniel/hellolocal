@@ -186,6 +186,7 @@ export function CollectionsPage() {
     <>
       <span
         style={{
+          display: "inline-block",
           padding: "4px 10px",
           borderRadius: 999,
           fontSize: 12,
@@ -199,6 +200,7 @@ export function CollectionsPage() {
       </span>
       <span
         style={{
+          display: "inline-block",
           padding: "4px 10px",
           borderRadius: 999,
           fontSize: 12,
@@ -208,8 +210,9 @@ export function CollectionsPage() {
           color: collection.isCrawlable ? "#1e40af" : "#64748b",
         }}
       >
-        {t("admin.collections.isCrawlable")}:{" "}
-        {collection.isCrawlable ? t("common.yes") : t("common.no")}
+        {collection.isCrawlable
+          ? t("admin.collections.crawlableBadge")
+          : t("admin.collections.notCrawlableBadge")}
       </span>
     </>
   );

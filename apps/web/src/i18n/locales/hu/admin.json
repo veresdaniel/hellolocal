@@ -354,6 +354,8 @@
     "noDomain": "Nincs domain",
     "active": "Aktív",
     "isCrawlable": "Indexelhető (SEO)",
+    "crawlableBadge": "SEO",
+    "notCrawlableBadge": "Nincs SEO",
     "itemsCount": "Elemek száma",
     "noTranslation": "Nincs fordítás",
     "fallbackTranslation": "Fallback fordítás",

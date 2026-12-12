@@ -536,6 +536,10 @@
   .admin-data-table__card-title {
     font-size: 17px;
     line-height: 1.3;
+    /* Title keeps the full card width — badges live on the next row. */
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
   }
 
   .admin-data-table__card-sub {
@@ -543,12 +547,23 @@
   }
 
   .admin-data-table__card-title-row {
-    gap: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
   }
 
   .admin-data-table__card-meta {
     gap: 6px;
-    max-width: 46%;
+    max-width: none;
+    width: 100%;
+    justify-content: flex-start;
+    flex: 1 1 auto;
+  }
+
+  .admin-data-table__card-meta > * {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   /* Label + value on one row whenever space allows */

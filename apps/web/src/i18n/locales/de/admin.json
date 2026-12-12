@@ -349,6 +349,8 @@
     "noDomain": "Keine Domain",
     "active": "Aktiv",
     "isCrawlable": "Indexierbar (SEO)",
+    "crawlableBadge": "SEO",
+    "notCrawlableBadge": "Kein SEO",
     "itemsCount": "Anzahl der Elemente",
     "noTranslation": "Keine Übersetzung",
     "fallbackTranslation": "Fallback-Übersetzung",
