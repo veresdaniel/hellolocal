@@ -41,7 +41,12 @@ function draftErrorMessage(err: unknown, t: (key: string) => string): string {
   if (raw.includes("content_draft_auth") || raw.includes("401")) {
     return t("admin.contentDraft.authFailed");
   }
-  if (raw.includes("content_draft_rate_limited") || raw.includes("429")) {
+  if (
+    raw.includes("content_draft_rate_limited") ||
+    raw.includes("429") ||
+    raw.includes("ThrottlerException") ||
+    raw.includes("Too Many Requests")
+  ) {
     return t("admin.contentDraft.rateLimited");
   }
   if (raw.includes("content_draft_forbidden") || raw.includes("403")) {
