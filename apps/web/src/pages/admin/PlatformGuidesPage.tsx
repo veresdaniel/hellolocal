@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AdminImageField } from "../../components/AdminImageField";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { useToast } from "../../contexts/ToastContext";
 import { isLang, type Lang } from "../../app/config";
@@ -67,6 +68,7 @@ export function PlatformGuidesPage() {
   const [translations, setTranslations] = useState<Record<string, PlatformGuideTranslation>>({
     hu: EMPTY_TRANSLATION("hu"),
   });
+  const [formEpoch, setFormEpoch] = useState(0);
 
   useEffect(() => {
     if (!langs.length) return;
@@ -111,6 +113,7 @@ export function PlatformGuidesPage() {
       }
       return next;
     });
+    setFormEpoch((n) => n + 1);
   }, [detail.data, langs]);
 
   const payload = useMemo(
@@ -129,8 +132,10 @@ export function PlatformGuidesPage() {
     },
     onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ["admin-platform-guides"] });
+      await queryClient.invalidateQueries({ queryKey: ["admin-platform-guide", saved.id] });
       showToast(t("admin.saved", { defaultValue: "Mentve" }), "success");
       if (creating) navigate(`/${lang}/admin/platform-guides/${saved.id}`);
+      else setFormEpoch((n) => n + 1);
     },
     onError: (err: Error) => showToast(err.message, "error"),
   });
@@ -142,6 +147,15 @@ export function PlatformGuidesPage() {
       navigate(`/${lang}/admin/platform-guides`);
     },
     onError: (err: Error) => showToast(err.message, "error"),
+  });
+
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: creating || (editing && formEpoch > 0),
+    mode: creating ? "create" : "update",
+    sessionKey: creating ? "new" : id || null,
+    baselineNonce: creating ? 0 : formEpoch,
+    value: payload,
+    requiredValid: Boolean(slug.trim() && payload.translations.length > 0),
   });
 
   const current = translations[editLang] || EMPTY_TRANSLATION(editLang);
@@ -214,7 +228,14 @@ export function PlatformGuidesPage() {
         isCreatingOrEditing
         showNewButton={false}
         onSave={() => save.mutate()}
-        saveLabel={save.isPending ? "…" : t("admin.save", { defaultValue: "Mentés" })}
+        saveDisabled={saveDisabled || save.isPending}
+        saveLabel={
+          save.isPending
+            ? "…"
+            : creating
+              ? t("common.create")
+              : t("common.update")
+        }
         onCancel={() => navigate(`/${lang}/admin/platform-guides`)}
       />
       <div className="admin-section-card guide-admin__form">

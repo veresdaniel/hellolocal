@@ -28,6 +28,7 @@ import {
   type CardField,
 } from "../../components/AdminResponsiveTable";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { SlugInput, generateSlug } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
@@ -83,6 +84,15 @@ export function SitesPage() {
     isActive: true,
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const formActive = isCreating || !!editingId;
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formActive,
+    mode: editingId ? "update" : "create",
+    sessionKey: editingId || (isCreating ? "new" : null),
+    value: formData,
+    requiredValid: Boolean(formData.nameHu.trim() && (formData.brandId.trim() || brands[0]?.id)),
+  });
 
   useEffect(() => {
     loadBrands();
@@ -363,8 +373,9 @@ export function SitesPage() {
           resetForm();
         }}
         showNewButton={!isCreating && !editingId}
-        isCreatingOrEditing={isCreating || !!editingId}
+        isCreatingOrEditing={formActive}
         onSave={() => (editingId ? handleUpdate(editingId) : handleCreate())}
+        saveDisabled={saveDisabled}
         onCancel={() => {
           setIsCreating(false);
           setEditingId(null);

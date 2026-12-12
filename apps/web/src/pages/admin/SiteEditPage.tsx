@@ -25,6 +25,7 @@ import { ROLE_ADMIN } from "../../types/enums";
 import { useConfirm } from "../../hooks/useConfirm";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { SiteLanguagesEditor } from "../../components/SiteLanguagesEditor";
 import { LanguageSelectOptions } from "../../components/LanguageSelectOptions";
@@ -206,6 +207,7 @@ export function SiteEditPage() {
     // Features tab - will be handled via SiteInstance
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [formEpoch, setFormEpoch] = useState(0);
 
   useEffect(() => {
     if (id) {
@@ -292,6 +294,7 @@ export function SiteEditPage() {
         ...row,
         seoKeywords: row.seoKeywords?.join(", ") ?? null,
       })), SITE_LANG_FIELDS));
+      setFormEpoch((n) => n + 1);
     } catch (err) {
       showToast(t("admin.errors.loadSiteFailed"), "error");
       console.error("Failed to load site", err);
@@ -334,6 +337,18 @@ export function SiteEditPage() {
       console.error("Failed to load towns", err);
     }
   };
+
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: Boolean(site) && !membersOnly && formEpoch > 0,
+    mode: "update",
+    sessionKey: site?.id || null,
+    baselineNonce: formEpoch,
+    value: formData,
+    requiredValid:
+      Boolean(typeof formData.brandId === "string" ? formData.brandId.trim() : formData.brandId) &&
+      isValidMetaPixelIdInput(formData.metaPixelId) &&
+      isValidFbAppIdInput(formData.fbAppId),
+  });
 
   const handleSave = async () => {
     if (!id || !site) return;
@@ -469,7 +484,8 @@ export function SiteEditPage() {
         title={currentTranslation?.name || site.slug}
         isCreatingOrEditing={true}
         onSave={membersOnly ? undefined : handleSave}
-        saveLabel={t("common.save")}
+        saveDisabled={saveDisabled}
+        saveLabel={t("common.update")}
         cancelLabel={t("common.cancel")}
       />
 

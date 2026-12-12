@@ -15,6 +15,7 @@ import {
 } from "../../components/AdminResponsiveTable";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { useIsMobileAdmin } from "../../hooks/useIsMobileAdmin";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { getTags, createTag, updateTag, deleteTag, reorderTags } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
@@ -96,6 +97,15 @@ export function TagsPage() {
     previewTagSlug(formData.nameHu || formData.nameEn || formData.nameDe) ||
     formData.slug ||
     "—";
+
+  const formActive = isCreating || !!editingId;
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formActive,
+    mode: editingId ? "update" : "create",
+    sessionKey: editingId || (isCreating ? "new" : null),
+    value: formData,
+    requiredValid: Boolean(formData.nameHu.trim()),
+  });
 
   const siteLabel = (siteId: string) => {
     const site = sites.find((s) => s.id === siteId);
@@ -348,8 +358,9 @@ export function TagsPage() {
           resetForm();
         }}
         showNewButton={!isCreating && !editingId}
-        isCreatingOrEditing={isCreating || !!editingId}
+        isCreatingOrEditing={formActive}
         onSave={() => (editingId ? handleUpdate(editingId) : handleCreate())}
+        saveDisabled={saveDisabled}
         onCancel={() => {
           setIsCreating(false);
           setEditingId(null);

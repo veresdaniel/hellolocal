@@ -16,6 +16,8 @@ interface AdminPageHeaderProps {
   showNewButton?: boolean;
   isCreatingOrEditing?: boolean;
   onSave?: () => void;
+  /** Disable Mentés/Frissítés (create: required empty; update: not dirty). */
+  saveDisabled?: boolean;
   onCancel?: () => void;
   saveLabel?: string;
   cancelLabel?: string;
@@ -39,6 +41,7 @@ export function AdminPageHeader({
   showNewButton = true,
   isCreatingOrEditing = false,
   onSave,
+  saveDisabled = false,
   onCancel,
   saveLabel,
   cancelLabel,
@@ -117,6 +120,7 @@ export function AdminPageHeader({
             <button
               type="button"
               onClick={onSave}
+              disabled={saveDisabled}
               className="admin-btn admin-btn--primary"
               style={{
                 padding: "10px 20px",

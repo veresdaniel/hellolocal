@@ -23,6 +23,7 @@ import { AdminDataTable } from "../../components/AdminDataTable";
 import { reorderRows } from "../../components/reorderRows";
 import { AdminHierarchyFilters } from "../../components/AdminHierarchyFilters";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import {
   getEvents,
   getEvent,
@@ -328,6 +329,22 @@ export function EventsPage() {
       setIsLoading(false);
     }
   };
+
+  const formActive = isCreating || !!editingId;
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formActive,
+    mode: editingId ? "update" : "create",
+    sessionKey: editingId || (isCreating ? "new" : null),
+    value: formData,
+    requiredValid:
+      !requirePrimaryLangName(formData, contentLanguages, "title") &&
+      Boolean(formData.startDate) &&
+      Boolean(formData.placeId.trim()) &&
+      isValidMetaPixelIdInput(formData.metaPixelId) &&
+      isValidFbAppIdInput(formData.fbAppId) &&
+      isValidGtmContainerIdInput(formData.gtmContainerId) &&
+      Boolean(selectedSiteId),
+  });
 
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
@@ -660,8 +677,9 @@ export function EventsPage() {
           resetForm();
         }}
         showNewButton={!isCreating && !editingId}
-        isCreatingOrEditing={isCreating || !!editingId}
+        isCreatingOrEditing={formActive}
         onSave={() => (editingId ? handleUpdate(editingId) : handleCreate())}
+        saveDisabled={saveDisabled}
         onCancel={() => {
           setIsCreating(false);
           setEditingId(null);

@@ -18,6 +18,7 @@ import {
 } from "../../components/AdminResponsiveTable";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { useIsMobileAdmin } from "../../hooks/useIsMobileAdmin";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import {
   getCategories,
   createCategory,
@@ -96,6 +97,15 @@ export function CategoriesPage() {
     siteId: "" as string, // "" = global
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const formActive = isCreating || !!editingId;
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formActive,
+    mode: editingId ? "update" : "create",
+    sessionKey: editingId || (isCreating ? "new" : null),
+    value: formData,
+    requiredValid: Boolean(formData.nameHu.trim()),
+  });
 
   const siteLabel = (siteId: string) => {
     const site = sites.find((s) => s.id === siteId);
@@ -381,8 +391,9 @@ export function CategoriesPage() {
           resetForm();
         }}
         showNewButton={!isCreating && !editingId}
-        isCreatingOrEditing={isCreating || !!editingId}
+        isCreatingOrEditing={formActive}
         onSave={() => (editingId ? handleUpdate(editingId) : handleCreate())}
+        saveDisabled={saveDisabled}
         onCancel={() => {
           setIsCreating(false);
           setEditingId(null);

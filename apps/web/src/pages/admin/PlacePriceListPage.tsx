@@ -249,8 +249,9 @@ export function PlacePriceListPage() {
         showNewButton={false}
         isCreatingOrEditing={true}
         onSave={handleSave}
+        saveDisabled={!hasUnsavedChanges || isSaving}
         onCancel={() => navigate(`/${lang}/admin/places`)}
-        saveLabel={t("common.save")}
+        saveLabel={t("common.update")}
         cancelLabel={t("admin.backToPlace")}
         backTo={`/${lang}/admin/places`}
       />

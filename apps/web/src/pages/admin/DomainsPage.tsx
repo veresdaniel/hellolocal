@@ -21,6 +21,7 @@ import {
 } from "../../components/AdminResponsiveTable";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { AdminImageField } from "../../components/AdminImageField";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { isValidImageUrl } from "../../utils/urlValidation";
 
 export function DomainsPage() {
@@ -47,6 +48,15 @@ export function DomainsPage() {
     mapDefaultZoom: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const formActive = isCreating || !!editingId;
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formActive,
+    mode: editingId ? "update" : "create",
+    sessionKey: editingId || (isCreating ? "new" : null),
+    value: formData,
+    requiredValid: Boolean(formData.name.trim()),
+  });
 
   useEffect(() => {
     loadBrands();
@@ -252,8 +262,9 @@ export function DomainsPage() {
         newButtonLabel={t("admin.forms.newDomain")}
         onNewClick={() => setIsCreating(true)}
         showNewButton={!isCreating && !editingId}
-        isCreatingOrEditing={isCreating || !!editingId}
+        isCreatingOrEditing={formActive}
         onSave={() => (editingId ? handleUpdate(editingId) : handleCreate())}
+        saveDisabled={saveDisabled}
         onCancel={() => {
           setIsCreating(false);
           setEditingId(null);

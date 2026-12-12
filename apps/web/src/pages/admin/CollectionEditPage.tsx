@@ -14,6 +14,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { AuthContext } from "../../contexts/AuthContext";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { SlugInput } from "../../components/SlugInput";
@@ -341,6 +342,19 @@ export function CollectionEditPage() {
       }
     }
   };
+
+  const formHydrated = isNew || Boolean(collection && id && collection.id === id);
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formHydrated,
+    mode: isNew ? "create" : "update",
+    sessionKey: isNew ? "new" : formHydrated ? id || null : null,
+    value: { formData, pendingItems },
+    requiredValid:
+      Boolean(formData.slug?.trim()) &&
+      Boolean(formData.titleHu?.trim() || formData.titleEn?.trim() || formData.titleDe?.trim()) &&
+      isValidMetaPixelIdInput(formData.metaPixelId) &&
+      isValidFbAppIdInput(formData.fbAppId),
+  });
 
   // Validate form - required fields: slug and at least one title
   const validateForm = (): boolean => {
@@ -717,7 +731,8 @@ export function CollectionEditPage() {
           }
           isCreatingOrEditing={true}
           onSave={handleSave}
-          saveLabel={t("common.save")}
+          saveDisabled={saveDisabled}
+          saveLabel={isNew ? t("common.create") : t("common.update")}
           cancelLabel={t("common.cancel")}
           backTo={`/${(i18n.language || "hu").split("-")[0]}/admin/collections`}
         />

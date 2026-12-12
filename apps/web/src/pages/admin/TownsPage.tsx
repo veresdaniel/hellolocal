@@ -22,6 +22,7 @@ import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { MapComponent } from "../../components/MapComponent";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { AdminDataTable } from "../../components/AdminDataTable";
 import { reorderRows } from "../../components/reorderRows";
 import { TownMembersPanel } from "../../components/TownMembersPanel";
@@ -126,6 +127,20 @@ export function TownsPage() {
   const contentLanguages = useContentLanguages();
   const [formData, setFormData] = useState(() => emptyTownForm("", contentLanguages));
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const formActive = isCreating || !!editingId;
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formActive,
+    mode: editingId ? "update" : "create",
+    sessionKey: editingId || (isCreating ? "new" : null),
+    value: formData,
+    requiredValid:
+      !requirePrimaryLangName(formData, contentLanguages, "name") &&
+      isValidMetaPixelIdInput(formData.metaPixelId) &&
+      isValidFbAppIdInput(formData.fbAppId) &&
+      isValidGtmContainerIdInput(formData.gtmContainerId),
+  });
+
   const [regionZoom, setRegionZoom] = useState<number | null>(null);
 
   const siteLabel = (site: (typeof sites)[number]) => {
@@ -375,8 +390,9 @@ export function TownsPage() {
           resetForm();
         }}
         showNewButton={isSuperadmin && !isCreating && !editingId}
-        isCreatingOrEditing={isCreating || !!editingId}
+        isCreatingOrEditing={formActive}
         onSave={() => (editingId ? handleUpdate(editingId) : handleCreate())}
+        saveDisabled={saveDisabled}
         onCancel={() => {
           setIsCreating(false);
           setEditingId(null);

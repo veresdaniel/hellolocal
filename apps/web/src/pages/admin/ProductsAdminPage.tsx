@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { AdminFilterableList } from "../../components/AdminFilterableList";
 import { AdminHierarchyFilters } from "../../components/AdminHierarchyFilters";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
@@ -192,6 +193,18 @@ export function ProductsAdminPage() {
     setDraft((current) => (current ? { ...current, ...patch } : current));
   }
 
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: Boolean(draft),
+    mode: draft?.id ? "update" : "create",
+    sessionKey: draft ? draft.id || "new" : null,
+    value: draft,
+    requiredValid: Boolean(
+      draft &&
+        draft.placeId.trim() &&
+        LANG_VALUES.some((lang) => draft.names[lang].trim())
+    ),
+  });
+
   async function save() {
     if (!draft || !selectedSiteId) return;
 
@@ -259,11 +272,18 @@ export function ProductsAdminPage() {
         showNewButton={!draft}
         isCreatingOrEditing={Boolean(draft)}
         onSave={save}
+        saveDisabled={saveDisabled || saving}
         onCancel={() => {
           setDraft(null);
           setFormErrors({});
         }}
-        saveLabel={saving ? t("admin.catalog.saving") : t("admin.catalog.save")}
+        saveLabel={
+          saving
+            ? t("admin.catalog.saving")
+            : draft?.id
+              ? t("common.update")
+              : t("common.create")
+        }
       />
       {!selectedSiteId ? <p>{t("admin.catalog.pickSite")}</p> : null}
       {productsQuery.isLoading && !draft ? <LoadingSpinner isLoading /> : null}

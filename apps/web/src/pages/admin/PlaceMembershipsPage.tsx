@@ -24,6 +24,7 @@ import {
 import { AdminHierarchyFilters } from "../../components/AdminHierarchyFilters";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { useAdminHierarchyFilters } from "../../hooks/useAdminHierarchyFilters";
 import { isSuperadmin as checkIsSuperadmin } from "../../utils/roleHelpers";
 import type { Place } from "../../types/place";
@@ -56,6 +57,17 @@ export function PlaceMembershipsPage() {
     role: "editor" as "owner" | "manager" | "editor",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const formActive = isCreating || !!editingId;
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formActive,
+    mode: editingId ? "update" : "create",
+    sessionKey: editingId || (isCreating ? "new" : null),
+    value: formData,
+    requiredValid: Boolean(
+      formData.placeId.trim() && formData.userId.trim() && formData.role
+    ),
+  });
 
   useEffect(() => {
     loadUsers();
@@ -326,8 +338,9 @@ export function PlaceMembershipsPage() {
         newButtonLabel={t("admin.forms.newPlaceMembership")}
         onNewClick={() => setIsCreating(true)}
         showNewButton={!isCreating && !editingId && !!selectedSiteId}
-        isCreatingOrEditing={isCreating || !!editingId}
+        isCreatingOrEditing={formActive}
         onSave={() => (editingId ? handleUpdate(editingId) : handleCreate())}
+        saveDisabled={saveDisabled}
         onCancel={() => {
           setIsCreating(false);
           setEditingId(null);

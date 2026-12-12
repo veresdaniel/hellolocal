@@ -54,6 +54,7 @@ import {
 } from "../../components/AdminResponsiveTable";
 import { AdminHierarchyFilters } from "../../components/AdminHierarchyFilters";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { useAdminFormSaveGate } from "../../hooks/useAdminFormSaveGate";
 import { ScopedEventsList } from "../../components/ScopedEventsList";
 import { CoordinateSuggestion } from "../../components/CoordinateSuggestion";
 import { GtmContainerField } from "../../components/GtmContainerField";
@@ -567,6 +568,22 @@ export function PlacesPage() {
     }
   };
 
+  const formActive = isCreating || !!editingId;
+  const { saveDisabled } = useAdminFormSaveGate({
+    active: formActive,
+    mode: editingId ? "update" : "create",
+    sessionKey: editingId || (isCreating ? "new" : null),
+    value: formData,
+    requiredValid:
+      Boolean(formData.categoryId) &&
+      Boolean(formData.townId) &&
+      !requirePrimaryLangName(formData, contentLanguages, "name") &&
+      isValidMetaPixelIdInput(formData.metaPixelId) &&
+      isValidFbAppIdInput(formData.fbAppId) &&
+      isValidGtmContainerIdInput(formData.gtmContainerId) &&
+      Boolean(selectedSiteId),
+  });
+
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
     if (!formData.categoryId) errors.categoryId = t("admin.validation.categoryRequired");
@@ -980,8 +997,9 @@ export function PlacesPage() {
           resetForm();
         }}
         showNewButton={!isCreating && !editingId}
-        isCreatingOrEditing={isCreating || !!editingId}
+        isCreatingOrEditing={formActive}
         onSave={() => (editingId ? handleUpdate(editingId) : handleCreate())}
+        saveDisabled={saveDisabled}
         onCancel={() => {
           setIsCreating(false);
           setEditingId(null);
