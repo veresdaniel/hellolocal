@@ -106,7 +106,7 @@
   width: 100%;
   max-width: 1120px;
   box-sizing: border-box;
-  align-items: stretch;
+  align-items: start;
 }
 
 .plan-picker__card {
@@ -115,7 +115,8 @@
   align-items: stretch;
   justify-content: flex-start;
   box-sizing: border-box;
-  min-height: 100%;
+  min-height: 0;
+  height: auto;
   padding: 14px 16px 16px;
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 22px;
@@ -516,6 +517,11 @@
   .plan-picker__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
+    align-items: stretch;
+  }
+
+  .plan-picker__card {
+    min-height: 100%;
   }
 
   .plan-quote {
