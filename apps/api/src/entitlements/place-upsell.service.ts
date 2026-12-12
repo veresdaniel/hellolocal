@@ -5,7 +5,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { EntitlementsService } from "./entitlements.service";
 import { Entitlements } from "./entitlements.config";
 import { getPlaceLimits, type PlacePlan } from "../config/place-limits.config";
-import type { AdminFeatureSubscriptionService } from "../admin/admin-feature-subscription.service";
+import { AdminFeatureSubscriptionService } from "../admin/admin-feature-subscription.service";
 
 export type FeatureGate =
   | { state: "enabled" }
@@ -34,15 +34,14 @@ export class PlaceUpsellService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    // Lazy load AdminFeatureSubscriptionService to avoid circular dependency
+    // Lazy resolve by class token (string name never matches Nest's provider id).
     try {
-      this.featureSubscriptionService = await this.moduleRef.get(
-        "AdminFeatureSubscriptionService",
-        { strict: false }
-      );
-    } catch (error) {
-      // Service not available, that's okay - floorplan feature will be disabled
-      console.debug("AdminFeatureSubscriptionService not available, floorplan feature disabled");
+      this.featureSubscriptionService = this.moduleRef.get(AdminFeatureSubscriptionService, {
+        strict: false,
+      });
+    } catch {
+      // Circular bootstrap edge case — getFloorplanGate retries below.
+      this.featureSubscriptionService = null;
     }
   }
 
@@ -148,13 +147,11 @@ export class PlaceUpsellService implements OnModuleInit {
       };
     }
 
-    // Lazy load service if not yet loaded
     if (!this.featureSubscriptionService) {
       try {
-        this.featureSubscriptionService = await this.moduleRef.get(
-          "AdminFeatureSubscriptionService",
-          { strict: false }
-        );
+        this.featureSubscriptionService = this.moduleRef.get(AdminFeatureSubscriptionService, {
+          strict: false,
+        });
       } catch {
         // Service not available
       }
