@@ -81,7 +81,8 @@
   z-index: 1;
   display: grid;
   gap: clamp(22px, 3vw, 32px);
-  padding: clamp(24px, 3.5vw, 40px);
+  /* Vertical only — horizontal inset comes from .overview (same as other sections). */
+  padding: clamp(24px, 3.5vw, 40px) 0;
   border-radius: 0;
   border: 0;
   background: transparent;
