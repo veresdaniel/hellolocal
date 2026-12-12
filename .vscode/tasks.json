@@ -35,7 +35,7 @@
         "focus": true
       },
       "group": "build",
-      "detail": "ÉLES adat — Vite :5175 → production API (browse-only)"
+      "detail": "ÉLES adat — Vite :5173 → production API (browse-only; stop local:dev first)"
     },
     {
       "label": "local:staging",

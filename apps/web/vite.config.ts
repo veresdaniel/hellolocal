@@ -53,7 +53,8 @@ export default defineConfig(({ mode }) => {
     : isStaging
       ? stagingApiUrl
       : "http://localhost:3002";
-  const serverPort = isLive ? 5175 : isStaging ? 5174 : 5173;
+  // Live shares :5173 with local:dev (same URL); only one can run at a time.
+  const serverPort = isLive ? 5173 : isStaging ? 5174 : 5173;
 
   return {
     plugins: [

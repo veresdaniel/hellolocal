@@ -288,8 +288,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             zIndex: 1001,
           }}
         >
-          ÉLES adat (local:live) — http://localhost:5175 → api.hello-local.io. Írás az éles
-          rendszert érinti. Helyi DB: pnpm local:dev (:5173).
+          ÉLES adat (local:live) — /api → api.hello-local.io. Írás az éles rendszert érinti.
+          Helyi DB-hez állítsd le, majd: pnpm local:dev.
         </div>
       ) : null}
       <style>{`
