@@ -188,9 +188,9 @@ function renderSitesBody(lang, sites, labels) {
 function discoverTitle(lang, siteName) {
   const name = plainText(siteName) || "";
   if (!name) return lang === "de" ? "Entdecken" : lang === "en" ? "Explore" : "Felfedezés";
-  if (lang === "en") return `${name} | sights and events`;
-  if (lang === "de") return `${name} | Sehenswürdigkeiten und Veranstaltungen`;
-  return `${name} | látnivalók és programok`;
+  if (lang === "en") return `${name} - sights and events`;
+  if (lang === "de") return `${name} - Sehenswürdigkeiten und Veranstaltungen`;
+  return `${name} - látnivalók és programok`;
 }
 
 function listLead(lang, name) {

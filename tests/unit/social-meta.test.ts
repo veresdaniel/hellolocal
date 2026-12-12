@@ -255,10 +255,11 @@ describe("siteShare empty SEO cascade", () => {
       brand: { name: "HelloLocal" },
     });
     expect(share).toEqual({
-      title: "Etyek | látnivalók és programok",
+      title: "Etyek - látnivalók és programok",
       description: "Borvidék",
       keywords: [],
       siteName: "Etyek",
+      fbAppId: "",
       hero: "https://cdn.example.com/etyek.jpg",
     });
   });
@@ -278,7 +279,7 @@ describe("siteShare empty SEO cascade", () => {
       placeholders: { placeHero: "https://cdn.example.com/placeholder.jpg" },
       platform: { defaultShareImage: "/marketing/hellolocal-share.jpg" },
     });
-    expect(share?.title).toBe("Etyek | látnivalók és programok");
+    expect(share?.title).toBe("Etyek - látnivalók és programok");
     expect(share?.description).toBe("Egyedi leírás");
     expect(share?.hero).toBe("https://cdn.example.com/og.jpg");
   });

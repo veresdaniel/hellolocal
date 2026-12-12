@@ -34,8 +34,10 @@ export const PUBLIC_SSR_SHELL_CSS = `
 :root{--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif}
 body{margin:0;min-height:100vh;font-family:var(--font-body);-webkit-font-smoothing:antialiased}
 #root.hl-public{box-sizing:border-box;min-height:100vh;color:inherit;background:transparent;visibility:visible}
-/* Humans never paint crawl SSR (avoids list-page flash); bots still read the HTML. */
-#root.hl-public>.hl-ssr:not(.hl-ssr-explore),#hl-ssr-hold{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important}
+/* Humans never paint crawl SSR (avoids list-page flash); bots still read the HTML.
+   Region/town list explore is clipped entirely. Curator (collection-heading) stays
+   painted for LCP. */
+#root.hl-public>.hl-ssr:not(.hl-ssr-explore),#root.hl-public>.hl-ssr-explore:not(:has(>.collection-heading)),#hl-ssr-hold{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important}
 #root>.hl-ssr-explore{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:88px 20px 40px}
 #root>.hl-ssr-explore .list-card{display:block;max-width:380px;color:inherit;text-decoration:none}
 #root>.hl-ssr-explore .list-card__media{aspect-ratio:16/10;overflow:hidden;border-radius:14px;background:rgba(27,23,48,.06)}
@@ -46,7 +48,7 @@ body{margin:0;min-height:100vh;font-family:var(--font-body);-webkit-font-smoothi
 #root>.hl-ssr-explore .collection-heading__search input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 14px;font-size:16px;border:1px solid rgba(27,23,48,.1);border-radius:8px;background:#fff;color:#1b1730}
 #root>.hl-ssr-explore .places-grid{display:grid;grid-template-columns:1fr;gap:16px}
 @media (max-width:720px){#root>.hl-ssr-explore .collection-heading{grid-template-columns:minmax(0,1fr)}}
-html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore)){visibility:hidden!important;pointer-events:none}
+html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore>.collection-heading)){visibility:hidden!important;pointer-events:none}
 `;
 
 /**
@@ -56,9 +58,13 @@ html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore)){vis
  */
 export function deferPublicSpaBoot(html, opts = {}) {
   let next = html;
-  // List and curator cards are the lab LCP. Vendor modulepreloads and an early
-  // API handshake share Slow 4G with that image and push LCP past 3s.
-  const holdForLcp = !opts.mapBoot && next.includes("list-card--ssr");
+  // Curator cards are the lab LCP. Vendor modulepreloads and an early API
+  // handshake share Slow 4G with that image and push LCP past 3s.
+  // Region/town list shells are clipped (no human LCP paint) — do not hold boot.
+  const holdForLcp =
+    !opts.mapBoot &&
+    next.includes("collection-heading") &&
+    next.includes("list-card--ssr");
   if (holdForLcp) {
     next = next.replace(/<link\s+rel="modulepreload"[^>]*>\s*/gi, "");
     next = next.replace(
@@ -136,9 +142,11 @@ export function deferPublicSpaBoot(html, opts = {}) {
     document.body.appendChild(s);
   }
   var map=/\\/(terkep|map|karte)\\/?$/.test(location.pathname)||/[?&]view=map(?:&|$)/.test(location.search);
-  var explore=!map && !!document.querySelector(".hl-ssr-explore .list-card--ssr");
+  // Only curator explore stays painted for LCP; region/town list shells are clipped
+  // and must boot the SPA immediately (otherwise a blank page waits on interaction).
+  var curator=!map && !!document.querySelector(".hl-ssr-explore > .collection-heading");
   function arm(){
-    if(!explore){
+    if(!curator){
       if(typeof requestAnimationFrame==="function"){
         requestAnimationFrame(function(){ requestAnimationFrame(boot); });
       } else {

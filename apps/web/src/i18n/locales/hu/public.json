@@ -5,7 +5,7 @@
   },
   "explore": {
     "title": "Felfedezés",
-    "siteTitle": "{{name}} | látnivalók és programok",
+    "siteTitle": "{{name}} - látnivalók és programok",
     "listLead": "{{name}} látnivalói és programjai egy helyen: helyek, események és térkép.",
     "collectionsLabel": "Válogatott listák",
     "mapTitle": "{{name}} térképe",
