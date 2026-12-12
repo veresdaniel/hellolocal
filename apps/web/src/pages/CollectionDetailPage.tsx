@@ -112,8 +112,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   });
   usePublicPixelOverride(collection?.metaPixelId ?? null, Boolean(collection));
   useEffect(() => {
-    const early = document.getElementById("hl-lcp");
-    if (early) early.style.display = "none";
+    document.getElementById("hl-lcp")?.remove();
   }, []);
   const pixelInsideSite = useHasPixelProvider();
 
