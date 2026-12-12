@@ -111,15 +111,23 @@
 }
 
 .map-dock__count {
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 6px;
-  border-radius: 999px;
+  /* True circle (not a horizontal pill) — same on mobile + desktop. */
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
   background: var(--hl-card, #fffdf9);
   color: var(--hl-ink, #1b1730);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 1.25rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .map-dock__tab[aria-pressed="true"] .map-dock__count {
@@ -463,8 +471,12 @@
     flex: 1 1 0;
     min-height: 44px;
     padding: 8px 4px;
-    font-size: 12px;
-    gap: 4px;
+    font-size: 14px;
+    gap: 5px;
+  }
+
+  .map-dock__tab-label {
+    font-size: 14px;
   }
 
   .map-dock__tab:has(.map-dock__count) {
@@ -472,11 +484,13 @@
   }
 
   .map-dock__count {
-    height: 16px;
-    min-width: 16px;
-    padding: 0 4px;
+    width: 1.5rem;
+    height: 1.5rem;
+    min-width: 1.5rem;
+    padding: 0;
+    border-radius: 50%;
     font-size: 11px;
-    line-height: 16px;
+    line-height: 1;
   }
 
   .map-dock__close {
