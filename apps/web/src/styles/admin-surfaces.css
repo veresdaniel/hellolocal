@@ -628,18 +628,36 @@ body:has(.admin-layout) h4 {
     display: flex !important;
     flex-direction: column !important;
     flex-wrap: nowrap !important;
+    align-items: stretch !important;
     gap: 14px !important;
     width: 100%;
+    margin-bottom: 0;
+  }
+
+  /*
+   * Desktop pair children use flex-basis: 16rem for side-by-side columns.
+   * In a column stack that becomes ~256px of empty vertical space per field —
+   * reset to content height on phones.
+   */
+  .admin-form-compact-row > *,
+  .admin-form-meta > *,
+  .admin-form-pair > *,
+  .admin-form-fields-row > *,
+  .admin-contact-grid > * {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
   }
 
   .admin-form-compact-row > .admin-field,
   .admin-form-meta > .admin-field,
   .admin-form-pair > .admin-field,
-  .admin-form-fields-row > *,
   .admin-contact-grid .admin-field {
     width: 100% !important;
     max-width: none !important;
-    flex: 1 1 auto !important;
+    margin-bottom: 0 !important;
   }
 
   .admin-layout input[type="number"] {

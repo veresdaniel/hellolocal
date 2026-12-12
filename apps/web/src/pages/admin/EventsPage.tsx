@@ -961,96 +961,35 @@ export function EventsPage() {
               title={t("admin.formSections.schedule")}
               defaultOpen
             >
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div className="admin-stack" style={{ gap: 14 }}>
                 <div className="admin-form-pair">
-                <div>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 8,
-                      color: formErrors.startDate ? "#dc2626" : "var(--admin-primary)",
-                      fontWeight: 600,
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("admin.startDate")} *
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={formData.startDate}
-                    onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    style={{
-                      width: "100%",
-                      padding: "12px 16px",
-                      fontSize: 15,
-                      border: `2px solid ${formErrors.startDate ? "#fca5a5" : "var(--admin-primary-border)"}`,
-                      borderRadius: 8,
-                      outline: "none",
-                      transition: "all 0.3s ease",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      background: formErrors.startDate ? "#fef2f2" : "white",
-                      boxSizing: "border-box",
-                    }}
-                    onFocus={(e) => {
-                      if (!formErrors.startDate) {
-                        e.target.style.borderColor = "var(--admin-primary)";
-                        e.target.style.boxShadow = "0 0 0 3px rgba(37, 99, 235, 0.1)";
+                  <div className="admin-field">
+                    <label
+                      className={
+                        formErrors.startDate
+                          ? "admin-field__label admin-field__label--error"
+                          : "admin-field__label"
                       }
-                    }}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = formErrors.startDate ? "#fca5a5" : "var(--admin-primary-border)";
-                      e.target.style.boxShadow = "none";
-                    }}
-                  />
-                  {formErrors.startDate && (
-                    <div style={{ color: "#dc2626", fontSize: 13, marginTop: 6, fontWeight: 500 }}>
-                      {formErrors.startDate}
-                    </div>
-                  )}
-                </div>
-                <div>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: 8,
-                      color: "var(--admin-primary)",
-                      fontWeight: 600,
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {t("admin.endDate")}
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={formData.endDate}
-                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                    style={{
-                      width: "100%",
-                      padding: "12px 16px",
-                      fontSize: 15,
-                      border: "2px solid var(--admin-primary-border)",
-                      borderRadius: 8,
-                      outline: "none",
-                      transition: "all 0.3s ease",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      boxSizing: "border-box",
-                    }}
-                    onFocus={(e) => {
-                      e.target.style.borderColor = "var(--admin-primary)";
-                      e.target.style.boxShadow = "0 0 0 3px rgba(37, 99, 235, 0.1)";
-                    }}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = "var(--admin-primary-border)";
-                      e.target.style.boxShadow = "none";
-                    }}
-                  />
-                </div>
+                    >
+                      {t("admin.startDate")} *
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={formData.startDate}
+                      onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                    />
+                    {formErrors.startDate ? (
+                      <div className="admin-field__error">{formErrors.startDate}</div>
+                    ) : null}
+                  </div>
+                  <div className="admin-field">
+                    <label className="admin-field__label">{t("admin.endDate")}</label>
+                    <input
+                      type="datetime-local"
+                      value={formData.endDate}
+                      onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                    />
+                  </div>
                 </div>
 
                 {/* Checkboxes */}
