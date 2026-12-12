@@ -212,8 +212,9 @@ export function publicThemeCssVars(
     "--hl-radius-sheet": atelier ? "12px" : "28px",
     "--hl-radius-control": atelier ? "8px" : "10px",
     "--hl-public-pad-x": atelier ? "clamp(16px, 1.5vw, 24px)" : "clamp(16px, 1.8vw, 28px)",
-    /* Overridden on mobile in public-tokens.css for extra air under the fixed nav. */
+    /* Overridden on mobile in public-tokens.css (title air vs tight hero bleed). */
     "--hl-nav-clearance": "clamp(80px, 8vw, 96px)",
+    "--hl-nav-clearance-bleed": "clamp(72px, 8vw, 88px)",
     /* Nav chrome stays navy + light text (readable domain/title) even on atelier pages. */
     "--hl-nav-bg": "rgba(22, 19, 42, 0.88)",
     "--hl-nav-fg": "#f2f4fb",

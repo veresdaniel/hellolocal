@@ -311,7 +311,7 @@
 
 @media (max-width: 767px) {
   .hl-skel-page--bleed {
-    padding: var(--hl-nav-clearance, calc(env(safe-area-inset-top, 0px) + 96px)) 0 24px;
+    padding: var(--hl-nav-clearance-bleed, calc(env(safe-area-inset-top, 0px) + 72px)) 0 24px;
   }
 
   .hl-skel-page {

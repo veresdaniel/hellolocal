@@ -207,12 +207,17 @@
 }
 
 /* Shared single-page shell (place / event / collection / similar).
-   Desktop may bleed a hero under the fixed nav; phones always clear it. */
+   Title pages use --hl-nav-clearance; hero pages use the tighter bleed token
+   so phones clear the nav without a navy gap above the image. */
 .hl-detail-shell {
   min-height: 100vh;
   background: transparent;
   padding-top: var(--hl-nav-clearance, clamp(80px, 8vw, 96px));
   box-sizing: border-box;
+}
+
+.hl-detail-shell--bleed-hero {
+  padding-top: var(--hl-nav-clearance-bleed, clamp(72px, 8vw, 88px));
 }
 
 @media (min-width: 768px) {

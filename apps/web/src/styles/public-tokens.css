@@ -56,8 +56,11 @@
   /*
    * Clearance under fixed FloatingHeader before H1 / page chrome.
    * Mobile gets a bit more air so titles (e.g. curator H1) are not flush to the nav.
+   * Bleed-hero shells use the tighter --hl-nav-clearance-bleed so the image
+   * sits flush under the crumb bar (no navy stripe).
    */
   --hl-nav-clearance: clamp(80px, 8vw, 96px);
+  --hl-nav-clearance-bleed: clamp(72px, 8vw, 88px);
   /* Content measure + radii (atelier overrides via theme CSS vars). */
   --hl-content-max: 960px;
   --hl-content-pad-x: 0px;
@@ -91,6 +94,8 @@
   .hl-public {
     /* ~69px nav + ~20–28px air (+ notch) before H1 */
     --hl-nav-clearance: calc(env(safe-area-inset-top, 0px) + 96px);
+    /* Just clear the fixed nav — hero starts immediately under crumbs */
+    --hl-nav-clearance-bleed: calc(env(safe-area-inset-top, 0px) + 72px);
   }
 }
 
