@@ -1,11 +1,16 @@
 /** Shared mobile-first styles for the place/event wizard. */
 import type { CSSProperties } from "react";
 
+/**
+ * Horizontal inset comes from `.admin-main` (--admin-content-pad-x) so the
+ * layout “Vissza” toolbar and wizard body share one left edge. Do not add
+ * another 16px here — that pushed titles/cards inward vs the back button.
+ */
 export const wizardPage: CSSProperties = {
   maxWidth: 480,
   width: "100%",
   margin: "0 auto",
-  padding: "12px 16px 96px",
+  padding: "0 0 96px",
   fontFamily: "var(--admin-font, system-ui, sans-serif)",
   color: "rgba(255,255,255,0.95)",
   boxSizing: "border-box",
@@ -131,11 +136,12 @@ export const wizardFooter: CSSProperties = {
   left: "50%",
   transform: "translateX(-50%)",
   width: "100%",
-  maxWidth: 480,
+  maxWidth: "min(480px, 100%)",
   bottom: 0,
   display: "flex",
   gap: 10,
-  padding: "12px 16px calc(12px + env(safe-area-inset-bottom))",
+  /* Match admin-main mobile gutter so footer buttons line up with cards */
+  padding: "12px var(--admin-content-pad-x, 16px) calc(12px + env(safe-area-inset-bottom))",
   background: "rgba(255,255,255,0.94)",
   borderTop: "1px solid rgba(27,23,48,0.1)",
   boxSizing: "border-box",

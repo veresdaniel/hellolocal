@@ -20,7 +20,7 @@ export function WizardHome() {
   }
 
   return (
-    <div style={wizardPage}>
+    <div className="admin-wizard-page" style={wizardPage}>
       <h1 style={{ margin: "0 0 8px", fontSize: 24, color: "#fff" }}>
         {t("admin.wizard.homeTitle")}
       </h1>

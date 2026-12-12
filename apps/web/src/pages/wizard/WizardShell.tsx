@@ -41,7 +41,10 @@ export function WizardShell({
   const progress = stepCount > 0 ? ((stepIndex + 1) / stepCount) * 100 : 0;
 
   return (
-    <div style={fillBody ? wizardPageFill : wizardPage}>
+    <div
+      className="admin-wizard-page"
+      style={fillBody ? wizardPageFill : wizardPage}
+    >
       <div style={{ marginBottom: 16, flexShrink: 0 }}>
         <div
           style={{

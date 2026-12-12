@@ -450,6 +450,12 @@ body:has(.admin-layout) h4 {
     flex-wrap: wrap;
     padding-inline: 0;
     gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  /* Wizard body already sits in .admin-main gutters — keep title/card flush with Vissza */
+  .admin-main .admin-wizard-page {
+    padding-inline: 0;
   }
 
   /* Title + description share the same left/right edge as cards (via .admin-main) */
