@@ -50,7 +50,12 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
-    command: ["sh", "-c", "pnpm exec prisma migrate deploy && SEED_ENSURE=1 node prisma/load-snapshot.cjs && node dist/main.js"]
+    command:
+      [
+        "sh",
+        "-c",
+        "pnpm exec prisma migrate deploy || { pnpm exec prisma migrate resolve --rolled-back 20261212181000_backfill_alphabetical_sort && pnpm exec prisma migrate deploy; } && SEED_ENSURE=1 node prisma/load-snapshot.cjs && node dist/main.js",
+      ]
     depends_on:
       beta-db:
         condition: service_healthy
