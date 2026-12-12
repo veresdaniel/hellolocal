@@ -32,6 +32,8 @@ export function Pagination({
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
+        position: "relative",
+        zIndex: 2,
         padding: "clamp(12px, 3vw, 16px) clamp(16px, 4vw, 24px)",
         borderTop: "1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.1))",
         background: "var(--hl-card, #fffdf9)",

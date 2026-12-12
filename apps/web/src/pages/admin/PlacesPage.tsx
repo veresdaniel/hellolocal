@@ -474,12 +474,18 @@ export function PlacesPage() {
     }
   };
 
+  const placesLoadSeq = useRef(0);
+
   const loadPlaces = async () => {
+    const seq = ++placesLoadSeq.current;
+    const requestedPage = pagination.page;
+    const requestedLimit = pagination.limit;
     setIsLoading(true);
     try {
       // Single-place filter: fetch that place directly so pagination cannot hide it.
       if (hierarchy.placeId) {
         const place = await getPlace(hierarchy.placeId, selectedSiteId || undefined);
+        if (seq !== placesLoadSeq.current) return;
         setPlaces(place ? [place] : []);
         setPagination((prev) => ({
           ...prev,
@@ -493,10 +499,11 @@ export function PlacesPage() {
       const townIdFilter = hierarchy.townId || undefined;
       const response = await getPlaces(
         selectedSiteId || undefined,
-        pagination.page,
-        pagination.limit,
+        requestedPage,
+        requestedLimit,
         townIdFilter
       );
+      if (seq !== placesLoadSeq.current) return;
       // Backend always returns paginated response now
       if (Array.isArray(response)) {
         // Fallback for backward compatibility (should not happen)
@@ -508,32 +515,36 @@ export function PlacesPage() {
         if (paginationData) {
           // Ensure totalPages is calculated if missing or incorrect
           const total = paginationData.total || 0;
-          const limit = paginationData.limit || pagination.limit || 10;
+          const limit = requestedLimit || paginationData.limit || 10;
           const calculatedTotalPages = Math.ceil(total / limit) || 1;
-          const totalPages = paginationData.totalPages || calculatedTotalPages;
+          const totalPages = Math.max(1, calculatedTotalPages);
+          const page = Math.min(requestedPage || 1, totalPages);
 
           setPagination({
-            page: paginationData.page || pagination.page || 1,
+            page,
             limit,
             total,
-            totalPages: totalPages > 0 ? totalPages : calculatedTotalPages,
+            totalPages,
           });
         } else {
           // Fallback: calculate from places array length
           const places = response.places || [];
           const total = places.length;
-          const limit = pagination.limit;
+          const limit = requestedLimit;
           setPagination((prev) => ({
             ...prev,
+            page: requestedPage,
+            limit,
             total,
             totalPages: Math.ceil(total / limit) || 1,
           }));
         }
       }
     } catch (err) {
+      if (seq !== placesLoadSeq.current) return;
       showToast(err instanceof Error ? err.message : t("admin.errors.loadPlacesFailed"), "error");
     } finally {
-      setIsLoading(false);
+      if (seq === placesLoadSeq.current) setIsLoading(false);
     }
   };
 

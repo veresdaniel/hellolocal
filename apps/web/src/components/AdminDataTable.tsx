@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AdminRowActions } from "./AdminRowActions";
 import { Pagination } from "./Pagination";
@@ -85,36 +85,6 @@ export function AdminDataTable<T>({
   const reorderable = Boolean(onReorder);
   const [query, setQuery] = useAdminListState(stateKey);
   const { sort, filters } = query;
-  const restoredServerPage = useRef(false);
-  const ignoreStaleServerPage = useRef(false);
-  const paginationRef = useRef(pagination);
-  paginationRef.current = pagination;
-
-  useEffect(() => {
-    const current = paginationRef.current;
-    if (!current) return;
-    if (!restoredServerPage.current) {
-      restoredServerPage.current = true;
-      if (query.page !== current.page) {
-        ignoreStaleServerPage.current = true;
-        current.onPageChange(query.page);
-      }
-      if (query.pageSize !== current.pageSize) {
-        ignoreStaleServerPage.current = true;
-        current.onPageSizeChange(query.pageSize);
-      }
-      return;
-    }
-    if (ignoreStaleServerPage.current) {
-      ignoreStaleServerPage.current = false;
-      return;
-    }
-    setQuery((prev) =>
-      prev.page === current.page && prev.pageSize === current.pageSize
-        ? prev
-        : { ...prev, page: current.page, pageSize: current.pageSize }
-    );
-  }, [pagination?.page, pagination?.pageSize, query.page, query.pageSize, setQuery]);
 
   const prepared = useMemo(
     () => filterAndSortRows(items, columns, filters, sort),
@@ -132,12 +102,15 @@ export function AdminDataTable<T>({
   const page = pagination ? pagination.page : query.page;
   const pageSize = pagination ? pagination.pageSize : query.pageSize || defaultPageSize;
   const setPage = (next: number) => {
-    if (pagination) pagination.onPageChange(next);
-    else setQuery((prev) => ({ ...prev, page: next }));
+    const page = Math.max(1, next);
+    setQuery((prev) => (prev.page === page ? prev : { ...prev, page }));
+    pagination?.onPageChange(page);
   };
   const setPageSize = (next: number) => {
+    setQuery((prev) =>
+      prev.pageSize === next && prev.page === 1 ? prev : { ...prev, pageSize: next, page: 1 }
+    );
     if (pagination) pagination.onPageSizeChange(next);
-    else setQuery((prev) => ({ ...prev, pageSize: next, page: 1 }));
   };
 
   const clientTotal = prepared.length;
