@@ -367,16 +367,49 @@
 }
 
 @media (max-width: 767px) {
+  /* Full remaining header width; scroll when the trail is long instead of clipping. */
   .hl-crumb {
-    max-width: min(54vw, 230px);
+    max-width: none;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent);
+  }
+
+  .hl-crumb::-webkit-scrollbar {
+    display: none;
   }
 
   .hl-crumb ol {
-    font-size: 15px;
+    font-size: 14px;
+    width: max-content;
+    max-width: none;
+    padding-right: 12px;
   }
 
+  .hl-crumb li:last-child {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .hl-public .hl-crumb a,
   .hl-crumb a {
-    max-width: 14ch;
+    max-width: none;
+    overflow: visible;
+    text-overflow: unset;
+    color: rgba(255, 253, 249, 0.88);
+  }
+
+  .hl-crumb [aria-current="page"] {
+    overflow: visible;
+    text-overflow: unset;
+    color: #fffdf9;
+  }
+
+  .hl-crumb__sep {
+    color: rgba(255, 253, 249, 0.55);
   }
 }
 

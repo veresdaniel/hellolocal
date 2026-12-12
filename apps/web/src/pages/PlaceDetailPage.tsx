@@ -705,14 +705,42 @@ export function PlaceDetailPage() {
         mapTownSlug={place.townSlug}
       />
       <div
+        className="place-detail-shell"
         style={{
           minHeight: "100vh",
           background: "transparent",
-          // Bleed hero under the fixed header — no navy gap above the image.
-          paddingTop: hasHero ? 0 : "clamp(72px, 8vw, 88px)",
+          // Desktop: bleed hero under the fixed header. Mobile: clear the nav
+          // so the breadcrumb row does not sit on the hero image.
+          paddingTop:
+            hasHero && !isMobile ? 0 : "clamp(72px, 8vw, 88px)",
         }}
       >
+        <style>{`
+          @media (max-width: 767px) {
+            .place-detail-article {
+              padding-bottom: 20px !important;
+            }
+            .place-detail-rating {
+              margin: 0 16px 12px !important;
+            }
+            .place-detail-rating__row {
+              padding: 10px !important;
+              gap: 8px !important;
+              align-items: flex-start !important;
+            }
+            .place-detail-rating__lead {
+              min-width: 0 !important;
+              flex: 1 1 auto !important;
+            }
+            .place-detail-back {
+              margin: 24px 16px 0 !important;
+              padding-top: 16px !important;
+              padding-bottom: 0 !important;
+            }
+          }
+        `}</style>
         <article
+          className="place-detail-article"
           style={{
             maxWidth: 1920,
             margin: "0 auto",
@@ -1012,10 +1040,11 @@ export function PlaceDetailPage() {
           </div>
 
           {/* Rating Section with Share Icons in frame */}
-          <div style={{ margin: "0 16px 24px" }}>
+          <div className="place-detail-rating" style={{ margin: "0 16px 24px" }}>
             {isAuthenticated ? (
               /* Interactive rating (if authenticated) with share icons */
               <div
+                className="place-detail-rating__row"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -1029,6 +1058,7 @@ export function PlaceDetailPage() {
                 }}
               >
                 <div
+                  className="place-detail-rating__lead"
                   style={{
                     display: "flex",
                     flexDirection: "column",
@@ -1074,6 +1104,7 @@ export function PlaceDetailPage() {
             ) : (
               /* Read-only rating display (if not authenticated) with share icons */
               <div
+                className="place-detail-rating__row"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -1086,7 +1117,10 @@ export function PlaceDetailPage() {
                   flexWrap: "wrap",
                 }}
               >
-                <div style={{ flex: 1, minWidth: "200px" }}>
+                <div
+                  className="place-detail-rating__lead"
+                  style={{ flex: 1, minWidth: "200px" }}
+                >
                   <StarRating
                     avg={place.rating?.avg ?? null}
                     count={place.rating?.count ?? null}
@@ -2686,6 +2720,7 @@ export function PlaceDetailPage() {
 
           {/* Back Link */}
           <div
+            className="place-detail-back"
             style={{
               margin: "48px 16px 0",
               paddingTop: 32,
