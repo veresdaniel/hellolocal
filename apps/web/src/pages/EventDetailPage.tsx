@@ -581,6 +581,8 @@ export function EventDetailPage() {
     canEditEvent && resolveQ.data?.entityId
       ? `/${lang}/admin/events?edit=${resolveQ.data.entityId}`
       : undefined;
+  const heroSrc = sanitizeImageUrl(event.heroImage) || "";
+  const hasHero = Boolean(heroSrc);
 
   return (
     <>
@@ -589,7 +591,8 @@ export function EventDetailPage() {
         style={{
           minHeight: "100vh",
           background: "transparent",
-          paddingTop: "clamp(72px, 8vw, 88px)",
+          // Bleed hero under the fixed header — no navy gap above the image.
+          paddingTop: hasHero ? 0 : "clamp(72px, 8vw, 88px)",
         }}
       >
         <article
@@ -601,7 +604,7 @@ export function EventDetailPage() {
           }}
         >
           {/* Hero: aspect-ratio + skeleton for LCP/CLS */}
-          {sanitizeImageUrl(event.heroImage) && (
+          {hasHero && (
             <div
               style={{
                 width: "100%",
@@ -617,7 +620,7 @@ export function EventDetailPage() {
               }}
             >
               <ImageWithSkeleton
-                src={sanitizeImageUrl(event.heroImage) || event.heroImage}
+                src={heroSrc || event.heroImage}
                 alt={event.name}
                 priority
                 width={960}

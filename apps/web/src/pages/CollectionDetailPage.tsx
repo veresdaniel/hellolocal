@@ -433,7 +433,14 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
           </div>
         </div>
       ) : (
-      <div style={{ paddingTop: "clamp(72px, 8vw, 88px)" }}>
+      <div
+        style={{
+          // Bleed hero under the fixed header — no navy gap above the image.
+          paddingTop: sanitizeImageUrl(collection.heroImage)
+            ? 0
+            : "clamp(72px, 8vw, 88px)",
+        }}
+      >
         {/* Hero: fixed aspect-ratio + skeleton for LCP/CLS */}
         {sanitizeImageUrl(collection.heroImage) && (
           <div

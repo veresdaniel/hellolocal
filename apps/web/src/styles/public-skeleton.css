@@ -258,10 +258,10 @@
   box-sizing: border-box;
 }
 
-/* Place / event / collection detail: hero sits edge-to-edge above the sheet. */
+/* Place / event / collection detail: hero sits edge-to-edge under the fixed header. */
 .hl-skel-page--bleed {
   max-width: 1920px;
-  padding: clamp(72px, 8vw, 88px) 0 48px;
+  padding: 0 0 48px;
 }
 
 .hl-skel-page--bleed .hl-skel-page__sheet {
