@@ -198,7 +198,7 @@
 }
 
 .hl-event__back {
-  margin: 0 16px 28px;
+  margin: 0 16px 12px;
 }
 
 .hl-event__gallery {
@@ -208,9 +208,10 @@
 
 /* Shared single-page shell (place / event / collection / similar).
    Title pages use --hl-nav-clearance; hero pages use the tighter bleed token
-   so phones clear the nav without a navy gap above the image. */
+   so phones clear the nav without a navy gap above the image.
+   No min-height:100vh — SiteLayout flex already pins the footer; a full-viewport
+   shell left a navy void above “Vissza” / the footer. */
 .hl-detail-shell {
-  min-height: 100vh;
   background: transparent;
   padding-top: var(--hl-nav-clearance, clamp(80px, 8vw, 96px));
   box-sizing: border-box;
@@ -229,13 +230,13 @@
 .hl-detail-article {
   max-width: 1920px;
   margin: 0 auto;
-  padding-bottom: 64px;
+  padding-bottom: 16px;
   width: 100%;
   box-sizing: border-box;
 }
 
 .hl-detail-rating {
-  margin: 0 16px 24px;
+  margin: 0 16px 12px;
 }
 
 .hl-detail-rating__row {
@@ -255,19 +256,28 @@
   min-width: 200px;
 }
 
+/* One divider before back — footer has no second hairline on detail pages. */
 .hl-detail-back {
-  margin: 48px 16px 0;
-  padding-top: 32px;
+  margin: 12px 16px 0;
+  padding-top: 12px;
   border-top: 1px solid var(--hl-line);
+}
+
+.hl-detail-back .hl-page-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 15px;
 }
 
 @media (max-width: 767px) {
   .hl-detail-article {
-    padding-bottom: 20px;
+    padding-bottom: 4px;
   }
 
   .hl-detail-rating {
-    margin: 0 16px 12px;
+    margin: 0 16px 8px;
   }
 
   .hl-detail-rating__row {
@@ -283,9 +293,14 @@
 
   .hl-detail-back,
   .hl-event__back {
-    margin: 24px 16px 8px;
-    padding-top: 16px;
+    margin: 8px 16px 0;
+    padding-top: 10px;
     padding-bottom: 0;
+  }
+
+  .hl-detail-back .hl-page-link {
+    min-height: 40px;
+    font-size: 15px;
   }
 
   .hl-event__foot {
@@ -294,7 +309,43 @@
   }
 
   .hl-event__gallery {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* Compact footer under place/event/collection — one line only (back owns the rule). */
+  .hl-public:has(.hl-detail-shell) > .hl-footer,
+  .hl-public:has(.hl-detail-shell) .hl-footer {
+    border-top: none;
+  }
+
+  .hl-public:has(.hl-detail-shell) .hl-footer__pad {
+    padding-top: 14px;
+    padding-bottom: 12px;
+  }
+
+  .hl-public:has(.hl-detail-shell) .hl-footer__grid {
+    gap: 12px 20px;
+  }
+
+  .hl-public:has(.hl-detail-shell) .hl-footer__brand .hl-footer__name {
+    margin: 0 0 4px;
+    font-size: 15px;
+  }
+
+  .hl-public:has(.hl-detail-shell) .hl-footer__brand > p:not(.hl-footer__name) {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .hl-public:has(.hl-detail-shell) .hl-footer__nav {
+    display: none;
+  }
+
+  .hl-public:has(.hl-detail-shell) .hl-footer__bar {
+    margin-top: 0;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--hl-footer-line, rgba(255, 255, 255, 0.16));
+    font-size: 12px;
   }
 }
 

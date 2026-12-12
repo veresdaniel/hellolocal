@@ -57,7 +57,7 @@
    * Fixed FloatingHeader height + content clearance. Must match index.html
    * first-paint tokens so SSR / SPA never underlap the nav.
    */
-  --hl-nav-height: calc(env(safe-area-inset-top, 0px) + 68px);
+  --hl-nav-height: calc(env(safe-area-inset-top, 0px) + 10px + 68px);
   /* ~16px air below opaque nav to first content. */
   --hl-nav-clearance: calc(var(--hl-nav-height) + 16px);
   /* Bleed-hero: flush under the bar (no extra air / navy stripe). */
@@ -93,7 +93,7 @@
 @media (min-width: 768px) {
   :root,
   .hl-public {
-    --hl-nav-height: calc(env(safe-area-inset-top, 0px) + 72px);
+    --hl-nav-height: calc(env(safe-area-inset-top, 0px) + 10px + 72px);
     --hl-nav-clearance: calc(var(--hl-nav-height) + 16px);
     --hl-nav-clearance-bleed: var(--hl-nav-height);
   }
@@ -330,8 +330,8 @@
   z-index: 1000;
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--hl-nav-height, calc(env(safe-area-inset-top, 0px) + 68px));
-  padding-top: env(safe-area-inset-top, 0px);
+  min-height: var(--hl-nav-height, calc(env(safe-area-inset-top, 0px) + 10px + 68px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
   /* Opaque — translucent blur let hero text bleed through the logo. */
   background: #1b1730 !important;
   border-bottom: 1px solid rgba(242, 244, 251, 0.12);
