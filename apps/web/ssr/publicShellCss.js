@@ -74,9 +74,19 @@ export function deferPublicSpaBoot(html) {
 
   // Render-blocking index.css (~12KiB / 150ms) — shell CSS already covers first paint.
   next = next.replace(
-    /<link\s+rel="stylesheet"\s+crossorigin\s+href="(\/assets\/index-[^"]+\.css)"\s*\/?>/i,
+    /<link\s+rel="stylesheet"[^>]*href="(\/assets\/index-[^"]+\.css)"[^>]*>/i,
     `<link rel="preload" as="style" href="$1" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" crossorigin href="$1" /></noscript>`
+  );
+  next = next.replace(
+    /<link\s+[^>]*href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"[^>]*rel="stylesheet"[^>]*>/i,
+    `<link rel="preload" as="style" href="$1" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="$1" /></noscript>`
+  );
+  next = next.replace(
+    /<link\s+rel="stylesheet"[^>]*href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"[^>]*>/i,
+    `<link rel="preload" as="style" href="$1" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="$1" /></noscript>`
   );
 
   next = next.replace(
