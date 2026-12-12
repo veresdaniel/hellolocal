@@ -605,17 +605,17 @@ table tbody tr {
   }
 
   .admin-login .admin-btn,
-  .admin-login button[type="submit"] {
+  .admin-login button[type="submit"],
+  .admin-login a[href*="google"],
+  .admin-login a[href*="accounts.google"] {
     min-height: 48px !important;
     border-radius: 12px !important;
     font-size: 15px !important;
   }
 
-  .admin-login a {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    padding-block: 8px;
+  .admin-login .admin-auth-card a {
+    line-height: 1.45;
+    padding-block: 4px;
   }
 
   .guide-admin__check {
