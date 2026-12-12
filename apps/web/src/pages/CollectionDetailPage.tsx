@@ -190,9 +190,10 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   }, [collection?.items, itemQuery]);
   const shownItems = filteredItems.slice(0, visibleCount);
 
+  // Map mode: every collection pin (no search/filter chrome — list keeps the search field).
   const mapMarkers = useMemo(
     () =>
-      filteredItems
+      (collection?.items || [])
         .filter(
           (item) =>
             item.lat != null &&
@@ -223,7 +224,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               }
             : undefined,
         })),
-    [filteredItems, lang, navigate]
+    [collection?.items, lang, navigate]
   );
 
   const mapCenter = useMemo(() => {
@@ -236,13 +237,14 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   }, [mapMarkers]);
 
   const [mapHeight, setMapHeight] = useState(
-    typeof window !== "undefined" ? Math.max(window.innerHeight - 56, 320) : 640
+    typeof window !== "undefined" ? Math.max(window.innerHeight - 72, 320) : 640
   );
   useEffect(() => {
     if (!showMap) return;
     const onResize = () => {
-      const footerHeight = window.innerWidth < BREAKPOINTS.tablet ? 52 : 56;
-      setMapHeight(Math.max(window.innerHeight - footerHeight, 320));
+      // Header clearance only — no filter strip above the map.
+      const headerPad = window.innerWidth < BREAKPOINTS.tablet ? 72 : 88;
+      setMapHeight(Math.max(window.innerHeight - headerPad, 320));
     };
     onResize();
     window.addEventListener("resize", onResize);
@@ -386,34 +388,12 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
         <div
           style={{
             paddingTop: "clamp(72px, 8vw, 88px)",
-            display: "flex",
-            flexDirection: "column",
-            gap: 12,
             minHeight: "100vh",
+            boxSizing: "border-box",
           }}
         >
-          <div
-            className="hl-public-width"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: 12,
-              padding: "0 var(--hl-public-pad-x, 16px)",
-              boxSizing: "border-box",
-            }}
-          >
-            <h1 className="hl-page-title" style={{ margin: 0, flex: "1 1 220px" }}>
-              {collection.title}
-            </h1>
-            <PublicSearchField
-              id="collection-map-search"
-              value={itemQuery}
-              onChange={setItemQuery}
-              placeholder={t("public.collections.search")}
-            />
-          </div>
-          <div style={{ flex: 1, minHeight: mapHeight, width: "100%" }}>
+          <h1 className="hl-visually-hidden">{collection.title}</h1>
+          <div style={{ width: "100%", minHeight: mapHeight }}>
             <Suspense
               fallback={
                 <div
