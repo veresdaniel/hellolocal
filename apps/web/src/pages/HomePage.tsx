@@ -7,6 +7,7 @@ import { useHostScope } from "../app/hostScope";
 import {
   getPlaces,
   getEvents,
+  getExploreCollections,
   getMapSettings,
   getPlatformSettings,
   getPublicTowns,
@@ -264,12 +265,20 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   /** Last URL focus that already positioned the map. User pan and zoom stay until this changes. */
   const appliedMapFocus = useRef<string | null>(null);
 
-  // Load events for "hasEventToday" filter
-  const { data: eventsData } = useQuery({
+  // Load events for "hasEventToday" filter. List paint waits so pinned rows
+  // do not shove the grid after the first frame.
+  const { data: eventsData, isPending: isEventsPending } = useQuery({
     queryKey: ["events", lang, siteKey],
     queryFn: () => getEvents(lang, siteKey || "default", undefined, undefined, 100, 0),
     enabled: !!siteKey, // Only fetch if we have a siteKey
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  const { isPending: isCollectionsPending } = useQuery({
+    queryKey: ["exploreCollections", lang, siteKey, townSlug || ""],
+    queryFn: () => getExploreCollections(lang, siteKey || "default", townSlug),
+    enabled: !!siteKey && !viewIsMap,
+    staleTime: 5 * 60 * 1000,
   });
 
   const { data: townsPayload, isPending: isLoadingTowns } = useQuery({
@@ -962,9 +971,11 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
       return;
     }
 
-    // List: wait for first places payload so card skeletons never replace SSR.
+    // List: wait for places, events, and curator chips so nothing inserts under
+    // the title or into the grid after the first paint.
     if (isLoadingPlaces && !hasEverLoadedPlaces.current) return;
     if (isLoadingPlatformSettings || isLoadingTowns) return;
+    if (isEventsPending || isCollectionsPending) return;
     revealPublicSpa();
   }, [
     landingDismissed,
@@ -972,6 +983,8 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     regionMap,
     isLoadingPlatformSettings,
     isLoadingTowns,
+    isEventsPending,
+    isCollectionsPending,
     platformSettings,
     townsPayload,
     viewIsMap,
