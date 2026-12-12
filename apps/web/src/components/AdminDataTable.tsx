@@ -205,14 +205,16 @@ export function AdminDataTable<T>({
   };
 
   const renderRowActions = (item: T) => {
-    if (onView || onAnalytics || onPriceList || onStatus || onEdit || onDelete) {
+    // Price list stays a dedicated desktop column; icon only on mobile cards.
+    const priceListAction = isMobile && onPriceList ? () => onPriceList(item) : undefined;
+    if (onView || onAnalytics || priceListAction || onStatus || onEdit || onDelete) {
       return (
         <AdminRowActions
           onView={
             onView && (!showView || showView(item)) ? () => onView(item) : undefined
           }
           onAnalytics={onAnalytics ? () => onAnalytics(item) : undefined}
-          onPriceList={onPriceList ? () => onPriceList(item) : undefined}
+          onPriceList={priceListAction}
           onStatus={
             onStatus && (!showStatus || showStatus(item))
               ? () => onStatus(item)

@@ -211,9 +211,15 @@
 
 .admin-row-actions {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
   justify-content: flex-end;
+  align-items: center;
+}
+
+/* Desktop table: keep actions on one line so rows stay compact */
+.admin-data-table__actions .admin-row-actions {
+  flex-wrap: nowrap;
 }
 
 .admin-row-actions__btn {
