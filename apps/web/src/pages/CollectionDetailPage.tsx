@@ -40,6 +40,7 @@ import {
   revealPublicSpa,
 } from "../lib/publicSsrHold";
 import { useMapViewportLock } from "../hooks/useMapViewportLock";
+import { hasRichTextContent } from "../utils/htmlUtils";
 
 const loadMapComponent = () =>
   import("../components/MapComponent").then((m) => ({ default: m.MapComponent }));
@@ -593,7 +594,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
             />
           )}
         </div>
-        {collection.description && (
+        {hasRichTextContent(collection.description) && (
           <div
             className="hl-content-card"
             style={{

@@ -41,7 +41,6 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { getPlaceMemberships, getSiteMemberships } from "../api/admin.api";
 import { isSuperadmin, isAdmin, canEdit } from "../utils/roleHelpers";
-import { WhenNear } from "../components/WhenNear";
 import { usePublicGaOverride } from "../context/PublicGaOverrideContext";
 import { usePublicPixelOverride } from "../context/PublicPixelContext";
 import { trackGtmViewItem } from "../lib/gtmEvents";
@@ -853,10 +852,7 @@ export function EventDetailPage() {
           </div>
 
           {(hasGalleryImages || galleryPending) && (
-            <div
-              className="hl-content-card hl-event__gallery"
-              style={galleryPending ? { minHeight: 220 } : undefined}
-            >
+            <div className="hl-content-card hl-event__gallery">
               {galleryPending ? (
                 <div
                   role="status"
@@ -874,24 +870,22 @@ export function EventDetailPage() {
                   <PublicSkeletonBlock style={{ display: "block", aspectRatio: "4 / 3", borderRadius: 8 }} />
                 </div>
               ) : (
-                <WhenNear>
-                  <Suspense fallback={null}>
-                    {galleryIds.map((galleryId) => {
-                      const gallery = galleries[galleryId];
-                      if (!gallery || !gallery.images || gallery.images.length === 0) return null;
-                      return (
-                        <GalleryViewer
-                          key={galleryId}
-                          images={gallery.images}
-                          name={gallery.name}
-                          layout={gallery.layout}
-                          aspect={gallery.aspect}
-                          compact={true}
-                        />
-                      );
-                    })}
-                  </Suspense>
-                </WhenNear>
+                <Suspense fallback={null}>
+                  {galleryIds.map((galleryId) => {
+                    const gallery = galleries[galleryId];
+                    if (!gallery || !gallery.images || gallery.images.length === 0) return null;
+                    return (
+                      <GalleryViewer
+                        key={galleryId}
+                        images={gallery.images}
+                        name={gallery.name}
+                        layout={gallery.layout}
+                        aspect={gallery.aspect}
+                        compact={true}
+                      />
+                    );
+                  })}
+                </Suspense>
               )}
             </div>
           )}
@@ -920,10 +914,11 @@ export function EventDetailPage() {
                   borderRadius: "var(--hl-radius-card, 12px)",
                   overflow: "hidden",
                   padding: 0,
-                  background: "rgba(27, 23, 48, 0.06)",
+                  background: "var(--hl-card, #fffdf9)",
                 }}
               >
                 <iframe
+                  title={t("public.location")}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}

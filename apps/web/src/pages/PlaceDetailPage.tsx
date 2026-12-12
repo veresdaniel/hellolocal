@@ -151,7 +151,6 @@ export function PlaceDetailPage() {
     (!params.placeSlug ? params.townSlug : undefined) ||
     (hostScope.status === "ready" && hostScope.kind === "place" ? hostScope.entitySlug : "");
   const { isAuthenticated, user } = useAuth();
-  const [mapReady, setMapReady] = useState(false);
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [isMobile, setIsMobile] = useState(false);
@@ -1097,6 +1096,8 @@ export function PlaceDetailPage() {
           {Number.isFinite(place.location?.lat) && Number.isFinite(place.location?.lng) && (
             (() => {
               // Mobile: ~2/3 of desktop height; map stays locked and centered on the place.
+              // Mount the map immediately — the old click-to-load shell was a 312px navy
+              // hole with a near-invisible place-name ghost on classic theme.
               const mapHeight = isMobile ? 312 : 468;
               return (
             <div
@@ -1105,10 +1106,9 @@ export function PlaceDetailPage() {
                 height: mapHeight,
                 borderRadius: "var(--hl-radius-card, 12px)",
                 overflow: "hidden",
-                background: "rgba(27, 23, 48, 0.06)",
+                background: "var(--hl-card, #fffdf9)",
               }}
             >
-              {mapReady ? (
               <Suspense
                 fallback={
                   <PublicSkeletonBlock
@@ -1133,28 +1133,6 @@ export function PlaceDetailPage() {
                   ]}
                 />
               </Suspense>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setMapReady(true)}
-                  style={{
-                    display: "grid",
-                    placeItems: "center",
-                    width: "100%",
-                    height: "100%",
-                    border: 0,
-                    padding: 16,
-                    background:
-                      "linear-gradient(180deg, rgba(27, 23, 48, 0.04), rgba(27, 23, 48, 0.1))",
-                    color: "var(--hl-ink, #1b1730)",
-                    font: "inherit",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                  }}
-                >
-                  {place.name}
-                </button>
-              )}
             </div>
               );
             })()
@@ -1815,7 +1793,6 @@ export function PlaceDetailPage() {
                       border: "1px solid rgba(102, 126, 234, 0.1)",
                       display: "flex",
                       flexDirection: "column",
-                      ...(galleryPending ? { minHeight: 220 } : null),
                     }}
                     className="gallery-compact"
                   >
