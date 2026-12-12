@@ -130,6 +130,22 @@
   opacity: 1;
 }
 
+/*
+ * Country flag picker sits on cream fields inside .hl-public (light-on-navy ink).
+ * Force a dark chevron — currentColor alone inherits --hl-on-dark and vanishes.
+ */
+.hl-public .PhoneInputCountry {
+  color: var(--hl-ink, #1b1730);
+  --PhoneInputCountrySelectArrow-color: var(--hl-ink, #1b1730);
+  --PhoneInputCountrySelectArrow-opacity: 1;
+}
+
+.hl-public .PhoneInputCountrySelectArrow {
+  opacity: 1;
+  color: var(--hl-ink, #1b1730);
+  border-color: var(--hl-ink, #1b1730);
+}
+
 .hl-search {
   position: relative;
   width: 100%;
