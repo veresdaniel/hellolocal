@@ -121,6 +121,15 @@ export function FloatingHeader({
       ? t("common.siteName", { defaultValue: "HelloLocal" }) || "HelloLocal"
       : "";
   const collectionOnMap = isCollectionPage && new URLSearchParams(location.search).get("view") === "map";
+  // Short curator URLs (`/hu/templomok-szegeden`) look like a site home for siteKeyParam, so
+  // leftover `showMap` must not flip the label to "Lista nézet" on the list page.
+  const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
+  const exploreHomePath = buildUrl({ lang, siteKey: siteKey || undefined, path: "" });
+  const isExploreHome =
+    location.pathname === exploreHomePath || location.pathname === `${exploreHomePath}/`;
+  const isOnMapView = isCollectionPage
+    ? collectionOnMap
+    : isMapViewSegment(pathTail) || (isExploreHome && showMap && !landingMode);
 
   /** Always land on this region's (or town's) map/list URL — never the marketing `/{lang}`. */
   const openExplore = (mode: "map" | "list") => {
@@ -718,30 +727,10 @@ export function FloatingHeader({
             )}
 
             {/* Áttekintés only on the portfolio opener — not in region/place chrome. */}
-            {/* Map view button - show on all non-map view pages */}
-            {(() => {
-              // Don't show if explicitly hidden (collection pages manage their own toggle)
-              if (hideMapViewButton && !isCollectionPage) return null;
-              if (isOverview) return null;
-              // Don't show on admin pages
-              if (location.pathname.includes("/admin")) return null;
-
-              // Check if we're on home page
-              const isOnHomePage =
-                location.pathname === buildUrl({ lang, siteKey: siteKey || undefined, path: "" }) ||
-                location.pathname ===
-                  buildUrl({ lang, siteKey: siteKey || undefined, path: "" }) + "/";
-
-              // Check if we're actually on map view (homepage with showMap=true)
-              // If we're on home page, check the showMap state from store
-              // Otherwise, we're not on map view
-              const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
-              const isOnMapView =
-                collectionOnMap ||
-                isMapViewSegment(pathTail) ||
-                (isOnHomePage && showMap && !landingMode);
-
-              return (
+            {/* Map ↔ list toggle (collection uses ?view=map; region/town uses path + store). */}
+            {!(hideMapViewButton && !isCollectionPage) &&
+              !isOverview &&
+              !location.pathname.includes("/admin") && (
                 <>
                   <button
                     type="button"
@@ -789,8 +778,7 @@ export function FloatingHeader({
                     }}
                   />
                 </>
-              );
-            })()}
+              )}
             {/* Language selector on list view */}
             <div className="hl-floating-header__lang">
               <LanguageSelector />
@@ -1286,29 +1274,9 @@ export function FloatingHeader({
                 )}
               </>
             )}
-            {/* Map view button - Mobile */}
-            {(() => {
-              // Don't show if explicitly hidden (collection pages manage their own toggle)
-              if (hideMapViewButton && !isCollectionPage) return null;
-              // Don't show on admin pages
-              if (location.pathname.includes("/admin")) return null;
-
-              // Check if we're on home page
-              const isOnHomePage =
-                location.pathname === buildUrl({ lang, siteKey: siteKey || undefined, path: "" }) ||
-                location.pathname ===
-                  buildUrl({ lang, siteKey: siteKey || undefined, path: "" }) + "/";
-
-              // Check if we're actually on map view (homepage with showMap=true)
-              // If we're on home page, check the showMap state from store
-              // Otherwise, we're not on map view
-              const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
-              const isOnMapView =
-                collectionOnMap ||
-                isMapViewSegment(pathTail) ||
-                (isOnHomePage && showMap && !landingMode);
-
-              return (
+            {/* Map ↔ list toggle — Mobile */}
+            {!(hideMapViewButton && !isCollectionPage) &&
+              !location.pathname.includes("/admin") && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1345,8 +1313,7 @@ export function FloatingHeader({
                 >
                   {isOnMapView ? t("public.listView") : `📍 ${t("public.mapView")}`}
                 </button>
-              );
-            })()}
+              )}
             </>
             )}
 
