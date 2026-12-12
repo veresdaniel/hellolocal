@@ -187,7 +187,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
   if (isLoading) {
     // Map has no full-width menu. A list skeleton here jumps into the map.
     if (routeIsMap) {
-      if (isPublicSsrPending()) return null;
+      if (isPublicSsrPending()) revealPublicSpa();
       return (
         <div
           className="hl-public"

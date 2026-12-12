@@ -933,14 +933,10 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     };
   }, [mapCenter, mapSettings]);
 
-  // Show spinner while critical data is loading (map settings OR places)
-  // This prevents showing empty page with just header/footer
-  // Show spinner if:
-  // 1. Map settings are loading
-  // 2. Places are loading AND we've never loaded places data before (initial load only)
-  // Don't show spinner when filters change - we have cached data and background refetch happens silently
+  // Map tiles can paint from the town or map center. Waiting for every place
+  // kept the Szeged map blank until the slowest list request finished.
   const isCriticalDataLoading =
-    isLoadingMapSettings || (isLoadingPlaces && !hasEverLoadedPlaces.current);
+    isLoadingMapSettings && isLoadingTowns && selectedTown?.lat == null;
 
   // Hold SSR until this page can paint the real destination (no skeleton flash).
   useLayoutEffect(() => {
