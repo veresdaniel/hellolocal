@@ -558,3 +558,86 @@ table tbody tr {
     align-items: end;
   }
 }
+
+/* Mobile: larger tap targets, full-width controls, readable labels */
+@media (max-width: 767px) {
+  .admin-layout .admin-control,
+  .admin-layout input[type="text"],
+  .admin-layout input[type="url"],
+  .admin-layout input[type="email"],
+  .admin-layout input[type="tel"],
+  .admin-layout input[type="password"],
+  .admin-layout input[type="search"],
+  .admin-layout input[type="number"],
+  .admin-layout input[type="date"],
+  .admin-layout input[type="datetime-local"],
+  .admin-layout input[type="time"],
+  .admin-layout select,
+  .admin-layout .admin-chip-input,
+  .admin-layout .hl-lang-switch__trigger,
+  .admin-login input[type="text"],
+  .admin-login input[type="email"],
+  .admin-login input[type="password"],
+  .admin-login input[type="search"],
+  .admin-login select,
+  .admin-login textarea {
+    min-height: 48px !important;
+    padding: 0.75rem 0.9rem !important;
+    border-radius: 12px !important;
+    font-size: 16px !important;
+  }
+
+  .admin-layout textarea {
+    min-height: 7rem;
+    padding: 0.85rem 0.9rem !important;
+    border-radius: 12px !important;
+    font-size: 16px !important;
+  }
+
+  .admin-layout select {
+    min-height: 48px !important;
+  }
+
+  .admin-layout .admin-chip-input {
+    min-height: 48px !important;
+    padding: 8px 10px !important;
+    gap: 8px;
+  }
+
+  .admin-login .admin-btn,
+  .admin-login button[type="submit"] {
+    min-height: 48px !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+  }
+
+  .admin-login a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding-block: 8px;
+  }
+
+  .guide-admin__check {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  .guide-admin__check input {
+    width: 22px;
+    height: 22px;
+  }
+
+  .guide-admin__langs button {
+    min-height: 44px;
+    min-width: 52px;
+    font-size: 14px;
+  }
+
+  .admin-layout .ai-postfix-field--input > input,
+  .admin-layout .ai-postfix-field--input > textarea,
+  .ai-postfix-field--input > input,
+  .ai-postfix-field--input > textarea {
+    padding-right: 52px !important;
+  }
+}

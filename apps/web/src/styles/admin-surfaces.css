@@ -533,6 +533,135 @@ body:has(.admin-layout) h4 {
     min-width: 0;
     max-width: 100%;
   }
+
+  /* —— Mobile form / control polish —— */
+  .admin-page-title {
+    font-size: 22px !important;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .admin-page-muted,
+  .admin-page-header__desc {
+    font-size: 14px !important;
+    line-height: 1.45;
+  }
+
+  .admin-page-section-title {
+    font-size: 13px !important;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px !important;
+  }
+
+  .admin-section-card,
+  .admin-surface {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+
+  .admin-stack {
+    gap: 18px;
+  }
+
+  .admin-field {
+    max-width: none;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .admin-field__label,
+  .admin-field > label,
+  .admin-form-compact-row .admin-field > label,
+  .admin-form-meta .admin-field > label,
+  .admin-form-pair .admin-field > label {
+    font-size: 14px;
+    padding-bottom: 6px;
+  }
+
+  .admin-field__hint {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  /* Compact / pair / meta rows → full-width stacked on phone */
+  .admin-form-compact-row,
+  .admin-form-meta,
+  .admin-form-pair,
+  .admin-form-fields-row,
+  .admin-contact-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    gap: 14px !important;
+    width: 100%;
+  }
+
+  .admin-form-compact-row > .admin-field,
+  .admin-form-meta > .admin-field,
+  .admin-form-pair > .admin-field,
+  .admin-form-fields-row > *,
+  .admin-contact-grid .admin-field {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+  }
+
+  .admin-layout input[type="number"] {
+    max-width: none;
+    width: 100%;
+  }
+
+  /* Touch-friendly primary actions */
+  .admin-btn {
+    min-height: 48px;
+    padding: 12px 18px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  .admin-page-toolbar {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .admin-page-toolbar .admin-btn,
+  .admin-page-toolbar__actions .admin-btn,
+  .admin-page-toolbar a.admin-btn {
+    min-height: 48px;
+    flex: 1 1 auto;
+  }
+
+  .admin-page-toolbar__actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .admin-row {
+    gap: 10px;
+  }
+
+  .admin-toggle,
+  .admin-check {
+    min-height: 48px;
+    align-items: center;
+  }
+
+  .admin-collapsible__title {
+    min-height: 48px;
+    padding-block: 12px;
+    font-size: 15px;
+  }
+
+  .admin-list-filters {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .admin-auth-card {
+    padding: 24px 18px;
+    border-radius: 16px;
+  }
 }
 
 /*

@@ -426,11 +426,11 @@ export function AdminDashboard() {
   const gridStyle = {
     display: "grid" as const,
     gridTemplateColumns: isMobile
-      ? "repeat(auto-fit, minmax(min(100%, 96px), 1fr))"
+      ? "repeat(2, minmax(0, 1fr))"
       : isTablet
         ? "repeat(auto-fit, minmax(min(100%, 180px), 1fr))"
         : "repeat(auto-fill, minmax(min(100%, 240px), 1fr))",
-    gap: isMobile ? "12px" : "clamp(16px, 3vw, 24px)",
+    gap: isMobile ? "14px" : "clamp(16px, 3vw, 24px)",
     width: "100%",
     maxWidth: "100%",
     boxSizing: "border-box" as const,
@@ -549,7 +549,7 @@ function DashboardCard({
       ? "var(--admin-border, #cbd5e1)"
       : "var(--admin-border-subtle)";
 
-  // Mobile: iPhone-style small icon-only cards
+  // Mobile: larger 2-col tiles — easier to tap, clearer labels
   if (isMobile) {
     return (
       <Link
@@ -557,24 +557,25 @@ function DashboardCard({
         style={{
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 6,
-          aspectRatio: "1",
+          alignItems: "flex-start",
+          justifyContent: "flex-start",
+          gap: 10,
+          minHeight: 128,
           background: "var(--admin-surface)",
-          borderRadius: 16,
+          borderRadius: 18,
           textDecoration: "none",
           color: "var(--admin-ink, #0f172a)",
-          transition: "all 0.2s ease",
+          transition: "transform 0.15s ease, box-shadow 0.15s ease",
           boxShadow: "var(--admin-shadow, 0 8px 24px rgba(15, 23, 42, 0.08))",
           border: `1px solid ${borderColor}`,
           position: "relative",
-          padding: 8,
+          padding: "16px 14px",
           boxSizing: "border-box",
+          WebkitTapHighlightColor: "transparent",
         }}
         className="admin-dash-card"
         onTouchStart={(e) => {
-          e.currentTarget.style.transform = "scale(0.95)";
+          e.currentTarget.style.transform = "scale(0.97)";
         }}
         onTouchEnd={(e) => {
           e.currentTarget.style.transform = "scale(1)";
@@ -582,26 +583,29 @@ function DashboardCard({
       >
         <div
           style={{
-            fontSize: "32px",
-            width: "32px",
-            height: "32px",
+            fontSize: "40px",
+            width: "48px",
+            height: "48px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0,
+            lineHeight: 1,
           }}
+          aria-hidden
         >
           {icon}
         </div>
         <div
           className="admin-dash-card__title"
           style={{
-            fontSize: "clamp(13px, 3vw, 15px)",
+            fontSize: "15px",
             fontFamily: "var(--admin-font-display)",
-            fontWeight: 600,
+            fontWeight: 700,
             color: "var(--admin-ink, #0f172a)",
-            textAlign: "center",
-            lineHeight: 1.2,
+            textAlign: "left",
+            lineHeight: 1.25,
+            letterSpacing: "-0.01em",
             overflow: "hidden",
             textOverflow: "ellipsis",
             display: "-webkit-box",
@@ -613,6 +617,24 @@ function DashboardCard({
           }}
         >
           {title}
+        </div>
+        <div
+          className="admin-dash-card__desc"
+          style={{
+            marginTop: "auto",
+            fontSize: "12px",
+            fontFamily: "var(--admin-font)",
+            fontWeight: 400,
+            color: "var(--admin-muted, #64748b)",
+            lineHeight: 1.35,
+            overflow: "hidden",
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            width: "100%",
+          }}
+        >
+          {description}
         </div>
       </Link>
     );
