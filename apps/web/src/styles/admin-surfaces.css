@@ -770,6 +770,14 @@ body:has(.admin-layout) h4 {
     gap: 14px;
   }
 
+  /*
+   * Collapsible summary already names the section — hide duplicate lead
+   * titles on phones so they don't stack under the header.
+   */
+  .admin-collapsible__lead-title {
+    display: none !important;
+  }
+
   .admin-list-filters {
     gap: 12px;
     padding: 14px;
@@ -1860,6 +1868,12 @@ body:has(.admin-layout) h4 {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* Optional inner section title when the accordion header is not enough (desktop). */
+.admin-collapsible__lead-title {
+  display: block;
+  margin: 0;
 }
 
 .admin-form-status {

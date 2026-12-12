@@ -1228,19 +1228,20 @@ export function EventsPage() {
             </AdminCollapsibleSection>
 
             <AdminCollapsibleSection title={t("admin.formSections.location")}>
-<label
-                  style={{
-                    display: "block",
-                    marginBottom: 8,
-                    color: "var(--admin-primary)",
-                    fontWeight: 600,
-                    fontSize: "clamp(14px, 3.5vw, 16px)",
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  }}
-                >
-                  {t("admin.location")} ({t("admin.coordinates")})
-                </label>
+              <label
+                className="admin-collapsible__lead-title"
+                style={{
+                  display: "block",
+                  marginBottom: 8,
+                  color: "var(--admin-primary)",
+                  fontWeight: 600,
+                  fontSize: "clamp(14px, 3.5vw, 16px)",
+                  fontFamily:
+                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                }}
+              >
+                {t("admin.location")} ({t("admin.coordinates")})
+              </label>
                 <div style={{ marginBottom: 16 }}>
                   <MapComponent
                     latitude={formData.lat ? parseFloat(formData.lat) : null}

@@ -1384,9 +1384,9 @@ export function PlacesPage() {
             </AdminCollapsibleSection>
 
             <AdminCollapsibleSection title={t("admin.formSections.location")}>
-<label style={{ ...labelStyle, marginBottom: 8 }}>
-                  {t("admin.location")} ({t("admin.coordinates")})
-                </label>
+              <label className="admin-collapsible__lead-title" style={{ ...labelStyle, marginBottom: 8 }}>
+                {t("admin.location")} ({t("admin.coordinates")})
+              </label>
                 <CoordinateSuggestion
                   withAddressInput
                   query={[
