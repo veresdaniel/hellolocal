@@ -183,18 +183,10 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
 
   const pathTail = location.pathname.split("/").filter(Boolean).pop();
   const routeIsMap = isMapViewSegment(pathTail);
+  const collectionOnMap = new URLSearchParams(location.search).get("view") === "map";
+  const openMapShell = routeIsMap || collectionOnMap;
 
-  if (isLoading) {
-    // Map has no full-width menu. A list skeleton here jumps into the map.
-    if (routeIsMap) {
-      if (isPublicSsrPending()) revealPublicSpa();
-      return (
-        <div
-          className="hl-public"
-          style={{ height: "100vh", background: "var(--hl-bg, #1b1730)" }}
-        />
-      );
-    }
+  if (isLoading && !openMapShell) {
     // Keep place/event hero LCP while pending; otherwise show the list skeleton
     // instead of empty navy (curator short URLs had no reveal and sat blank ~8s).
     if (isPublicSsrPending()) {
@@ -208,6 +200,23 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
         <FloatingHeader visitorAuth />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
+    );
+  }
+
+  if (isLoading && openMapShell) {
+    // Don't wait for platform before mounting HomePage — MapLibre and map
+    // settings can start while that request is still in flight.
+    if (isPublicSsrPending()) revealPublicSpa();
+    return (
+      <PlatformSettingsProvider value={null}>
+        <PublicGaOverrideProvider>
+          <PublicPixelProvider>
+            <SiteLayoutContent lang={lang} siteKey={siteKey} platform={null}>
+              {children}
+            </SiteLayoutContent>
+          </PublicPixelProvider>
+        </PublicGaOverrideProvider>
+      </PlatformSettingsProvider>
     );
   }
 
@@ -238,10 +247,17 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     return (
       <Suspense
         fallback={
-          <>
-            <FloatingHeader visitorAuth collectionPage />
-            <PublicListSkeleton label={t("common.loading")} />
-          </>
+          collectionOnMap ? (
+            <div
+              className="hl-public"
+              style={{ height: "100vh", background: "var(--hl-bg, #1b1730)" }}
+            />
+          ) : (
+            <>
+              <FloatingHeader visitorAuth collectionPage />
+              <PublicListSkeleton label={t("common.loading")} />
+            </>
+          )
         }
       >
         <CollectionDetailPage slugOverride={collectionSlug} />
@@ -261,10 +277,17 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
         return (
           <Suspense
             fallback={
-              <>
-                <FloatingHeader visitorAuth collectionPage />
-                <PublicListSkeleton label={t("common.loading")} />
-              </>
+              collectionOnMap ? (
+                <div
+                  className="hl-public"
+                  style={{ height: "100vh", background: "var(--hl-bg, #1b1730)" }}
+                />
+              ) : (
+                <>
+                  <FloatingHeader visitorAuth collectionPage />
+                  <PublicListSkeleton label={t("common.loading")} />
+                </>
+              )
             }
           >
             <CollectionDetailPage slugOverride={siteKeyParam} />
@@ -344,7 +367,7 @@ function SiteLayoutContent({
 }: {
   lang: Lang;
   siteKey: string;
-  platform: PlatformSettings;
+  platform: PlatformSettings | null;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -356,9 +379,9 @@ function SiteLayoutContent({
   const pixelOverride = usePublicPixelOverrideState();
   const pixelId = pixelOverride.active
     ? pixelOverride.id
-    : platform.analytics?.metaPixelId || null;
-  useApplyPublicFonts(platform.brand?.theme);
-  useApplyPublicTheme(platform.siteTheme, platform.brand?.theme);
+    : platform?.analytics?.metaPixelId || null;
+  useApplyPublicFonts(platform?.brand?.theme);
+  useApplyPublicTheme(platform?.siteTheme, platform?.brand?.theme);
 
   // Analytics: host-scoped GTM is loaded once in PlatformGaShell; consent UI is global (RootScrollLayout).
 
@@ -366,10 +389,14 @@ function SiteLayoutContent({
     <FooterBrandContext.Provider value={{ label: footerBrand, setLabel: setFooterBrand }}>
     <div
       className="hl-public"
-      data-theme={resolvePublicThemePreset(platform.siteTheme, platform.brand?.theme)}
+      data-theme={
+        onMap
+          ? "classic"
+          : resolvePublicThemePreset(platform?.siteTheme, platform?.brand?.theme)
+      }
       style={{
-        ...publicFontCssVars(platform.brand?.theme),
-        ...publicThemeStyle(platform.siteTheme, platform.brand?.theme),
+        ...publicFontCssVars(platform?.brand?.theme),
+        ...publicThemeStyle(platform?.siteTheme, platform?.brand?.theme),
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",

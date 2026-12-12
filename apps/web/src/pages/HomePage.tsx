@@ -68,9 +68,12 @@ import {
 } from "../lib/publicSsrHold";
 
 // MapLibre only when map view is shown — keeps list/landing/overview free of map-vendor
-const MapComponent = lazy(() =>
-  import("../components/MapComponent").then((m) => ({ default: m.MapComponent }))
-);
+const loadMapComponent = () =>
+  import("../components/MapComponent").then((m) => ({ default: m.MapComponent }));
+const MapComponent = lazy(loadMapComponent);
+if (typeof window !== "undefined" && /\/(terkep|map|karte)\/?$/.test(window.location.pathname)) {
+  void loadMapComponent();
+}
 
 /** Map chrome stays classic even when the site preset is atelier. */
 const CLASSIC_MAP_THEME_STYLE = publicThemeCssVars({ presetId: "classic" });
@@ -247,10 +250,8 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
       return result;
     },
     enabled: viewIsMap && !!siteKey,
-    staleTime: 0, // Always consider stale to ensure fresh data on lang/tenant change
-    refetchOnMount: true, // Refetch when component mounts
-    refetchOnWindowFocus: false, // Don't refetch on window focus
-    gcTime: 0, // Don't keep in cache (formerly cacheTime)
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   // Load site settings for SEO + optional opening page
@@ -933,10 +934,13 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     };
   }, [mapCenter, mapSettings]);
 
-  // Map tiles can paint from the town or map center. Waiting for every place
-  // kept the Szeged map blank until the slowest list request finished.
+  // Paint the map as soon as any center exists. Do not wait for the place list.
   const isCriticalDataLoading =
-    isLoadingMapSettings && isLoadingTowns && selectedTown?.lat == null;
+    viewIsMap &&
+    mapCenter?.lat == null &&
+    mapSettings?.lat == null &&
+    selectedTown?.lat == null &&
+    (isLoadingMapSettings || isLoadingTowns);
 
   // Hold SSR until this page can paint the real destination (no skeleton flash).
   useLayoutEffect(() => {

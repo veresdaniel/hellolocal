@@ -6,7 +6,7 @@ import { buildUrl } from "../../app/urls";
 import { mapViewSegment, townEntityPath, townSlugFromPath } from "../../app/entityPaths";
 import { useRouteCtx } from "../../app/useRouteCtx";
 import { useHostScope } from "../../app/hostScope";
-import { usePlatformSettingsContext } from "../../context/PlatformSettingsContext";
+import { usePlatformSettingsContextOptional } from "../../context/PlatformSettingsContext";
 import { LanguageSelector } from "../../components/LanguageSelector";
 import { AuthContext } from "../../contexts/AuthContext";
 import { rememberAuthReturn, visitorAuthPath } from "../../auth/visitorAuth";
@@ -68,7 +68,7 @@ export function Header() {
 
   const auth = useContext(AuthContext);
   const user = auth?.user ?? null;
-  const platformSettings = usePlatformSettingsContext();
+  const platformSettings = usePlatformSettingsContextOptional();
 
   const siteName = useViewTitle();
   const brandBadgeIcon = platformSettings?.placeholders.avatar;

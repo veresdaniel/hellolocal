@@ -855,6 +855,9 @@ app.get('*', async (req, res, next) => {
     const contentBody = content?.html || null;
     const pageChunk = pageChunkForKind(content?.kind || customDomain?.kind);
     const lcpImage = content?.lcpImage || null;
+    const mapBoot =
+      /\/(terkep|map|karte)\/?$/.test(req.path) ||
+      /(?:^|[?&])view=map(?:&|$)/.test(String(req.url || "").split("?")[1] || "");
     let html = applySocialMeta(readShell(), meta);
     if (schema) {
       const json = JSON.stringify(schema).replace(/</g, '\\u003c');
@@ -888,13 +891,15 @@ app.get('*', async (req, res, next) => {
         siteTheme,
         brandTheme,
         pageChunk,
+        mapBoot,
       });
-    } else if (contentBody || lcpImage) {
+    } else if (contentBody || lcpImage || mapBoot) {
       html = injectPublicShellHead(html, {
         lcpImage,
         pageChunk,
         siteTheme: content?.siteTheme,
         brandTheme: content?.brandTheme,
+        mapBoot,
       });
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');

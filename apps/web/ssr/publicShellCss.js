@@ -54,11 +54,11 @@ html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore)){vis
  * index.css (inline shell paints first), keep SSR h1/card as lab LCP until SPA.
  * @param {string} html
  */
-export function deferPublicSpaBoot(html) {
+export function deferPublicSpaBoot(html, opts = {}) {
   let next = html;
   // List and curator cards are the lab LCP. Vendor modulepreloads and an early
   // API handshake share Slow 4G with that image and push LCP past 3s.
-  const holdForLcp = next.includes("list-card--ssr");
+  const holdForLcp = !opts.mapBoot && next.includes("list-card--ssr");
   if (holdForLcp) {
     next = next.replace(/<link\s+rel="modulepreload"[^>]*>\s*/gi, "");
     next = next.replace(
@@ -135,7 +135,8 @@ export function deferPublicSpaBoot(html) {
     s.src=src;
     document.body.appendChild(s);
   }
-  var explore=!!document.querySelector(".hl-ssr-explore .list-card--ssr");
+  var map=/\\/(terkep|map|karte)\\/?$/.test(location.pathname)||/[?&]view=map(?:&|$)/.test(location.search);
+  var explore=!map && !!document.querySelector(".hl-ssr-explore .list-card--ssr");
   function arm(){
     if(!explore){
       if(typeof requestAnimationFrame==="function"){
@@ -169,6 +170,21 @@ export function injectPublicShellHead(html, opts = {}) {
     next = next.includes("</head>")
       ? next.replace("</head>", `    ${link}\n  </head>`)
       : `${link}${next}`;
+  }
+  if (opts.mapBoot) {
+    const mapChunk = resolvePageChunkHref("MapComponent");
+    if (mapChunk && !next.includes(mapChunk)) {
+      const link = `<link rel="modulepreload" crossorigin href="${mapChunk}" />`;
+      next = next.includes("</head>")
+        ? next.replace("</head>", `    ${link}\n  </head>`)
+        : `${link}${next}`;
+    }
+    if (!next.includes("tiles.openfreemap.org")) {
+      const tiles = `<link rel="preconnect" href="https://tiles.openfreemap.org" />`;
+      next = next.includes("</head>")
+        ? next.replace("</head>", `    ${tiles}\n  </head>`)
+        : `${tiles}${next}`;
+    }
   }
   const lcp = String(opts.lcpImage || "").trim();
   if (lcp && !next.includes('data-hl-explore-lcp="1"')) {
@@ -238,7 +254,7 @@ export function injectPublicShellHead(html, opts = {}) {
       return `<div id="root"${withClass} data-theme="${theme.presetId}">`;
     }
   );
-  return deferPublicSpaBoot(next);
+  return deferPublicSpaBoot(next, { mapBoot: Boolean(opts.mapBoot) });
 }
 
 /**

@@ -1,6 +1,6 @@
 // src/hooks/useFavicon.ts
 import { useEffect } from "react";
-import { usePlatformSettingsContext } from "../context/PlatformSettingsContext";
+import { usePlatformSettingsContextOptional } from "../context/PlatformSettingsContext";
 import { getHostFaviconUrl, useHostScope } from "../app/hostScope";
 
 /**
@@ -8,7 +8,7 @@ import { getHostFaviconUrl, useHostScope } from "../app/hostScope";
  */
 export function useFavicon() {
   // Use platform settings from context (loaded once at TenantLayout level)
-  const platformSettings = usePlatformSettingsContext();
+  const platformSettings = usePlatformSettingsContextOptional();
   const hostScope = useHostScope();
   const faviconSource =
     (hostScope.status === "ready" ? getHostFaviconUrl() : null) ||

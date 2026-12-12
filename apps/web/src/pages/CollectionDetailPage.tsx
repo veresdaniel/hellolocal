@@ -39,9 +39,15 @@ import {
   revealPublicSpa,
 } from "../lib/publicSsrHold";
 
-const MapComponent = lazy(() =>
-  import("../components/MapComponent").then((m) => ({ default: m.MapComponent }))
-);
+const loadMapComponent = () =>
+  import("../components/MapComponent").then((m) => ({ default: m.MapComponent }));
+const MapComponent = lazy(loadMapComponent);
+if (
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("view") === "map"
+) {
+  void loadMapComponent();
+}
 const MapDock = lazy(() =>
   import("../components/MapDock").then((m) => ({ default: m.MapDock }))
 );
@@ -394,7 +400,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     lang,
   });
 
-  if (isLoading) {
+  if (isLoading && !showMap) {
     return (
       <>
         <FloatingHeader visitorAuth collectionPage />
@@ -403,13 +409,13 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     );
   }
 
-  if (error || !collection) {
+  if ((error || !collection) && !(showMap && isLoading)) {
     return <NotFoundPage />;
   }
 
   return (
     <>
-    {pixelInsideSite ? null : <MetaPixel pixelId={collection.metaPixelId} />}
+    {pixelInsideSite ? null : <MetaPixel pixelId={collection?.metaPixelId} />}
     <div
       className="hl-public"
       data-theme={
@@ -507,7 +513,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
             />
           </Suspense>
         </div>
-      ) : (
+      ) : collection ? (
       <div
         style={{
           // Bleed hero under the fixed header — no navy gap above the image.
@@ -700,7 +706,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
         )}
         </div>
       </div>
-      )}
+      ) : null}
     </div>
     </>
   );

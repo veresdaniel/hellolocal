@@ -9,7 +9,10 @@ import type { PlatformSettings } from "../app/site/SiteOutletContext";
 const PlatformSettingsContext = createContext<PlatformSettings | null>(null);
 
 /** Provide resolved {@link PlatformSettings} for the active public site tree. */
-export function PlatformSettingsProvider(props: { value: PlatformSettings; children: ReactNode }) {
+export function PlatformSettingsProvider(props: {
+  value: PlatformSettings | null;
+  children: ReactNode;
+}) {
   return (
     <PlatformSettingsContext.Provider value={props.value}>
       {props.children}
