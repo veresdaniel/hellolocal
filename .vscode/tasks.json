@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "dev (live prod data)",
+      "label": "dev (local DB + API)",
       "type": "npm",
       "script": "dev",
       "problemMatcher": [],
@@ -15,19 +15,19 @@
         "kind": "build",
         "isDefault": true
       },
-      "detail": "Vite :5175 → production API (browse-only). Same as pnpm local:live."
+      "detail": "Local Postgres + API :3002 + Vite :5173. Same as pnpm local:dev."
     },
     {
-      "label": "local:dev (writable local API)",
+      "label": "local:live (production data)",
       "type": "npm",
-      "script": "local:dev",
+      "script": "local:live",
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
         "panel": "dedicated"
       },
       "group": "build",
-      "detail": "Local Postgres + API :3002 + Vite :5173"
+      "detail": "Vite :5175 → production API (browse-only, no local writable API)."
     },
     {
       "label": "local:staging",

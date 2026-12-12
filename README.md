@@ -137,26 +137,18 @@ data without a dump, use `pnpm local:live` instead.
 
 ### Run locally
 
-**Default (baked in):** production data in the browser, no local API:
+Two clear modes:
 
 ```bash
-pnpm dev            # same as pnpm local:live / pnpm start
-# → http://localhost:5175  (Vite proxies /api → https://api.hello-local.io)
-```
-
-In VS Code / Cursor, **Run Build Task** (default) also starts this live mode
-(`.vscode/tasks.json`).
-
-Other modes (separate ports):
-
-```bash
-pnpm local:dev       # migrate local DB, then web :5173 + API :3002 — apps/api/.env
+pnpm dev             # LOCAL DB + API :3002 + Vite :5173 (same as pnpm local:dev)
+pnpm local:live      # ÉLES adat: Vite :5175 → https://api.hello-local.io (browse-only)
 pnpm local:staging   # web :5174, API :3003 — .env.staging
-pnpm local:live      # alias of pnpm dev
 ```
 
-`pnpm dev` is browse-oriented: admin writes hit the live API. For a writable
-local stack use `pnpm local:dev` (optionally after `pnpm local:db:from-prod`).
+- **`pnpm dev` / `local:dev`** — always your local Postgres (`apps/api/.env`). Writes stay local.
+- **`pnpm local:live`** — always production data via API proxy. No local writable API; do not migrate/seed against live.
+
+VS Code / Cursor tasks (`.vscode/tasks.json`): default Build Task = local `dev`; separate task for `local:live`.
 
 Verify UI changes here **before** commit / CI. Or separately:
 
