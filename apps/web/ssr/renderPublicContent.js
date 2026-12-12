@@ -322,13 +322,21 @@ function renderRegionBody(lang, siteKey, platform, places, events, labels, townS
   };
 }
 
-/** Visible first paint, outside #root, so the SPA hide cannot delay LCP. */
-function visibleLcpHtml(title, lead, hero) {
+/**
+ * Visible first paint, outside #root, so the SPA hide cannot delay LCP.
+ * Place/event: hero image only — a cream title/lead block flashes wrong vs the SPA card.
+ * Collection (and other text shells): keep a compact title when there is no hero.
+ */
+function visibleLcpHtml(title, lead, hero, opts = {}) {
   const safeTitle = escapeHtml(plainText(title));
   const safeLead = escapeHtml(clip(plainText(lead), 700));
   const img = hero
     ? `<img alt="${safeTitle}" width="960" height="540" loading="eager" decoding="sync" fetchpriority="high" src="${escapeHtml(hero)}" style="width:100%;max-height:52vh;object-fit:cover;display:block;background:#e7e4dc" />`
     : "";
+  if (opts.heroOnly) {
+    if (!img) return "";
+    return `<div id="hl-lcp" style="box-sizing:border-box;width:100%;margin:0;padding:0">${img}</div>`;
+  }
   return `<div id="hl-lcp" style="box-sizing:border-box;min-height:100vh;background:#f6f4ef;color:#1b1730;font-family:'Source Sans 3',system-ui,sans-serif">
     ${img}
     <div style="box-sizing:border-box;max-width:1120px;margin:0 auto;padding:88px 20px 28px">
@@ -628,7 +636,8 @@ export async function buildPublicContentHtml({
         visibleLcpHtml(
           entity.name || entity.slug,
           entity.shortDescription || entity.seo?.description || "",
-          hero
+          hero,
+          { heroOnly: true }
         )
       );
     }
