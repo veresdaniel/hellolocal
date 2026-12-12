@@ -252,7 +252,7 @@ const LEAF_LABELS: Record<string, LabelSet> = {
   priceUnit: { hu: "Ár egység", en: "Price unit", de: "Preiseinheit" },
   freeForever: { hu: "Ingyenes megjegyzés", en: "Free note", de: "Gratis-Hinweis" },
   eventsNone: { hu: "Nincs program limit szöveg", en: "No events line", de: "Keine Termine" },
-  languagesOne: { hu: "Egy nyelv szöveg", en: "One language line", de: "Eine Sprache" },
+  languagesOne: { hu: "Nyelvesítés (egy)", en: "Localization (one)", de: "Lokalisierung (eine)" },
   intro: { hu: "Bevezető", en: "Intro", de: "Intro" },
   introP1: { hu: "Bevezető 1. bekezdés", en: "Intro paragraph 1", de: "Intro Absatz 1" },
   introP2: { hu: "Bevezető 2. bekezdés", en: "Intro paragraph 2", de: "Intro Absatz 2" },

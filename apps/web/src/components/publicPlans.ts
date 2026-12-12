@@ -244,8 +244,8 @@ export const PLAN_SHARED_LINE_FIELDS: PlanCopyField[] = [
   field("plans.places", ["Helyek sora", "Places line", "Orte-Zeile"]),
   field("plans.eventsNone", ["Nincs program", "No events", "Keine Termine"]),
   field("plans.events", ["Programok sora", "Events line", "Termine-Zeile"]),
-  field("plans.languagesOne", ["Egy nyelv sora", "One language line", "Eine Sprache"]),
-  field("plans.languages", ["Több nyelv sora", "Languages line", "Sprachen-Zeile"]),
+  field("plans.languagesOne", ["Nyelvesítés (egy)", "Localization (one)", "Lokalisierung (eine)"]),
+  field("plans.languages", ["Nyelvesítés sora", "Localizations line", "Lokalisierungen-Zeile"]),
 ];
 
 export const PLAN_CARD_FIELDS: Record<PublicPlanId, PlanCopyField[]> = {
@@ -368,21 +368,21 @@ export const PLAN_EDITOR_CHROME: Record<
   { note: string; labelsTitle: string; sharedTitle: string; municipalTitle: string; countHint: string }
 > = {
   hu: {
-    note: "A hely / program / nyelv számok a jogosultsági mátrix FREE–BASIC–PRO limitjeivel együtt mentődnek. A nevek és a pitch kézzel szerkeszthető (UiMessage). A {{count}} a sablonokban marad; a kártyák a mentett limittel töltik ki.",
+    note: "A hely / program / nyelvesítés számok a jogosultsági mátrix FREE–BASIC–PRO limitjeivel együtt mentődnek. A nevek és a pitch kézzel szerkeszthető (UiMessage). A {{count}} a sablonokban marad; a kártyák a mentett limittel töltik ki.",
     labelsTitle: "Mezőcímkék (az admin és a nyilvános blokk közös szövegei)",
     sharedTitle: "Kártyák közös sorai ({{count}} sablonok)",
     municipalTitle: "Önkormányzati csomag (nincs mátrix-limit sync)",
     countHint: "A {{count}} maradjon a szövegben.",
   },
   en: {
-    note: "Place / event / language numbers save together with FREE–BASIC–PRO matrix limits. Names and pitch stay manually editable (UiMessage). Keep {{count}} in the templates; cards fill it from the saved limit.",
+    note: "Place / event / localization numbers save together with FREE–BASIC–PRO matrix limits. Names and pitch stay manually editable (UiMessage). Keep {{count}} in the templates; cards fill it from the saved limit.",
     labelsTitle: "Field labels (shared admin and public block text)",
     sharedTitle: "Shared card lines ({{count}} templates)",
     municipalTitle: "Municipal plan (no matrix-limit sync)",
     countHint: "Keep {{count}} in the text.",
   },
   de: {
-    note: "Orte / Termine / Sprachen werden mit den FREE–BASIC–PRO-Limits der Matrix gespeichert. Namen und Pitch bleiben manuell (UiMessage). {{count}} bleibt in den Vorlagen; die Karten füllen es aus dem Limit.",
+    note: "Orte / Termine / Lokalisierungen werden mit den FREE–BASIC–PRO-Limits der Matrix gespeichert. Namen und Pitch bleiben manuell (UiMessage). {{count}} bleibt in den Vorlagen; die Karten füllen es aus dem Limit.",
     labelsTitle: "Feldbezeichnungen (gemeinsam für Admin und öffentlichen Block)",
     sharedTitle: "Gemeinsame Kartenzeilen ({{count}}-Vorlagen)",
     municipalTitle: "Gemeinde-Paket (kein Matrix-Limit-Sync)",
