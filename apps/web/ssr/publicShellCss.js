@@ -38,7 +38,7 @@ body{margin:0;min-height:100vh;font-family:var(--font-body);-webkit-font-smoothi
    Region/town list explore is clipped entirely. Curator (collection-heading) stays
    painted for LCP. */
 #root.hl-public>.hl-ssr:not(.hl-ssr-explore),#root.hl-public>.hl-ssr-explore:not(:has(>.collection-heading)),#hl-ssr-hold{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important}
-#root>.hl-ssr-explore{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:88px 20px 40px}
+#root>.hl-ssr-explore{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:var(--hl-nav-clearance,96px) 20px 40px}
 #root>.hl-ssr-explore .list-card{display:block;max-width:380px;color:inherit;text-decoration:none}
 #root>.hl-ssr-explore .list-card__media{aspect-ratio:16/10;overflow:hidden;border-radius:14px;background:rgba(27,23,48,.06)}
 #root>.hl-ssr-explore .list-card__media img{width:100%;height:100%;object-fit:cover;display:block}

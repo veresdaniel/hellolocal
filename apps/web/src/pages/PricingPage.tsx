@@ -1127,7 +1127,7 @@ export function PricingPage() {
         style={{
           minHeight: "100vh",
           background: "#1b1730",
-          paddingTop: "clamp(80px, 12vw, 100px)",
+          paddingTop: "var(--hl-nav-clearance, clamp(80px, 8vw, 96px))",
           paddingBottom: "clamp(40px, 8vw, 80px)",
           position: "relative",
           overflow: "hidden",

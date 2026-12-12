@@ -53,6 +53,11 @@
   --mist: var(--hl-mist);
   /* Horizontal inset shared by list cards + footer. Grows with the viewport. */
   --hl-public-pad-x: clamp(16px, 1.8vw, 28px);
+  /*
+   * Clearance under fixed FloatingHeader before H1 / page chrome.
+   * Mobile gets a bit more air so titles (e.g. curator H1) are not flush to the nav.
+   */
+  --hl-nav-clearance: clamp(80px, 8vw, 96px);
   /* Content measure + radii (atelier overrides via theme CSS vars). */
   --hl-content-max: 960px;
   --hl-content-pad-x: 0px;
@@ -79,6 +84,14 @@
   --hl-footer-fg: #ffffff;
   --hl-footer-muted: var(--hl-muted-on-dark);
   --hl-footer-line: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 767px) {
+  :root,
+  .hl-public {
+    /* ~69px nav + ~20–28px air (+ notch) before H1 */
+    --hl-nav-clearance: calc(env(safe-area-inset-top, 0px) + 96px);
+  }
 }
 
 .hl-public {

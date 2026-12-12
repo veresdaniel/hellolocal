@@ -211,7 +211,7 @@
 .hl-detail-shell {
   min-height: 100vh;
   background: transparent;
-  padding-top: clamp(72px, 8vw, 88px);
+  padding-top: var(--hl-nav-clearance, clamp(80px, 8vw, 96px));
   box-sizing: border-box;
 }
 

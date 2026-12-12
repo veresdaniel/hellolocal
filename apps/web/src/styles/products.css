@@ -503,3 +503,9 @@
     grid-template-columns: 1fr 1fr 1fr;
   }
 }
+
+@media (max-width: 767px) {
+  .catalog {
+    padding-top: var(--hl-nav-clearance, calc(env(safe-area-inset-top, 0px) + 96px));
+  }
+}

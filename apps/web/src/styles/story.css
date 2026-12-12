@@ -340,7 +340,8 @@
 
 @media (max-width: 767px) {
   .story {
-    padding: clamp(72px, 18vw, 88px) clamp(16px, 4vw, 28px) 24px;
+    padding: var(--hl-nav-clearance, calc(env(safe-area-inset-top, 0px) + 96px))
+      clamp(16px, 4vw, 28px) 24px;
   }
 
   .story__sheet {

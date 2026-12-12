@@ -125,7 +125,7 @@
 }
 
 .hl-skel-list__inner {
-  padding: clamp(68px, 7vw, 80px) var(--hl-public-pad-x, 16px) 32px;
+  padding: var(--hl-nav-clearance, clamp(80px, 8vw, 96px)) var(--hl-public-pad-x, 16px) 32px;
   box-sizing: border-box;
   width: 100%;
   margin: 0 auto;
@@ -183,7 +183,7 @@
 }
 
 .hl-skel-collection__inner {
-  padding: clamp(72px, 8vw, 88px) var(--hl-public-pad-x, 16px) 32px;
+  padding: var(--hl-nav-clearance, clamp(80px, 8vw, 96px)) var(--hl-public-pad-x, 16px) 32px;
   box-sizing: border-box;
   width: 100%;
   margin: 0 auto;
@@ -298,7 +298,7 @@
 .hl-skel-page {
   max-width: 960px;
   margin: 0 auto;
-  padding: clamp(72px, 10vw, 96px) 16px 48px;
+  padding: var(--hl-nav-clearance, clamp(80px, 8vw, 96px)) 16px 48px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -311,7 +311,7 @@
 
 @media (max-width: 767px) {
   .hl-skel-page--bleed {
-    padding: clamp(72px, 8vw, 88px) 0 24px;
+    padding: var(--hl-nav-clearance, calc(env(safe-area-inset-top, 0px) + 96px)) 0 24px;
   }
 
   .hl-skel-page {

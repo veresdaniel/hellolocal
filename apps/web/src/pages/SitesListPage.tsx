@@ -209,7 +209,7 @@ export function SitesListPage() {
         .tenants-list-content {
           position: relative;
           z-index: 1;
-          padding-top: 100px;
+          padding-top: var(--hl-nav-clearance, clamp(80px, 8vw, 96px));
           padding-bottom: 80px;
           width: 100%;
           overflow-x: hidden;

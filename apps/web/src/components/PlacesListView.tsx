@@ -574,7 +574,7 @@ export function PlacesListView({
           --pd-5: 32px;
           min-height: 100vh;
           background: transparent;
-          padding: clamp(68px, 7vw, 80px) var(--pd-3) var(--pd-5);
+          padding: var(--hl-nav-clearance, clamp(80px, 8vw, 96px)) var(--pd-3) var(--pd-5);
         }
         .places-discover__heading {
           display: flex;
