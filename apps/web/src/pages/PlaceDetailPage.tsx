@@ -697,6 +697,11 @@ export function PlaceDetailPage() {
     canEditPlace && resolveQ.data?.entityId
       ? `/${lang}/admin/places?edit=${resolveQ.data.entityId}`
       : undefined;
+  const heroSrc =
+    sanitizeImageUrl(place.heroImage) ||
+    sanitizeImageUrl(platformSettings?.defaultPlaceholderDetailHeroImage) ||
+    "";
+  const hasHero = Boolean(heroSrc);
 
   return (
     <>
@@ -710,7 +715,8 @@ export function PlaceDetailPage() {
         style={{
           minHeight: "100vh",
           background: "transparent",
-          paddingTop: "clamp(72px, 8vw, 88px)",
+          // Bleed hero under the fixed header — no navy gap above the image.
+          paddingTop: hasHero ? 0 : "clamp(72px, 8vw, 88px)",
         }}
       >
         <article
@@ -723,8 +729,7 @@ export function PlaceDetailPage() {
           }}
         >
           {/* Hero: always paint in SPA — #hl-lcp is removed on mount above. */}
-          {(sanitizeImageUrl(place.heroImage) ||
-            sanitizeImageUrl(platformSettings?.defaultPlaceholderDetailHeroImage)) && (
+          {hasHero && (
             <div
               style={{
                 width: "100%",
@@ -740,11 +745,7 @@ export function PlaceDetailPage() {
               }}
             >
               <ImageWithSkeleton
-                src={
-                  sanitizeImageUrl(place.heroImage) ||
-                  sanitizeImageUrl(platformSettings?.defaultPlaceholderDetailHeroImage) ||
-                  ""
-                }
+                src={heroSrc}
                 alt={place.name}
                 priority
                 width={960}
