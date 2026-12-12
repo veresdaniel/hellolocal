@@ -399,9 +399,16 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
 }
 
+.hl-public .places-discover__intro-main,
+.hl-public .places-discover__intro-copy {
+  width: 100%;
+  max-width: none;
+}
+
 .hl-public .places-discover__intro-copy,
 .hl-public .places-discover__intro-copy :is(p, li, span, div, h2, h3, h4) {
   color: var(--hl-ink, #1b1730);
+  max-width: none;
 }
 
 .hl-public .places-discover__intro-copy a {

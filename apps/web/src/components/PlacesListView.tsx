@@ -632,8 +632,12 @@ export function PlacesListView({
           flex-direction: column;
           gap: var(--pd-3);
           min-width: 0;
+          width: 100%;
+          max-width: none;
         }
         .places-discover__intro-copy {
+          width: 100%;
+          max-width: none;
           font-family: var(--font-body);
           font-size: clamp(17px, 2.4vw, 19px);
           line-height: 1.6;
