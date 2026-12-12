@@ -21,8 +21,8 @@ body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:ra
 .hl-floating-header__lang .hl-lang-switch{display:inline-flex;flex:0 0 auto;width:auto}
 .hl-floating-header__lang .hl-lang-switch__trigger{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:auto;min-width:0;min-height:36px;height:36px;padding:0 12px;border:1px solid rgba(242,244,251,.28);border-radius:999px;background:rgba(242,244,251,.08);color:#f2f4fb;font-size:13px;font-weight:600;line-height:1}
 .hl-floating-header__lang .hl-lang-switch__trigger svg{display:block;flex-shrink:0;width:12px;height:12px;margin:0}
-/* Pad both SSR and SPA .overview — dropping --ssr on hydrate used to zero padding (H1 under nav). */
-.overview,.overview.overview--ssr{box-sizing:border-box;position:relative;min-height:100vh;margin:0;padding:var(--hl-nav-clearance) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
+/* Literal pad (safe-area + 68 + 96) — same formula as overview.css; ignore theme var stomps. */
+.overview,.overview.overview--ssr{box-sizing:border-box;position:relative;min-height:100vh;margin:0;padding:calc(env(safe-area-inset-top,0px) + 164px) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
 .overview .overview__wrap,.overview--ssr .overview__wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
 .overview .overview__hero,.overview--ssr .overview__hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(28px,5vw,64px);align-items:start}
 .overview .overview__eyebrow,.overview--ssr .overview__eyebrow{display:inline-block;margin:0 0 14px;padding:0;background:none;color:var(--hl-accent);font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.35;text-transform:uppercase}

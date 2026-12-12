@@ -25,6 +25,10 @@ export function useApplyPublicTheme(siteTheme?: unknown, brandTheme?: unknown) {
     root.style.setProperty("--hl-nav-bg", "rgba(22, 19, 42, 0.92)");
     root.style.setProperty("--hl-nav-fg", "#f2f4fb");
     root.style.setProperty("--hl-nav-fg-strong", "#fffdf9");
+    // Never let theme inline styles own clearance — that yanked overview under the nav.
+    root.style.removeProperty("--hl-nav-clearance");
+    root.style.removeProperty("--hl-nav-clearance-bleed");
+    root.style.removeProperty("--hl-nav-height");
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.setAttribute("content", "#1b1730");
     // Do not strip vars on cleanup — route transitions were flashing classic

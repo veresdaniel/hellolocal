@@ -162,9 +162,7 @@ export function publicThemeCssVars(siteTheme, brandTheme) {
       "--hl-radius-sheet": atelier ? "12px" : "28px",
       "--hl-radius-control": atelier ? "8px" : "10px",
       "--hl-public-pad-x": atelier ? "clamp(16px, 1.5vw, 24px)" : "clamp(16px, 1.8vw, 28px)",
-      "--hl-nav-height": "calc(env(safe-area-inset-top, 0px) + 68px)",
-      "--hl-nav-clearance": "calc(var(--hl-nav-height) + 96px)",
-      "--hl-nav-clearance-bleed": "var(--hl-nav-height)",
+      /* Nav clearance/height come from public-tokens + shell CSS — not theme inline. */
       /* Nav chrome stays navy + light text even on atelier pages. */
       "--hl-nav-bg": "rgba(22, 19, 42, 0.88)",
       "--hl-nav-fg": "#f2f4fb",
