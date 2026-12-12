@@ -21,6 +21,9 @@ export function parkPublicSsr(): void {
   if (document.getElementById(HOLD_ID)) return;
   const root = document.getElementById("root");
   if (!root || !hasSsrBody(root)) return;
+  // Overview hero is the LCP image. Parking it keeps the landing blank until
+  // the SPA bundle paints (mobile LCP ~8s). Leave it in #root.
+  if (root.querySelector(".overview--ssr, main.overview")) return;
 
   const hold = document.createElement("div");
   hold.id = HOLD_ID;

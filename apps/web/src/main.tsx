@@ -35,7 +35,8 @@ if (typeof document !== "undefined") {
   // Explore SSR also parks into pending — always arm a fallback so a stuck layout
   // (SiteLayout null while loading) cannot leave an empty blue page forever.
   if (isOverviewSsrBoot()) {
-    document.documentElement.classList.add("hl-spa-pending");
+    // Keep the server hero visible. Hiding #root until SPA CSS made LCP wait on JS.
+    document.documentElement.classList.remove("hl-booting");
   } else {
     document.documentElement.classList.remove("hl-booting");
   }

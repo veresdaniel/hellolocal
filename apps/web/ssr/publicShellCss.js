@@ -36,8 +36,8 @@ body{margin:0;min-height:100vh;font-family:var(--font-body);-webkit-font-smoothi
 #root.hl-public{box-sizing:border-box;min-height:100vh;color:inherit;background:transparent;visibility:visible}
 /* Humans never paint crawl SSR (avoids list-page flash); bots still read the HTML. */
 #root.hl-public>.hl-ssr,#hl-ssr-hold{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important}
-html.hl-spa-pending #root{visibility:hidden!important;pointer-events:none}
-html.hl-spa-pending:not(.hl-map-boot)::before,html.hl-boot-public:not(.hl-nav-ready):not(.hl-map-boot)::before{content:"";position:fixed;top:0;left:0;right:0;z-index:1000;height:clamp(60px,8vw,72px);box-sizing:border-box;background:rgba(22,19,42,0.78);border-bottom:1px solid rgba(242,244,251,0.12);pointer-events:none}
+html.hl-spa-pending:not(.hl-overview-paint) #root{visibility:hidden!important;pointer-events:none}
+html.hl-spa-pending:not(.hl-map-boot):not(.hl-overview-paint)::before,html.hl-boot-public:not(.hl-nav-ready):not(.hl-map-boot):not(.hl-overview-paint)::before{content:"";position:fixed;top:0;left:0;right:0;z-index:1000;height:clamp(60px,8vw,72px);box-sizing:border-box;background:rgba(22,19,42,0.78);border-bottom:1px solid rgba(242,244,251,0.12);pointer-events:none}
 html.hl-nav-ready::before{content:none!important;display:none!important}
 `;
 

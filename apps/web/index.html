@@ -37,6 +37,15 @@
           /\/admin(\/|$)/.test(path) ||
           /\/(login|register|forgot-password|reset-password)\/?$/.test(path);
         document.documentElement.classList.add("hl-booting", admin ? "hl-boot-admin" : "hl-boot-public");
+        var parts = path.split("/").filter(Boolean);
+        var second = parts[1] || "";
+        var overview =
+          !admin &&
+          (parts.length === 0 ||
+            (parts.length === 1 && /^(hu|en|de)$/.test(parts[0])) ||
+            /^(attekintes|overview|ueberblick)$/.test(parts[0]) ||
+            /^(attekintes|overview|ueberblick)$/.test(second));
+        if (overview) document.documentElement.classList.add("hl-overview-paint");
         if (/\/(terkep|map|karte)\/?$/.test(path)) {
           document.documentElement.classList.add("hl-map-boot");
         }
@@ -100,7 +109,7 @@
         pointer-events: none !important;
       }
       /* SPA stays invisible until HomePage/PlaceDetail signals ready content. */
-      html.hl-spa-pending #root {
+      html.hl-spa-pending:not(.hl-overview-paint) #root {
         visibility: hidden !important;
         pointer-events: none;
       }
@@ -109,8 +118,8 @@
         is often still hidden — without this chrome the menu pops in and CLS jumps.
         Dropped when the SPA header mounts and pending is cleared.
       */
-      html.hl-spa-pending:not(.hl-map-boot)::before,
-      html.hl-boot-public:not(.hl-nav-ready):not(.hl-map-boot)::before {
+      html.hl-spa-pending:not(.hl-map-boot):not(.hl-overview-paint)::before,
+      html.hl-boot-public:not(.hl-nav-ready):not(.hl-map-boot):not(.hl-overview-paint)::before {
         content: "";
         position: fixed;
         top: 0;
