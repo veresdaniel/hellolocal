@@ -701,6 +701,7 @@ export function CollectionEditPage() {
 
         {/* Form container with white background and shadow */}
         <div
+          className="admin-form-shell"
           style={{
             padding: "clamp(24px, 5vw, 32px)",
             background: "white",
@@ -748,6 +749,7 @@ export function CollectionEditPage() {
 
           {/* Tabs */}
           <div
+            className="admin-form-panel"
             style={{
               border: "1px solid #e5e7eb",
               borderRadius: 12,

@@ -279,6 +279,7 @@ export function DomainsPage() {
 
       {(isCreating || editingId) && (
         <div
+          className="admin-form-shell"
           style={{
             padding: "clamp(24px, 5vw, 32px)",
             background: "white",

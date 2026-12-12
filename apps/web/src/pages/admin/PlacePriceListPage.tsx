@@ -256,6 +256,7 @@ export function PlacePriceListPage() {
       />
 
       <div
+        className="admin-form-shell"
         style={{
           background: "white",
           borderRadius: 16,

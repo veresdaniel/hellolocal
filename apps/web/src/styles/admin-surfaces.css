@@ -864,6 +864,30 @@ body:has(.admin-layout) h4 {
     padding: 24px 18px;
     border-radius: 16px;
   }
+
+  /*
+   * Drop the outer form white card when it nests another white panel
+   * (collapsibles / .admin-form-panel). Inner panels keep their card look —
+   * avoids “white box in white box” + double padding on phones.
+   */
+  .admin-form-shell:has(.admin-collapsible),
+  .admin-form-shell:has(.admin-form-panel),
+  .admin-page-content > div:has(> .admin-collapsible),
+  .admin-page-content > div:has(.admin-form-panel) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .admin-form-panel {
+    background: var(--admin-surface, #fff);
+    color: var(--admin-ink, #0f172a);
+    border-radius: 12px;
+    border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.12));
+    box-shadow: none;
+  }
 }
 
 /*

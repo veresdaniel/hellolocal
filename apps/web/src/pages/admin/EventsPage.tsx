@@ -732,6 +732,7 @@ export function EventsPage() {
 
       {(isCreating || editingId) && (
         <div
+          className="admin-form-shell"
           style={{
             padding: "clamp(24px, 5vw, 32px)",
             background: "var(--admin-surface)",
