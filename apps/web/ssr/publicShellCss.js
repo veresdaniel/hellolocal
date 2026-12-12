@@ -35,8 +35,12 @@ export const PUBLIC_SSR_SHELL_CSS = `
 body{margin:0;min-height:100vh;font-family:var(--font-body);-webkit-font-smoothing:antialiased}
 #root.hl-public{box-sizing:border-box;min-height:100vh;color:inherit;background:transparent;visibility:visible}
 /* Humans never paint crawl SSR (avoids list-page flash); bots still read the HTML. */
-#root.hl-public>.hl-ssr,#hl-ssr-hold{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important}
-html.hl-spa-pending:not(.hl-overview-paint) #root{visibility:hidden!important;pointer-events:none}
+#root.hl-public>.hl-ssr:not(.hl-ssr-explore),#hl-ssr-hold{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important}
+#root>.hl-ssr-explore{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:88px 20px 40px}
+#root>.hl-ssr-explore .list-card{display:block;max-width:380px;color:inherit;text-decoration:none}
+#root>.hl-ssr-explore .list-card__media{aspect-ratio:16/10;overflow:hidden;border-radius:14px;background:rgba(27,23,48,.06)}
+#root>.hl-ssr-explore .list-card__media img{width:100%;height:100%;object-fit:cover;display:block}
+html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore)){visibility:hidden!important;pointer-events:none}
 html.hl-spa-pending:not(.hl-map-boot):not(.hl-overview-paint)::before,html.hl-boot-public:not(.hl-nav-ready):not(.hl-map-boot):not(.hl-overview-paint)::before{content:"";position:fixed;top:0;left:0;right:0;z-index:1000;height:clamp(60px,8vw,72px);box-sizing:border-box;background:rgba(22,19,42,0.78);border-bottom:1px solid rgba(242,244,251,0.12);pointer-events:none}
 html.hl-nav-ready::before{content:none!important;display:none!important}
 `;
@@ -106,13 +110,23 @@ export function deferPublicSpaBoot(html) {
     s.src=src;
     document.body.appendChild(s);
   }
-  // Boot ASAP — crawl SSR is visually clipped; waiting for its h1 only delayed the SPA.
+  function afterCard(go){
+    var img=document.querySelector(".hl-ssr-explore img[fetchpriority='high']");
+    if(!img || img.complete){ go(); return; }
+    var done=false;
+    function once(){ if(done) return; done=true; go(); }
+    img.addEventListener("load",once,{once:true});
+    img.addEventListener("error",once,{once:true});
+    setTimeout(once,2000);
+  }
   function schedule(){
-    if(typeof requestAnimationFrame==="function"){
-      requestAnimationFrame(function(){ requestAnimationFrame(boot); });
-    } else {
-      setTimeout(boot, 0);
-    }
+    afterCard(function(){
+      if(typeof requestAnimationFrame==="function"){
+        requestAnimationFrame(function(){ requestAnimationFrame(boot); });
+      } else {
+        setTimeout(boot, 0);
+      }
+    });
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",schedule,{once:true});
   else schedule();

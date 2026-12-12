@@ -94,7 +94,7 @@
         Crawlable SSR stays in the HTML for bots/SEO, but must not paint for humans —
         otherwise custom-host home flashes a raw link list before PlacesListView.
       */
-      #root.hl-public > .hl-ssr,
+      #root.hl-public > .hl-ssr:not(.hl-ssr-explore),
       #hl-ssr-hold {
         position: absolute !important;
         width: 1px !important;
@@ -109,7 +109,7 @@
         pointer-events: none !important;
       }
       /* SPA stays invisible until HomePage/PlaceDetail signals ready content. */
-      html.hl-spa-pending:not(.hl-overview-paint) #root {
+      html.hl-spa-pending:not(.hl-overview-paint) #root:not(:has(.hl-ssr-explore)) {
         visibility: hidden !important;
         pointer-events: none;
       }

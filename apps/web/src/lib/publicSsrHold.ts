@@ -24,6 +24,9 @@ export function parkPublicSsr(): void {
   // Overview hero is the LCP image. Parking it keeps the landing blank until
   // the SPA bundle paints (mobile LCP ~8s). Leave it in #root.
   if (root.querySelector(".overview--ssr, main.overview")) return;
+  // Town/region list card is the LCP image. Parking it leaves the page blank
+  // until the SPA paints (desktop LCP ~3s on /szeged).
+  if (root.querySelector(".hl-ssr-explore")) return;
 
   const hold = document.createElement("div");
   hold.id = HOLD_ID;
