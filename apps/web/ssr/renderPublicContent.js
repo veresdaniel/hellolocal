@@ -433,8 +433,8 @@ function visibleLcpHtml(title, lead, hero, opts = {}) {
     : "";
   if (opts.heroOnly) {
     if (!img) return "";
-    // Nav slot is `#hl-nav-chrome` in index.html (instant paint). Do not stack a
-    // second fixed bar here — that caused a double-height jump on SPA reveal.
+    // FloatingHeader owns the nav slot in the SPA. Do not stack a second fixed
+    // bar in LCP HTML — that caused a double-height jump on reveal.
     return `<div id="hl-lcp" style="box-sizing:border-box;width:100%;margin:0;padding:0">${img}</div>`;
   }
   return `<div id="hl-lcp" style="box-sizing:border-box;min-height:100vh;background:#f6f4ef;color:#1b1730;font-family:'Source Sans 3',system-ui,sans-serif">
