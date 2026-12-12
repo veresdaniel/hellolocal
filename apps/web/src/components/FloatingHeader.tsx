@@ -189,7 +189,7 @@ export function FloatingHeader({
       : primary
         ? "1px solid var(--hl-nav-primary-bg, #fffdf9)"
         : "1px solid var(--hl-nav-ghost-border, rgba(242, 244, 251, 0.28))",
-    borderRadius: "var(--hl-radius-control, 999px)",
+    borderRadius: wide ? 12 : "var(--hl-radius-control, 999px)",
     background: wide
       ? primary
         ? "var(--hl-nav-wide-primary-bg, #1b1730)"
@@ -1042,438 +1042,226 @@ export function FloatingHeader({
         {isMobile &&
           typeof document !== "undefined" &&
           createPortal(
-          <nav
-            data-mobile-menu
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              width: "100%",
-              maxWidth: "100%",
-              height: "100%",
-              background: "var(--hl-nav-drawer-bg, #fffdf9)",
-              zIndex: 12000,
-              opacity: isMobileMenuOpen ? 1 : 0,
-              visibility: isMobileMenuOpen ? "visible" : "hidden",
-              transition: "opacity 0.3s ease, visibility 0.3s ease",
-              pointerEvents: isMobileMenuOpen ? "auto" : "none",
-              overflowY: "auto",
-              overflowX: "hidden",
-              WebkitOverflowScrolling: "touch",
-              padding: "72px 20px max(20px, env(safe-area-inset-bottom))",
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-              boxSizing: "border-box",
-            }}
-            onClick={(e) => {
-              // Close menu when clicking on the overlay (not on menu items)
-              if (e.target === e.currentTarget) {
-                setIsMobileMenuOpen(false);
-              }
-            }}
-          >
-            {/* Close Button - Top Right */}
-            <button
+            <nav
+              className="hl-mobile-drawer"
+              data-mobile-menu
+              data-open={isMobileMenuOpen ? "true" : "false"}
+              aria-hidden={!isMobileMenuOpen}
               onClick={(e) => {
-                e.stopPropagation();
-                setIsMobileMenuOpen(false);
+                if (e.target === e.currentTarget) setIsMobileMenuOpen(false);
               }}
-              style={{
-                position: "absolute",
-                top: 12,
-                right: 12,
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                padding: 12,
-                minWidth: 44,
-                minHeight: 44,
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-                alignItems: "center",
-                justifyContent: "center",
-                zIndex: 10001,
-                touchAction: "manipulation",
-                WebkitTapHighlightColor: "rgba(0, 0, 0, 0.1)",
-                boxSizing: "border-box",
-              }}
-              aria-label={t("public.close")}
             >
-              <span
-                style={{
-                  width: 24,
-                  height: 2,
-                  background: "#1a1a1a",
-                  transition: "all 0.3s ease",
-                  transform: "rotate(45deg)",
-                  position: "absolute",
-                }}
-              />
-              <span
-                style={{
-                  width: 24,
-                  height: 2,
-                  background: "#1a1a1a",
-                  transition: "all 0.3s ease",
-                  transform: "rotate(-45deg)",
-                  position: "absolute",
-                }}
-              />
-            </button>
-            {isOverview ? (
-              <>
-                <button type="button" onClick={scrollToDemo} style={menuButton(true, true)}>
-                  {t("public.overview.demo.submit")}
-                </button>
-                <a
-                  href="#how"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  style={{
-                    ...menuButton(false, true),
-                    textDecoration: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {t("public.overview.ctaSecondary")}
-                </a>
-                {user && showAuthButtons && hasActiveSite ? (
-                  <Link
-                    to={buildUrl({ lang, path: "admin" })}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    style={{
-                      ...menuButton(true, true),
-                      textDecoration: "none",
-                      marginTop: 4,
-                    }}
-                  >
-                    {t("admin.dashboard")}
-                  </Link>
-                ) : null}
-                {!user ? (
-                  <Link
-                    to={`/${lang}/admin/login`}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    style={{
-                      ...menuButton(false, true),
-                      textDecoration: "none",
-                      marginTop: 4,
-                    }}
-                  >
-                    {t("public.visitorAuth.login")}
-                  </Link>
-                ) : null}
-              </>
-            ) : (
-            <>
-            {/* Not logged in: Sign in and Sign up buttons - Mobile */}
-            {showVisitorLinks && (
-              <>
-                <div style={{ display: "flex", gap: 8, width: "100%" }}>
-                  <Link
-                    to={buildUrl({ lang, path: "login" })}
-                    onClick={() => {
-                      trackGtmAuthClick("login");
-                      rememberAuthReturn();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    style={menuButton(false, true)}
-                  >
-                    {t("public.visitorAuth.login")}
-                  </Link>
-                  <Link
-                    to={buildUrl({ lang, path: "register" })}
-                    onClick={() => {
-                      trackGtmAuthClick("register");
-                      rememberAuthReturn();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    style={menuButton(true, true)}
-                  >
-                    {t("public.visitorAuth.register")}
-                  </Link>
-                </div>
-              </>
-            )}
-
-            {/* Logged in: primary action buttons - Mobile */}
-            {user && showAuthButtons && (
-              <>
-                {/* Visitor - Switch to free plan - Mobile */}
-                {isVisitor && !visitorAuth && (
-                  <button
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      setShowActivationModal(true);
-                    }}
-                    style={{
-                      margin: "12px 0",
-                      background: "var(--hl-nav-wide-primary-bg, #1b1730)",
-                      border: "none",
-                      borderRadius: 12,
-                      color: "white",
-                      fontSize: 18,
-                      fontWeight: 600,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      cursor: "pointer",
-                      padding: "16px 24px",
-                      transition: "all 0.2s",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 8,
-                      boxShadow: "0 4px 12px rgba(196, 92, 38, 0.3)",
-                      touchAction: "manipulation",
-                      WebkitTapHighlightColor: "rgba(196, 92, 38, 0.2)",
-                    }}
-                    onTouchStart={(e) => {
-                      e.currentTarget.style.transform = "scale(0.98)";
-                    }}
-                    onTouchEnd={(e) => {
-                      e.currentTarget.style.transform = "scale(1)";
-                    }}
-                  >
-                    ✨ {t("public.activateFree.cta")}
-                  </button>
-                )}
-                {/* Has active site - Dashboard button - Mobile */}
-                {hasActiveSite && (
-                  <Link
-                    to={buildUrl({ lang, path: "admin" })}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    style={{
-                      textDecoration: "none",
-                      margin: "12px 0",
-                      background: "var(--hl-nav-wide-primary-bg, #1b1730)",
-                      color: "white",
-                      fontSize: 18,
-                      fontWeight: 600,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      padding: "16px 24px",
-                      borderRadius: 12,
-                      transition: "all 0.2s",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 8,
-                      boxShadow: "0 4px 12px rgba(196, 92, 38, 0.3)",
-                      touchAction: "manipulation",
-                      WebkitTapHighlightColor: "rgba(196, 92, 38, 0.2)",
-                    }}
-                    onTouchStart={(e) => {
-                      e.currentTarget.style.transform = "scale(0.98)";
-                    }}
-                    onTouchEnd={(e) => {
-                      e.currentTarget.style.transform = "scale(1)";
-                    }}
-                  >
-                    📊 {t("admin.dashboard")}
-                  </Link>
-                )}
-              </>
-            )}
-            {/* Map ↔ list toggle — Mobile */}
-            {!(hideMapViewButton && !isCollectionPage) &&
-              !location.pathname.includes("/admin") && (
+              <div className="hl-mobile-drawer__header">
+                <p className="hl-mobile-drawer__brand">
+                  {headerBrand ||
+                    siteName ||
+                    t("common.siteName", { defaultValue: "HelloLocal" }) ||
+                    "HelloLocal"}
+                </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    trackGtmSelectContent(isOnMapView ? "list_view" : "map_view");
-                    openExplore(isOnMapView ? "list" : "map");
-                  }}
-                  style={{
-                    margin: 0,
-                    background: "rgba(196, 92, 38, 0.1)",
-                    border: "1px solid rgba(196, 92, 38, 0.3)",
-                    borderRadius: 12,
-                    color: "#c45c26",
-                    fontSize: 17,
-                    fontWeight: 600,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    cursor: "pointer",
-                    padding: "14px 20px",
-                    transition: "all 0.2s",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    boxShadow: "0 2px 8px rgba(196, 92, 38, 0.2)",
-                    touchAction: "manipulation",
-                    WebkitTapHighlightColor: "rgba(196, 92, 38, 0.2)",
-                  }}
-                  onTouchStart={(e) => {
-                    e.currentTarget.style.transform = "scale(0.98)";
-                  }}
-                  onTouchEnd={(e) => {
-                    e.currentTarget.style.transform = "scale(1)";
-                  }}
-                >
-                  {isOnMapView ? t("public.listView") : `📍 ${t("public.mapView")}`}
-                </button>
-              )}
-            </>
-            )}
-
-            {/* Secondary links — compact list (was oversized padding / minHeight) */}
-            <div
-              style={{
-                marginTop: 4,
-                paddingTop: 12,
-                borderTop: "1px solid rgba(0, 0, 0, 0.1)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 2,
-              }}
-            >
-              <div style={{ padding: "4px 8px 8px" }}>
-                <LanguageSelector />
-              </div>
-              {(
-                [
-                  {
-                    key: "imprint",
-                    to: buildUrl({ lang, path: legalSegment(lang, "imprint") }),
-                    label: t("public.legal.imprint.title"),
-                    active: pathnameHasLegal(location.pathname, "imprint"),
-                  },
-                  {
-                    key: "terms",
-                    to: buildUrl({ lang, path: legalSegment(lang, "terms") }),
-                    label: t("public.legal.terms.title"),
-                    active: pathnameHasLegal(location.pathname, "terms"),
-                  },
-                  {
-                    key: "privacy",
-                    to: buildUrl({ lang, path: legalSegment(lang, "privacy") }),
-                    label: t("public.legal.privacy.title"),
-                    active: pathnameHasLegal(location.pathname, "privacy"),
-                  },
-                  {
-                    key: "static",
-                    to: buildUrl({ lang, path: "static-pages" }),
-                    label: t("admin.dashboardCards.staticPages"),
-                    active: location.pathname.includes("static-pages"),
-                  },
-                ] as const
-              ).map((item) => (
-                <Link
-                  key={item.key}
-                  to={item.to}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  style={{
-                    textDecoration: "none",
-                    color: "#1a1a1a",
-                    fontSize: 16,
-                    fontWeight: 500,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    padding: "10px 12px",
-                    minHeight: 44,
-                    borderRadius: 10,
-                    background: item.active ? "rgba(196, 92, 38, 0.1)" : "transparent",
-                    display: "flex",
-                    alignItems: "center",
-                    touchAction: "manipulation",
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  openCookieConsentSettings();
-                }}
-                style={{
-                  textAlign: "left",
-                  color: "#1a1a1a",
-                  fontSize: 16,
-                  fontWeight: 500,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  padding: "10px 12px",
-                  minHeight: 44,
-                  borderRadius: 10,
-                  background: "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  touchAction: "manipulation",
-                }}
-              >
-                {t("cookieConsent.settings")}
-              </button>
-            </div>
-
-            {/* Username + logout — end of mobile menu */}
-            {user && showAuthButtons && (
-              <>
-                <div
-                  style={{
-                    margin: "12px 0 0",
-                    padding: "20px 0 0",
-                    borderTop: "1px solid rgba(0, 0, 0, 0.08)",
-                    fontSize: 18,
-                    fontWeight: 600,
-                    color: "#1a1a1a",
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  }}
-                >
-                  {user.username || user.email || t("admin.user") || "User"}
-                </div>
-                <button
-                  onClick={async () => {
+                  className="hl-mobile-drawer__close"
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setIsMobileMenuOpen(false);
-                    if (authContext) {
-                      await authContext.logout(true);
-                    }
                   }}
-                  style={{
-                    margin: "12px 0 0",
-                    background: "transparent",
-                    border: "1px solid rgba(27, 23, 48, 0.16)",
-                    borderRadius: 12,
-                    color: "var(--hl-nav-on-drawer, #1b1730)",
-                    fontSize: 18,
-                    fontWeight: 500,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    cursor: "pointer",
-                    padding: "16px 24px",
-                    transition: "all 0.2s",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    boxShadow: "none",
-                    touchAction: "manipulation",
-                    WebkitTapHighlightColor: "rgba(245, 87, 108, 0.2)",
-                  }}
-                  onTouchStart={(e) => {
-                    e.currentTarget.style.transform = "scale(0.98)";
-                  }}
-                  onTouchEnd={(e) => {
-                    e.currentTarget.style.transform = "scale(1)";
+                  aria-label={t("public.close")}
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                    <path
+                      d="M4.5 4.5 13.5 13.5M13.5 4.5 4.5 13.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="hl-mobile-drawer__actions">
+                {isOverview ? (
+                  <>
+                    <button
+                      type="button"
+                      className="hl-mobile-drawer__btn hl-mobile-drawer__btn--primary"
+                      onClick={scrollToDemo}
+                    >
+                      {t("public.overview.demo.submit")}
+                    </button>
+                    <a
+                      href="#how"
+                      className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {t("public.overview.ctaSecondary")}
+                    </a>
+                    {user && showAuthButtons && hasActiveSite ? (
+                      <Link
+                        to={buildUrl({ lang, path: "admin" })}
+                        className="hl-mobile-drawer__btn hl-mobile-drawer__btn--primary"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        {t("admin.dashboard")}
+                      </Link>
+                    ) : null}
+                    {!user ? (
+                      <Link
+                        to={`/${lang}/admin/login`}
+                        className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        {t("public.visitorAuth.login")}
+                      </Link>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    {showVisitorLinks ? (
+                      <div className="hl-mobile-drawer__row">
+                        <Link
+                          to={buildUrl({ lang, path: "login" })}
+                          className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
+                          onClick={() => {
+                            trackGtmAuthClick("login");
+                            rememberAuthReturn();
+                            setIsMobileMenuOpen(false);
+                          }}
+                        >
+                          {t("public.visitorAuth.login")}
+                        </Link>
+                        <Link
+                          to={buildUrl({ lang, path: "register" })}
+                          className="hl-mobile-drawer__btn hl-mobile-drawer__btn--primary"
+                          onClick={() => {
+                            trackGtmAuthClick("register");
+                            rememberAuthReturn();
+                            setIsMobileMenuOpen(false);
+                          }}
+                        >
+                          {t("public.visitorAuth.register")}
+                        </Link>
+                      </div>
+                    ) : null}
+
+                    {user && showAuthButtons ? (
+                      <>
+                        {isVisitor && !visitorAuth ? (
+                          <button
+                            type="button"
+                            className="hl-mobile-drawer__btn hl-mobile-drawer__btn--primary"
+                            onClick={() => {
+                              setIsMobileMenuOpen(false);
+                              setShowActivationModal(true);
+                            }}
+                          >
+                            {t("public.activateFree.cta")}
+                          </button>
+                        ) : null}
+                        {hasActiveSite ? (
+                          <Link
+                            to={buildUrl({ lang, path: "admin" })}
+                            className="hl-mobile-drawer__btn hl-mobile-drawer__btn--primary"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                          >
+                            {t("admin.dashboard")}
+                          </Link>
+                        ) : null}
+                      </>
+                    ) : null}
+
+                    {!(hideMapViewButton && !isCollectionPage) &&
+                    !location.pathname.includes("/admin") ? (
+                      <button
+                        type="button"
+                        className="hl-mobile-drawer__btn hl-mobile-drawer__btn--accent"
+                        onClick={() => {
+                          trackGtmSelectContent(isOnMapView ? "list_view" : "map_view");
+                          openExplore(isOnMapView ? "list" : "map");
+                        }}
+                      >
+                        {isOnMapView ? t("public.listView") : t("public.mapView")}
+                      </button>
+                    ) : null}
+                  </>
+                )}
+              </div>
+
+              <div className="hl-mobile-drawer__meta">
+                <div className="hl-mobile-drawer__lang">
+                  <LanguageSelector />
+                </div>
+                {(
+                  [
+                    {
+                      key: "imprint",
+                      to: buildUrl({ lang, path: legalSegment(lang, "imprint") }),
+                      label: t("public.legal.imprint.title"),
+                      active: pathnameHasLegal(location.pathname, "imprint"),
+                    },
+                    {
+                      key: "terms",
+                      to: buildUrl({ lang, path: legalSegment(lang, "terms") }),
+                      label: t("public.legal.terms.title"),
+                      active: pathnameHasLegal(location.pathname, "terms"),
+                    },
+                    {
+                      key: "privacy",
+                      to: buildUrl({ lang, path: legalSegment(lang, "privacy") }),
+                      label: t("public.legal.privacy.title"),
+                      active: pathnameHasLegal(location.pathname, "privacy"),
+                    },
+                    {
+                      key: "static",
+                      to: buildUrl({ lang, path: "static-pages" }),
+                      label: t("admin.dashboardCards.staticPages"),
+                      active: location.pathname.includes("static-pages"),
+                    },
+                  ] as const
+                ).map((item) => (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    className={`hl-mobile-drawer__link${item.active ? " is-active" : ""}`}
+                    aria-current={item.active ? "page" : undefined}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <button
+                  type="button"
+                  className="hl-mobile-drawer__link"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    openCookieConsentSettings();
                   }}
                 >
-                  🚪 {t("admin.logout")}
+                  {t("cookieConsent.settings")}
                 </button>
-              </>
-            )}
-          </nav>,
-          document.body
-        )}
+              </div>
+
+              {user && showAuthButtons ? (
+                <>
+                  <div className="hl-mobile-drawer__user">
+                    {user.username || user.email || t("admin.user") || "User"}
+                  </div>
+                  <button
+                    type="button"
+                    className="hl-mobile-drawer__btn hl-mobile-drawer__btn--secondary"
+                    style={{ marginTop: 10 }}
+                    onClick={async () => {
+                      setIsMobileMenuOpen(false);
+                      if (authContext) await authContext.logout(true);
+                    }}
+                  >
+                    {t("admin.logout")}
+                  </button>
+                </>
+              ) : null}
+            </nav>,
+            document.body
+          )}
 
         {/* Activation Confirmation Modal */}
         {showActivationModal && (
