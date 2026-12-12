@@ -262,27 +262,6 @@ export function Footer({
               >
                 {t("cookieConsent.settings")}
               </button>
-              <a
-                href={platformLandingHref(lang)}
-                style={{
-                  color: "white",
-                  textDecoration: "none",
-                  fontSize: 15,
-                  fontWeight: 500,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  opacity: 0.9,
-                  transition: "opacity 0.2s",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.opacity = "1";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.opacity = "0.9";
-                }}
-              >
-                {t("public.overview.menu")}
-              </a>
               <Link
                 to={buildUrl({
                   lang,
@@ -391,13 +370,15 @@ export function Footer({
                 <h4>{t("public.footer.quickLinks") || "Gyors linkek"}</h4>
                 <ul>
                   <li><Link to={home}>{t("public.home.title")}</Link></li>
-                  <li>
-                    {overview.startsWith("http") ? (
-                      <a href={overview}>{t("public.footer.platform")}</a>
-                    ) : (
-                      <Link to={overview}>{t("public.overview.menu")}</Link>
-                    )}
-                  </li>
+                  {variant === "overview" ? (
+                    <li>
+                      {overview.startsWith("http") ? (
+                        <a href={overview}>{t("public.footer.platform")}</a>
+                      ) : (
+                        <Link to={overview}>{t("public.overview.menu")}</Link>
+                      )}
+                    </li>
+                  ) : null}
                   {hasStaticPages && (
                     <li><Link to={staticPagesPath}>{t("public.staticPages.title")}</Link></li>
                   )}
