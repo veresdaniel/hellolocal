@@ -14,6 +14,7 @@
     "dev:api": "pnpm -C apps/api start:dev",
     "local:dev": "node scripts/local-dev.cjs",
     "local:migrate": "pnpm -C apps/api migrate:deploy",
+    "local:db:from-prod": "node scripts/local-db-from-prod.cjs",
     "local:staging": "node scripts/staging.cjs",
     "local:live": "node scripts/local-live.cjs",
     "staging:web": "pnpm -C apps/web staging",

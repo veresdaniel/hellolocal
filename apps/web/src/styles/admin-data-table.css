@@ -286,6 +286,32 @@
   color: var(--hl-muted, #665d78);
 }
 
+/* Dual layout: CSS decides phone vs desktop (JS isMobile is only a hint). */
+.admin-data-table__mobile {
+  display: none;
+}
+
+.admin-data-table__mobile-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 12px 0;
+  box-sizing: border-box;
+}
+
+.admin-data-table__mobile-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-data-table__mobile-filter > span {
+  color: var(--admin-muted, #64748b);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* Mobile: stacked cards instead of a horizontally scrolling table */
 .admin-data-table__cards {
   display: flex;
@@ -389,8 +415,34 @@
 }
 
 @media (max-width: 767px) {
+  .admin-data-table {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .admin-data-table__mobile {
+    display: block;
+  }
+
+  .admin-data-table__wrap {
+    display: none !important;
+  }
+
   .admin-data-table__card-field {
     grid-template-columns: 1fr;
+  }
+
+  .admin-data-table .admin-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .admin-data-table .admin-pagination > div {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 

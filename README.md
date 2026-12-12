@@ -118,6 +118,23 @@ pnpm -C apps/api db:reset
 
 Seed loads a superadmin and sample region content when empty. Do not run against production.
 
+### Mirror production data into local Postgres
+
+Needs `pg_dump` / `pg_restore` on your PATH and a running local DB
+(`docker compose up -d postgres`). Uses the **External** (or reachable)
+production `DATABASE_URL` — never commit it.
+
+```bash
+# apps/api/.env DATABASE_URL must point at localhost
+PROD_DATABASE_URL='postgresql://…' pnpm local:db:from-prod --yes
+pnpm local:migrate   # only if dump schema lags migrations
+pnpm local:dev
+```
+
+This **overwrites** the local database with a full copy (including PII).
+The script refuses non-local target hosts. For read-only browsing of live
+data without a dump, use `pnpm local:live` instead.
+
 ### Run locally
 
 Three parallel modes (separate ports):

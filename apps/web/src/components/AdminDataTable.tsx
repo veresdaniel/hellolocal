@@ -231,195 +231,216 @@ export function AdminDataTable<T>({
     }));
   };
 
-  return (
-    <div className={`admin-data-table${className ? ` ${className}` : ""}${isMobile ? " is-mobile" : ""}`}>
-      {isMobile ? (
-        <div className="admin-data-table__cards">
-          {isLoading ? (
-            <div className="admin-data-table__empty">{t("common.loading")}…</div>
-          ) : pageItems.length === 0 ? (
-            <div className="admin-data-table__empty">
-              {emptyMessage || t("admin.table.noData")}
+  const filterableColumns = columns.filter((column) => column.filterable !== false);
+  const emptyLabel = emptyMessage || t("admin.table.noData");
+
+  const cardsBody = isLoading ? (
+    <div className="admin-data-table__empty">{t("common.loading")}…</div>
+  ) : pageItems.length === 0 ? (
+    <div className="admin-data-table__empty">{emptyLabel}</div>
+  ) : (
+    pageItems.map((item) => {
+      const id = getItemId(item);
+      const rows = cardRowsFor(item);
+      return (
+        <article key={id} className="admin-data-table__card">
+          <div className="admin-data-table__card-head">
+            <div className="admin-data-table__card-title">
+              {mobileCard?.title ? mobileCard.title(item) : columns[0]?.render(item)}
             </div>
-          ) : (
-            pageItems.map((item) => {
-              const id = getItemId(item);
-              const rows = cardRowsFor(item);
-              return (
-                <article key={id} className="admin-data-table__card">
-                  <div className="admin-data-table__card-head">
-                    <div className="admin-data-table__card-title">
-                      {mobileCard?.title ? mobileCard.title(item) : columns[0]?.render(item)}
-                    </div>
-                    {mobileCard?.subtitle ? (
-                      <div className="admin-data-table__card-sub">{mobileCard.subtitle(item)}</div>
-                    ) : null}
-                  </div>
-                  {rows.length > 0 ? (
-                    <dl className="admin-data-table__card-fields">
-                      {rows.map((row) => (
-                        <div key={row.key} className="admin-data-table__card-field">
-                          {row.label ? <dt>{row.label}</dt> : null}
-                          <dd className={row.label ? undefined : "admin-data-table__card-field--bare"}>
-                            {row.node}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : null}
-                  {hasActions ? (
-                    <div className="admin-data-table__card-actions">{renderRowActions(item)}</div>
-                  ) : null}
-                </article>
-              );
-            })
-          )}
-        </div>
-      ) : (
-        <div className="admin-data-table__wrap">
-          <table className="admin-data-table__table">
-            <thead>
-              <tr>
-                <th className="admin-data-table__drag-col" />
-                {columns.map((column) => {
-                  const sortable = column.sortable !== false;
-                  const active = sort?.key === column.key;
-                  return (
-                    <th
-                      key={column.key}
-                      style={{ textAlign: column.align || "left", width: column.width }}
-                      aria-sort={
-                        active ? (sort?.dir === "asc" ? "ascending" : "descending") : "none"
-                      }
-                    >
-                      {sortable ? (
-                        <button
-                          type="button"
-                          className={`admin-data-table__sort${active ? " is-active" : ""}`}
-                          onClick={() => toggleSort(column.key)}
-                        >
-                          <span>{column.label}</span>
-                          <span className="admin-data-table__sort-mark" aria-hidden="true">
-                            {active ? (sort?.dir === "asc" ? "↑" : "↓") : "↕"}
-                          </span>
-                        </button>
-                      ) : (
-                        <span className="admin-data-table__label">{column.label}</span>
-                      )}
-                    </th>
-                  );
-                })}
-                {hasActions ? (
-                  <th className="admin-data-table__actions">
-                    <span className="admin-data-table__label">
-                      {actionsLabel || t("admin.table.actions")}
-                    </span>
-                  </th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="admin-data-table__filters">
-                <td className="admin-data-table__drag-col" />
-                {columns.map((column) => (
-                  <td key={`${column.key}-filter`} style={{ textAlign: column.align || "left" }}>
-                    {column.filterable === false ? null : (
-                      <ColumnFilterCombobox
-                        value={filters[column.key] || ""}
-                        options={filterOptions.get(column.key) || []}
-                        ariaLabel={t("admin.table.filterColumn", { column: column.label })}
-                        placeholder={t("admin.table.filterPlaceholder")}
-                        onChange={(value) => setFilter(column.key, value)}
-                      />
+            {mobileCard?.subtitle ? (
+              <div className="admin-data-table__card-sub">{mobileCard.subtitle(item)}</div>
+            ) : null}
+          </div>
+          {rows.length > 0 ? (
+            <dl className="admin-data-table__card-fields">
+              {rows.map((row) => (
+                <div key={row.key} className="admin-data-table__card-field">
+                  {row.label ? <dt>{row.label}</dt> : null}
+                  <dd className={row.label ? undefined : "admin-data-table__card-field--bare"}>
+                    {row.node}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          {hasActions ? (
+            <div className="admin-data-table__card-actions">{renderRowActions(item)}</div>
+          ) : null}
+        </article>
+      );
+    })
+  );
+
+  // Render both layouts; CSS @media toggles visibility so DevTools / zoom
+  // cannot leave a squeezed desktop table on a phone-width viewport.
+  return (
+    <div
+      className={`admin-data-table${className ? ` ${className}` : ""}${isMobile ? " is-mobile" : ""}`}
+    >
+      <div className="admin-data-table__mobile" aria-hidden={!isMobile}>
+        {filterableColumns.length > 0 ? (
+          <div className="admin-data-table__mobile-filters">
+            {filterableColumns.map((column) => (
+              <label key={`m-filter-${column.key}`} className="admin-data-table__mobile-filter">
+                <span>{column.label}</span>
+                <ColumnFilterCombobox
+                  value={filters[column.key] || ""}
+                  options={filterOptions.get(column.key) || []}
+                  ariaLabel={t("admin.table.filterColumn", { column: column.label })}
+                  placeholder={t("admin.table.filterPlaceholder")}
+                  onChange={(value) => setFilter(column.key, value)}
+                />
+              </label>
+            ))}
+          </div>
+        ) : null}
+        <div className="admin-data-table__cards">{cardsBody}</div>
+      </div>
+
+      <div className="admin-data-table__wrap" aria-hidden={isMobile}>
+        <table className="admin-data-table__table">
+          <thead>
+            <tr>
+              <th className="admin-data-table__drag-col" />
+              {columns.map((column) => {
+                const sortable = column.sortable !== false;
+                const active = sort?.key === column.key;
+                return (
+                  <th
+                    key={column.key}
+                    style={{ textAlign: column.align || "left", width: column.width }}
+                    aria-sort={
+                      active ? (sort?.dir === "asc" ? "ascending" : "descending") : "none"
+                    }
+                  >
+                    {sortable ? (
+                      <button
+                        type="button"
+                        className={`admin-data-table__sort${active ? " is-active" : ""}`}
+                        onClick={() => toggleSort(column.key)}
+                      >
+                        <span>{column.label}</span>
+                        <span className="admin-data-table__sort-mark" aria-hidden="true">
+                          {active ? (sort?.dir === "asc" ? "↑" : "↓") : "↕"}
+                        </span>
+                      </button>
+                    ) : (
+                      <span className="admin-data-table__label">{column.label}</span>
                     )}
-                  </td>
-                ))}
-                {hasActions ? <td className="admin-data-table__actions" /> : null}
+                  </th>
+                );
+              })}
+              {hasActions ? (
+                <th className="admin-data-table__actions">
+                  <span className="admin-data-table__label">
+                    {actionsLabel || t("admin.table.actions")}
+                  </span>
+                </th>
+              ) : null}
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="admin-data-table__filters">
+              <td className="admin-data-table__drag-col" />
+              {columns.map((column) => (
+                <td key={`${column.key}-filter`} style={{ textAlign: column.align || "left" }}>
+                  {column.filterable === false ? null : (
+                    <ColumnFilterCombobox
+                      value={filters[column.key] || ""}
+                      options={filterOptions.get(column.key) || []}
+                      ariaLabel={t("admin.table.filterColumn", { column: column.label })}
+                      placeholder={t("admin.table.filterPlaceholder")}
+                      onChange={(value) => setFilter(column.key, value)}
+                    />
+                  )}
+                </td>
+              ))}
+              {hasActions ? <td className="admin-data-table__actions" /> : null}
+            </tr>
+            {isLoading ? (
+              <tr>
+                <td
+                  colSpan={columns.length + (hasActions ? 1 : 0) + 1}
+                  className="admin-data-table__empty"
+                >
+                  {t("common.loading")}…
+                </td>
               </tr>
-              {isLoading ? (
-                <tr>
-                  <td
-                    colSpan={columns.length + (hasActions ? 1 : 0) + 1}
-                    className="admin-data-table__empty"
+            ) : pageItems.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={columns.length + (hasActions ? 1 : 0) + 1}
+                  className="admin-data-table__empty"
+                >
+                  {emptyLabel}
+                </td>
+              </tr>
+            ) : (
+              pageItems.map((item) => {
+                const id = getItemId(item);
+                return (
+                  <tr
+                    key={id}
+                    className={dragId === id ? "is-dragging" : undefined}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      if (!dragId || dragId === id) return;
+                      const ids = pageItems.map(getItemId);
+                      const from = ids.indexOf(dragId);
+                      const to = ids.indexOf(id);
+                      if (from < 0 || to < 0) return;
+                      ids.splice(from, 1);
+                      ids.splice(to, 0, dragId);
+                      setQuery((prev) => ({ ...prev, sort: null }));
+                      if (onReorder) onReorder(ids);
+                      else {
+                        const full = localOrder ?? items.map(getItemId);
+                        const visible = new Set(pageItems.map(getItemId));
+                        const queue = [...ids];
+                        setLocalOrder(
+                          full.map((rowId) =>
+                            visible.has(rowId) ? queue.shift() || rowId : rowId
+                          )
+                        );
+                      }
+                      setDragId(null);
+                    }}
                   >
-                    {t("common.loading")}…
-                  </td>
-                </tr>
-              ) : pageItems.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={columns.length + (hasActions ? 1 : 0) + 1}
-                    className="admin-data-table__empty"
-                  >
-                    {emptyMessage || t("admin.table.noData")}
-                  </td>
-                </tr>
-              ) : (
-                pageItems.map((item) => {
-                  const id = getItemId(item);
-                  return (
-                    <tr
-                      key={id}
-                      className={dragId === id ? "is-dragging" : undefined}
-                      onDragOver={(event) => {
-                        event.preventDefault();
-                      }}
-                      onDrop={(event) => {
-                        event.preventDefault();
-                        if (!dragId || dragId === id) return;
-                        const ids = pageItems.map(getItemId);
-                        const from = ids.indexOf(dragId);
-                        const to = ids.indexOf(id);
-                        if (from < 0 || to < 0) return;
-                        ids.splice(from, 1);
-                        ids.splice(to, 0, dragId);
-                        setQuery((prev) => ({ ...prev, sort: null }));
-                        if (onReorder) onReorder(ids);
-                        else {
-                          const full = localOrder ?? items.map(getItemId);
-                          const visible = new Set(pageItems.map(getItemId));
-                          const queue = [...ids];
-                          setLocalOrder(
-                            full.map((rowId) =>
-                              visible.has(rowId) ? queue.shift() || rowId : rowId
-                            )
-                          );
-                        }
-                        setDragId(null);
-                      }}
-                    >
-                      <td className="admin-data-table__drag-col">
-                        <button
-                          type="button"
-                          className="admin-data-table__drag"
-                          draggable
-                          aria-label={t("admin.table.dragToReorder")}
-                          onDragStart={(event) => {
-                            setDragId(id);
-                            event.dataTransfer.effectAllowed = "move";
-                            event.dataTransfer.setData("text/plain", id);
-                          }}
-                          onDragEnd={() => setDragId(null)}
-                        >
-                          <span aria-hidden="true" />
-                        </button>
+                    <td className="admin-data-table__drag-col">
+                      <button
+                        type="button"
+                        className="admin-data-table__drag"
+                        draggable
+                        aria-label={t("admin.table.dragToReorder")}
+                        onDragStart={(event) => {
+                          setDragId(id);
+                          event.dataTransfer.effectAllowed = "move";
+                          event.dataTransfer.setData("text/plain", id);
+                        }}
+                        onDragEnd={() => setDragId(null)}
+                      >
+                        <span aria-hidden="true" />
+                      </button>
+                    </td>
+                    {columns.map((column) => (
+                      <td key={column.key} style={{ textAlign: column.align || "left" }}>
+                        {column.render(item)}
                       </td>
-                      {columns.map((column) => (
-                        <td key={column.key} style={{ textAlign: column.align || "left" }}>
-                          {column.render(item)}
-                        </td>
-                      ))}
-                      {hasActions ? (
-                        <td className="admin-data-table__actions">{renderRowActions(item)}</td>
-                      ) : null}
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+                    ))}
+                    {hasActions ? (
+                      <td className="admin-data-table__actions">{renderRowActions(item)}</td>
+                    ) : null}
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
       <Pagination
         currentPage={footerPage}
         totalPages={footerPages}
