@@ -57,6 +57,12 @@
   font-family: var(--font-body) !important;
 }
 
+/* Overview eyebrow wrap is tuned for Source Sans — never inherit brand body face. */
+.hl-public .overview__eyebrow,
+.hl-public .overview__eyebrow * {
+  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif !important;
+}
+
 .hl-public :is(h1, h2, h3, h4, h5, h6),
 .hl-public :is(h1, h2, h3, h4, h5, h6) *,
 .hl-public .overview__stats strong,

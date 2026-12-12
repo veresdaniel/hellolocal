@@ -707,7 +707,21 @@ function MobileCollapsibleSection({
             {count}
           </span>
         </span>
-        <span aria-hidden style={{ fontSize: 18, opacity: 0.9 }}>
+        <span
+          aria-hidden
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+            minWidth: 44,
+            minHeight: 44,
+            margin: "-10px -8px -10px 0",
+            fontSize: 28,
+            lineHeight: 1,
+            opacity: 0.95,
+          }}
+        >
           {open ? "▾" : "▸"}
         </span>
       </button>

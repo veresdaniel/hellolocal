@@ -7,7 +7,10 @@ import { join } from "path";
 
 /** Blocking inline theme + readable SSR fallback until overview.css + the app bundle load. */
 export const OVERVIEW_SHELL_CSS = `
-:root{--hl-bg:#1b1730;--hl-bg-mid:#1f2140;--hl-bg-deep:#16132a;--hl-on-dark:#f2f4fb;--hl-on-dark-strong:#fff;--hl-muted-on-dark:#a8b0c8;--hl-accent:#c45c26;--hl-mist:#7a92c8;--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif;--font-heading:Poppins,system-ui,sans-serif;--hl-nav-height:calc(env(safe-area-inset-top,0px) + 68px);--hl-nav-clearance:calc(var(--hl-nav-height) + 16px)}
+/* Face must exist on first paint — preload alone cannot apply without @font-face (3→2 line eyebrow swap). */
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 800;font-display:swap;src:url("/fonts/source-sans-3-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 800;font-display:swap;src:url("/fonts/source-sans-3-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--hl-bg:#1b1730;--hl-bg-mid:#1f2140;--hl-bg-deep:#16132a;--hl-on-dark:#f2f4fb;--hl-on-dark-strong:#fff;--hl-muted-on-dark:#a8b0c8;--hl-accent:#c45c26;--hl-mist:#7a92c8;--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif;--font-heading:"Source Sans 3",system-ui,-apple-system,sans-serif;--hl-nav-height:calc(env(safe-area-inset-top,0px) + 68px);--hl-nav-clearance:calc(var(--hl-nav-height) + 16px)}
 html{background-color:var(--hl-bg);color:var(--hl-on-dark)}
 body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:radial-gradient(980px 560px at 8% -4%,rgba(61,90,154,.55),transparent 58%),radial-gradient(820px 520px at 100% 8%,rgba(122,146,200,.28),transparent 52%),linear-gradient(180deg,var(--hl-bg) 0%,var(--hl-bg-mid) 38%,var(--hl-bg) 72%,var(--hl-bg-deep) 100%);color:var(--hl-on-dark);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
 #root.hl-public{min-height:100vh;color:inherit;background:transparent;visibility:visible}
@@ -25,7 +28,8 @@ body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:ra
 .overview,.overview.overview--ssr{box-sizing:border-box;position:relative;min-height:100vh;margin:0;padding:calc(env(safe-area-inset-top,0px) + 84px) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
 .overview .overview__wrap,.overview--ssr .overview__wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
 .overview .overview__hero,.overview--ssr .overview__hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(28px,5vw,64px);align-items:start}
-.overview .overview__eyebrow,.overview--ssr .overview__eyebrow{display:inline-block;margin:0 0 14px;padding:0;background:none;color:var(--hl-accent);font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.35;text-transform:uppercase}
+.overview .overview__eyebrow,.overview--ssr .overview__eyebrow,.overview .overview__eyebrow p,.overview--ssr .overview__eyebrow p{display:block;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 14px;padding:0;background:none;color:var(--hl-accent);font-family:"Source Sans 3",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.35;text-transform:uppercase}
+.overview .overview__eyebrow p,.overview--ssr .overview__eyebrow p{margin:0}
 .overview h1,.overview--ssr h1{margin:0;max-width:11em;font-family:var(--font-heading);font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.028em;line-height:1.08;color:#fff}
 .overview .overview__lead,.overview--ssr .overview__lead{margin:18px 0 0;max-width:34rem;color:var(--hl-muted-on-dark);font-size:17px;line-height:1.55}
 .overview .overview__actions,.overview--ssr .overview__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -188,18 +192,21 @@ export function injectOverviewShellHead(html, webRoot) {
     ${sheet ? `<link rel="stylesheet" href="${sheet}" />` : ""}
     ${overviewPreload}`;
 
-  // Put LCP preload immediately after the boot paint style so it outranks
-  // font preloads that follow in index.html.
+  // LCP image + Source Sans faces before other head work so eyebrow metrics
+  // match hydrated SPA (preload alone is useless without shell @font-face).
+  const fontPreloads = `
+    <link rel="preload" href="/fonts/source-sans-3-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin />`;
   let next = html;
   if (next.includes('id="hl-first-paint"')) {
     next = next.replace(
       /(<style id="hl-first-paint">[\s\S]*?<\/style>)/i,
-      `$1\n    ${lcpPreload}`
+      `$1\n    ${lcpPreload}\n    ${fontPreloads}`
     );
   } else if (next.includes("</head>")) {
-    next = next.replace("</head>", `    ${lcpPreload}\n  </head>`);
+    next = next.replace("</head>", `    ${lcpPreload}\n    ${fontPreloads}\n  </head>`);
   } else {
-    next = `${lcpPreload}${next}`;
+    next = `${lcpPreload}${fontPreloads}${next}`;
   }
 
   next = next.includes("</head>")

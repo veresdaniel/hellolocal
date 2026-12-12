@@ -571,17 +571,28 @@
   color: var(--ink-strong);
 }
 
-.overview__eyebrow {
-  display: inline-block;
+/* Keep in sync with OVERVIEW_SHELL_CSS — wrap must match SSR first paint. */
+.overview__eyebrow,
+.overview__eyebrow p {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   margin: 0 0 14px;
   padding: 0;
   background: none;
   color: var(--accent);
+  /* Locked face — brand --font-body must not reflow the eyebrow on hydrate. */
+  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.35;
   text-transform: uppercase;
+}
+
+.overview__eyebrow p {
+  margin: 0;
 }
 
 .overview h1,
