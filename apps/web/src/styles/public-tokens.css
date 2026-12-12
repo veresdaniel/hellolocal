@@ -300,11 +300,34 @@
   }
 }
 
-/* Brand / domain in the fixed navy bar — never inherit page ink. */
+/*
+ * Header chrome text is always light-on-navy. Do not use theme CSS vars here:
+ * atelier hydrate used to set --hl-nav-fg to ink and turn SSR-white brand/domain black.
+ */
+.hl-floating-header {
+  color: #fffdf9 !important;
+}
+
 .hl-floating-header__brand,
 .hl-floating-header__brand:hover,
-.hl-floating-header__brand:focus-visible {
-  color: var(--hl-nav-fg-strong, #fffdf9) !important;
+.hl-floating-header__brand:focus-visible,
+.hl-floating-header__brand span {
+  color: #fffdf9 !important;
+}
+
+.hl-floating-header .hl-crumb,
+.hl-floating-header .hl-crumb a,
+.hl-floating-header .hl-crumb a:hover,
+.hl-floating-header .hl-crumb [aria-current="page"] {
+  color: #fffdf9 !important;
+}
+
+.hl-floating-header .hl-crumb a {
+  color: rgba(255, 253, 249, 0.88) !important;
+}
+
+.hl-floating-header .hl-crumb__sep {
+  color: rgba(255, 253, 249, 0.55) !important;
 }
 
 /* Place and event header trail. Parents are links; the current page is not. */

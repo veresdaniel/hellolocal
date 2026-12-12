@@ -123,23 +123,28 @@ html[data-theme="atelier"] .hl-floating-header,
 
 html[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand,
 .hl-public[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand,
+html[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand span,
+.hl-public[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand span,
 html[data-theme="atelier"] .hl-floating-header .hl-crumb a,
 .hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb a {
-  color: rgba(255, 253, 249, 0.88);
+  color: #fffdf9 !important;
 }
 
-html[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand,
-.hl-public[data-theme="atelier"] .hl-floating-header .hl-floating-header__brand,
+html[data-theme="atelier"] .hl-floating-header .hl-crumb a,
+.hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb a {
+  color: rgba(255, 253, 249, 0.88) !important;
+}
+
 html[data-theme="atelier"] .hl-floating-header .hl-crumb a:hover,
 html[data-theme="atelier"] .hl-floating-header .hl-crumb [aria-current="page"],
 .hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb a:hover,
 .hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb [aria-current="page"] {
-  color: #fffdf9;
+  color: #fffdf9 !important;
 }
 
 html[data-theme="atelier"] .hl-floating-header .hl-crumb__sep,
 .hl-public[data-theme="atelier"] .hl-floating-header .hl-crumb__sep {
-  color: rgba(255, 253, 249, 0.55);
+  color: rgba(255, 253, 249, 0.55) !important;
 }
 
 html[data-theme="atelier"] .hl-footer,

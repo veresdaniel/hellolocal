@@ -92,20 +92,38 @@ export function CollectionsPage() {
       typeof window !== "undefined" ? window.location.hostname.toLowerCase() : "";
 
     // Already on the collection's custom host → language root.
-    // From platform admin (incl. installed PWA), always stay on this origin with
-    // the short curator path `/{lang}/{slug}`. Jumping to https://{domain}/{lang}
-    // leaves the PWA scope and often lands on a generic site 404 on mobile.
-    let publicUrl: string;
     if (host && hostname === host) {
-      publicUrl = `/${lang}`;
-    } else if (slug) {
-      publicUrl = `/${lang}/${slug}`;
-    } else if (host) {
-      publicUrl = `https://${host}/${lang}`;
-    } else {
-      publicUrl = `/${lang}`;
+      openPublicPage(`/${lang}`);
+      return;
     }
-    openPublicPage(publicUrl);
+
+    // Prefer the explicit collections route (renders CollectionDetailPage directly)
+    // instead of short `/{lang}/{slug}` through SiteLayout siteKey lookup — that path
+    // soft-404s on mobile/PWA full navigations when platform miss-timing wins.
+    if (slug) {
+      const path = `/${lang}/collections/${encodeURIComponent(slug)}`;
+      const nav = window.navigator as Navigator & { standalone?: boolean };
+      const standalone =
+        window.matchMedia?.("(display-mode: standalone)")?.matches === true ||
+        nav.standalone === true;
+      const narrow =
+        window.matchMedia?.("(max-width: 767px)")?.matches === true ||
+        (typeof window.innerWidth === "number" &&
+          window.innerWidth > 0 &&
+          window.innerWidth < 768);
+      if (standalone || narrow) {
+        navigate(path);
+        return;
+      }
+      openPublicPage(path);
+      return;
+    }
+
+    if (host) {
+      openPublicPage(`https://${host}/${lang}`);
+      return;
+    }
+    openPublicPage(`/${lang}`);
   };
 
   const isSuperadmin = currentUser?.role === "superadmin";

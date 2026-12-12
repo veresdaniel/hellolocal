@@ -406,16 +406,17 @@ export function FloatingHeader({
           left: 0,
           right: 0,
           zIndex: isMobileMenuOpen ? 10001 : 1000,
-          background: "var(--hl-nav-bg, rgba(22, 19, 42, 0.78))",
+          // Hardcoded navy + light ink so atelier/theme hydrate cannot flip brand/domain black.
+          background: "rgba(22, 19, 42, 0.92)",
           backdropFilter: "blur(18px) saturate(1.2)",
           WebkitBackdropFilter: "blur(18px) saturate(1.2)",
-          borderBottom: "1px solid var(--hl-nav-line, rgba(242, 244, 251, 0.12))",
-          boxShadow: "var(--hl-nav-shadow, 0 10px 28px rgba(0, 0, 0, 0.28))",
+          borderBottom: "1px solid rgba(242, 244, 251, 0.12)",
+          boxShadow: "0 10px 28px rgba(0, 0, 0, 0.28)",
           transform: isVisible ? "translateY(0)" : "translateY(-100%)",
           transition: "transform 0.3s ease-in-out",
           width: "100%",
           boxSizing: "border-box",
-          color: "var(--hl-nav-fg, #f2f4fb)",
+          color: "#fffdf9",
         }}
       >
         <div
@@ -452,7 +453,7 @@ export function FloatingHeader({
                 }
                 style={{
                   textDecoration: "none",
-                  color: "var(--hl-nav-fg-strong, #fffdf9)",
+                  color: "#fffdf9",
                   display: "flex",
                   alignItems: "center",
                   gap: 10,

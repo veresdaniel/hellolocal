@@ -243,12 +243,6 @@ const CollectionDetailPage = lazy(() =>
   import("../pages/CollectionDetailPage").then((m) => ({ default: m.CollectionDetailPage }))
 );
 
-function LegacyCollectionRedirect() {
-  const { lang, slug } = useParams();
-  const location = useLocation();
-  return <Navigate to={`/${lang}/${slug}${location.search}${location.hash}`} replace />;
-}
-
 function PublicLangLayout() {
   const scope = useHostScope();
   const location = useLocation();
@@ -686,8 +680,15 @@ const createPublicRoutes = () => {
           { path: "forgot-password", element: <AuthPage><ForgotPasswordPage /></AuthPage> },
           { path: "reset-password", element: <AuthPage><ResetPasswordPage /></AuthPage> },
           {
+            // Explicit curator route — admin "view" and bookmarks land here without
+            // going through SiteLayout's `/:lang/:siteKey` platform lookup (mobile 404).
+            // SSR still 301s `/collections/:slug` → short `/{lang}/{slug}` for SEO.
             path: "collections/:slug",
-            element: <LegacyCollectionRedirect />,
+            element: (
+              <Suspense fallback={<PublicBootShell />}>
+                <CollectionDetailPage />
+              </Suspense>
+            ),
           },
         ],
       },

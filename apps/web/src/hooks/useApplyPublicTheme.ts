@@ -20,6 +20,13 @@ export function useApplyPublicTheme(siteTheme?: unknown, brandTheme?: unknown) {
     for (const [key, value] of Object.entries(vars)) {
       root.style.setProperty(key, value);
     }
+    // Re-assert navy header chrome after any theme write — atelier used to paint
+    // --hl-nav-fg as ink and turn SSR-white domain/brand black post-hydrate.
+    root.style.setProperty("--hl-nav-bg", "rgba(22, 19, 42, 0.92)");
+    root.style.setProperty("--hl-nav-fg", "#f2f4fb");
+    root.style.setProperty("--hl-nav-fg-strong", "#fffdf9");
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", "#1b1730");
     // Do not strip vars on cleanup — route transitions were flashing classic
     // :root navy from the CSS bundle between unmount and the next effect.
   }, [siteKey, brandKey]);
