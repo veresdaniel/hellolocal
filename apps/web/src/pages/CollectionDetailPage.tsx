@@ -3,14 +3,14 @@
  * On a collection custom domain loads by host; otherwise by `/{lang}/{slug}`.
  */
 // src/pages/CollectionDetailPage.tsx
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFooterBrand } from "../ui/layout/footerBrand";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
+import { Link, useParams, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
-import { resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
+import { firstSentences, resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
 import { getCollectionByDomain, getCollectionBySlug, getPlatformSettings } from "../api/places.api";
 import { PublicCardSkeletonGrid, PublicPageSkeleton } from "../components/PublicSkeleton";
 import { useRouteCtx } from "../app/useRouteCtx";
@@ -29,8 +29,15 @@ import "../styles/list-card.css";
 import { usePublishedLanguages } from "../hooks/useContentLanguages";
 import { NotFoundPage } from "./NotFoundPage";
 import { useApplyPublicTheme, publicThemeStyle } from "../hooks/useApplyPublicTheme";
-import { resolvePublicThemePreset } from "../styles/publicThemeColors";
+import { publicThemeCssVars, resolvePublicThemePreset } from "../styles/publicThemeColors";
 import { publicFontCssVars } from "../styles/publicFonts";
+import { BREAKPOINTS } from "../utils/viewport";
+
+const MapComponent = lazy(() =>
+  import("../components/MapComponent").then((m) => ({ default: m.MapComponent }))
+);
+
+const CLASSIC_MAP_THEME_STYLE = publicThemeCssVars({ presetId: "classic" });
 
 /** Route page for a curated collection of regions (lazy-loaded from the router). */
 export function CollectionDetailPage({ slugOverride }: { slugOverride?: string } = {}) {
@@ -38,6 +45,8 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   const params = useParams<{ lang?: string; slug?: string; siteKey?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const showMap = searchParams.get("view") === "map";
   const { lang: routeLang, siteKey: routeSiteKey } = useRouteCtx();
 
   // Determine language
@@ -173,6 +182,65 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   }, [collection?.items, itemQuery]);
   const shownItems = filteredItems.slice(0, visibleCount);
 
+  const mapMarkers = useMemo(
+    () =>
+      filteredItems
+        .filter(
+          (item) =>
+            item.lat != null &&
+            item.lng != null &&
+            Number.isFinite(item.lat) &&
+            Number.isFinite(item.lng)
+        )
+        .map((item) => ({
+          id: item.id,
+          lat: item.lat as number,
+          lng: item.lng as number,
+          name: item.title,
+          kind: (item.kind === "event" ? "event" : "place") as "place" | "event",
+          summary: firstSentences(item.description || "", 2),
+          mapImage: item.image ?? null,
+          heroImage: item.image ?? null,
+          onClick: item.contentSlug
+            ? () => {
+                const path = buildPublicUrl({
+                  lang,
+                  siteKey: item.siteSlug,
+                  entityType: item.kind === "event" ? "event" : "place",
+                  slug: item.contentSlug!,
+                  townSlug: item.townSlug,
+                });
+                if (path.startsWith("http")) window.location.href = path;
+                else navigate(path);
+              }
+            : undefined,
+        })),
+    [filteredItems, lang, navigate]
+  );
+
+  const mapCenter = useMemo(() => {
+    if (mapMarkers.length === 0) return { lat: 46.253, lng: 20.141 };
+    const lat =
+      mapMarkers.reduce((sum, marker) => sum + marker.lat, 0) / mapMarkers.length;
+    const lng =
+      mapMarkers.reduce((sum, marker) => sum + marker.lng, 0) / mapMarkers.length;
+    return { lat, lng };
+  }, [mapMarkers]);
+
+  const [mapHeight, setMapHeight] = useState(
+    typeof window !== "undefined" ? Math.max(window.innerHeight - 56, 320) : 640
+  );
+  useEffect(() => {
+    if (!showMap) return;
+    const onResize = () => {
+      const footerHeight = window.innerWidth < BREAKPOINTS.tablet ? 52 : 56;
+      setMapHeight(Math.max(window.innerHeight - footerHeight, 320));
+    };
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [showMap]);
+
   useEffect(() => {
     setVisibleCount(12);
   }, [itemQuery, collection?.id]);
@@ -279,7 +347,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   if (isLoading) {
     return (
       <>
-        <FloatingHeader visitorAuth hideMapViewButton={true} />
+        <FloatingHeader visitorAuth collectionPage />
         <PublicPageSkeleton bleedHero label={t("common.loading")} />
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px 48px" }}>
           <PublicCardSkeletonGrid count={6} variant="sites" label={t("common.loading")} />
@@ -302,9 +370,69 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
         ...publicFontCssVars(collectionBrandTheme),
         ...publicThemeStyle(collectionSiteTheme, collectionBrandTheme),
         minHeight: "100vh",
+        ...(showMap ? CLASSIC_MAP_THEME_STYLE : null),
       }}
     >
-      <FloatingHeader visitorAuth hideMapViewButton={true} />
+      <FloatingHeader visitorAuth collectionPage />
+      {showMap ? (
+        <div
+          style={{
+            paddingTop: "clamp(72px, 8vw, 88px)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            minHeight: "100vh",
+          }}
+        >
+          <div
+            className="hl-public-width"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 12,
+              padding: "0 var(--hl-public-pad-x, 16px)",
+              boxSizing: "border-box",
+            }}
+          >
+            <h1 className="hl-page-title" style={{ margin: 0, flex: "1 1 220px" }}>
+              {collection.title}
+            </h1>
+            <PublicSearchField
+              id="collection-map-search"
+              value={itemQuery}
+              onChange={setItemQuery}
+              placeholder={t("public.collections.search")}
+            />
+          </div>
+          <div style={{ flex: 1, minHeight: mapHeight, width: "100%" }}>
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  aria-busy="true"
+                  aria-label={t("common.loading")}
+                  style={{
+                    width: "100%",
+                    height: mapHeight,
+                    background: "var(--hl-bg, #1b1730)",
+                  }}
+                />
+              }
+            >
+              <MapComponent
+                latitude={mapCenter.lat}
+                longitude={mapCenter.lng}
+                markers={mapMarkers}
+                height={mapHeight}
+                interactive
+                defaultZoom={mapMarkers.length > 1 ? 12 : 14}
+                mapStyle="default"
+              />
+            </Suspense>
+          </div>
+        </div>
+      ) : (
       <div style={{ paddingTop: "clamp(72px, 8vw, 88px)" }}>
         {/* Hero: fixed aspect-ratio + skeleton for LCP/CLS */}
         {sanitizeImageUrl(collection.heroImage) && (
@@ -490,6 +618,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
         )}
         </div>
       </div>
+      )}
     </div>
     </>
   );

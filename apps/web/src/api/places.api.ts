@@ -589,6 +589,9 @@ export interface CollectionView {
     title: string;
     description?: string | null;
     image?: string | null;
+    /** Map pin when the linked place/event has coordinates. */
+    lat?: number | null;
+    lng?: number | null;
   }>;
 }
 

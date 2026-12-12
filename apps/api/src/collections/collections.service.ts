@@ -72,6 +72,8 @@ export class CollectionsService {
               siteId: true,
               townId: true,
               isActive: true,
+              lat: true,
+              lng: true,
               heroImage: true,
               cardImage: true,
               mapImage: true,
@@ -96,6 +98,8 @@ export class CollectionsService {
               id: true,
               siteId: true,
               isActive: true,
+              lat: true,
+              lng: true,
               heroImage: true,
               translations: { select: { lang: true, title: true, shortDescription: true } },
               site: {
@@ -106,6 +110,8 @@ export class CollectionsService {
               },
               place: {
                 select: {
+                  lat: true,
+                  lng: true,
                   heroImage: true,
                   cardImage: true,
                   mapImage: true,
@@ -249,6 +255,8 @@ export class CollectionsService {
         event?.place.heroImage ||
         event?.place.mapImage ||
         null;
+      const lat = place?.lat ?? event?.lat ?? event?.place.lat ?? null;
+      const lng = place?.lng ?? event?.lng ?? event?.place.lng ?? null;
       return [
         {
           id: item.id,
@@ -264,6 +272,8 @@ export class CollectionsService {
           title,
           description,
           image,
+          lat,
+          lng,
         },
       ];
     });
