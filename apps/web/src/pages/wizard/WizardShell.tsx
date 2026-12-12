@@ -48,25 +48,38 @@ export function WizardShell({
       <div style={{ marginBottom: 10, flexShrink: 0 }}>
         <div
           style={{
-            fontSize: 12,
-            fontWeight: 600,
-            letterSpacing: "0.02em",
-            color: "rgba(255,255,255,0.88)",
-            marginBottom: 2,
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            gap: 12,
+            marginBottom: 8,
           }}
         >
-          {t("admin.wizard.stepOf", { current: stepIndex + 1, total: stepCount })}
+          <h1
+            style={{
+              margin: 0,
+              flex: "1 1 auto",
+              minWidth: 0,
+              fontSize: 20,
+              lineHeight: 1.25,
+              color: "#fff",
+            }}
+          >
+            {title}
+          </h1>
+          <div
+            style={{
+              flex: "0 0 auto",
+              fontSize: 13,
+              fontWeight: 600,
+              letterSpacing: "0.02em",
+              color: "rgba(255,255,255,0.88)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {t("admin.wizard.stepOf", { current: stepIndex + 1, total: stepCount })}
+          </div>
         </div>
-        <h1
-          style={{
-            margin: "0 0 8px",
-            fontSize: 20,
-            lineHeight: 1.25,
-            color: "#fff",
-          }}
-        >
-          {title}
-        </h1>
         <div
           style={{
             height: 4,
