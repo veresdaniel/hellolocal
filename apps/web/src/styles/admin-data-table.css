@@ -29,6 +29,31 @@
   vertical-align: middle;
 }
 
+.admin-data-table__drag-col {
+  width: 36px;
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.admin-data-table__drag {
+  cursor: grab;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1;
+  padding: 6px 4px;
+  letter-spacing: -1px;
+}
+
+.admin-data-table__drag:active {
+  cursor: grabbing;
+}
+
+.admin-data-table__table tr.is-dragging {
+  opacity: 0.45;
+}
+
 .admin-data-table__sort,
 .admin-data-table__label {
   display: inline-flex;

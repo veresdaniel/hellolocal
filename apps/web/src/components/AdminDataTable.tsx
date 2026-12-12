@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AdminRowActions } from "./AdminRowActions";
 import { Pagination } from "./Pagination";
@@ -53,6 +53,8 @@ export type AdminDataTableProps<T> = {
   defaultPageSize?: number;
   /** Keeps filters, sort, page and page size in the URL and session storage. */
   stateKey?: string;
+  /** New order of the visible row ids after a drag. The caller persists it. */
+  onReorder?: (orderedIds: string[]) => void;
 };
 
 export function AdminDataTable<T>({
@@ -76,8 +78,11 @@ export function AdminDataTable<T>({
   pagination,
   defaultPageSize = ADMIN_DEFAULT_PAGE_SIZE,
   stateKey = "list",
+  onReorder,
 }: AdminDataTableProps<T>) {
   const { t } = useTranslation();
+  const [dragId, setDragId] = useState<string | null>(null);
+  const reorderable = Boolean(onReorder);
   const [query, setQuery] = useAdminListState(stateKey);
   const { sort, filters } = query;
   const restoredServerPage = useRef(false);
@@ -184,6 +189,7 @@ export function AdminDataTable<T>({
         <table className="admin-data-table__table">
           <thead>
             <tr>
+              {reorderable ? <th className="admin-data-table__drag-col" /> : null}
               {columns.map((column) => {
                 const sortable = column.sortable !== false;
                 const active = sort?.key === column.key;
@@ -223,6 +229,7 @@ export function AdminDataTable<T>({
           </thead>
           <tbody>
             <tr className="admin-data-table__filters">
+              {reorderable ? <td className="admin-data-table__drag-col" /> : null}
               {columns.map((column) => (
                 <td key={`${column.key}-filter`} style={{ textAlign: column.align || "left" }}>
                   {column.filterable === false ? null : (
@@ -240,13 +247,13 @@ export function AdminDataTable<T>({
             </tr>
             {isLoading ? (
               <tr>
-                <td colSpan={columns.length + (hasActions ? 1 : 0)} className="admin-data-table__empty">
+                <td colSpan={columns.length + (hasActions ? 1 : 0) + (reorderable ? 1 : 0)} className="admin-data-table__empty">
                   {t("common.loading")}…
                 </td>
               </tr>
             ) : pageItems.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + (hasActions ? 1 : 0)} className="admin-data-table__empty">
+                <td colSpan={columns.length + (hasActions ? 1 : 0) + (reorderable ? 1 : 0)} className="admin-data-table__empty">
                   {emptyMessage || t("admin.table.noData")}
                 </td>
               </tr>
@@ -254,7 +261,52 @@ export function AdminDataTable<T>({
               pageItems.map((item) => {
                 const id = getItemId(item);
                 return (
-                  <tr key={id}>
+                  <tr
+                    key={id}
+                    className={dragId === id ? "is-dragging" : undefined}
+                    onDragOver={
+                      reorderable
+                        ? (event) => {
+                            event.preventDefault();
+                          }
+                        : undefined
+                    }
+                    onDrop={
+                      reorderable
+                        ? (event) => {
+                            event.preventDefault();
+                            if (!dragId || dragId === id || !onReorder) return;
+                            const ids = pageItems.map(getItemId);
+                            const from = ids.indexOf(dragId);
+                            const to = ids.indexOf(id);
+                            if (from < 0 || to < 0) return;
+                            ids.splice(from, 1);
+                            ids.splice(to, 0, dragId);
+                            setQuery((prev) => ({ ...prev, sort: null }));
+                            onReorder(ids);
+                            setDragId(null);
+                          }
+                        : undefined
+                    }
+                  >
+                    {reorderable ? (
+                      <td className="admin-data-table__drag-col">
+                        <button
+                          type="button"
+                          className="admin-data-table__drag"
+                          draggable
+                          aria-label={t("admin.table.dragToReorder")}
+                          onDragStart={(event) => {
+                            setDragId(id);
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData("text/plain", id);
+                          }}
+                          onDragEnd={() => setDragId(null)}
+                        >
+                          ⋮⋮
+                        </button>
+                      </td>
+                    ) : null}
                     {columns.map((column) => (
                       <td key={column.key} style={{ textAlign: column.align || "left" }}>
                         {column.render(item)}

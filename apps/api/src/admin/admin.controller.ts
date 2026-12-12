@@ -826,6 +826,24 @@ export class AdminController {
     );
   }
 
+  @Post("/places/reorder")
+  async reorderPlaces(
+    @Body() body: { siteId?: string; townId?: string; ids?: string[] },
+    @CurrentUser() user: { id: string; siteIds: string[] }
+  ) {
+    const scope = await this.rbacService.getContentScope(user.id);
+    if (!this.rbacService.canListPlaces(scope)) {
+      throw new ForbiddenException("Places are outside your access");
+    }
+    const siteId = body.siteId || (scope.unrestricted ? user.siteIds[0] : null);
+    return this.placeService.reorder(
+      siteId,
+      body.townId || undefined,
+      Array.isArray(body.ids) ? body.ids : [],
+      this.rbacService.placeWhere(scope)
+    );
+  }
+
   @Get("/places/:id")
   async getPlace(
     @Param("id") id: string,

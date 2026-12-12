@@ -1266,6 +1266,7 @@
     "pleaseSelectSite": "Bitte eine Region wählen",
     "noSearchResults": "Keine Suchergebnisse",
     "filterPlaceholder": "Filtern…",
+    "dragToReorder": "Zum Sortieren ziehen",
     "filterColumn": "{{column}} filtern"
   },
   "pagination": {

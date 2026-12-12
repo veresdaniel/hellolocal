@@ -68,6 +68,8 @@ export interface AdminResponsiveTableProps<T> {
   isLoading?: boolean;
   error?: string | null;
   emptyMessage?: ReactNode;
+  /** New order of the visible row ids. Omit to hide the drag handle. */
+  onReorder?: (orderedIds: string[]) => void;
 }
 
 export function AdminResponsiveTable<T>({
@@ -94,6 +96,7 @@ export function AdminResponsiveTable<T>({
   isLoading = false,
   error = null,
   emptyMessage,
+  onReorder,
 }: AdminResponsiveTableProps<T>) {
   const { t } = useTranslation();
 
@@ -213,6 +216,7 @@ export function AdminResponsiveTable<T>({
           statusKind={statusKind}
           showStatus={shouldShowStatus}
           showView={shouldShowView}
+          onReorder={onReorder}
         />
       )}
 

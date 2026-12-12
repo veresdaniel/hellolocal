@@ -541,6 +541,8 @@ model Place {
   parentPlaceId String?
   isActive   Boolean @default(false)
   isCrawlable Boolean @default(true)
+  // Manual admin order. 0 means unset; a drag rewrites the filtered list to 0..n.
+  sortOrder Int @default(0)
 
   // Subscription/upsell fields
   plan                 PlacePlan @default(free)

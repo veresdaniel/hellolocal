@@ -341,6 +341,45 @@ export class AdminPlaceService {
     }
   }
 
+  /**
+   * Persist a drag on the current filtered list. `orderedIds` is the new order of the
+   * rows that moved; every other place in the same site/town keeps its relative place.
+   * The first drag also freezes the previous featured/updated order into sortOrder.
+   */
+  async reorder(
+    siteId: string | null | undefined,
+    townId: string | undefined,
+    orderedIds: string[],
+    accessWhere?: Prisma.PlaceWhereInput
+  ) {
+    const ids = orderedIds.filter((id) => typeof id === "string" && id.length > 0);
+    if (ids.length < 2) return { ok: true };
+    const where: Prisma.PlaceWhereInput = {};
+    if (siteId) where.siteId = siteId;
+    if (townId) where.townId = townId;
+    if (accessWhere) where.AND = [accessWhere];
+
+    const current = await this.prisma.place.findMany({
+      where,
+      select: { id: true, sortOrder: true },
+      orderBy: [{ sortOrder: "asc" }, { isFeatured: "desc" }, { updatedAt: "desc" }, { id: "asc" }],
+    });
+    const allowed = new Set(current.map((row) => row.id));
+    if (ids.some((id) => !allowed.has(id))) {
+      throw new BadRequestException("place_reorder_mismatch");
+    }
+    const moved = new Set(ids);
+    const start = current.findIndex((row) => moved.has(row.id));
+    const rest = current.filter((row) => !moved.has(row.id)).map((row) => row.id);
+    const next = [...rest.slice(0, start), ...ids, ...rest.slice(start)];
+    await this.prisma.$transaction(
+      next.map((id, index) =>
+        this.prisma.place.update({ where: { id }, data: { sortOrder: index } })
+      )
+    );
+    return { ok: true };
+  }
+
   async findAll(
     siteId: string | null | undefined,
     page?: number,
@@ -398,7 +437,12 @@ export class AdminPlaceService {
       places = await this.prisma.place.findMany({
         where,
         include,
-        orderBy: [{ isFeatured: "desc" }, { updatedAt: "desc" }],
+        orderBy: [
+          { sortOrder: "asc" },
+          { isFeatured: "desc" },
+          { updatedAt: "desc" },
+          { id: "asc" },
+        ],
         skip: (pageNum - 1) * limitNum,
         take: limitNum,
       });

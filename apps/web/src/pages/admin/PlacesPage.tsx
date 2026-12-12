@@ -23,6 +23,7 @@ import { CrawlableToggle } from "../../components/CrawlableToggle";
 import { Pagination } from "../../components/Pagination";
 import {
   getPlaces,
+  reorderPlaces,
   getPlace,
   createPlace,
   updatePlace,
@@ -2304,6 +2305,29 @@ export function PlacesPage() {
           }}
           isLoading={isLoading}
           error={null}
+          onReorder={(ids) => {
+            setPlaces((prev) => {
+              const byId = new Map(prev.map((place) => [place.id, place]));
+              const queue = ids.filter((id) => byId.has(id));
+              let cursor = 0;
+              return prev.map((place) => {
+                if (!queue.includes(place.id)) return place;
+                const next = byId.get(queue[cursor]);
+                cursor += 1;
+                return next || place;
+              });
+            });
+            void reorderPlaces({
+              siteId: selectedSiteId || undefined,
+              townId: hierarchy.townId || undefined,
+              ids,
+            }).catch((err) => {
+              showToast(
+                err instanceof Error ? err.message : t("admin.errors.updatePlaceFailed"),
+                "error"
+              );
+            });
+          }}
           pagination={{
             page: pagination.page,
             limit: pagination.limit,
