@@ -74,7 +74,19 @@ const MapComponent = lazy(() =>
 );
 
 /** Route page for a single public place (lazy-loaded from the router). */
-function PlaceWhereLead({ place }: { place: { name: string; townName?: string | null; category?: string | null; shortDescription?: string | null } }) {
+function PlaceWhereLead({
+  place,
+  hasDescription = false,
+}: {
+  place: {
+    name: string;
+    townName?: string | null;
+    category?: string | null;
+    shortDescription?: string | null;
+  };
+  /** When true, leave space under the lead before the long description. */
+  hasDescription?: boolean;
+}) {
   const town = place.townName || "";
   const category = place.category || "";
   const existing = stripHtml(place.shortDescription);
@@ -87,9 +99,21 @@ function PlaceWhereLead({ place }: { place: { name: string; townName?: string | 
     .join(". ");
   if (!existing && !extra) return null;
   return (
-    <div style={{ margin: "12px 0 0", fontSize: 18, lineHeight: 1.5, color: "var(--hl-muted, #3f3a4a)" }}>
+    <div
+      style={{
+        margin: hasDescription ? "0 0 1.2em" : 0,
+        fontSize: 18,
+        lineHeight: 1.5,
+        color: "var(--hl-muted, #665d78)",
+      }}
+    >
       {existing ? <SafeHtml as="span" html={place.shortDescription || ""} /> : null}
-      {extra ? <span>{existing ? " " : ""}{extra}.</span> : null}
+      {extra ? (
+        <span>
+          {existing ? " " : ""}
+          {extra}.
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -875,11 +899,13 @@ export function PlaceDetailPage() {
             >
               {place.name}
             </h1>
-            <PlaceWhereLead place={place} />
           </div>
 
-          {/* Description comes right after the title. */}
-          {place.description && place.description.trim() && (
+          {/* Lead + description share the cream card so the lead never sits on navy. */}
+          {(place.description?.trim() ||
+            place.shortDescription?.trim() ||
+            place.townName ||
+            place.category) && (
             <div
               ref={descriptionRef}
               style={{
@@ -893,7 +919,13 @@ export function PlaceDetailPage() {
                 boxSizing: "border-box",
               }}
             >
-              <style>{`
+              <PlaceWhereLead
+                place={place}
+                hasDescription={Boolean(place.description?.trim())}
+              />
+              {place.description?.trim() ? (
+                <>
+                  <style>{`
                   .description-content {
                     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
                     font-size: clamp(17px, 3.5vw, 19px);
@@ -967,18 +999,20 @@ export function PlaceDetailPage() {
                     color: var(--hl-muted, #665d78);
                   }
                 `}</style>
-              <div className="description-content">
-                <ShortcodeRenderer
-                  content={place.description}
-                  lang={lang!}
-                  siteKey={siteKey!}
-                  hideGalleries={
-                    !place.openingHours?.length &&
-                    galleryIds.length > 0 &&
-                    (Object.keys(galleries).length > 0 || galleryPending)
-                  }
-                />
-              </div>
+                  <div className="description-content">
+                    <ShortcodeRenderer
+                      content={place.description}
+                      lang={lang!}
+                      siteKey={siteKey!}
+                      hideGalleries={
+                        !place.openingHours?.length &&
+                        galleryIds.length > 0 &&
+                        (Object.keys(galleries).length > 0 || galleryPending)
+                      }
+                    />
+                  </div>
+                </>
+              ) : null}
             </div>
           )}
 

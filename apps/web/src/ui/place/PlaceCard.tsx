@@ -14,6 +14,8 @@ import { StarRating } from "../../components/StarRating";
 import { visitorPriceLabel } from "../../utils/priceLabel";
 import { trackGtmSelectItem } from "../../lib/gtmEvents";
 import { ListScopeTags } from "../../components/ListScopeTags";
+import { ListCardShare } from "../../components/ListCardShare";
+import { stripHtml } from "../../seo/resolveSeoFields";
 import "../../styles/list-card.css";
 
 // Function to get color for category
@@ -115,16 +117,17 @@ export function PlaceCard({
     ? "/marketing/map-szeged-480.webp"
     : rawImage;
   const hasSlug = !!place.slug;
+  const placeHref = hasSlug
+    ? buildUrl({
+        lang,
+        siteKey,
+        path: placeEntityPath(lang, place.slug, place.townSlug),
+      })
+    : "";
 
-  // Common article content
-  const articleContent = (
+  const mediaAndBody = (
     <>
-      <div
-        className="list-card__media"
-        style={{
-          background: categoryColor,
-        }}
-      >
+      <div className="list-card__media" style={{ background: categoryColor }}>
         {imageUrl && (
           <div className="list-card__media-fill">
             <ImageWithSkeleton
@@ -141,9 +144,7 @@ export function PlaceCard({
                 objectPosition: "center top",
                 display: "block",
               }}
-              skeletonStyle={{
-                borderRadius: 0,
-              }}
+              skeletonStyle={{ borderRadius: 0 }}
             />
           </div>
         )}
@@ -158,7 +159,6 @@ export function PlaceCard({
           <div className="list-card__copy" aria-hidden="true" />
         )}
 
-        {/* Same height whether or not a rating or tags are present, under the description. */}
         <div className="list-card__meta">
           {place.rating && (place.rating.avg !== null || place.rating.count !== null) ? (
             <StarRating
@@ -190,49 +190,33 @@ export function PlaceCard({
             </Badge>
           ))}
         </div>
-
-        {/* Footer: Link button or info message */}
-        <div className="list-card__footer">
-          {hasSlug ? (
-            <div
-              className="card-read-more"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: "inherit",
-                fontWeight: 500,
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                transition: "all 0.3s ease",
-              }}
-            >
-              <span>{t("public.open") || "Tovább"}</span>
-            </div>
-          ) : (
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                color: "#999",
-                fontSize: 15,
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                fontWeight: 400,
-                fontStyle: "italic",
-              }}
-            >
-              <span>{t("public.placeSlugMissing") || "Részletek hamarosan..."}</span>
-            </div>
-          )}
-        </div>
       </div>
     </>
   );
 
-  // Cards stay visible as soon as they mount — no opacity:0 stagger that
-  // reserves empty grid holes while later items "wait" to animate in.
+  const footer = (
+    <div className="list-card__footer">
+      {hasSlug ? (
+        <ListCardShare
+          pathOrUrl={placeHref}
+          title={place.name}
+          description={stripHtml(place.shortDescription || "")}
+          contentType="place"
+          itemId={place.id}
+        />
+      ) : (
+        <span />
+      )}
+      {hasSlug ? (
+        <span className="card-read-more">{t("public.open") || "Tovább"}</span>
+      ) : (
+        <span className="list-card__soon">
+          {t("public.placeSlugMissing") || "Részletek hamarosan..."}
+        </span>
+      )}
+    </div>
+  );
+
   // Hover arrow nudge lives in list-card.css (do not inject <style> into the
   // grid: flex/grid children make style tag text visible and steal slots).
   const scopeTags = (
@@ -249,57 +233,49 @@ export function PlaceCard({
 
   if (!hasSlug) {
     return (
-      <article
-        className="list-card"
-        style={{
-          cursor: "default",
-          ["--list-accent" as string]: categoryColor,
-          opacity: 0.8,
-        }}
-      >
-        {articleContent}
-        {scopeTags}
-      </article>
-    );
-  }
-
-  const placeHref = buildUrl({
-    lang,
-    siteKey,
-    path: placeEntityPath(lang, place.slug, place.townSlug),
-  });
-
-  return (
-    <div className="list-card-wrap" style={{ ["--list-accent" as string]: categoryColor }}>
-      <Link
-        to={placeHref}
-        onClick={() =>
-          trackGtmSelectItem({
-            itemId: place.id,
-            itemName: place.name,
-            itemCategory: place.category || undefined,
-            itemType: "place",
-            listName: "places_list",
-          })
-        }
-        style={{
-          textDecoration: "none",
-          color: "inherit",
-          display: "flex",
-          flex: 1,
-          minWidth: 0,
-        }}
-      >
+      <div className="list-card-wrap" style={{ ["--list-accent" as string]: categoryColor }}>
         <article
           className="list-card"
           style={{
-            cursor: "pointer",
+            cursor: "default",
             ["--list-accent" as string]: categoryColor,
+            opacity: 0.8,
           }}
         >
-          {articleContent}
+          {mediaAndBody}
+          {footer}
         </article>
-      </Link>
+        {scopeTags}
+      </div>
+    );
+  }
+
+  return (
+    <div className="list-card-wrap" style={{ ["--list-accent" as string]: categoryColor }}>
+      <article
+        className="list-card"
+        style={{
+          cursor: "pointer",
+          ["--list-accent" as string]: categoryColor,
+        }}
+      >
+        <Link
+          to={placeHref}
+          className="list-card__hit"
+          onClick={() =>
+            trackGtmSelectItem({
+              itemId: place.id,
+              itemName: place.name,
+              itemCategory: place.category || undefined,
+              itemType: "place",
+              listName: "places_list",
+            })
+          }
+        >
+          {mediaAndBody}
+        </Link>
+        {footer}
+      </article>
       {scopeTags}
     </div>
   );

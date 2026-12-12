@@ -20,6 +20,7 @@ import { MetaPixel } from "../components/MetaPixel";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { PublicSearchField } from "../components/PublicSearchField";
 import { ImageWithSkeleton } from "../components/ImageWithSkeleton";
+import { ListCardShare } from "../components/ListCardShare";
 import { DEFAULT_LANG, DEFAULT_SITE_SLUG, type Lang, isLang} from "../app/config";
 import { buildPublicUrl, buildUrl } from "../app/urls";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
@@ -387,9 +388,8 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
                       path: "",
                     });
                 const itemImage = sanitizeImageUrl(item.image);
-
-                const card = (
-                  <article className="list-card">
+                const hit = (
+                  <>
                     <div className="list-card__media">
                       {itemImage ? (
                         <div className="list-card__media-fill">
@@ -421,29 +421,41 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
                       ) : (
                         <div className="list-card__copy" aria-hidden="true" />
                       )}
-                      <div className="list-card__footer">
-                        <div className="card-read-more">
-                          <span>{t("public.open")}</span>
-                        </div>
-                      </div>
                     </div>
-                  </article>
+                  </>
+                );
+                const footer = (
+                  <div className="list-card__footer">
+                    <ListCardShare
+                      pathOrUrl={siteUrl}
+                      title={item.title}
+                      description={stripHtml(item.description || "")}
+                      contentType={item.kind === "event" ? "event" : "place"}
+                      itemId={item.id}
+                    />
+                    <span className="card-read-more">{t("public.open")}</span>
+                  </div>
                 );
 
-                return siteUrl.startsWith("http") ? (
-                  <a key={item.id} href={siteUrl} className="list-card-wrap" style={{ textDecoration: "none", color: "inherit" }}>
-                    {card}
-                  </a>
-                ) : (
-                  <Link
-                    key={item.id}
-                    to={siteUrl}
-                    state={{ collection: { slug: collection.slug, title: collection.title } }}
-                    className="list-card-wrap"
-                    style={{ textDecoration: "none", color: "inherit" }}
-                  >
-                    {card}
-                  </Link>
+                return (
+                  <div key={item.id} className="list-card-wrap">
+                    <article className="list-card">
+                      {siteUrl.startsWith("http") ? (
+                        <a href={siteUrl} className="list-card__hit">
+                          {hit}
+                        </a>
+                      ) : (
+                        <Link
+                          to={siteUrl}
+                          state={{ collection: { slug: collection.slug, title: collection.title } }}
+                          className="list-card__hit"
+                        >
+                          {hit}
+                        </Link>
+                      )}
+                      {footer}
+                    </article>
+                  </div>
                 );
               })}
             </div>
