@@ -27,9 +27,11 @@ import {
 import { ContentDraftRequestDto, ContentDraftSettingsDto } from "./content-draft.dto";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_DRAFTS_PER_WINDOW = 120;
-const MIN_GAP_MS = 1500;
+/** Gemini free tier for gemini-3.5-flash-lite, shared by the one project key. */
+const RPM_WINDOW_MS = 60 * 1000;
+const MAX_PER_MINUTE = 15;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_PER_DAY = 500;
 const PROVIDER_TIMEOUT_MS = 15_000;
 /** Google Search grounding is slower than plain completion. */
 const PROVIDER_SEARCH_TIMEOUT_MS = 45_000;
@@ -236,7 +238,7 @@ export class ContentDraftService {
       throw new HttpException("content_draft_disabled", HttpStatus.BAD_REQUEST);
     }
 
-    this.takeSlot(actor.id);
+    this.takeSlot();
 
     const prompt = buildFieldPrompt({
       kind: dto.kind,
@@ -340,7 +342,7 @@ export class ContentDraftService {
       throw new HttpException("content_draft_disabled", HttpStatus.BAD_REQUEST);
     }
 
-    this.takeSlot(actor.id);
+    this.takeSlot();
 
     const prompt = buildLegacyPrompt({
       kind: dto.kind as "site" | "place",
@@ -520,20 +522,16 @@ export class ContentDraftService {
     };
   }
 
-  private takeSlot(userId: string) {
+  /** One bucket for every editor: the Gemini quota belongs to the project, not the user. */
+  private takeSlot() {
     const now = Date.now();
-    const recent = (this.draftCalls.get(userId) ?? []).filter((stamp) => now - stamp < WINDOW_MS);
-    const last = recent[recent.length - 1];
-    if ((last !== undefined && now - last < MIN_GAP_MS) || recent.length >= MAX_DRAFTS_PER_WINDOW) {
+    const recent = (this.draftCalls.get("gemini") ?? []).filter((stamp) => now - stamp < DAY_MS);
+    const inMinute = recent.filter((stamp) => now - stamp < RPM_WINDOW_MS).length;
+    if (inMinute >= MAX_PER_MINUTE || recent.length >= MAX_PER_DAY) {
       throw new HttpException("content_draft_rate_limited", HttpStatus.TOO_MANY_REQUESTS);
     }
     recent.push(now);
-    this.draftCalls.set(userId, recent);
-    if (this.draftCalls.size > 1000) {
-      for (const [id, stamps] of this.draftCalls) {
-        if (stamps.every((stamp) => now - stamp >= WINDOW_MS)) this.draftCalls.delete(id);
-      }
-    }
+    this.draftCalls.set("gemini", recent);
   }
 
   private async categoryName(
