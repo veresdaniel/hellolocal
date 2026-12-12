@@ -284,8 +284,13 @@ function LangIndex() {
   const scope = useHostScope();
   // Custom hosts resolve asynchronously — never flash the platform overview
   // (or "Rólunk"/landing copy) while domain lookup is still in flight.
-  // Plain navy boot only (no list-card skeleton — that flashed on platform /:lang).
-  if (scope.status === "loading") return <PublicBootShell />;
+  // On SSR overview paint, keep OverviewEntry (navy PublicBootShell blanked the hero).
+  const overviewPaint =
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("hl-overview-paint");
+  if (scope.status === "loading") {
+    return overviewPaint ? <OverviewEntry /> : <PublicBootShell />;
+  }
   if (scope.status === "ready" && scope.kind === "place") return <PlaceDetailPage />;
   if (scope.status === "ready" && scope.kind === "event") return <EventDetailPage />;
   if (scope.status === "ready" && scope.kind === "collection") return <CollectionDetailPage />;

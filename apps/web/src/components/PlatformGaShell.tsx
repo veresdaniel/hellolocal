@@ -49,9 +49,12 @@ function PlatformGaShellBody({ children }: Props) {
     };
   }, []);
 
-  // Navy boot shell — white LoadingSpinner was flashing over SSR overview and
-  // competing with LCP when a lazy child still suspends.
-  const fallback = <PublicBootShell />;
+  // Prefer null on the SSR overview path: PublicBootShell is a navy blank that
+  // wiped nav+hero+map for ~250ms after createRoot cleared the server HTML.
+  const overviewPaint =
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("hl-overview-paint");
+  const fallback = overviewPaint ? null : <PublicBootShell />;
 
   return (
     <>

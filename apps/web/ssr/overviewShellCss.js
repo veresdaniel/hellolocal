@@ -108,7 +108,10 @@ export function resolveOverviewPageHref(webRoot) {
  * @param {string} html
  */
 export function deferOverviewSpaBoot(html) {
-  let next = html.replace(/<link\s+rel="modulepreload"[^>]*>\s*/gi, "");
+  // Drop vendor modulepreloads that compete with LCP, but keep OverviewPage if present.
+  let next = html.replace(/<link\s+rel="modulepreload"[^>]*>\s*/gi, (tag) =>
+    /OverviewPage-/i.test(tag) ? tag : ""
+  );
 
   // Admin Inter/Poppins — not used on the SSR overview (Source Sans is self-hosted).
   next = next.replace(
@@ -129,9 +132,17 @@ export function deferOverviewSpaBoot(html) {
   );
 
   // Main SPA stylesheet is render-blocking (~12KiB) but overview already has
-  // inline shell + overview-*.css. Load index CSS async; SPA still applies it.
+  // inline shell CSS for nav/hero/map. Load index CSS async; SPA still applies it.
   next = next.replace(
     /<link\s+rel="stylesheet"\s+crossorigin\s+href="(\/assets\/index-[^"]+\.css)"\s*\/?>/i,
+    `<link rel="preload" as="style" href="$1" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="$1" /></noscript>`
+  );
+
+  // overview-*.css is also non-critical once #overview-shell is inlined. A blocking
+  // sheet here held first paint at navy/purple bg for ~250ms until the chunk arrived.
+  next = next.replace(
+    /<link\s+rel="stylesheet"\s+href="(\/assets\/overview-[^"]+\.css)"\s*\/?>/i,
     `<link rel="preload" as="style" href="$1" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="$1" /></noscript>`
   );
@@ -164,22 +175,10 @@ export function deferOverviewSpaBoot(html) {
     s.src=src;
     document.body.appendChild(s);
   }
-  // Keep the server hero as the LCP element. Booting React immediately
-  // replaces that image and the lab score follows the bundle (~8s on Slow 4G).
-  // Real visits still hydrate on the first input, or after a quiet delay.
-  function arm(){
-    // Boot without waiting for a tap — SSR already matches the hydrated chrome/hero,
-    // so a pointerdown-gated SPA made Belépés / CTAs / cookie appear as a layout jump.
-    addEventListener("pointerdown", boot, {once:true, passive:true});
-    addEventListener("keydown", boot, {once:true});
-    if (typeof requestIdleCallback === "function") {
-      requestIdleCallback(boot, { timeout: 500 });
-    } else {
-      setTimeout(boot, 400);
-    }
-  }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", arm, {once:true});
-  else arm();
+  // Boot immediately: SSR already paints nav+hero+map via inline shell CSS.
+  // Idle/timeout deferral left ~250–500ms of navy-only first paint while the
+  // chunk waited, then everything popped at once.
+  boot();
 })();
 </script>`
   );
@@ -198,9 +197,15 @@ export function injectOverviewShellHead(html, webRoot) {
   const overviewPreload = overviewPage
     ? `<link rel="modulepreload" crossorigin href="${overviewPage}" />`
     : "";
+  // Inline shell covers nav/hero/map first paint. Extra overview CSS loads async
+  // (see deferOverviewSpaBoot) so it cannot block that paint.
+  const overviewSheet = sheet
+    ? `<link rel="preload" as="style" href="${sheet}" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="${sheet}" /></noscript>`
+    : "";
   const shellBlock = `
     <style id="overview-shell">${OVERVIEW_SHELL_CSS}</style>
-    ${sheet ? `<link rel="stylesheet" href="${sheet}" />` : ""}
+    ${overviewSheet}
     ${overviewPreload}`;
 
   // LCP image + Source Sans faces before other head work so eyebrow metrics

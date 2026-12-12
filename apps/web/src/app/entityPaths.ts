@@ -149,12 +149,23 @@ export function overviewSegment(lang: string): string {
   return pathSegment(lang, "overview");
 }
 
+/** Localized public pricing segment. */
+export function pricingSegment(lang: string): string {
+  return pathSegment(lang, "pricing");
+}
+
 /**
  * Platform marketing landing path: language root only (`/hu`), no `/attekintes`.
  */
 export function platformLandingPath(lang: string): string {
   const code = String(lang || "hu").split("-")[0];
   return `/${code}`;
+}
+
+/** Platform pricing page path (`/hu/pricing`, `/en/tarife`, `/de/preise`). */
+export function platformPricingPath(lang: string): string {
+  const code = String(lang || "hu").split("-")[0];
+  return `/${code}/${pricingSegment(code)}`;
 }
 
 /** True when the segment is any overview path alias. */

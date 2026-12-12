@@ -46,7 +46,17 @@ const FORCE_REFRESH_KEYS = [
   "public.overview.plans.fields.languages",
   "public.overview.plans.municipal.languages",
   "public.overview.plans.basic.badge",
+  "public.overview.eyebrow",
+  "public.overview.title",
   "public.overview.lead",
+  "public.overview.seoTitle",
+  "public.overview.seoDescription",
+  "public.overview.keywords",
+  "public.overview.plansTitle",
+  "public.overview.plansLead",
+  "public.overview.plansSeoTitle",
+  "public.overview.plansSeoDescription",
+  "public.overview.plansKeywords",
 ] as const;
 
 export type UiCatalogs = Record<string, Record<string, string>>;

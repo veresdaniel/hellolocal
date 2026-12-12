@@ -27,9 +27,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Miért nem elég a Google Térkép?",
         imageUrl: "/marketing/map-szeged.jpg",
         imageCaption: "A helyi kínálat egy térképen: helyek, szűrők és a soron következő programok.",
-        seoTitle: "Miért nem elég a Google Térkép egy településnek? | HelloLocal",
+        seoTitle: "Turisztikai térkép helyi vállalkozásoknak – miért nem elég a Google? | HelloLocal",
         seoDescription:
-          "A Google Térkép a világot mutatja. A HelloLocal a régió saját helyeit, programjait és intézményeit gyűjti egyetlen linkre, amit az önkormányzat vagy a turisztikai iroda továbbadhat.",
+          "Turisztikai térkép helyi vállalkozásoknak: a Google a világot mutatja, a HelloLocal a régió saját helyeit, programjait és intézményeit egyetlen linken.",
         body: p(
           "A Google Térkép arra való, hogy a világ bármely pontjára eljussunk. Egy település vendégének viszont nem a világ kell, hanem az, ami ott tényleg megtalálható: a pince, a műhely, a hétvégi program, a könyvtár nyitvatartása. Ezek a nagy térképen könnyen elvesznek a láncok, a benzinkutak és a szomszéd város találatai között.",
           "A HelloLocal nem egy újabb világatlasz. Egy régió saját kínálatát gyűjti össze, a hely gazdájának szavaival. A vendég egy linken nyitja meg a telefonján, szűr, és elindul. Nem kell hozzá alkalmazást letölteni, és böngészni regisztráció nélkül lehet.",
@@ -42,9 +42,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Why Google Maps is not enough",
         imageUrl: "/marketing/map-szeged.jpg",
         imageCaption: "The local offer on one map: places, filters and what is on this week.",
-        seoTitle: "Why Google Maps is not enough for a town | HelloLocal",
+        seoTitle: "Tourism map for local businesses – why Google Maps is not enough | HelloLocal",
         seoDescription:
-          "Google Maps shows the world. HelloLocal gathers a region’s own places, events and institutions on one link a council or tourist office can pass on.",
+          "A tourism map for local businesses: Google Maps shows the world. HelloLocal gathers a region’s own places, events and institutions on one link.",
         body: p(
           "Google Maps is built to get you anywhere in the world. A visitor in a small town needs something else: the cellar, the workshop, this weekend’s event, the library’s opening hours. On a world map those easily disappear among chains, petrol stations and the next city.",
           "HelloLocal is not another world atlas. It gathers one region’s own offer, in the words of the people who run each place. The visitor opens one link on their phone, filters, and sets off. No app to install, and no account just to look around.",
@@ -57,9 +57,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Warum Google Maps nicht reicht",
         imageUrl: "/marketing/map-szeged.jpg",
         imageCaption: "Das lokale Angebot auf einer Karte: Orte, Filter und das Programm dieser Woche.",
-        seoTitle: "Warum Google Maps für eine Gemeinde nicht reicht | HelloLocal",
+        seoTitle: "Tourismuskarte für lokale Betriebe – warum Google Maps nicht reicht | HelloLocal",
         seoDescription:
-          "Google Maps zeigt die Welt. HelloLocal sammelt die eigenen Orte, Termine und Einrichtungen einer Region auf einem Link, den Gemeinde oder Tourismusbüro weitergeben.",
+          "Tourismuskarte für lokale Betriebe: Google Maps zeigt die Welt. HelloLocal sammelt die eigenen Orte, Termine und Einrichtungen einer Region auf einem Link.",
         body: p(
           "Google Maps ist dafür da, überall auf der Welt hinzufinden. Ein Gast in einer kleinen Gemeinde braucht etwas anderes: den Keller, die Werkstatt, das Wochenendprogramm, die Öffnungszeit der Bibliothek. Auf der Weltkarte verschwinden die leicht zwischen Ketten, Tankstellen und der nächsten Stadt.",
           "HelloLocal ist kein zweiter Weltatlas. Es sammelt das eigene Angebot einer Region, mit den Worten der Menschen, die den Ort führen. Der Gast öffnet einen Link am Handy, filtert und geht los. Keine App, und kein Konto nur zum Umschauen.",
@@ -78,9 +78,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Interaktív turisztikai térkép önkormányzatoknak",
         imageUrl: "/marketing/visitor-hiker.jpg",
         imageCaption: "A vendég egy linken indul el, nem tíz külön oldalon keresgél.",
-        seoTitle: "Interaktív turisztikai térkép önkormányzatoknak | HelloLocal",
+        seoTitle: "Turisztikai térkép helyi vállalkozásoknak és önkormányzatoknak | HelloLocal",
         seoDescription:
-          "Egy link a település helyeire és programjaira. Az önkormányzat vagy a turisztikai iroda továbbadja, a hely gazdája a saját oldalát gondozza.",
+          "Turisztikai térkép helyi vállalkozásoknak és településeknek. Egy link a helyekre és programokra — az önkormányzat továbbadja, a hely gazdája a saját oldalát gondozza.",
         body: p(
           "Egy település turisztikai kommunikációja gyakran szétszórt. Van egy PDF a honlapon, egy Facebook-esemény, egy nyomtatott szórólap, és egy lista a Tourinform pultján. A vendég ezek közül választ, vagy egyiket sem találja meg, amikor már ott áll a főtéren.",
           "A HelloLocal ezt egy címre húzza össze. A térképen ott van a látnivaló, a szolgáltatás, a vendéglátóhely, a program és a helyi intézmény. Az önkormányzat vagy az iroda ezt az egy linket adja tovább. A weboldalon, a hírlevélben, a plakáton és a pulton ugyanaz a cím szerepel.",
@@ -93,9 +93,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "For councils and tourist offices",
         imageUrl: "/marketing/visitor-hiker.jpg",
         imageCaption: "The visitor starts from one link instead of hunting across ten pages.",
-        seoTitle: "Interactive tourism map for municipalities | HelloLocal",
+        seoTitle: "Tourism map for local businesses and municipalities | HelloLocal",
         seoDescription:
-          "One link to a town’s places and events. The council or tourist office passes it on. Each place owner looks after their own page.",
+          "A tourism map for local businesses and towns. One link to places and events — the council passes it on, each place owner looks after their own page.",
         body: p(
           "A town’s visitor information is often scattered. A PDF on the website, a Facebook event, a printed leaflet, and a list at the tourist desk. The guest picks among these, or finds none of them while already standing on the main square.",
           "HelloLocal pulls that into one address. The map holds the sight, the service, the place to eat, the event and the local institution. The council or the office passes on that single link. The website, the newsletter, the poster and the desk all use the same address.",
@@ -108,9 +108,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Für Gemeinden und Tourismusbüros",
         imageUrl: "/marketing/visitor-hiker.jpg",
         imageCaption: "Der Gast startet von einem Link, statt zehn Seiten abzusuchen.",
-        seoTitle: "Interaktive Tourismuskarte für Gemeinden | HelloLocal",
+        seoTitle: "Tourismuskarte für lokale Betriebe und Gemeinden | HelloLocal",
         seoDescription:
-          "Ein Link zu Orten und Terminen. Gemeinde oder Tourismusbüro gibt ihn weiter. Wer den Ort führt, pflegt die eigene Seite.",
+          "Tourismuskarte für lokale Betriebe und Orte. Ein Link zu Orten und Terminen — die Gemeinde gibt ihn weiter, wer den Ort führt, pflegt die eigene Seite.",
         body: p(
           "Die Gästeinformation einer Gemeinde ist oft verstreut. Ein PDF auf der Website, ein Facebook-Termin, ein gedrucktes Faltblatt und eine Liste am Schalter. Der Gast wählt dazwischen, oder findet keines davon, wenn er schon am Hauptplatz steht.",
           "HelloLocal zieht das auf eine Adresse. Auf der Karte liegen Sehenswürdigkeit, Dienstleistung, Gasthaus, Termin und die lokale Einrichtung. Gemeinde oder Büro gibt genau diesen Link weiter. Website, Newsletter, Plakat und Schalter nutzen dieselbe Adresse.",
@@ -129,9 +129,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Műhely, bolt és szolgáltatás a térképen",
         imageUrl: "/marketing/craft-workshop.jpg",
         imageCaption: "Kézzel készült kerámia a műhelyasztalon: a kis hely is saját oldalt kap.",
-        seoTitle: "Helyi vállalkozás a turisztikai térképen | HelloLocal",
+        seoTitle: "Turisztikai térkép helyi vállalkozásoknak | HelloLocal",
         seoDescription:
-          "Műhely, bolt, pince és helyi szolgáltatás saját oldallal, képekkel és nyitvatartással. A vendég továbbküldheti, az önkormányzat egy linken adja tovább.",
+          "Turisztikai térkép helyi vállalkozásoknak: műhely, bolt, pince saját oldallal, képekkel és nyitvatartással. A vendég továbbküldi, az önkormányzat egy linken adja tovább.",
         body: p(
           "A környék értéke nem csak a főtér és a legismertebb látványosság. Ott van a kerámiaműhely, a mézes bolt, a biciklis szerviz, a fodrász, a pince egy sarokkal beljebb. Ezeket a helyiek ismerik. A vendég gyakran nem, mert nincs egy közös hely, ahol együtt látszanának.",
           "A HelloLocalon a kis hely is saját oldalt kap. Kép, rövid bemutatkozás, nyitvatartás, elérhetőség. Olyan forma, amit a vendég továbbküldhet, ha megtetszett, amit látott. Nem egy hirdetés a nagy térkép szélén, hanem a régió saját kínálatának része.",
@@ -144,9 +144,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Workshops, shops and services on the map",
         imageUrl: "/marketing/craft-workshop.jpg",
         imageCaption: "Handmade bowls on a workshop table: a small place gets its own page.",
-        seoTitle: "Put a local business on the tourism map | HelloLocal",
+        seoTitle: "Tourism map for local businesses | HelloLocal",
         seoDescription:
-          "A workshop, shop, cellar or local service with its own page, photos and opening hours. Visitors can pass it on. The council shares one link.",
+          "A tourism map for local businesses: workshop, shop or cellar with its own page, photos and opening hours. Visitors pass it on; the council shares one link.",
         body: p(
           "A region is more than the main square and the famous sight. There is the pottery workshop, the honey shop, the bike repair, the hairdresser, the cellar one corner further in. Locals know them. Visitors often do not, because there is no shared place where they appear together.",
           "On HelloLocal a small place gets its own page. A photo, a short introduction, opening hours, a way to get in touch. A form the visitor can forward when they liked what they saw. Not an ad at the edge of a world map, but part of the region’s own offer.",
@@ -159,9 +159,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Werkstatt, Laden und Dienstleistung auf der Karte",
         imageUrl: "/marketing/craft-workshop.jpg",
         imageCaption: "Handgemachte Schalen auf dem Werktisch: auch der kleine Ort bekommt eine eigene Seite.",
-        seoTitle: "Lokaler Betrieb auf der Tourismuskarte | HelloLocal",
+        seoTitle: "Tourismuskarte für lokale Betriebe | HelloLocal",
         seoDescription:
-          "Werkstatt, Laden, Keller oder lokaler Dienst mit eigener Seite, Fotos und Öffnungszeiten. Gäste können sie weiterleiten. Die Gemeinde teilt einen Link.",
+          "Tourismuskarte für lokale Betriebe: Werkstatt, Laden oder Keller mit eigener Seite, Fotos und Öffnungszeiten. Gäste leiten weiter; die Gemeinde teilt einen Link.",
         body: p(
           "Eine Gegend ist mehr als der Hauptplatz und die bekannte Sehenswürdigkeit. Da ist die Töpferwerkstatt, der Honigladen, die Fahrradwerkstatt, der Friseur, der Keller eine Ecke weiter. Einheimische kennen sie. Gäste oft nicht, weil es keinen gemeinsamen Ort gibt, an dem sie zusammen erscheinen.",
           "Auf HelloLocal bekommt auch der kleine Ort eine eigene Seite. Foto, kurze Vorstellung, Öffnungszeiten, Kontakt. Eine Form, die der Gast weiterleitet, wenn ihm gefällt, was er sieht. Keine Anzeige am Rand der Weltkarte, sondern Teil des eigenen Angebots der Region.",
@@ -180,9 +180,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Hogyan kerül fel a hely és a program?",
         imageUrl: "/marketing/mobile-place-upload.jpg",
         imageCaption: "A hely feltöltése telefonról: fotó, pár mondat, és a pont a térképen.",
-        seoTitle: "Hogyan kerül fel egy hely vagy program a térképre? | HelloLocal",
+        seoTitle: "Hely felvitele a turisztikai térképre helyi vállalkozásoknak | HelloLocal",
         seoDescription:
-          "Három lépés: a hely vagy a program felkerül, a lejárt program magától lekerül, a vendég egy linken nyitja meg. Telefonról is, app nélkül.",
+          "Hogyan kerül fel a helyi vállalkozás a turisztikai térképre: hely, program, majd egy megosztható link — telefonról, app nélkül.",
         body: p(
           "Az első lépés az, hogy felkerül, aki eddig kimaradt. Műhely, bolt, pince, szolgáltatás vagy intézmény: saját oldal, képek, nyitvatartás. Nem egy üres pont a térképen, hanem egy rövid bemutatkozás, amit a vendég el tud olvasni, mielőtt elindul.",
           "A második lépés a program. Ami ezen a héten vagy a hétvégén van, elöl vár a listán. Ami véget ért, magától lekerül. Nem kell kézzel takarítani egy régi eseménynaptárt, és a vendég nem egy már lezajlott koncerthez érkezik.",
@@ -195,9 +195,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "How a place and an event get on the map",
         imageUrl: "/marketing/mobile-place-upload.jpg",
         imageCaption: "Adding a place from the phone: a photo, a few sentences, and the point on the map.",
-        seoTitle: "How a place or event gets onto the map | HelloLocal",
+        seoTitle: "List a place on the tourism map for local businesses | HelloLocal",
         seoDescription:
-          "Three steps: the place or event goes up, a finished event drops off, the visitor opens one link. From the phone, with no app.",
+          "How a local business gets onto the tourism map: place, event, then one shareable link — from the phone, with no app.",
         body: p(
           "The first step is adding whoever was missing. A workshop, shop, cellar, service or institution: its own page, photos, opening hours. Not an empty pin, but a short introduction the visitor can read before they set off.",
           "The second step is the event. What is on this week or this weekend waits at the front of the list. What has ended drops off by itself. Nobody has to tidy an old calendar by hand, and the guest does not arrive for a concert that already happened.",
@@ -210,9 +210,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Wie Ort und Termin auf die Karte kommen",
         imageUrl: "/marketing/mobile-place-upload.jpg",
         imageCaption: "Einen Ort vom Handy aus anlegen: Foto, ein paar Sätze und der Punkt auf der Karte.",
-        seoTitle: "Wie ein Ort oder Termin auf die Karte kommt | HelloLocal",
+        seoTitle: "Ort auf die Tourismuskarte für lokale Betriebe setzen | HelloLocal",
         seoDescription:
-          "Drei Schritte: Ort oder Termin kommt hinauf, ein beendeter Termin fällt herunter, der Gast öffnet einen Link. Vom Handy, ohne App.",
+          "So kommt ein lokaler Betrieb auf die Tourismuskarte: Ort, Termin, dann ein teilbarer Link — vom Handy, ohne App.",
         body: p(
           "Der erste Schritt ist, dass hinzukommt, wer bisher fehlte. Werkstatt, Laden, Keller, Dienst oder Einrichtung: eigene Seite, Fotos, Öffnungszeiten. Kein leerer Punkt, sondern eine kurze Vorstellung, die der Gast liest, bevor er losgeht.",
           "Der zweite Schritt ist der Termin. Was diese Woche oder am Wochenende stattfindet, wartet vorn auf der Liste. Was vorbei ist, fällt von selbst herunter. Niemand muss einen alten Kalender von Hand putzen, und der Gast kommt nicht zu einem Konzert, das schon vorbei ist.",
@@ -231,9 +231,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Saját domain és több nyelv",
         imageUrl: "/marketing/local-service.jpg",
         imageCaption: "A vendég a saját nyelvén olvassa ugyanazt a térképet, külön alkalmazás nélkül.",
-        seoTitle: "Saját domain és többnyelvű turisztikai térkép | HelloLocal",
+        seoTitle: "Többnyelvű turisztikai térkép helyi vállalkozásoknak | HelloLocal",
         seoDescription:
-          "A település saját címén is megjelenhet, magyarul, angolul és németül. A vendég a saját nyelvén olvassa a térképet, app nélkül.",
+          "Turisztikai térkép helyi vállalkozásoknak saját címen, magyarul, angolul és németül. A vendég a saját nyelvén olvassa — app nélkül.",
         body: p(
           "Egy link akkor működik igazán, ha a vendég felismeri. A település saját címe — például egy helloetyek.hu jellegű domain — ugyanazt a térképet nyitja, csak a ti neveteken. Ezt a címet lehet kitenni a plakátra, a hírlevélbe és a QR-kódra.",
           "A nyelv nem egy gombnyomásos gépi fordítás az oldal alján. Magyar, angol és német tartalom külön gondozható. A vendég azon a címen találja az oldalt, amelyik az ő nyelvén készült, és ugyanazt a térképet olvassa, nem egy másik alkalmazást.",
@@ -246,9 +246,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Your own domain and more than one language",
         imageUrl: "/marketing/local-service.jpg",
         imageCaption: "The visitor reads the same map in their own language, with no app.",
-        seoTitle: "Custom domain and a multilingual tourism map | HelloLocal",
+        seoTitle: "Multilingual tourism map for local businesses | HelloLocal",
         seoDescription:
-          "A town can appear on its own address, in Hungarian, English and German. Visitors read the map in their language, with no app.",
+          "A tourism map for local businesses on your own address, in Hungarian, English and German. Visitors read it in their language — no app.",
         body: p(
           "A link works when the visitor recognises it. The town’s own address opens the same map under your name. That address can go on the poster, in the newsletter and on the QR code.",
           "Language is not a machine-translation button at the bottom of the page. Hungarian, English and German can each be looked after on their own. The visitor finds the page at the address written in their language and reads the same map, not a different app.",
@@ -261,9 +261,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Eigene Domain und mehrere Sprachen",
         imageUrl: "/marketing/local-service.jpg",
         imageCaption: "Der Gast liest dieselbe Karte in seiner Sprache, ohne App.",
-        seoTitle: "Eigene Domain und mehrsprachige Tourismuskarte | HelloLocal",
+        seoTitle: "Mehrsprachige Tourismuskarte für lokale Betriebe | HelloLocal",
         seoDescription:
-          "Eine Gemeinde kann unter der eigenen Adresse erscheinen, auf Ungarisch, Englisch und Deutsch. Der Gast liest die Karte in seiner Sprache, ohne App.",
+          "Tourismuskarte für lokale Betriebe unter eigener Adresse, auf Ungarisch, Englisch und Deutsch. Der Gast liest in seiner Sprache — ohne App.",
         body: p(
           "Ein Link wirkt, wenn der Gast ihn wiedererkennt. Die eigene Adresse der Gemeinde öffnet dieselbe Karte unter eurem Namen. Diese Adresse kommt aufs Plakat, in den Newsletter und auf den QR-Code.",
           "Sprache ist kein Knopf für maschinelle Übersetzung unten auf der Seite. Ungarisch, Englisch und Deutsch lassen sich jeweils für sich pflegen. Der Gast findet die Seite unter der Adresse in seiner Sprache und liest dieselbe Karte, nicht eine andere App.",
@@ -282,9 +282,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Hivatal, iskola és könyvtár egy térképen",
         imageUrl: "/marketing/civic-institutions.jpg",
         imageCaption: "A közintézmény is felkerül: nyitvatartás, elérhetőség, rövid bemutatkozás.",
-        seoTitle: "Helyi intézmények egy térképen | HelloLocal",
+        seoTitle: "Helyi intézmények a turisztikai térképen | HelloLocal",
         seoDescription:
-          "Óvoda, iskola, könyvtár, rendelő és hivatal egy helyen, nyitvatartással és elérhetőséggel. A helyieknek és a visszatérő vendégnek is.",
+          "Óvoda, iskola, könyvtár a turisztikai térképen helyi vállalkozások mellett — nyitvatartással és elérhetőséggel egy helyen.",
         body: p(
           "Egy település térképe nem csak a turistának szól. A helyiek és a visszatérő vendégek azt keresik, hol van nyitva a könyvtár, mikor tart a rendelés, melyik utcában van az óvoda vagy a hivatal. Ezek az információk ma gyakran külön oldalakon, elavult táblázatokban vagy egy Facebook-bejegyzésben élnek.",
           "A HelloLocalon az intézmény ugyanúgy saját oldalt kap, mint a műhely. Nyitvatartás, elérhetőség, rövid bemutatkozás. Óvoda, bölcsőde, iskola, könyvtár, művelődési ház, rendelő, polgármesteri hivatal: ami a mindennaphoz kell, egy helyen van.",
@@ -297,9 +297,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "The town hall, the school and the library on one map",
         imageUrl: "/marketing/civic-institutions.jpg",
         imageCaption: "A public institution gets a page too: hours, contact, a short introduction.",
-        seoTitle: "Local institutions on one map | HelloLocal",
+        seoTitle: "Local institutions on the tourism map | HelloLocal",
         seoDescription:
-          "School, library, clinic and town hall in one place, with opening hours and a way to get in touch. For residents and returning visitors.",
+          "School, library and clinic on the tourism map alongside local businesses — opening hours and contact in one place.",
         body: p(
           "A town map is not only for tourists. Residents and people who come back want to know when the library is open, when the clinic runs, which street the school or the town hall is on. Today that information often lives on separate pages, in an old table, or in a Facebook post.",
           "On HelloLocal an institution gets its own page, the same way a workshop does. Opening hours, contact, a short introduction. Nursery, school, library, culture house, clinic, town hall: what everyday life needs, in one place.",
@@ -312,9 +312,9 @@ export const PLATFORM_GUIDE_SEED: GuideSeed[] = [
         title: "Amt, Schule und Bibliothek auf einer Karte",
         imageUrl: "/marketing/civic-institutions.jpg",
         imageCaption: "Auch die Einrichtung bekommt eine Seite: Öffnungszeit, Kontakt, kurze Vorstellung.",
-        seoTitle: "Lokale Einrichtungen auf einer Karte | HelloLocal",
+        seoTitle: "Lokale Einrichtungen auf der Tourismuskarte | HelloLocal",
         seoDescription:
-          "Schule, Bibliothek, Ordination und Amt an einem Ort, mit Öffnungszeiten und Kontakt. Für Einheimische und wiederkehrende Gäste.",
+          "Schule, Bibliothek und Ordination auf der Tourismuskarte neben lokalen Betrieben — Öffnungszeiten und Kontakt an einem Ort.",
         body: p(
           "Die Karte einer Gemeinde ist nicht nur für Touristen. Einheimische und Menschen, die wiederkommen, wollen wissen, wann die Bibliothek offen ist, wann die Ordination läuft, in welcher Straße Schule oder Amt liegen. Heute steckt das oft auf getrennten Seiten, in einer alten Tabelle oder in einem Facebook-Beitrag.",
           "Auf HelloLocal bekommt die Einrichtung eine eigene Seite, so wie die Werkstatt. Öffnungszeiten, Kontakt, kurze Vorstellung. Kindergarten, Schule, Bibliothek, Kulturhaus, Ordination, Gemeindeamt: was der Alltag braucht, an einem Ort.",

@@ -32,6 +32,17 @@ function persistPreviewToken(token: string | null) {
   }
 }
 
+/** Server already painted nav+hero+map — never blank that for the gate round-trip. */
+function overviewSsrAlreadyPainted(): boolean {
+  if (typeof document === "undefined") return false;
+  if (document.documentElement.classList.contains("hl-overview-paint")) return true;
+  return Boolean(
+    document.querySelector(
+      ".overview--ssr, #root > .overview, #hl-ssr-hold .overview--ssr, #hl-ssr-hold main.overview"
+    )
+  );
+}
+
 export function UnderConstructionGate() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -39,8 +50,10 @@ export function UnderConstructionGate() {
   const lang: Lang = isLang(langParam) ? langParam : DEFAULT_LANG;
   const user = useAuthStore((s) => s.user);
   const staffBypass = Boolean(user?.role && isUserRole(String(user.role)));
-  const [state, setState] = useState<GateState>({ status: "loading" });
-  const openedOnce = useRef(false);
+  const [state, setState] = useState<GateState>(() =>
+    overviewSsrAlreadyPainted() ? { status: "open" } : { status: "loading" }
+  );
+  const openedOnce = useRef(overviewSsrAlreadyPainted());
   const skipNextValidation = useRef(false);
 
   useEffect(() => {

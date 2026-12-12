@@ -81,7 +81,12 @@ export class PlatformGuidesService implements OnModuleInit {
     for (const seed of PLATFORM_GUIDE_SEED) {
       const existing = await this.prisma.platformGuide.findUnique({
         where: { slug: seed.slug },
-        select: { id: true, translations: { select: { id: true, lang: true, slug: true } } },
+        select: {
+          id: true,
+          translations: {
+            select: { id: true, lang: true, slug: true, seoTitle: true, seoDescription: true },
+          },
+        },
       });
       if (!existing) {
         try {
@@ -114,19 +119,14 @@ export class PlatformGuidesService implements OnModuleInit {
         continue;
       }
 
-      // Backfill / refresh per-language URL slugs from seed (never wipe title/body).
+      // Backfill URL slugs + force-refresh SEO meta from seed (never wipe title/body).
       for (const lang of ["hu", "en", "de"] as const) {
-        const wanted = seed.translations[lang]?.slug;
-        if (!wanted || !SLUG_RE.test(wanted)) continue;
+        const copy = seed.translations[lang];
+        if (!copy) continue;
+        const wanted = copy.slug;
         const row = existing.translations.find((t) => t.lang === lang);
-        if (row?.slug === wanted) continue;
-        if (row) {
-          await this.prisma.platformGuideTranslation.update({
-            where: { id: row.id },
-            data: { slug: wanted },
-          });
-        } else {
-          const copy = seed.translations[lang];
+        if (!row) {
+          if (!wanted || !SLUG_RE.test(wanted)) continue;
           await this.prisma.platformGuideTranslation.create({
             data: {
               guideId: existing.id,
@@ -140,7 +140,19 @@ export class PlatformGuidesService implements OnModuleInit {
               seoDescription: copy.seoDescription,
             },
           });
+          continue;
         }
+        const data: { slug?: string; seoTitle?: string; seoDescription?: string } = {};
+        if (wanted && SLUG_RE.test(wanted) && row.slug !== wanted) data.slug = wanted;
+        if (copy.seoTitle && row.seoTitle !== copy.seoTitle) data.seoTitle = copy.seoTitle;
+        if (copy.seoDescription && row.seoDescription !== copy.seoDescription) {
+          data.seoDescription = copy.seoDescription;
+        }
+        if (Object.keys(data).length === 0) continue;
+        await this.prisma.platformGuideTranslation.update({
+          where: { id: row.id },
+          data,
+        });
       }
     }
   }
