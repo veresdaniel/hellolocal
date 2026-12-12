@@ -39,12 +39,15 @@ export interface AdminResponsiveTableProps<T> {
 
   cardTitle: (item: T) => ReactNode;
   cardSubtitle?: (item: T) => ReactNode;
-  cardFields: CardField<T>[];
+  /** Compact chips under the subtitle (status pills, etc.). */
+  cardMeta?: (item: T) => ReactNode;
+  cardFields?: CardField<T>[];
 
   onEdit: (item: T) => void;
   onDelete: (item: T) => void;
   onView?: (item: T) => void;
   onAnalytics?: (item: T) => void;
+  onPriceList?: (item: T) => void;
   onStatus?: (item: T) => void;
   statusLabel?: string | ((item: T) => string);
   statusKind?: (item: T) => "activate" | "deactivate";
@@ -80,11 +83,13 @@ export function AdminResponsiveTable<T>({
   columns,
   cardTitle,
   cardSubtitle,
-  cardFields,
+  cardMeta,
+  cardFields = [],
   onEdit,
   onDelete,
   onView,
   onAnalytics,
+  onPriceList,
   onStatus,
   statusLabel,
   statusKind,
@@ -156,6 +161,7 @@ export function AdminResponsiveTable<T>({
         mobileCard={{
           title: cardTitle,
           subtitle: cardSubtitle,
+          meta: cardMeta,
           fields: cardFields,
         }}
         mobileSearch={
@@ -182,6 +188,7 @@ export function AdminResponsiveTable<T>({
         onDelete={onDelete}
         onView={onView}
         onAnalytics={onAnalytics}
+        onPriceList={onPriceList}
         onStatus={onStatus}
         statusLabel={statusLabel}
         statusKind={statusKind}

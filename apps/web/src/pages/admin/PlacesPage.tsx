@@ -1969,237 +1969,58 @@ export function PlacesPage() {
             const categoryTranslation =
               place.category.translations.find((t) => t.lang === currentLang) ||
               place.category.translations.find((t) => t.lang === "hu");
-            return categoryTranslation?.name || "-";
+            const townTranslation =
+              place.town?.translations.find((t) => t.lang === currentLang) ||
+              place.town?.translations.find((t) => t.lang === "hu");
+            const parts = [categoryTranslation?.name, townTranslation?.name].filter(Boolean);
+            return parts.length > 0 ? parts.join(" · ") : "-";
           }}
-          cardFields={[
-            {
-              key: "town",
-              render: (place) => {
-                const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
-                const townTranslation =
-                  place.town?.translations.find((t) => t.lang === currentLang) ||
-                  place.town?.translations.find((t) => t.lang === "hu");
-                return townTranslation ? (
-                  <div
-                    style={{
-                      color: "var(--hl-muted, #665d78)",
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      marginBottom: 8,
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    }}
-                  >
-                    {townTranslation.name}
-                  </div>
-                ) : null;
-              },
-            },
-            {
-              key: "priceList",
-              render: (place) => (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/${i18n.language || "hu"}/admin/places/${place.id}/pricelist`);
-                  }}
-                  style={{
-                    padding: "8px 16px",
-                    background: "var(--admin-danger, #b91c1c)",
-                    color: "var(--hl-on-dark-strong, #ffffff)",
-                    border: "none",
-                    borderRadius: 8,
-                    cursor: "pointer",
-                    fontSize: "clamp(13px, 3vw, 15px)",
-                    fontWeight: 600,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    marginTop: 8,
-                    boxShadow: "0 2px 8px rgba(245, 87, 108, 0.3)",
-                    transition: "all 0.3s ease",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = "translateY(-2px)";
-                    e.currentTarget.style.boxShadow = "0 4px 12px rgba(245, 87, 108, 0.4)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = "0 2px 8px rgba(245, 87, 108, 0.3)";
-                  }}
-                >
-                  {t("admin.priceList")}
-                </button>
-              ),
-            },
-            {
-              key: "view",
-              render: (place) => {
-                const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
-                const translation =
-                  place.translations.find((t) => t.lang === currentLang) ||
-                  place.translations.find((t) => t.lang === "hu");
-                const slug = translation?.slug || "";
-                const townName =
-                  place.town?.translations?.find((row) => row.lang === currentLang)?.name ||
-                  place.town?.translations?.find((row) => row.lang === "hu")?.name ||
-                  "";
-                const townSlug = townName ? generateSlug(townName) : null;
-                const publicUrl =
-                  slug && currentSite?.slug
-                    ? place.customDomain
-                      ? entityPublicAddress({
-                          lang: i18n.language || "hu",
-                          siteSlug: currentSite.slug,
-                          entityType: "place",
-                          entitySlug: slug,
-                          primaryDomain: currentSite.primaryDomain,
-                          customDomain: place.customDomain,
-                          townSlug,
-                        })
-                      : buildPublicUrl({
-                          lang: i18n.language || "hu",
-                          siteKey: currentSite.slug,
-                          entityType: "place",
-                          slug,
-                          townSlug,
-                        })
-                    : null;
-                return publicUrl ? (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openPublicPage(publicUrl);
-                    }}
-                    style={{
-                      padding: "8px 16px",
-                      background: "rgba(16, 185, 129, 0.1)",
-                      border: "1px solid rgba(16, 185, 129, 0.3)",
-                      borderRadius: 8,
-                      cursor: "pointer",
-                      fontSize: "clamp(13px, 3vw, 15px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      marginTop: 8,
-                      transition: "all 0.3s ease",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                      color: "#10b981",
-                      fontWeight: 600,
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(16, 185, 129, 0.2)";
-                      e.currentTarget.style.borderColor = "rgba(16, 185, 129, 0.5)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(16, 185, 129, 0.1)";
-                      e.currentTarget.style.borderColor = "rgba(16, 185, 129, 0.3)";
-                    }}
-                  >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      style={{ display: "inline-block", verticalAlign: "middle", marginRight: 6 }}
+          cardMeta={
+            currentUser?.role === "superadmin" || currentUser?.role === "admin" || isSiteAdmin
+              ? (place) => {
+                  const ownerSuspended =
+                    Boolean(place.owner) &&
+                    place.owner!.role !== "superadmin" &&
+                    place.owner!.isActive === false;
+                  const awaiting =
+                    place.plan === "free" && !place.isActive && !ownerSuspended;
+                  const label = ownerSuspended
+                    ? t("admin.placeOwnerSuspended")
+                    : awaiting
+                      ? t("admin.placeAwaitingApproval")
+                      : place.isActive
+                        ? t("common.active")
+                        : t("common.inactive");
+                  const bg = ownerSuspended
+                    ? "#b45309"
+                    : awaiting
+                      ? "#2563eb"
+                      : place.isActive
+                        ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                        : "#6c757d";
+                  return (
+                    <span
+                      style={{
+                        display: "inline-block",
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        background: bg,
+                        color: "var(--hl-on-dark-strong, #ffffff)",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        lineHeight: 1.3,
+                      }}
                     >
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                    {t("admin.viewPublic")}
-                  </button>
-                ) : null;
-              },
-            },
-            {
-              key: "analytics",
-              render: (place) => (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/${i18n.language || "hu"}/admin/places/${place.id}/analytics`);
-                  }}
-                  style={{
-                    padding: "8px 16px",
-                    background: "var(--admin-primary)",
-                    color: "var(--hl-on-dark-strong, #ffffff)",
-                    border: "none",
-                    borderRadius: 8,
-                    cursor: "pointer",
-                    fontSize: "clamp(13px, 3vw, 15px)",
-                    fontWeight: 600,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    marginTop: 8,
-                    boxShadow: "0 2px 8px rgba(15, 23, 42, 0.18)",
-                    transition: "all 0.3s ease",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = "translateY(-2px)";
-                    e.currentTarget.style.boxShadow = "0 4px 12px rgba(15, 23, 42, 0.24)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = "0 2px 8px rgba(15, 23, 42, 0.18)";
-                  }}
-                >
-                  {t("admin.analyticsLabel")}
-                </button>
-              ),
-            },
-            // Only show status field if user has admin permissions (admin/superadmin/siteadmin)
-            // Editor/viewer should not see isActive status
-            ...(currentUser?.role === "superadmin" || currentUser?.role === "admin" || isSiteAdmin
-              ? [
-                  {
-                    key: "status",
-                    render: (place) => {
-                      const ownerSuspended =
-                        Boolean(place.owner) &&
-                        place.owner!.role !== "superadmin" &&
-                        place.owner!.isActive === false;
-                      const awaiting =
-                        place.plan === "free" && !place.isActive && !ownerSuspended;
-                      const label = ownerSuspended
-                        ? t("admin.placeOwnerSuspended")
-                        : awaiting
-                          ? t("admin.placeAwaitingApproval")
-                          : place.isActive
-                            ? t("common.active")
-                            : t("common.inactive");
-                      const bg = ownerSuspended
-                        ? "#b45309"
-                        : awaiting
-                          ? "#2563eb"
-                          : place.isActive
-                            ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                            : "#6c757d";
-                      return (
-                        <span
-                          style={{
-                            display: "inline-block",
-                            padding: "6px 12px",
-                            borderRadius: 6,
-                            background: bg,
-                            color: "var(--hl-on-dark-strong, #ffffff)",
-                            fontSize: "clamp(14px, 3.5vw, 16px)",
-                            fontWeight: 600,
-                            fontFamily:
-                              "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                          }}
-                        >
-                          {label}
-                        </span>
-                      );
-                    },
-                  },
-                ]
-              : []),
-          ]}
+                      {label}
+                    </span>
+                  );
+                }
+              : undefined
+          }
+          cardFields={[]}
+          onPriceList={(place) =>
+            navigate(`/${i18n.language || "hu"}/admin/places/${place.id}/pricelist`)
+          }
           onAnalytics={(place) =>
             navigate(`/${i18n.language || "hu"}/admin/places/${place.id}/analytics`)
           }

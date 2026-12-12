@@ -176,45 +176,43 @@ export function CollectionsPage() {
       render: (collection) => collection.domain || t("admin.collections.noDomain"),
     },
     {
-      key: "isActive",
-      label: t("admin.collections.active"),
-      render: (collection) => (
-        <span
-          style={{
-            padding: "4px 8px",
-            borderRadius: 4,
-            fontSize: "0.85em",
-            backgroundColor: collection.isActive ? "#d1fae5" : "#fee2e2",
-            color: collection.isActive ? "#065f46" : "#991b1b",
-          }}
-        >
-          {collection.isActive ? t("common.yes") : t("common.no")}
-        </span>
-      ),
-    },
-    {
-      key: "isCrawlable",
-      label: t("admin.collections.isCrawlable"),
-      render: (collection) => (
-        <span
-          style={{
-            padding: "4px 8px",
-            borderRadius: 4,
-            fontSize: "0.85em",
-            backgroundColor: collection.isCrawlable ? "#dbeafe" : "#fee2e2",
-            color: collection.isCrawlable ? "#1e40af" : "#991b1b",
-          }}
-        >
-          {collection.isCrawlable ? t("common.yes") : t("common.no")}
-        </span>
-      ),
-    },
-    {
       key: "itemsCount",
       label: t("admin.collections.itemsCount"),
       render: (collection) => collection.itemsCount ?? collection.items?.length ?? 0,
     },
   ];
+
+  const cardMeta = (collection: Collection) => (
+    <>
+      <span
+        style={{
+          padding: "4px 10px",
+          borderRadius: 999,
+          fontSize: 12,
+          fontWeight: 600,
+          lineHeight: 1.3,
+          backgroundColor: collection.isActive ? "#d1fae5" : "#fee2e2",
+          color: collection.isActive ? "#065f46" : "#991b1b",
+        }}
+      >
+        {collection.isActive ? t("common.active") : t("common.inactive")}
+      </span>
+      <span
+        style={{
+          padding: "4px 10px",
+          borderRadius: 999,
+          fontSize: 12,
+          fontWeight: 600,
+          lineHeight: 1.3,
+          backgroundColor: collection.isCrawlable ? "#dbeafe" : "#f1f5f9",
+          color: collection.isCrawlable ? "#1e40af" : "#64748b",
+        }}
+      >
+        {t("admin.collections.isCrawlable")}:{" "}
+        {collection.isCrawlable ? t("common.yes") : t("common.no")}
+      </span>
+    </>
+  );
 
   return (
     <div className="admin-page-content">
@@ -269,6 +267,7 @@ export function CollectionsPage() {
           }}
           columns={columns}
           cardTitle={getCardTitle}
+          cardMeta={cardMeta}
           cardFields={cardFields}
           onEdit={startEdit}
           onDelete={handleDelete}

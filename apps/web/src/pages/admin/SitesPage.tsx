@@ -751,30 +751,25 @@ export function SitesPage() {
             return translation?.name || "-";
           }}
           cardSubtitle={(site) => site.slug}
-          cardFields={[
-            {
-              key: "status",
-              render: (site) => (
-                <span
-                  style={{
-                    display: "inline-block",
-                    padding: "6px 12px",
-                    borderRadius: 6,
-                    background: site.isActive
-                      ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                      : "#6c757d",
-                    color: "white",
-                    fontSize: "clamp(14px, 3.5vw, 16px)",
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    fontWeight: 600,
-                  }}
-                >
-                  {site.isActive ? t("common.active") : t("common.inactive")}
-                </span>
-              ),
-            },
-          ]}
+          cardMeta={(site) => (
+            <span
+              style={{
+                display: "inline-block",
+                padding: "4px 10px",
+                borderRadius: 999,
+                background: site.isActive
+                  ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                  : "#6c757d",
+                color: "white",
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: 1.3,
+              }}
+            >
+              {site.isActive ? t("common.active") : t("common.inactive")}
+            </span>
+          )}
+          cardFields={[]}
           onEdit={startEdit}
           onView={(site) => {
             openPublicPage(

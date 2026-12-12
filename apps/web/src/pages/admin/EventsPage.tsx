@@ -1714,6 +1714,49 @@ export function EventsPage() {
                   ),
                 },
               ]}
+              mobileCard={{
+                title: (event) => {
+                  const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
+                  const translation =
+                    findTranslation(event.translations, currentLang) ||
+                    findTranslation(event.translations, "hu" as Lang);
+                  return translation?.title || "-";
+                },
+                subtitle: (event) => {
+                  const currentLang = (i18n.language || "hu").split("-")[0] as Lang;
+                  const placeName = event.place
+                    ? event.place.translations.find((item) => item.lang === currentLang)?.name ||
+                      event.place.translations[0]?.name
+                    : null;
+                  const date = formatDate(event.startDate, currentLang, {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  });
+                  return [placeName, date].filter(Boolean).join(" · ") || date;
+                },
+                meta: (event) => (
+                  <span
+                    style={{
+                      display: "inline-block",
+                      padding: "4px 10px",
+                      borderRadius: 999,
+                      background: event.isActive
+                        ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                        : "#6c757d",
+                      color: "var(--hl-on-dark-strong, #ffffff)",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    {event.isActive ? t("common.active") : t("common.inactive")}
+                  </span>
+                ),
+                fields: [],
+              }}
               onEdit={startEdit}
               onDelete={(event) => handleDelete(event.id)}
               showView={(event) => {

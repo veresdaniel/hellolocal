@@ -403,6 +403,19 @@
   overflow-wrap: anywhere;
 }
 
+.admin-data-table__card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-data-table__card-meta > * {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
 .admin-data-table__card-fields {
   margin: 0;
   display: flex;
@@ -440,12 +453,21 @@
   text-align: right;
 }
 
+/* Bare fields (no label): left-aligned chips / text, never a right-stacked column */
 .admin-data-table__card-field--bare {
   grid-column: 1 / -1;
+  text-align: left;
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
 }
 
 .admin-data-table__card-field:has(> .admin-data-table__card-field--bare) {
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: none;
 }
 
 .admin-data-table__card-actions {
@@ -491,6 +513,10 @@
     font-size: 13px;
   }
 
+  .admin-data-table__card-meta {
+    gap: 8px;
+  }
+
   /* Label + value on one row whenever space allows */
   .admin-data-table__card-field {
     grid-template-columns: minmax(5rem, 38%) minmax(0, 1fr);
@@ -508,6 +534,10 @@
     text-align: right;
   }
 
+  .admin-data-table__card-field--bare {
+    text-align: left;
+  }
+
   .admin-data-table__card-actions {
     gap: 8px;
     padding-top: 10px;
@@ -521,12 +551,12 @@
   }
 
   .admin-row-actions__btn {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 12px;
     flex: 1 1 0;
-    min-width: 48px;
-    max-width: 64px;
+    min-width: 40px;
+    max-width: 56px;
   }
 
   .admin-row-actions__btn svg {

@@ -883,83 +883,64 @@ export function UsersPage() {
           ]}
           cardTitle={(user) => formatPersonName(user, i18n.language)}
           cardSubtitle={(user) => user.username}
+          cardMeta={(user) => (
+            <span
+              style={{
+                display: "inline-block",
+                padding: "4px 10px",
+                borderRadius: 999,
+                background: user.isActive
+                  ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                  : "#6c757d",
+                color: "white",
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: 1.3,
+              }}
+            >
+              {user.isActive ? t("admin.userActive") : t("admin.userSuspended")}
+            </span>
+          )}
           cardFields={[
             {
               key: "email",
-              render: (user) => (
-                <div
-                  style={{
-                    color: "#666",
-                    fontSize: "clamp(14px, 3.5vw, 16px)",
-                    marginBottom: 8,
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  }}
-                >
-                  📧 {user.email}
-                </div>
-              ),
+              label: t("admin.email"),
+              render: (user) => user.email,
             },
             {
               key: "role",
+              label: t("admin.role"),
               render: (user) => (
-                <div style={{ marginBottom: 8 }}>
-                  <div onClick={(event) => event.stopPropagation()}>
-                    <AdminRoleSelect
-                      value={user.role}
-                      disabled={user.role === "superadmin" && user.id !== currentUser?.id}
-                      onChange={(role) =>
-                        handleRoleChange(user.id, role as UpdateUserRoleDto["role"])
-                      }
-                      options={[
-                        { value: "viewer", label: t("admin.roles.viewer") },
-                        { value: "editor", label: t("admin.roles.editor") },
-                        { value: "admin", label: t("admin.roles.admin") },
-                        { value: "superadmin", label: t("admin.roles.superadmin") },
-                      ]}
-                    />
-                  </div>
+                <div onClick={(event) => event.stopPropagation()}>
+                  <AdminRoleSelect
+                    value={user.role}
+                    disabled={user.role === "superadmin" && user.id !== currentUser?.id}
+                    onChange={(role) =>
+                      handleRoleChange(user.id, role as UpdateUserRoleDto["role"])
+                    }
+                    options={[
+                      { value: "viewer", label: t("admin.roles.viewer") },
+                      { value: "editor", label: t("admin.roles.editor") },
+                      { value: "admin", label: t("admin.roles.admin") },
+                      { value: "superadmin", label: t("admin.roles.superadmin") },
+                    ]}
+                  />
                 </div>
               ),
             },
             {
               key: "sites",
+              label: t("admin.sites"),
+              condition: (user) => (user.sites || []).length > 0,
               render: (user) => {
                 const userSites = user.sites || [];
-                return userSites.length > 0 ? (
-                  <div style={{ marginBottom: 8, fontSize: 13, color: "#666" }}>
-                    <strong>{t("admin.sites")}:</strong>{" "}
-                    {userSites
-                      .map((us: any) => {
-                        const site = us.site || us.tenant;
-                        return site.slug + (us.isPrimary ? " ★" : "");
-                      })
-                      .join(", ")}
-                  </div>
-                ) : null;
+                return userSites
+                  .map((us: any) => {
+                    const site = us.site || us.tenant;
+                    return site.slug + (us.isPrimary ? " ★" : "");
+                  })
+                  .join(", ");
               },
-            },
-            {
-              key: "status",
-              render: (user) => (
-                <span
-                  style={{
-                    display: "inline-block",
-                    padding: "6px 12px",
-                    borderRadius: 6,
-                    background: user.isActive
-                      ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                      : "#6c757d",
-                    color: "white",
-                    fontSize: "clamp(14px, 3.5vw, 16px)",
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    fontWeight: 600,
-                  }}
-                >
-                  {user.isActive ? t("admin.userActive") : t("admin.userSuspended")}
-                </span>
-              ),
             },
           ]}
           onEdit={startEdit}

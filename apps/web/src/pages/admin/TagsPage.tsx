@@ -444,28 +444,25 @@ export function TagsPage() {
             return translation?.name || "-";
           }}
           cardSubtitle={(tag) => `#${tag.id.slice(0, 8)}`}
-          cardFields={[
-            {
-              key: "status",
-              render: (tag) => (
-                <span
-                  style={{
-                    display: "inline-block",
-                    padding: "6px 12px",
-                    borderRadius: 6,
-                    background: tag.isActive
-                      ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                      : "#6c757d",
-                    color: "var(--hl-on-dark-strong, #ffffff)",
-                    fontSize: 13,
-                    fontWeight: 600,
-                  }}
-                >
-                  {tag.isActive ? t("common.active") : t("common.inactive")}
-                </span>
-              ),
-            },
-          ]}
+          cardMeta={(tag) => (
+            <span
+              style={{
+                display: "inline-block",
+                padding: "4px 10px",
+                borderRadius: 999,
+                background: tag.isActive
+                  ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                  : "#6c757d",
+                color: "var(--hl-on-dark-strong, #ffffff)",
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: 1.3,
+              }}
+            >
+              {tag.isActive ? t("common.active") : t("common.inactive")}
+            </span>
+          )}
+          cardFields={[]}
           onEdit={startEdit}
           onDelete={(tag) => handleDelete(tag.id)}
           error={null}

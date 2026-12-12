@@ -1199,36 +1199,41 @@ export function CategoriesPage() {
               category.parent.translations.find((t) => t.lang === "hu");
             return parentTranslation ? `↳ ${parentTranslation.name}` : null;
           }}
-          cardFields={[
-            {
-              key: "order",
-              render: (category) => (
-                <div style={{ color: "var(--hl-muted, #665d78)", fontSize: 14, marginBottom: 8 }}>
-                  #{category.order}
-                </div>
-              ),
-            },
-            {
-              key: "status",
-              render: (category) => (
-                <span
-                  style={{
-                    display: "inline-block",
-                    padding: "6px 12px",
-                    borderRadius: 6,
-                    background: category.isActive
-                      ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                      : "#6c757d",
-                    color: "var(--hl-on-dark-strong, #ffffff)",
-                    fontSize: 13,
-                    fontWeight: 600,
-                  }}
-                >
-                  {category.isActive ? t("common.active") : t("common.inactive")}
-                </span>
-              ),
-            },
-          ]}
+          cardMeta={(category) => (
+            <>
+              <span
+                style={{
+                  display: "inline-block",
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                  background: "var(--admin-surface-muted, #f1f5f9)",
+                  color: "var(--admin-muted, #475569)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  lineHeight: 1.3,
+                }}
+              >
+                #{category.order}
+              </span>
+              <span
+                style={{
+                  display: "inline-block",
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                  background: category.isActive
+                    ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                    : "#6c757d",
+                  color: "var(--hl-on-dark-strong, #ffffff)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  lineHeight: 1.3,
+                }}
+              >
+                {category.isActive ? t("common.active") : t("common.inactive")}
+              </span>
+            </>
+          )}
+          cardFields={[]}
           onEdit={startEdit}
           onDelete={(category) => handleDelete(category.id)}
           error={null}

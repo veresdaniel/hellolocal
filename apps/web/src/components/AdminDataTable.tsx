@@ -39,6 +39,8 @@ export type AdminMobileCardField<T> = {
 export type AdminMobileCardConfig<T> = {
   title: (item: T) => ReactNode;
   subtitle?: (item: T) => ReactNode;
+  /** Compact chips / pills under the subtitle (wrap left — not a label|value grid). */
+  meta?: (item: T) => ReactNode;
   fields?: AdminMobileCardField<T>[];
 };
 
@@ -49,6 +51,7 @@ export type AdminDataTableProps<T> = {
   actions?: (item: T) => ReactNode;
   onView?: (item: T) => void;
   onAnalytics?: (item: T) => void;
+  onPriceList?: (item: T) => void;
   onStatus?: (item: T) => void;
   statusLabel?: string | ((item: T) => string);
   statusKind?: (item: T) => "activate" | "deactivate";
@@ -87,6 +90,7 @@ export function AdminDataTable<T>({
   actions,
   onView,
   onAnalytics,
+  onPriceList,
   onStatus,
   statusLabel,
   statusKind,
@@ -173,7 +177,9 @@ export function AdminDataTable<T>({
   const footerPages = pagination
     ? Math.max(1, Math.ceil(footerTotal / Math.max(1, footerSize)) || 1)
     : clientTotalPages;
-  const hasActions = Boolean(actions || onView || onAnalytics || onStatus || onEdit || onDelete);
+  const hasActions = Boolean(
+    actions || onView || onAnalytics || onPriceList || onStatus || onEdit || onDelete
+  );
 
   const toggleSort = (key: string) => {
     setQuery((current) => {
@@ -199,13 +205,14 @@ export function AdminDataTable<T>({
   };
 
   const renderRowActions = (item: T) => {
-    if (onView || onAnalytics || onStatus || onEdit || onDelete) {
+    if (onView || onAnalytics || onPriceList || onStatus || onEdit || onDelete) {
       return (
         <AdminRowActions
           onView={
             onView && (!showView || showView(item)) ? () => onView(item) : undefined
           }
           onAnalytics={onAnalytics ? () => onAnalytics(item) : undefined}
+          onPriceList={onPriceList ? () => onPriceList(item) : undefined}
           onStatus={
             onStatus && (!showStatus || showStatus(item))
               ? () => onStatus(item)
@@ -223,7 +230,8 @@ export function AdminDataTable<T>({
 
   type CardRow = { key: string; label?: string; node: ReactNode };
   const cardRowsFor = (item: T): CardRow[] => {
-    if (mobileCard?.fields?.length) {
+    // Explicit fields (including []) wins — empty means meta/actions only, no column dump.
+    if (mobileCard?.fields) {
       const titleKey = columns[0]?.key;
       return mobileCard.fields
         .filter((field) => !field.condition || field.condition(item))
@@ -332,6 +340,9 @@ export function AdminDataTable<T>({
                       </div>
                     ) : null}
                   </div>
+                  {mobileCard?.meta ? (
+                    <div className="admin-data-table__card-meta">{mobileCard.meta(item)}</div>
+                  ) : null}
                   {rows.length > 0 ? (
                     <dl className="admin-data-table__card-fields">
                       {rows.map((row) => (

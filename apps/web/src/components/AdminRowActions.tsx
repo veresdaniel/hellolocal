@@ -5,6 +5,7 @@ export type AdminStatusKind = "activate" | "deactivate";
 type AdminRowActionsProps = {
   onView?: () => void;
   onAnalytics?: () => void;
+  onPriceList?: () => void;
   onStatus?: () => void;
   statusLabel?: string;
   /** activate = check (approve/publish), deactivate = pause (unpublish). */
@@ -43,6 +44,19 @@ function IconAnalytics() {
   );
 }
 
+function IconPriceList() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M8 6h13" />
+      <path d="M8 12h13" />
+      <path d="M8 18h13" />
+      <path d="M3 6h.01" />
+      <path d="M3 12h.01" />
+      <path d="M3 18h.01" />
+    </svg>
+  );
+}
+
 function IconActivate() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -75,6 +89,7 @@ function IconDelete() {
 export function AdminRowActions({
   onView,
   onAnalytics,
+  onPriceList,
   onStatus,
   statusLabel,
   statusKind = "activate",
@@ -82,7 +97,7 @@ export function AdminRowActions({
   onDelete,
 }: AdminRowActionsProps) {
   const { t } = useTranslation();
-  if (!onView && !onAnalytics && !onStatus && !onEdit && !onDelete) return null;
+  if (!onView && !onAnalytics && !onPriceList && !onStatus && !onEdit && !onDelete) return null;
 
   const statusTitle =
     statusLabel ||
@@ -98,6 +113,17 @@ export function AdminRowActions({
       {onAnalytics ? (
         <button type="button" className="admin-row-actions__btn" onClick={onAnalytics} title={t("admin.analyticsLabel")} aria-label={t("admin.analyticsLabel")}>
           <IconAnalytics />
+        </button>
+      ) : null}
+      {onPriceList ? (
+        <button
+          type="button"
+          className="admin-row-actions__btn"
+          onClick={onPriceList}
+          title={t("admin.priceList")}
+          aria-label={t("admin.priceList")}
+        >
+          <IconPriceList />
         </button>
       ) : null}
       {onStatus ? (

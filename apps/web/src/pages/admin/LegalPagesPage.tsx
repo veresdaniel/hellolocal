@@ -997,96 +997,25 @@ export function LegalPagesPage() {
             return translation?.title || "-";
           }}
           cardSubtitle={(legalPage) => legalPage.key}
-          cardFields={[
-            {
-              key: "status",
-              render: (legalPage) => (
-                <span
-                  style={{
-                    display: "inline-block",
-                    padding: "6px 12px",
-                    borderRadius: 6,
-                    background: legalPage.isActive
-                      ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                      : "#6c757d",
-                    color: "white",
-                    fontSize: "clamp(14px, 3.5vw, 16px)",
-                    fontFamily:
-                      "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    fontWeight: 600,
-                  }}
-                >
-                  {legalPage.isActive ? t("common.active") : t("common.inactive")}
-                </span>
-              ),
-            },
-            {
-              key: "view",
-              render: (legalPage) => {
-                const path =
-                  legalPage.key === "imprint" || legalPage.key === "terms" || legalPage.key === "privacy"
-                    ? legalSegment(i18n.language || "hu", legalPage.key)
-                    : legalPage.key;
-                const publicUrl = currentSite?.slug
-                  ? buildUrl({
-                      lang: i18n.language || "hu",
-                      siteKey: currentSite.slug,
-                      path,
-                    })
-                  : null;
-                return publicUrl ? (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openPublicPage(publicUrl);
-                    }}
-                    style={{
-                      padding: "8px 16px",
-                      background: "rgba(16, 185, 129, 0.1)",
-                      border: "1px solid rgba(16, 185, 129, 0.3)",
-                      borderRadius: 8,
-                      cursor: "pointer",
-                      fontSize: "clamp(13px, 3vw, 15px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      marginTop: 8,
-                      transition: "all 0.3s ease",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                      color: "#10b981",
-                      fontWeight: 600,
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(16, 185, 129, 0.2)";
-                      e.currentTarget.style.borderColor = "rgba(16, 185, 129, 0.5)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(16, 185, 129, 0.1)";
-                      e.currentTarget.style.borderColor = "rgba(16, 185, 129, 0.3)";
-                    }}
-                  >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      style={{ display: "inline-block", verticalAlign: "middle", marginRight: 6 }}
-                    >
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                    {t("admin.viewPublic") || "Megnézem"}
-                  </button>
-                ) : null;
-              },
-            },
-          ]}
+          cardMeta={(legalPage) => (
+            <span
+              style={{
+                display: "inline-block",
+                padding: "4px 10px",
+                borderRadius: 999,
+                background: legalPage.isActive
+                  ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                  : "#6c757d",
+                color: "white",
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: 1.3,
+              }}
+            >
+              {legalPage.isActive ? t("common.active") : t("common.inactive")}
+            </span>
+          )}
+          cardFields={[]}
           onEdit={startEdit}
           onView={(legalPage) => {
             const path =
