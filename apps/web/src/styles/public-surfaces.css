@@ -243,7 +243,9 @@
 }
 
 .hl-detail-rating {
-  margin: 0 16px 8px;
+  /* Same bottom gap as the description card above (12px) so the map/contact
+     block below is not glued to the rating/share row. */
+  margin: 0 16px 12px;
 }
 
 .hl-detail-rating__row {
@@ -284,7 +286,7 @@
   }
 
   .hl-detail-rating {
-    margin: 0 16px 4px;
+    margin: 0 16px 12px;
   }
 
   .hl-detail-rating__row {
