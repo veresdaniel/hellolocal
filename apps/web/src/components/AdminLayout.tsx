@@ -255,6 +255,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     );
   }
 
+  const isLiveBrowse = import.meta.env.MODE === "live";
+
   return (
     <div
       className="admin-layout"
@@ -271,6 +273,25 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         flexDirection: "column",
       }}
     >
+      {isLiveBrowse ? (
+        <div
+          role="status"
+          style={{
+            flexShrink: 0,
+            padding: "8px 16px",
+            background: "#7c2d12",
+            color: "#fff7ed",
+            fontSize: 13,
+            fontWeight: 600,
+            textAlign: "center",
+            lineHeight: 1.4,
+            zIndex: 1001,
+          }}
+        >
+          ÉLES adat (local:live) — http://localhost:5175 → api.hello-local.io. Írás az éles
+          rendszert érinti. Helyi DB: pnpm local:dev (:5173).
+        </div>
+      ) : null}
       <style>{`
         body {
           margin: 0 !important;
