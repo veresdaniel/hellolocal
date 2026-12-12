@@ -10,7 +10,7 @@ import {
 } from "../entityPaths";
 import { canonicalHostPath, useHostScope } from "../hostScope";
 import { isPlatformHost } from "../urls";
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ComponentProps, type ReactNode } from "react";
 import { DEFAULT_LANG, DEFAULT_SITE_SLUG, HAS_MULTIPLE_SITES, type Lang, isLang } from "../config";
 import { Footer } from "../../ui/layout/Footer";
 import { FooterBrandContext } from "../../ui/layout/footerBrand";
@@ -19,7 +19,6 @@ import { PlatformSettingsProvider } from "../../context/PlatformSettingsContext"
 import { useFavicon } from "../../hooks/useFavicon";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { CollectionListSkeleton, PublicListSkeleton } from "../../components/PublicSkeleton";
-import { FloatingHeader } from "../../components/FloatingHeader";
 import { ErrorState } from "../../components/ErrorState";
 import { NotFoundPage } from "../../pages/NotFoundPage";
 import { useTranslation } from "react-i18next";
@@ -44,6 +43,17 @@ const CollectionDetailPage = lazy(() =>
 const PublicPricingPage = lazy(() =>
   import("../../pages/PublicPricingPage").then((m) => ({ default: m.PublicPricingPage }))
 );
+const FloatingHeader = lazy(() =>
+  import("../../components/FloatingHeader").then((m) => ({ default: m.FloatingHeader }))
+);
+
+function SiteChromeHeader(props: ComponentProps<typeof FloatingHeader>) {
+  return (
+    <Suspense fallback={null}>
+      <FloatingHeader {...props} />
+    </Suspense>
+  );
+}
 export function SiteLayout({ children }: { children?: ReactNode } = {}) {
   const params = useParams();
   const location = useLocation();
@@ -110,7 +120,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     if (isPublicSsrPending()) return null;
     return (
       <div className="hl-public" style={{ minHeight: "100vh" }}>
-        <FloatingHeader visitorAuth />
+        <SiteChromeHeader visitorAuth />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
     );
@@ -197,7 +207,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     }
     return (
       <div className="hl-public" style={{ minHeight: "100vh" }}>
-        <FloatingHeader visitorAuth />
+        <SiteChromeHeader visitorAuth />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
     );
@@ -254,7 +264,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
             />
           ) : (
             <>
-              <FloatingHeader visitorAuth collectionPage />
+              <SiteChromeHeader visitorAuth collectionPage />
               <CollectionListSkeleton label={t("common.loading")} />
             </>
           )
@@ -284,7 +294,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
                 />
               ) : (
                 <>
-                  <FloatingHeader visitorAuth collectionPage />
+                  <SiteChromeHeader visitorAuth collectionPage />
                   <CollectionListSkeleton label={t("common.loading")} />
                 </>
               )

@@ -65,14 +65,25 @@ const PlatformGuidePage = lazy(() =>
   import("../pages/PlatformGuidePage").then((m) => ({ default: m.PlatformGuidePage }))
 );
 
-// Auth pages - loaded eagerly (small, needed for login)
-import { LoginPage } from "../pages/auth/LoginPage";
-import { RegisterPage } from "../pages/auth/RegisterPage";
-import { ForgotPasswordPage } from "../pages/auth/ForgotPasswordPage";
-import { ResetPasswordPage } from "../pages/auth/ResetPasswordPage";
+const LoginPage = lazy(() =>
+  import("../pages/auth/LoginPage").then((m) => ({ default: m.LoginPage }))
+);
+const RegisterPage = lazy(() =>
+  import("../pages/auth/RegisterPage").then((m) => ({ default: m.RegisterPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import("../pages/auth/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import("../pages/auth/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage }))
+);
+const AdminLayout = lazy(() =>
+  import("../components/AdminLayout").then((m) => ({ default: m.AdminLayout }))
+);
 
-// AdminLayout - eagerly loaded (layout component, should not be lazy loaded to prevent hook errors during navigation)
-import { AdminLayout } from "../components/AdminLayout";
+function AuthPage({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<PublicBootShell />}>{children}</Suspense>;
+}
 
 // Heavy public pages — route-level code split (SSR overview meta stays in server.js / renderOverview.js)
 const PlaceDetailPage = lazy(() =>
@@ -670,10 +681,10 @@ const createPublicRoutes = () => {
               },
             ],
           },
-          { path: "login", element: <LoginPage /> },
-          { path: "register", element: <RegisterPage /> },
-          { path: "forgot-password", element: <ForgotPasswordPage /> },
-          { path: "reset-password", element: <ResetPasswordPage /> },
+          { path: "login", element: <AuthPage><LoginPage /></AuthPage> },
+          { path: "register", element: <AuthPage><RegisterPage /></AuthPage> },
+          { path: "forgot-password", element: <AuthPage><ForgotPasswordPage /></AuthPage> },
+          { path: "reset-password", element: <AuthPage><ResetPasswordPage /></AuthPage> },
           {
             path: "collections/:slug",
             element: <LegacyCollectionRedirect />,
@@ -695,10 +706,10 @@ const createPublicRoutes = () => {
         element: <SiteLayout />,
         errorElement: <ErrorPage />,
         children: [
-          { path: "login", element: <LoginPage /> },
-          { path: "register", element: <RegisterPage /> },
-          { path: "forgot-password", element: <ForgotPasswordPage /> },
-          { path: "reset-password", element: <ResetPasswordPage /> },
+          { path: "login", element: <AuthPage><LoginPage /></AuthPage> },
+          { path: "register", element: <AuthPage><RegisterPage /></AuthPage> },
+          { path: "forgot-password", element: <AuthPage><ForgotPasswordPage /></AuthPage> },
+          { path: "reset-password", element: <AuthPage><ResetPasswordPage /></AuthPage> },
           ...baseChildren,
         ],
       },
@@ -749,10 +760,10 @@ export const router = createBrowserRouter([
         // Auth pages use platform-wide GA (consent-gated), not site IDs
         element: <PlatformGaShell />,
         children: [
-          { path: "login", element: <LoginPage /> },
-          { path: "register", element: <RegisterPage /> },
-          { path: "forgot-password", element: <ForgotPasswordPage /> },
-          { path: "reset-password", element: <ResetPasswordPage /> },
+          { path: "login", element: <AuthPage><LoginPage /></AuthPage> },
+          { path: "register", element: <AuthPage><RegisterPage /></AuthPage> },
+          { path: "forgot-password", element: <AuthPage><ForgotPasswordPage /></AuthPage> },
+          { path: "reset-password", element: <AuthPage><ResetPasswordPage /></AuthPage> },
         ],
       },
       {
