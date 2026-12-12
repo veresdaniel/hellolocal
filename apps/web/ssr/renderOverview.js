@@ -487,14 +487,18 @@ export function renderOverviewDocument(
       : "";
 
   const menuLabel = lang === "en" ? "Menu" : lang === "de" ? "Menü" : "Menü";
+  const loginLabel = lang === "en" ? "Log in" : lang === "de" ? "Anmelden" : "Belépés";
   const langLabel = String(lang || "hu").slice(0, 2).toUpperCase();
-  // Real primary nav markup (same classes/height as React FloatingHeader) — not a thin placeholder.
+  const regionsPath =
+    lang === "en" ? "regions" : lang === "de" ? "regionen" : "regiok";
+  // Logged-out chrome: HelloLocal + HU + Belépés + Menü (matches hydrated FloatingHeader).
   const nav = `
     <header class="hl-floating-header" data-ssr-nav="true">
       <div class="hl-floating-header__inner">
         <a class="hl-floating-header__brand" href="/${lang}">HelloLocal</a>
         <div class="hl-floating-header__tools">
           <span class="hl-floating-header__tool">${langLabel}</span>
+          <a class="hl-floating-header__tool" href="/${lang}/admin/login">${loginLabel}</a>
           <span class="hl-floating-header__tool">${menuLabel}</span>
         </div>
       </div>
@@ -503,14 +507,26 @@ export function renderOverviewDocument(
   const body = `
     ${nav}
     <main class="overview overview--ssr">
-      <div>${sanitizeRichHtml(copy.eyebrow)}</div>
-      <h1>${sanitizeInlineHtml(copy.title)}</h1>
-      <div>${sanitizeRichHtml(copy.lead)}</div>
-      <p><a href="/${lang}">${sanitizeInlineHtml(copy.cta)}</a></p>
-      <figure>
-        ${heroPictureHtml(landingImages, lang, escapeHtml(richToPlain(copy.shotCaption)))}
-        <figcaption>${sanitizeInlineHtml(copy.shotCaption)}</figcaption>
-      </figure>
+      <div class="overview__wrap">
+      <header class="overview__hero">
+        <div class="overview__rise">
+          <p class="overview__brand">HelloLocal</p>
+          <div class="overview__eyebrow">${sanitizeRichHtml(copy.eyebrow)}</div>
+          <h1>${sanitizeInlineHtml(copy.title)}</h1>
+          <div class="overview__lead">${sanitizeRichHtml(copy.lead)}</div>
+          <div class="overview__actions">
+            <a class="overview__cta" href="/${lang}/${regionsPath}">${sanitizeInlineHtml(copy.cta)}</a>
+            <a class="overview__ghost" href="/${lang}/${regionsPath}">${sanitizeInlineHtml(copy.ctaMap || "")}</a>
+            <a class="overview__ghost" href="#how">${sanitizeInlineHtml(copy.ctaSecondary || "")}</a>
+          </div>
+        </div>
+        <figure class="overview__shot overview__rise">
+          <div class="overview__window">
+            ${heroPictureHtml(landingImages, lang, escapeHtml(richToPlain(copy.shotCaption)))}
+          </div>
+          <div class="overview__caption">${sanitizeInlineHtml(copy.shotLabel || copy.shotCaption || "")}</div>
+        </figure>
+      </header>
       ${introBlock}
       <section>
         <h2>${sanitizeInlineHtml(copy.differenceTitle || "")}</h2>
@@ -541,6 +557,7 @@ export function renderOverviewDocument(
         <h2>${sanitizeInlineHtml(copy.faqTitle)}</h2>
         ${faqItems}
       </section>
+      </div>
     </main>`;
 
   // Default off until AppSetting platform.landingCrawlable is enabled.

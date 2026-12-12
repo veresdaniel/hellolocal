@@ -954,7 +954,9 @@ export function FloatingHeader({
                 >
                   {t("admin.dashboard")}
                 </Link>
-              ) : !user ? (
+              ) : (
+                // Auth unknown / loading / logged-out: keep Belépés slot so first paint
+                // matches hydrated chrome (no tap → sudden login link).
                 <Link
                   to={`/${lang}/admin/login`}
                   style={{
@@ -967,11 +969,12 @@ export function FloatingHeader({
                     display: "inline-flex",
                     alignItems: "center",
                     whiteSpace: "nowrap",
+                    visibility: isLoading ? "visible" : undefined,
                   }}
                 >
                   {t("public.visitorAuth.login")}
                 </Link>
-              ) : null}
+              )}
               <button
                 type="button"
                 data-mobile-menu-button

@@ -7,25 +7,36 @@ import { join } from "path";
 
 /** Blocking inline theme + readable SSR fallback until overview.css + the app bundle load. */
 export const OVERVIEW_SHELL_CSS = `
-:root{--hl-bg:#1b1730;--hl-bg-mid:#1f2140;--hl-bg-deep:#16132a;--hl-on-dark:#f2f4fb;--hl-on-dark-strong:#fff;--hl-muted-on-dark:#a8b0c8;--hl-accent:#c45c26;--hl-mist:#7a92c8;--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif;--hl-nav-height:calc(env(safe-area-inset-top,0px) + 68px);--hl-nav-clearance:calc(var(--hl-nav-height) + 28px)}
+:root{--hl-bg:#1b1730;--hl-bg-mid:#1f2140;--hl-bg-deep:#16132a;--hl-on-dark:#f2f4fb;--hl-on-dark-strong:#fff;--hl-muted-on-dark:#a8b0c8;--hl-accent:#c45c26;--hl-mist:#7a92c8;--font-body:"Source Sans 3",system-ui,-apple-system,sans-serif;--font-heading:Poppins,system-ui,sans-serif;--hl-nav-height:calc(env(safe-area-inset-top,0px) + 68px);--hl-nav-clearance:calc(var(--hl-nav-height) + 28px)}
 html{background-color:var(--hl-bg);color:var(--hl-on-dark)}
 body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:radial-gradient(980px 560px at 8% -4%,rgba(61,90,154,.55),transparent 58%),radial-gradient(820px 520px at 100% 8%,rgba(122,146,200,.28),transparent 52%),linear-gradient(180deg,var(--hl-bg) 0%,var(--hl-bg-mid) 38%,var(--hl-bg) 72%,var(--hl-bg-deep) 100%);color:var(--hl-on-dark);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
 #root.hl-public{min-height:100vh;color:inherit;background:transparent;visibility:visible}
 .hl-floating-header{position:fixed;top:0;left:0;right:0;z-index:1000;box-sizing:border-box;width:100%;min-height:var(--hl-nav-height);padding-top:env(safe-area-inset-top,0px);background:#1b1730;border-bottom:1px solid rgba(242,244,251,.12);box-shadow:0 10px 28px rgba(0,0,0,.28);color:#fffdf9}
-.hl-floating-header__inner{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;height:68px;padding:0 16px}
-.hl-floating-header__brand{font-family:Poppins,system-ui,sans-serif;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#fffdf9;text-decoration:none}
+.hl-floating-header__inner{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;height:68px;padding:0 8px 0 16px}
+.hl-floating-header__brand{font-family:var(--font-heading);font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#fffdf9;text-decoration:none}
 .hl-floating-header__tools{display:flex;align-items:center;gap:2px;flex-shrink:0}
-.hl-floating-header__tool{color:#fffdf9;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:700;line-height:1;padding:10px 8px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
-#root>.overview--ssr{box-sizing:border-box;max-width:1120px;margin:0 auto;padding:var(--hl-nav-clearance) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
-#root>.overview--ssr h1,#root>.overview--ssr h2,#root>.overview--ssr h3{margin:0 0 .65em;font-weight:700;line-height:1.15;color:var(--hl-on-dark-strong)}
-#root>.overview--ssr h1{font-size:clamp(2rem,5vw,3.25rem)}
-#root>.overview--ssr h2{font-size:clamp(1.35rem,3.2vw,1.85rem);margin-top:2.5rem}
-#root>.overview--ssr p,#root>.overview--ssr li{color:var(--hl-on-dark)}
-#root>.overview--ssr a{color:var(--hl-mist);font-weight:600}
-#root>.overview--ssr img{display:block;width:100%;max-width:100%;height:auto;border-radius:12px}
-#root>.overview--ssr figure{margin:1.25rem 0 2rem;max-width:100%}
-#root>.overview--ssr figcaption{margin-top:.5rem;color:var(--hl-muted-on-dark);font-size:.95rem}
-@media (max-width:860px){#root>.overview--ssr h1{font-size:clamp(1.75rem,7vw,2.35rem)}}
+.hl-floating-header__tool{color:#fffdf9;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:700;line-height:1;padding:10px 8px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;border:0;background:transparent}
+/* Hero chrome matches hydrated OverviewPage (no FOUC on first paint / before SPA boot). */
+.overview.overview--ssr{box-sizing:border-box;position:relative;min-height:100vh;margin:0;padding:var(--hl-nav-clearance) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
+.overview--ssr .overview__wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
+.overview--ssr .overview__hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(28px,5vw,64px);align-items:start}
+.overview--ssr .overview__brand{margin:0 0 18px;font-family:var(--font-heading);font-size:clamp(28px,3.2vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff}
+.overview--ssr .overview__eyebrow{display:inline-block;margin:0 0 14px;padding:0;background:none;color:var(--hl-accent);font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.35;text-transform:uppercase}
+.overview--ssr h1{margin:0;max-width:11em;font-family:var(--font-heading);font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.028em;line-height:1.08;color:#fff}
+.overview--ssr .overview__lead{margin:18px 0 0;max-width:34rem;color:var(--hl-muted-on-dark);font-size:17px;line-height:1.55}
+.overview--ssr .overview__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.overview--ssr .overview__cta,.overview--ssr .overview__ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.2;text-decoration:none;box-sizing:border-box}
+.overview--ssr .overview__cta{background:#fff;color:#1b1730;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.overview--ssr .overview__ghost{color:#fff;background:rgba(242,244,251,.08);border:1px solid rgba(242,244,251,.22)}
+.overview--ssr .overview__shot{margin:0}
+.overview--ssr .overview__window{overflow:hidden;border-radius:16px;background:rgba(27,23,48,.35);border:1px solid rgba(242,244,251,.12)}
+.overview--ssr .overview__window img{display:block;width:100%;height:auto}
+.overview--ssr .overview__caption{margin-top:.5rem;color:var(--hl-muted-on-dark);font-size:.95rem}
+.overview--ssr h2,.overview--ssr h3{margin:2.5rem 0 .65em;font-family:var(--font-heading);font-weight:700;line-height:1.15;color:#fff}
+.overview--ssr h2{font-size:clamp(1.35rem,3.2vw,1.85rem)}
+.overview--ssr p,.overview--ssr li{color:var(--hl-on-dark)}
+.overview--ssr a{color:var(--hl-mist);font-weight:600}
+@media (max-width:860px){.overview--ssr .overview__hero{grid-template-columns:1fr}.overview--ssr h1{font-size:clamp(1.75rem,7vw,2.35rem)}.overview--ssr .overview__actions{gap:10px}.overview--ssr .overview__cta,.overview--ssr .overview__ghost{flex:1 1 auto;min-width:max-content;padding:0 14px;font-size:15px;white-space:nowrap}}
 `;
 
 let cachedOverviewCssHref = /** @type {string | null | undefined} */ (undefined);
@@ -138,9 +149,15 @@ export function deferOverviewSpaBoot(html) {
   // replaces that image and the lab score follows the bundle (~8s on Slow 4G).
   // Real visits still hydrate on the first input, or after a quiet delay.
   function arm(){
+    // Boot without waiting for a tap — SSR already matches the hydrated chrome/hero,
+    // so a pointerdown-gated SPA made Belépés / CTAs / cookie appear as a layout jump.
     addEventListener("pointerdown", boot, {once:true, passive:true});
     addEventListener("keydown", boot, {once:true});
-    setTimeout(boot, 15000);
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(boot, { timeout: 500 });
+    } else {
+      setTimeout(boot, 400);
+    }
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", arm, {once:true});
   else arm();
