@@ -104,6 +104,8 @@ interface MapComponentProps {
   dockPanel?: string | null;
   /** Close the dock panel when a pin is chosen, so the two cards do not stack. */
   onDismissDock?: () => void;
+  /** Fired once the MapLibre style is on screen so the page can fetch pins. */
+  onStyleReady?: () => void;
   /** Shown in the side card until a marker is chosen (region, town, or open event). */
   spotlight?: {
     title: string;
@@ -455,6 +457,7 @@ export function MapComponent({
   hideLocationButton = false,
   dockPanel = null,
   onDismissDock,
+  onStyleReady,
   spotlight = null,
 }: MapComponentProps) {
   const { t } = useTranslation();
@@ -1664,6 +1667,7 @@ export function MapComponent({
         keyboard={interactive}
         boxZoom={interactive}
         attributionControl={interactive}
+        fadeDuration={0}
         onLoad={(evt) => {
           // Reduce scroll wheel zoom sensitivity
           // Default is 1/450, using 1/800 makes it much less sensitive
@@ -1672,6 +1676,7 @@ export function MapComponent({
           if (interactive && map?.scrollZoom) {
             map.scrollZoom.setWheelZoomRate(1 / 800);
           }
+          onStyleReady?.();
           // Kick a repaint once the style reports ready — OSM previously hung forever.
           map.once("idle", () => {
             try {

@@ -190,6 +190,7 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   const [mapPanel, setMapPanel] = useState<"places" | "events" | "services" | "filters" | null>(
     null
   );
+  const [mapReady, setMapReady] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const filteredItems = useMemo(() => {
     const items = collection?.items || [];
@@ -467,7 +468,8 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
             <MapComponent
               latitude={mapCenter.lat}
               longitude={mapCenter.lng}
-              markers={mapMarkers}
+              markers={mapReady ? mapMarkers : []}
+              onStyleReady={() => setMapReady(true)}
               spotlight={mapSpotlight}
               dockPanel={mapPanel}
               onDismissDock={() => setMapPanel(null)}

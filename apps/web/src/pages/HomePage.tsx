@@ -21,7 +21,6 @@ import {
   robotsDirective,
 } from "../seo/schemaOrg";
 import { usePublishedLanguages } from "../hooks/useContentLanguages";
-import { PlacesListView } from "../components/PlacesListView";
 import { Header } from "../ui/layout/Header";
 import { buildUrl, categorySelected } from "../app/urls";
 import {
@@ -42,6 +41,9 @@ import { ErrorState } from "../components/ErrorState";
 import { formatDate } from "../utils/formatDateTime";
 import { useFiltersStore } from "../stores/useFiltersStore";
 import { useViewStore } from "../stores/useViewStore";
+const PlacesListView = lazy(() =>
+  import("../components/PlacesListView").then((m) => ({ default: m.PlacesListView }))
+);
 const MapDock = lazy(() =>
   import("../components/MapDock").then((m) => ({ default: m.MapDock }))
 );
@@ -191,6 +193,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         ? sectionParam
         : null
   );
+  const [mapReady, setMapReady] = useState(false);
   useEffect(() => {
     if (sectionParam === "events" || sectionParam === "services" || sectionParam === "places") {
       setMapPanel(sectionParam);
@@ -269,7 +272,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   const { data: eventsData } = useQuery({
     queryKey: ["events", lang, siteKey],
     queryFn: () => getEvents(lang, siteKey || "default", undefined, undefined, 100, 0),
-    enabled: !!siteKey, // Only fetch if we have a siteKey
+    enabled: !!siteKey && (!viewIsMap || mapReady),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
@@ -313,6 +316,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         "place",
         townSlug
       ),
+    enabled: !!siteKey && (!viewIsMap || mapReady),
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes (increased from 60s)
     refetchOnWindowFocus: false, // Don't refetch on window focus (reduce API calls)
     refetchOnMount: false, // Don't refetch on mount if data is fresh
@@ -1146,7 +1150,8 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
               <MapComponent
                 latitude={centerLat}
                 longitude={centerLng}
-                markers={markers}
+                markers={mapReady ? markers : []}
+                onStyleReady={() => setMapReady(true)}
                 spotlight={mapSpotlight}
                 dockPanel={mapPanel}
                 onDismissDock={() => setMapPanel(null)}
@@ -1200,6 +1205,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
         </>
       ) : (
         <>
+          <Suspense fallback={<PublicListSkeleton label={t("common.loading")} />}>
           <PlacesListView
             mapTownSlug={townSlug}
             onMapViewClick={() => {
@@ -1218,6 +1224,7 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
             onWithin30MinutesChange={setWithin30Minutes}
             onRainSafeChange={setRainSafe}
           />
+          </Suspense>
         </>
       )}
     </div>

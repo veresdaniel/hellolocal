@@ -180,7 +180,7 @@ export function injectPublicShellHead(html, opts = {}) {
         : `${link}${next}`;
     }
     if (!next.includes("tiles.openfreemap.org")) {
-      const tiles = `<link rel="preconnect" href="https://tiles.openfreemap.org" />`;
+      const tiles = `<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />`;
       next = next.includes("</head>")
         ? next.replace("</head>", `    ${tiles}\n  </head>`)
         : `${tiles}${next}`;
