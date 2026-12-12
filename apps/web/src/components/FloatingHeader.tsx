@@ -699,32 +699,7 @@ export function FloatingHeader({
               </>
             )}
 
-            {!location.pathname.includes("/admin") && !isOverview && (
-              <a
-                href={platformLandingHref(lang)}
-                style={{
-                  background: "var(--hl-nav-ghost-bg, rgba(242, 244, 251, 0.08))",
-                  border: "1px solid var(--hl-nav-ghost-border, rgba(242, 244, 251, 0.28))",
-                  borderRadius: 999,
-                  color: "var(--hl-nav-fg, #f2f4fb)",
-                  fontSize: "clamp(12px, 2.5vw, 16px)",
-                  fontWeight: 600,
-                  height: "clamp(36px, 4vw, 40px)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  boxSizing: "border-box",
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  cursor: "pointer",
-                  padding: "8px 16px",
-                  textDecoration: "none",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {t("public.overview.menu")}
-              </a>
-            )}
+            {/* Áttekintés only on the portfolio opener — not in region/place chrome. */}
             {/* Map view button - show on all non-map view pages */}
             {(() => {
               // Don't show if explicitly hidden
@@ -1289,30 +1264,6 @@ export function FloatingHeader({
                   </Link>
                 )}
               </>
-            )}
-            {!location.pathname.includes("/admin") && (
-              <a
-                href={platformLandingHref(lang)}
-                onClick={() => setIsMobileMenuOpen(false)}
-                style={{
-                  margin: 0,
-                  background: "var(--hl-nav-ghost-bg, rgba(242, 244, 251, 0.08))",
-                  border: "1px solid rgba(27, 23, 48, 0.16)",
-                  borderRadius: 12,
-                  color: "var(--hl-nav-on-drawer, #1b1730)",
-                  fontSize: 17,
-                  fontWeight: 600,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  textDecoration: "none",
-                  padding: "14px 20px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {t("public.overview.menu")}
-              </a>
             )}
             {/* Map view button - Mobile */}
             {(() => {
