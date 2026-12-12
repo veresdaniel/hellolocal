@@ -7,7 +7,7 @@
     "test:visitor-ladder": "tsx --test src/visitor-ladder/visitor-ladder.test.ts",
     "start": "node dist/main.js",
     "build": "tsc -p tsconfig.json",
-    "start:dev": "nest start --watch",
+    "start:dev": "prisma migrate deploy && nest start --watch",
     "start:staging": "node scripts/start-staging.cjs",
     "migrate:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force",
