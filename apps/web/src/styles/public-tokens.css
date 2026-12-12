@@ -59,7 +59,7 @@
    */
   --hl-nav-height: calc(env(safe-area-inset-top, 0px) + 68px);
   /* Air below opaque nav so overview eyebrow never sits under the bar. */
-  --hl-nav-clearance: calc(var(--hl-nav-height) + 52px);
+  --hl-nav-clearance: calc(var(--hl-nav-height) + 64px);
   /* Bleed-hero: flush under the bar (no extra air / navy stripe). */
   --hl-nav-clearance-bleed: var(--hl-nav-height);
   /* Content measure + radii (atelier overrides via theme CSS vars). */
@@ -94,7 +94,7 @@
   :root,
   .hl-public {
     --hl-nav-height: calc(env(safe-area-inset-top, 0px) + 72px);
-    --hl-nav-clearance: calc(var(--hl-nav-height) + 40px);
+    --hl-nav-clearance: calc(var(--hl-nav-height) + 48px);
     --hl-nav-clearance-bleed: var(--hl-nav-height);
   }
 }
@@ -368,6 +368,57 @@
 .hl-floating-header__brand:focus-visible,
 .hl-floating-header__brand span {
   color: #fffdf9 !important;
+}
+
+/* Compact language control — never stretch between brand and login. */
+.hl-floating-header__lang {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  align-items: center;
+}
+
+.hl-floating-header__lang .hl-lang-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.hl-floating-header__lang .hl-lang-switch__trigger {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--hl-nav-ghost-border, rgba(242, 244, 251, 0.28)) !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+  line-height: 1 !important;
+  color: var(--hl-nav-fg, #f2f4fb) !important;
+  background: var(--hl-nav-ghost-bg, rgba(242, 244, 251, 0.08)) !important;
+}
+
+.hl-floating-header__lang .hl-lang-switch__trigger:hover {
+  color: var(--hl-nav-fg, #f2f4fb) !important;
+  border-color: rgba(242, 244, 251, 0.42) !important;
+  background: rgba(242, 244, 251, 0.16) !important;
+}
+
+.hl-floating-header__lang .hl-lang-switch__trigger svg {
+  display: block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin: 0 !important;
 }
 
 .hl-floating-header .hl-crumb,

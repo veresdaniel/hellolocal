@@ -163,7 +163,7 @@ export function publicThemeCssVars(siteTheme, brandTheme) {
       "--hl-radius-control": atelier ? "8px" : "10px",
       "--hl-public-pad-x": atelier ? "clamp(16px, 1.5vw, 24px)" : "clamp(16px, 1.8vw, 28px)",
       "--hl-nav-height": "calc(env(safe-area-inset-top, 0px) + 68px)",
-      "--hl-nav-clearance": "calc(var(--hl-nav-height) + 52px)",
+      "--hl-nav-clearance": "calc(var(--hl-nav-height) + 64px)",
       "--hl-nav-clearance-bleed": "var(--hl-nav-height)",
       /* Nav chrome stays navy + light text even on atelier pages. */
       "--hl-nav-bg": "rgba(22, 19, 42, 0.88)",

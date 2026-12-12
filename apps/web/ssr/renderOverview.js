@@ -491,13 +491,18 @@ export function renderOverviewDocument(
   const langLabel = String(lang || "hu").slice(0, 2).toUpperCase();
   const regionsPath =
     lang === "en" ? "regions" : lang === "de" ? "regionen" : "regiok";
-  // Logged-out chrome: HelloLocal + HU⌄ + Belépés + Menü (matches hydrated FloatingHeader).
+  // Logged-out chrome: HelloLocal + compact HU pill + Belépés + Menü.
+  // Use real lang-switch markup so shell CSS targets the trigger — not a growing wrapper.
   const nav = `
     <header class="hl-floating-header" data-ssr-nav="true">
       <div class="hl-floating-header__inner">
         <a class="hl-floating-header__brand" href="/${lang}">HelloLocal</a>
         <div class="hl-floating-header__tools">
-          <span class="hl-floating-header__tool hl-floating-header__lang">${langLabel}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="hl-floating-header__lang">
+            <div class="hl-lang-switch">
+              <span class="hl-lang-switch__trigger" aria-hidden="true">${langLabel}<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </div>
           <a class="hl-floating-header__tool" href="/${lang}/admin/login">${loginLabel}</a>
           <span class="hl-floating-header__tool">${menuLabel}</span>
         </div>

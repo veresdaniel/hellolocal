@@ -934,7 +934,7 @@ export function FloatingHeader({
                 flexShrink: 0,
               }}
             >
-              <div className="hl-floating-header__lang">
+              <div className="hl-floating-header__lang" style={{ flex: "0 0 auto", width: "auto" }}>
                 <LanguageSelector />
               </div>
               {user && showAuthButtons && hasActiveSite ? (
@@ -950,6 +950,7 @@ export function FloatingHeader({
                     display: "inline-flex",
                     alignItems: "center",
                     whiteSpace: "nowrap",
+                    flexShrink: 0,
                   }}
                 >
                   {t("admin.dashboard")}
@@ -969,6 +970,7 @@ export function FloatingHeader({
                     display: "inline-flex",
                     alignItems: "center",
                     whiteSpace: "nowrap",
+                    flexShrink: 0,
                     visibility: isLoading ? "visible" : undefined,
                   }}
                 >
@@ -996,6 +998,7 @@ export function FloatingHeader({
                   minHeight: 44,
                   display: "inline-flex",
                   alignItems: "center",
+                  flexShrink: 0,
                 }}
               >
                 {t("public.menu")}
