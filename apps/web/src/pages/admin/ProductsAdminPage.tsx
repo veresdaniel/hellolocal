@@ -18,8 +18,10 @@ import {
   type AdminProduct,
   type ProductWriteInput,
 } from "../../api/products.api";
+import { reorderAdminList } from "../../api/admin.api";
 import { AdminImageField } from "../../components/AdminImageField";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
+import { reorderRows } from "../../components/reorderRows";
 import { LANG_VALUES, type Lang } from "../../app/config";
 import "../../styles/products.css";
 import { formatMoneyForLang } from "../../utils/formatMoney";
@@ -32,7 +34,6 @@ type Draft = {
   category: string;
   placeId: string;
   isActive: boolean;
-  sortOrder: string;
   names: Record<Lang, string>;
   descriptions: Record<Lang, string>;
 };
@@ -54,7 +55,6 @@ function emptyDraft(): Draft {
     category: "",
     placeId: "",
     isActive: true,
-    sortOrder: "0",
     names: { hu: "", en: "", de: "" },
     descriptions: { hu: "", en: "", de: "" },
   };
@@ -69,7 +69,6 @@ function draftFrom(product: AdminProduct): Draft {
   draft.category = product.category;
   draft.placeId = product.placeId || "";
   draft.isActive = product.isActive;
-  draft.sortOrder = String(product.sortOrder);
   for (const row of product.translations) {
     if (row.lang === "hu" || row.lang === "en" || row.lang === "de") {
       draft.names[row.lang] = row.name;
@@ -218,7 +217,6 @@ export function ProductsAdminPage() {
       imageUrl: draft.imageUrl || null,
       category: draft.category,
       isActive: draft.isActive,
-      sortOrder: Math.round(Number(draft.sortOrder) || 0),
       translations,
     };
     setSaving(true);
@@ -411,15 +409,6 @@ export function ProductsAdminPage() {
           />
 
           <div className="catalog-admin__grid catalog-admin__grid--meta">
-            <div className="catalog-admin__field">
-              <label htmlFor="catalog-sort">{t("admin.catalog.sort")}</label>
-              <input
-                id="catalog-sort"
-                inputMode="numeric"
-                value={draft.sortOrder}
-                onChange={(event) => patchDraft({ sortOrder: event.target.value })}
-              />
-            </div>
             <label className="catalog-admin__check" htmlFor="catalog-active">
               <input
                 id="catalog-active"
@@ -560,6 +549,13 @@ export function ProductsAdminPage() {
             </>
           )}
           onDelete={(product) => void remove(product)}
+          onReorder={(ids) => {
+            queryClient.setQueryData<AdminProduct[]>(
+              ["adminProducts", selectedSiteId, placeFilter || null],
+              (prev) => (prev ? reorderRows(prev, ids) : prev)
+            );
+            void reorderAdminList("product", ids);
+          }}
         />
       ) : null}
     </div>

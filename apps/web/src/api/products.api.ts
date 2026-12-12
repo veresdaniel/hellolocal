@@ -50,7 +50,8 @@ export type ProductWriteInput = {
   imageUrl?: string | null;
   category: string;
   isActive: boolean;
-  sortOrder: number;
+  /** Set only via drag-reorder; omitted on create/update forms. */
+  sortOrder?: number;
   translations: ProductTranslationInput[];
 };
 

@@ -93,7 +93,6 @@ export function CategoriesPage() {
     color: "",
     parentId: "" as string | "",
     kind: "place" as "place" | "service",
-    order: 0,
     siteId: "" as string, // "" = global
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -186,7 +185,6 @@ export function CategoriesPage() {
         translations,
         isActive: formData.isActive,
         color: formData.color || null,
-        order: formData.order,
       });
       setIsCreating(false);
       resetForm();
@@ -233,7 +231,6 @@ export function CategoriesPage() {
         translations,
         isActive: formData.isActive,
         color: formData.color || null,
-        order: formData.order,
       });
       setEditingId(null);
       resetForm();
@@ -294,7 +291,6 @@ export function CategoriesPage() {
       color: category.color || "",
       parentId: category.parentId || "",
       kind: category.kind === "service" ? "service" : "place",
-      order: category.order,
       siteId: category.siteId || "",
     });
     setFormData((current) =>
@@ -314,7 +310,6 @@ export function CategoriesPage() {
       color: "",
       parentId: "",
       kind: "place",
-      order: 0,
       siteId: scopeFilter === "global" ? "" : scopeFilter,
     });
     setFormErrors({});
@@ -598,22 +593,6 @@ export function CategoriesPage() {
           </div>
 
           <div className="admin-form-meta">
-            <div className="admin-field admin-field--xs">
-              <label htmlFor="category-order-form">
-                {t("admin.order") || "Sorrend"}
-                <AdminFieldInfo
-                  text={t("admin.orderDescription") || "Kisebb szám = előrébb a listában"}
-                />
-              </label>
-              <input
-                id="category-order-form"
-                type="number"
-                value={formData.order}
-                onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
-                min={0}
-              />
-            </div>
-
             <div className="admin-toggles-row">
               <AdminActiveToggle
                 checked={formData.isActive}
@@ -678,9 +657,6 @@ export function CategoriesPage() {
                 </th>
                 <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
                   {t("admin.parentCategory") || "Szülő"}
-                </th>
-                <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
-                  {t("admin.order") || "Sorrend"}
                 </th>
                 <th style={{ padding: 12, textAlign: "left", borderBottom: "2px solid #ddd" }}>
                   {t("admin.table.status")}
@@ -1060,7 +1036,6 @@ export function CategoriesPage() {
                         : t("admin.categoryScopeGlobal")}
                     </td>
                     <td style={{ padding: 12 }}>{parentTranslation?.name || "-"}</td>
-                    <td style={{ padding: 12 }}>{category.order}</td>
                     <td style={{ padding: 12 }}>
                       <span
                         style={{
@@ -1201,42 +1176,52 @@ export function CategoriesPage() {
             return parentTranslation ? `↳ ${parentTranslation.name}` : null;
           }}
           cardMeta={(category) => (
-            <>
-              <span
-                style={{
-                  display: "inline-block",
-                  padding: "4px 10px",
-                  borderRadius: 999,
-                  background: "var(--admin-surface-muted, #f1f5f9)",
-                  color: "var(--admin-muted, #475569)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  lineHeight: 1.3,
-                }}
-              >
-                #{category.order}
-              </span>
-              <span
-                style={{
-                  display: "inline-block",
-                  padding: "4px 10px",
-                  borderRadius: 999,
-                  background: category.isActive
-                    ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
-                    : "#6c757d",
-                  color: "var(--hl-on-dark-strong, #ffffff)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  lineHeight: 1.3,
-                }}
-              >
-                {category.isActive ? t("common.active") : t("common.inactive")}
-              </span>
-            </>
+            <span
+              style={{
+                display: "inline-block",
+                padding: "4px 10px",
+                borderRadius: 999,
+                background: category.isActive
+                  ? "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                  : "#6c757d",
+                color: "var(--hl-on-dark-strong, #ffffff)",
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: 1.3,
+              }}
+            >
+              {category.isActive ? t("common.active") : t("common.inactive")}
+            </span>
           )}
           cardFields={[]}
           onEdit={startEdit}
           onDelete={(category) => handleDelete(category.id)}
+          onReorder={(ids) => {
+            const byId = new Map(categories.map((category) => [category.id, category]));
+            const updates = ids.map((id, order) => ({
+              id,
+              parentId: byId.get(id)?.parentId ?? null,
+              order,
+            }));
+            setCategories((prev) => {
+              const moved = new Set(ids);
+              const reordered = ids
+                .map((id, order) => {
+                  const row = prev.find((category) => category.id === id);
+                  return row ? { ...row, order } : null;
+                })
+                .filter(Boolean) as Category[];
+              const rest = prev.filter((category) => !moved.has(category.id));
+              return [...reordered, ...rest];
+            });
+            void reorderCategories(scopeFilter, updates).catch((err) => {
+              showToast(
+                err instanceof Error ? err.message : t("admin.errors.reorderFailed") || "Reorder failed",
+                "error"
+              );
+              void loadCategories();
+            });
+          }}
           error={null}
         />
         </div>

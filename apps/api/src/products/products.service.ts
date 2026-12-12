@@ -158,10 +158,17 @@ export class ProductsService {
     const resolvedSiteId = await this.resolveAdminSite(actor, siteId);
     await this.assertProductWrite(actor, resolvedSiteId, input.placeId);
     const data = await this.normalize(resolvedSiteId, input);
+    const maxOrder = await this.prisma.product.findFirst({
+      where: { siteId: resolvedSiteId },
+      orderBy: { sortOrder: "desc" },
+      select: { sortOrder: true },
+    });
     const created = await this.prisma.product.create({
       data: {
         siteId: resolvedSiteId,
         ...data.product,
+        // Order comes from drag-reorder; new rows append at the end.
+        sortOrder: (maxOrder?.sortOrder ?? -1) + 1,
         translations: { create: data.translations },
       },
       include: { translations: true, place: { include: { translations: true } } },
@@ -176,10 +183,12 @@ export class ProductsService {
     await this.assertProductWrite(actor, resolvedSiteId, existing.placeId);
     await this.assertProductWrite(actor, resolvedSiteId, input.placeId);
     const data = await this.normalize(resolvedSiteId, input);
+    // Preserve sortOrder — only drag-reorder may change it.
+    const { sortOrder: _ignored, ...productFields } = data.product;
     const updated = await this.prisma.product.update({
       where: { id },
       data: {
-        ...data.product,
+        ...productFields,
         translations: {
           deleteMany: {},
           create: data.translations,
@@ -277,7 +286,9 @@ export class ProductsService {
         imageUrl,
         category: (input.category || "").trim().slice(0, 80),
         isActive: input.isActive !== false,
-        sortOrder: Math.round(Number(input.sortOrder ?? 0)) || 0,
+        ...(input.sortOrder === undefined
+          ? {}
+          : { sortOrder: Math.round(Number(input.sortOrder)) || 0 }),
       },
       translations,
     };

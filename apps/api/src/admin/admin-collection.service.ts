@@ -325,6 +325,10 @@ export class AdminCollectionService {
           })
         : null;
 
+    const maxOrder = await this.prisma.collection.findFirst({
+      orderBy: { order: "desc" },
+      select: { order: true },
+    });
     const created = await this.prisma.collection.create({
       data: {
         slug: dto.slug,
@@ -336,7 +340,8 @@ export class AdminCollectionService {
         fbAppSecret: dto.fbAppSecret !== undefined ? fbAppSecretOrThrow(dto.fbAppSecret) : null,
         isActive: dto.isActive ?? false,
         isCrawlable: dto.isCrawlable ?? true,
-        order: dto.order ?? 0,
+        // Order comes from drag-reorder on the collections list; new rows append.
+        order: dto.order !== undefined ? dto.order : (maxOrder?.order ?? -1) + 1,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,

@@ -114,7 +114,6 @@ export function CollectionEditPage() {
     domainLang: "hu",
     isActive: true,
     isCrawlable: true,
-    order: 0,
     titleHu: "",
     titleEn: "",
     titleDe: "",
@@ -280,7 +279,6 @@ export function CollectionEditPage() {
         faviconUrl: data.faviconUrl || "",
         isActive: data.isActive,
         isCrawlable: data.isCrawlable ?? true,
-        order: data.order,
         titleHu: translationHu?.title || "",
         titleEn: translationEn?.title || "",
         titleDe: translationDe?.title || "",
@@ -366,7 +364,6 @@ export function CollectionEditPage() {
         fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
-          order: formData.order,
           translations,
         });
         // Update form data from the new collection
@@ -382,7 +379,6 @@ export function CollectionEditPage() {
           faviconUrl: newCollection.faviconUrl || "",
           isActive: newCollection.isActive,
           isCrawlable: newCollection.isCrawlable ?? true,
-          order: newCollection.order,
           titleHu: translationHu?.title || "",
           titleEn: translationEn?.title || "",
           titleDe: translationDe?.title || "",
@@ -433,7 +429,6 @@ export function CollectionEditPage() {
         fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
-          order: formData.order,
           translations,
         });
         showToast(t("admin.messages.collectionUpdated"), "success");
@@ -481,7 +476,6 @@ export function CollectionEditPage() {
         fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
-          order: formData.order,
           translations,
         });
         showToast(t("admin.messages.collectionCreated"), "success");
@@ -499,7 +493,6 @@ export function CollectionEditPage() {
         fbAppSecret: formData.fbAppSecret.trim() || null,
           isActive: formData.isActive,
           isCrawlable: formData.isCrawlable,
-          order: formData.order,
           translations,
         });
 
@@ -1215,26 +1208,6 @@ function ContentTab({
         </div>
 
         <div className="admin-form-meta">
-          <div className="admin-field admin-field--xs">
-            <label
-              style={{
-                display: "block",
-                marginBottom: 8,
-                fontWeight: 600,
-                fontSize: "clamp(14px, 3.5vw, 16px)",
-                fontFamily:
-                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                color: "#374151",
-              }}
-            >
-              {t("admin.collections.order")}
-            </label>
-            <input
-              type="number"
-              value={formData.order}
-              onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
-            />
-          </div>
           <AdminActiveToggle
             checked={formData.isActive}
             onChange={(isActive) => setFormData({ ...formData, isActive })}

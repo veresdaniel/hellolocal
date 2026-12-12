@@ -14,8 +14,12 @@ import {
   getAdminPlatformGuide,
   listAdminPlatformGuides,
   updatePlatformGuide,
+  type PlatformGuideAdmin,
   type PlatformGuideTranslation,
 } from "../../api/platformGuides";
+import { reorderAdminList } from "../../api/admin.api";
+import { AdminDataTable } from "../../components/AdminDataTable";
+import { reorderRows } from "../../components/reorderRows";
 
 const EMPTY_TRANSLATION = (lang: string): PlatformGuideTranslation => ({
   lang,
@@ -59,7 +63,6 @@ export function PlatformGuidesPage() {
 
   const [editLang, setEditLang] = useState("hu");
   const [slug, setSlug] = useState("");
-  const [sortOrder, setSortOrder] = useState(0);
   const [isPublished, setIsPublished] = useState(true);
   const [translations, setTranslations] = useState<Record<string, PlatformGuideTranslation>>({
     hu: EMPTY_TRANSLATION("hu"),
@@ -80,7 +83,6 @@ export function PlatformGuidesPage() {
   useEffect(() => {
     if (!detail.data) return;
     setSlug(detail.data.slug);
-    setSortOrder(detail.data.sortOrder);
     setIsPublished(detail.data.isPublished);
     setTranslations((prev) => {
       const next = { ...prev };
@@ -114,11 +116,10 @@ export function PlatformGuidesPage() {
   const payload = useMemo(
     () => ({
       slug,
-      sortOrder,
       isPublished,
       translations: Object.values(translations).filter((row) => row.title.trim() && row.body.trim()),
     }),
-    [slug, sortOrder, isPublished, translations]
+    [slug, isPublished, translations]
   );
 
   const save = useMutation({
@@ -165,21 +166,42 @@ export function PlatformGuidesPage() {
           newButtonLabel={t("admin.new", { defaultValue: "Új" })}
           onNewClick={() => navigate(`/${lang}/admin/platform-guides/new`)}
         />
-        {list.isLoading ? <p>…</p> : null}
-        <ul className="guide-admin__list">
-          {(list.data ?? []).map((guide) => {
-            const title = guide.translations.find((row) => row.lang === lang)?.title || guide.slug;
-            return (
-              <li key={guide.id}>
-                <button type="button" onClick={() => navigate(`/${lang}/admin/platform-guides/${guide.id}`)}>
-                  <strong>{title}</strong>
-                  <span>/{guide.slug}</span>
-                  {!guide.isPublished ? <em>{t("admin.hidden", { defaultValue: "Rejtett" })}</em> : null}
-                </button>
-              </li>
+        <AdminDataTable
+          items={list.data ?? []}
+          getItemId={(guide) => guide.id}
+          isLoading={list.isLoading}
+          emptyMessage={t("admin.noResults", { defaultValue: "Nincs találat" })}
+          stateKey="platform-guides"
+          onEdit={(guide) => navigate(`/${lang}/admin/platform-guides/${guide.id}`)}
+          onReorder={(ids) => {
+            queryClient.setQueryData<PlatformGuideAdmin[]>(
+              ["admin-platform-guides"],
+              (prev) => (prev ? reorderRows(prev, ids) : prev)
             );
-          })}
-        </ul>
+            void reorderAdminList("platformGuide", ids);
+          }}
+          columns={[
+            {
+              key: "title",
+              label: t("common.name", { defaultValue: "Név" }),
+              render: (guide) =>
+                guide.translations.find((row) => row.lang === lang)?.title || guide.slug,
+            },
+            {
+              key: "slug",
+              label: "Slug",
+              render: (guide) => `/${guide.slug}`,
+            },
+            {
+              key: "status",
+              label: t("admin.table.status", { defaultValue: "Állapot" }),
+              render: (guide) =>
+                guide.isPublished
+                  ? t("admin.published", { defaultValue: "Közzétéve" })
+                  : t("admin.hidden", { defaultValue: "Rejtett" }),
+            },
+          ]}
+        />
       </div>
     );
   }
@@ -208,18 +230,6 @@ export function PlatformGuidesPage() {
               value={slug}
               onChange={(event) => setSlug(event.target.value)}
               placeholder="google-terkep"
-            />
-          </div>
-          <div className="admin-field admin-field--xs">
-            <label className="admin-field__label" htmlFor="guide-sort">
-              {t("admin.sortOrder", { defaultValue: "Sorrend" })}
-            </label>
-            <input
-              id="guide-sort"
-              className="admin-field__control"
-              type="number"
-              value={sortOrder}
-              onChange={(event) => setSortOrder(Number(event.target.value))}
             />
           </div>
           <label className="guide-admin__check" style={{ marginBottom: 0, alignSelf: "end" }}>

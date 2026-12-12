@@ -244,10 +244,18 @@ export class PlatformGuidesService implements OnModuleInit {
     if (!SLUG_RE.test(slug)) {
       throw new BadRequestException("A slug kisbetű, szám és kötőjel lehet.");
     }
+    const maxOrder = await this.prisma.platformGuide.findFirst({
+      orderBy: { sortOrder: "desc" },
+      select: { sortOrder: true },
+    });
     const guide = await this.prisma.platformGuide.create({
       data: {
         slug,
-        sortOrder: numberOr(input.sortOrder, 0),
+        // Order comes from drag-reorder; new guides append at the end.
+        sortOrder:
+          input.sortOrder === undefined
+            ? (maxOrder?.sortOrder ?? -1) + 1
+            : numberOr(input.sortOrder, 0),
         isPublished: input.isPublished !== false,
         translations: { create: normalizeTranslations(input.translations, slug) },
       },

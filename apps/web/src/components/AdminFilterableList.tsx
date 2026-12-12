@@ -37,6 +37,8 @@ export type AdminFilterableListProps<T> = {
   onRowClick?: (item: T) => void;
   onDelete?: (item: T) => void;
   actions?: (item: T) => ReactNode;
+  /** Persist drag-and-drop order (caller writes sortOrder / order to DB). */
+  onReorder?: (orderedIds: string[]) => void;
 
   isLoading?: boolean;
   emptyMessage?: ReactNode;
@@ -61,6 +63,7 @@ export function AdminFilterableList<T>({
   onRowClick,
   onDelete,
   actions,
+  onReorder,
   isLoading = false,
   emptyMessage,
   className,
@@ -84,6 +87,7 @@ export function AdminFilterableList<T>({
         stateKey="filterable"
         onEdit={onRowClick}
         onDelete={onDelete}
+        onReorder={onReorder}
         actions={onRowClick || onDelete ? undefined : actions}
       />
     </div>

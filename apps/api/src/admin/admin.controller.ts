@@ -173,6 +173,8 @@ export class AdminController {
       staticPage: { model: "staticPage", field: "sortOrder", scoped: true },
       gallery: { model: "gallery", field: "sortOrder", scoped: true },
       collection: { model: "collection", field: "order", scoped: false },
+      product: { model: "product", field: "sortOrder", scoped: true },
+      platformGuide: { model: "platformGuide", field: "sortOrder", scoped: false },
     };
     const spec = fields[entity];
     if (!spec || ids.length < 2) throw new BadRequestException("reorder_invalid");
