@@ -385,6 +385,33 @@
   color: var(--hl-on-dark-strong);
 }
 
+/* List intro sits on a cream card. Kept here so it still paints if the
+   component style tag does not. CMS inline colors must not turn the copy white. */
+.hl-public .places-discover__intro {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 clamp(28px, 4vw, 40px);
+  padding: clamp(16px, 1.8vw, 28px);
+  background: var(--hl-card, #fffdf9);
+  color: var(--hl-ink, #1b1730);
+  border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.1));
+  border-radius: var(--hl-radius-card, 16px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+
+.hl-public .places-discover__intro:not(.has-image) .places-discover__intro-copy {
+  max-width: 68ch;
+}
+
+.hl-public .places-discover__intro-copy,
+.hl-public .places-discover__intro-copy :is(p, li, span, div, h2, h3, h4) {
+  color: var(--hl-ink, #1b1730);
+}
+
+.hl-public .places-discover__intro-copy a {
+  color: var(--hl-accent, #c45c26);
+}
+
 /* Cream surfaces keep dark ink even when nested under .hl-public. */
 .hl-content-card,
 .hl-public .list-card,
