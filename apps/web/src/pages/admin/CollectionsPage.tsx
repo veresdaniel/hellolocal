@@ -81,12 +81,30 @@ export function CollectionsPage() {
     const lang = String(collection.domainLang || i18n.language || "hu")
       .split("-")[0]
       .toLowerCase();
-    // Domain collections are host-scoped (`https://{domain}/{lang}`); platform lists use short `/{lang}/{slug}`.
+    const slug = String(collection.slug || "").trim();
     const host = String(collection.domain || "")
       .trim()
       .replace(/^https?:\/\//i, "")
-      .replace(/\/+$/, "");
-    const publicUrl = host ? `https://${host}/${lang}` : `/${lang}/${collection.slug}`;
+      .split("/")[0]
+      .replace(/\/+$/, "")
+      .toLowerCase();
+    const hostname =
+      typeof window !== "undefined" ? window.location.hostname.toLowerCase() : "";
+
+    // Already on the collection's custom host → language root.
+    // From platform admin (incl. installed PWA), always stay on this origin with
+    // the short curator path `/{lang}/{slug}`. Jumping to https://{domain}/{lang}
+    // leaves the PWA scope and often lands on a generic site 404 on mobile.
+    let publicUrl: string;
+    if (host && hostname === host) {
+      publicUrl = `/${lang}`;
+    } else if (slug) {
+      publicUrl = `/${lang}/${slug}`;
+    } else if (host) {
+      publicUrl = `https://${host}/${lang}`;
+    } else {
+      publicUrl = `/${lang}`;
+    }
     openPublicPage(publicUrl);
   };
 

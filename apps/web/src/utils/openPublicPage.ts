@@ -1,6 +1,7 @@
 /**
- * Open a public URL from admin. Installed PWAs often break or 404 on
- * `window.open(..., "_blank")`, so standalone display uses same-tab navigation.
+ * Open a public URL from admin.
+ * Installed PWAs and narrow phones often break or 404 on `window.open(..., "_blank")`
+ * (popup blockers / leaving the app scope), so those use same-tab navigation.
  */
 export function openPublicPage(url: string): void {
   if (typeof window === "undefined") return;
@@ -13,8 +14,12 @@ export function openPublicPage(url: string): void {
   const standalone =
     window.matchMedia?.("(display-mode: standalone)")?.matches === true ||
     nav.standalone === true;
+  const narrow =
+    window.matchMedia?.("(max-width: 767px)")?.matches === true ||
+    (typeof window.innerWidth === "number" && window.innerWidth > 0 && window.innerWidth < 768);
 
-  if (standalone) {
+  // Same-origin relative opens stay in the SPA; absolute cross-host leaves the PWA.
+  if (standalone || narrow) {
     window.location.assign(href);
     return;
   }
