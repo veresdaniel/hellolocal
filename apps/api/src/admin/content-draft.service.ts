@@ -28,7 +28,7 @@ import { ContentDraftRequestDto, ContentDraftSettingsDto } from "./content-draft
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_DRAFTS_PER_WINDOW = 40;
+const MAX_DRAFTS_PER_WINDOW = 120;
 const MIN_GAP_MS = 1500;
 const PROVIDER_TIMEOUT_MS = 15_000;
 /** Google Search grounding is slower than plain completion. */

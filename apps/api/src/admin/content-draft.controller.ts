@@ -32,7 +32,7 @@ export class ContentDraftController {
   }
 
   @Post()
-  @Throttle({ strict: { limit: 40, ttl: 600000 } })
+  @Throttle({ strict: { limit: 120, ttl: 600000 } })
   draft(@CurrentUser() user: Actor, @Body() dto: ContentDraftRequestDto) {
     return this.drafts.draft(user, dto);
   }
