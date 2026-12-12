@@ -680,9 +680,6 @@ export function PlacesListView({
           background: var(--hl-ink, #1b1730);
           color: #fffdf9;
         }
-        .places-discover__intro:not(.has-image) .places-discover__intro-copy {
-          max-width: 68ch;
-        }
         @media (min-width: 720px) {
           .places-discover__intro.has-image {
             grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);

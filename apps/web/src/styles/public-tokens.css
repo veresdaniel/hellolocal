@@ -399,10 +399,6 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
 }
 
-.hl-public .places-discover__intro:not(.has-image) .places-discover__intro-copy {
-  max-width: 68ch;
-}
-
 .hl-public .places-discover__intro-copy,
 .hl-public .places-discover__intro-copy :is(p, li, span, div, h2, h3, h4) {
   color: var(--hl-ink, #1b1730);
