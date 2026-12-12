@@ -1961,7 +1961,10 @@ export function MapComponent({
       ) : null}
 
       {sheet && (
-        <aside className="hl-map-sheet" aria-label={sheet.title}>
+        <aside
+          className={`hl-map-sheet${sheet.image ? " hl-map-sheet--has-media" : ""}`}
+          aria-label={sheet.title}
+        >
           <button
             type="button"
             className="hl-map-sheet__close"
@@ -1975,76 +1978,81 @@ export function MapComponent({
           >
             ×
           </button>
-          {sheet.image && (
-            <div className="hl-map-sheet__media">
-              <img
-                src={sheet.image}
-                alt=""
-                width={340}
-                height={148}
-                decoding="async"
-                fetchPriority="high"
-              />
-            </div>
-          )}
-          <div className="hl-map-sheet__body">
-            {sheet.kicker && <p className="hl-map-sheet__kicker">{sheet.kicker}</p>}
-            <h2 className="hl-map-sheet__title">{sheet.title}</h2>
-            {selectedSpot.length > 1 && (
-              <div className="hl-map-sheet__mates" role="listbox" aria-label={sheet.title}>
-                {selectedSpot.map((mate) => (
-                  <button
-                    key={mate.id}
-                    type="button"
-                    role="option"
-                    aria-selected={mate.id === selectedMarkerId}
-                    onClick={() => setSelectedMarkerId(mate.id)}
-                  >
-                    {mate.name}
-                  </button>
-                ))}
-              </div>
-            )}
-            {sheet.summary && <p className="hl-map-sheet__summary">{sheet.summary}</p>}
-            {sheet.marker && sheet.marker.distance !== undefined && sheet.marker.distance <= MAX_DISTANCE_KM && (
-              <p className="hl-map-sheet__meta">
-                {sheet.marker.isRouteDistance ? "🛣️" : "📍"} {formatDistance(sheet.marker.distance)}
-                {sheet.marker.walkingTime !== undefined
-                  ? ` · 🚶 ${formatWalkingTime(sheet.marker.walkingTime, t)}`
-                  : ""}
-                {sheet.marker.cyclingTime !== undefined
-                  ? ` · 🚴 ${formatWalkingTime(sheet.marker.cyclingTime, t)}`
-                  : ""}
-              </p>
-            )}
-            {sheet.marker && (
-              <div className="hl-map-sheet__actions">
-                {sheet.marker.onClick && (
-                  <button type="button" className="hl-map-sheet__open" onClick={sheet.marker.onClick}>
-                    {t("public.open")}
-                  </button>
-                )}
-                <DirectionsButton
-                  label={t("public.startNavigation")}
-                  onNavigate={() => {
-                    suppressNextMapClick(1500);
-                    startInAppNavigation({
-                      id: sheet.marker!.id,
-                      lat: sheet.marker!.lat,
-                      lng: sheet.marker!.lng,
-                    });
-                  }}
+          <div className="hl-map-sheet__main">
+            {sheet.image && (
+              <div className="hl-map-sheet__media">
+                <img
+                  src={sheet.image}
+                  alt=""
+                  width={340}
+                  height={148}
+                  decoding="async"
+                  fetchPriority="high"
                 />
               </div>
             )}
-            {!sheet.marker && sheet.onOpen && (
-              <div className="hl-map-sheet__actions">
-                <button type="button" className="hl-map-sheet__open" onClick={sheet.onOpen}>
+            <div className="hl-map-sheet__copy">
+              {sheet.kicker && <p className="hl-map-sheet__kicker">{sheet.kicker}</p>}
+              <h2 className="hl-map-sheet__title">{sheet.title}</h2>
+              {selectedSpot.length > 1 && (
+                <div className="hl-map-sheet__mates" role="listbox" aria-label={sheet.title}>
+                  {selectedSpot.map((mate) => (
+                    <button
+                      key={mate.id}
+                      type="button"
+                      role="option"
+                      aria-selected={mate.id === selectedMarkerId}
+                      onClick={() => setSelectedMarkerId(mate.id)}
+                    >
+                      {mate.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {sheet.summary && <p className="hl-map-sheet__summary">{sheet.summary}</p>}
+              {sheet.marker &&
+                sheet.marker.distance !== undefined &&
+                sheet.marker.distance <= MAX_DISTANCE_KM && (
+                  <p className="hl-map-sheet__meta">
+                    {sheet.marker.isRouteDistance ? "🛣️" : "📍"}{" "}
+                    {formatDistance(sheet.marker.distance)}
+                    {sheet.marker.walkingTime !== undefined
+                      ? ` · 🚶 ${formatWalkingTime(sheet.marker.walkingTime, t)}`
+                      : ""}
+                    {sheet.marker.cyclingTime !== undefined
+                      ? ` · 🚴 ${formatWalkingTime(sheet.marker.cyclingTime, t)}`
+                      : ""}
+                  </p>
+                )}
+            </div>
+          </div>
+          {sheet.marker && (
+            <div className="hl-map-sheet__actions">
+              {sheet.marker.onClick && (
+                <button type="button" className="hl-map-sheet__open" onClick={sheet.marker.onClick}>
                   {t("public.open")}
                 </button>
-              </div>
-            )}
-          </div>
+              )}
+              <DirectionsButton
+                label={t("public.startNavigation")}
+                onNavigate={() => {
+                  suppressNextMapClick(1500);
+                  startInAppNavigation({
+                    id: sheet.marker!.id,
+                    lat: sheet.marker!.lat,
+                    lng: sheet.marker!.lng,
+                  });
+                }}
+              />
+            </div>
+          )}
+          {!sheet.marker && sheet.onOpen && (
+            <div className="hl-map-sheet__actions">
+              <button type="button" className="hl-map-sheet__open" onClick={sheet.onOpen}>
+                {t("public.open")}
+              </button>
+            </div>
+          )}
         </aside>
       )}
 

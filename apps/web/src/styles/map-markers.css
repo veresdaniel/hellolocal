@@ -544,10 +544,17 @@
   cursor: pointer;
 }
 
+.hl-map-sheet__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .hl-map-sheet__media {
   height: 148px;
   flex: none;
   background: rgba(27, 23, 48, 0.06);
+  overflow: hidden;
 }
 
 .hl-map-sheet__media img {
@@ -557,11 +564,12 @@
   object-fit: cover;
 }
 
-.hl-map-sheet__body {
+.hl-map-sheet__copy {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 14px 16px 16px;
+  min-width: 0;
+  padding: 14px 16px 8px;
 }
 
 .hl-map-sheet__kicker {
@@ -575,6 +583,7 @@
 
 .hl-map-sheet__title {
   margin: 0;
+  padding-right: 28px;
   font-family: var(--font-heading, "Fraunces", Georgia, serif);
   font-size: 22px;
   line-height: 1.2;
@@ -627,7 +636,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 6px;
+  padding: 0 16px 16px;
 }
 
 .hl-map-sheet__actions button {
@@ -647,6 +656,7 @@
   cursor: pointer;
 }
 
+/* Phone: compact card — small thumb LEFT of copy, keep Megnyitás / Navigáció. */
 @media (max-width: 767px) {
   .hl-map-sheet {
     top: auto;
@@ -654,14 +664,67 @@
     right: 12px;
     bottom: calc(var(--hl-sheet-bottom, 128px) + env(safe-area-inset-bottom));
     width: auto;
-    max-height: 38vh;
+    max-height: min(42vh, 280px);
+    overflow: hidden;
+  }
+
+  .hl-map-sheet__main {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 12px 0;
   }
 
   .hl-map-sheet__media {
-    height: 96px;
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    flex: 0 0 72px;
+  }
+
+  .hl-map-sheet__copy {
+    flex: 1 1 auto;
+    padding: 0 28px 0 0;
+    gap: 4px;
   }
 
   .hl-map-sheet__title {
+    font-size: 16px;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .hl-map-sheet__kicker {
+    font-size: 11px;
+  }
+
+  .hl-map-sheet__summary {
+    font-size: 13px;
+    -webkit-line-clamp: 2;
+  }
+
+  .hl-map-sheet__meta {
+    font-size: 12px;
+  }
+
+  .hl-map-sheet__actions {
+    padding: 8px 12px 12px;
+    gap: 6px;
+  }
+
+  .hl-map-sheet__actions button {
+    min-height: 36px !important;
+    font-size: 14px;
+  }
+
+  .hl-map-sheet__close {
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
     font-size: 18px;
   }
 }
