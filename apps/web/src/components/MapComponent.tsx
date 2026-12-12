@@ -1075,8 +1075,11 @@ export function MapComponent({
       try {
         const start = `${origin.lng},${origin.lat}`;
         const end = `${markerLng},${markerLat}`;
+        // The public project-osrm.org demo only has the car graph, so "walking"
+        // there follows driveable roads and skips shorter foot paths.
+        // This host is a foot graph; the URL profile name stays "driving".
         const response = await fetch(
-          `https://router.project-osrm.org/route/v1/walking/${start};${end}?overview=full&geometries=geojson`
+          `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${start};${end}?overview=full&geometries=geojson`
         );
 
         if (!response.ok) {
