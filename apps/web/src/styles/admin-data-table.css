@@ -205,26 +205,35 @@
 
 .admin-data-table__actions {
   width: 1%;
+  min-width: max-content;
   white-space: nowrap;
   text-align: right;
+  vertical-align: middle;
 }
 
 .admin-row-actions {
   display: inline-flex;
+  flex-direction: row;
   flex-wrap: nowrap;
   gap: 6px;
   justify-content: flex-end;
   align-items: center;
 }
 
-/* Desktop table: keep actions on one line so rows stay compact */
+/* Desktop table: one horizontal icon row — never wrap/stack */
 .admin-data-table__actions .admin-row-actions {
+  display: inline-flex;
+  flex-direction: row;
   flex-wrap: nowrap;
+  width: max-content;
+  max-width: none;
 }
 
 .admin-row-actions__btn {
+  box-sizing: border-box;
   width: 34px;
   height: 34px;
+  flex: 0 0 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -573,9 +582,11 @@
     width: 100%;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: nowrap;
   }
 
-  .admin-row-actions__btn {
+  /* Touch targets only on mobile cards — never the desktop table cell */
+  .admin-data-table__card-actions .admin-row-actions__btn {
     width: 44px;
     height: 44px;
     border-radius: 12px;
@@ -584,7 +595,7 @@
     max-width: 56px;
   }
 
-  .admin-row-actions__btn svg {
+  .admin-data-table__card-actions .admin-row-actions__btn svg {
     width: 22px;
     height: 22px;
   }
