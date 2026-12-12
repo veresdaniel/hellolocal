@@ -202,7 +202,7 @@ export function FilterControls(props: FilterControlProps) {
           ))}
         </div>
       )}
-      <div className="map-dock__filter-group">
+      <div className="map-dock__filter-group map-dock__filter-group--quick">
         {quick.map((chip) => (
           <button
             key={chip.key}
