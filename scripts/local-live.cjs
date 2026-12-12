@@ -5,8 +5,8 @@
  * https://api.hello-local.io (CORS-safe).
  *
  * Usage:
- *   pnpm local:live
- *   pnpm local:live --force   # frees :5173 if local:dev (or other) holds it
+ *   pnpm local:live              # frees :5173 if needed (stops leftover local:dev)
+ *   pnpm local:live --no-force   # fail instead of killing the occupant
  *
  * Does NOT start a local API with production DATABASE_URL.
  * Does NOT migrate, seed, truncate, or run admin write tooling against live.
@@ -19,7 +19,8 @@ const root = path.resolve(__dirname, "..");
 const liveOrigin = "http://localhost:5173";
 const liveApi = "https://api.hello-local.io";
 const port = 5173;
-const force = process.argv.includes("--force") || process.argv.includes("-f");
+const force =
+  !(process.argv.includes("--no-force") || process.argv.includes("--noforce"));
 
 function portFree(p) {
   return new Promise((resolve) => {
@@ -100,8 +101,7 @@ async function main() {
     console.error(`Hiba: a ${port}-as port foglalt` + (pids.length ? ` (PID ${pids.join(", ")})` : "") + ".");
     console.error("Valószínűleg a local:dev / másik Vite fut.");
     console.error("");
-    console.error("  Állítsd le a másik terminált (Ctrl+C), vagy:");
-    console.error("  pnpm local:live --force");
+    console.error("  Állítsd le a másik terminált (Ctrl+C), vagy hagyd el a --no-force flaget.");
     console.error("");
     process.exit(1);
   }
