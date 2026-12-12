@@ -125,7 +125,7 @@
 
 .overview-demo__header {
   display: grid;
-  gap: 12px;
+  gap: 6px;
   text-align: left;
   align-content: start;
 }
@@ -581,7 +581,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   padding: 0;
   background: none;
   color: var(--accent);
@@ -590,8 +590,12 @@
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  line-height: 1.35;
+  line-height: 1.3;
   text-transform: uppercase;
+}
+
+.overview__eyebrow + h1 {
+  margin-top: 0;
 }
 
 .overview__eyebrow p {
@@ -979,12 +983,21 @@
 
 .overview__kicker,
 .overview__section > .overview__kicker {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   max-width: none;
   color: var(--accent);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/* Beat SSR shell `.overview h2 { margin-top: 2.5rem }` when a kicker precedes. */
+.overview__kicker + h2,
+.overview__kicker + h3,
+.overview__section > .overview__kicker + h2,
+.overview__story-copy > .overview__kicker + h3 {
+  margin-top: 0;
 }
 
 .overview__story {

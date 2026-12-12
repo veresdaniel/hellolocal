@@ -50,19 +50,19 @@
   },
   "overview": {
     "menu": "Áttekintés",
-    "eyebrow": "Helyi vállalkozásoknak, szolgáltatóknak, borászatoknak és önkormányzatoknak",
-    "title": "Turisztikai térkép helyi vállalkozásoknak",
-    "lead": "Turisztikai térkép helyi vállalkozásoknak, településeknek és önkormányzatoknak. A látogató a telefonján nyitja meg, szűr, és elindul. Ti egyetlen linken adjátok tovább — weboldalon, hírlevélben vagy a kampányaitokban.",
+    "eyebrow": "Termelőknek, kézműveseknek, szolgáltatóknak, manufaktúráknak, helyi cégeknek és önkormányzatoknak",
+    "title": "Turisztikai térkép és gyűjtőoldal",
+    "lead": "Termelőknek, kézműveseknek, szolgáltatóknak, manufaktúráknak, helyi cégeknek és önkormányzatoknak. Nem csak turisztikai térkép: közös gyűjtőoldal a helyi kínálatra. A látogató a telefonján nyitja meg, szűr, és elindul. Ti egyetlen linken adjátok tovább — weboldalon, hírlevélben vagy a kampányaitokban.",
     "readMore": "Bővebben",
     "guidesTitle": "Részletesebben",
-    "introP1": "A HelloLocal böngészőből elérhető helyi turisztikai térkép: egy felületen gyűjti össze egy régió látnivalóit, szolgáltatásait, vendéglátóhelyeit, intézményeit, különleges helyszíneit és programjait. Nem kell alkalmazást letölteni, regisztrálni vagy több weboldal között keresgélni — a vendég ott kezdi, ahol van: a telefonján.",
-    "introP2": "Egy régió értékét nemcsak a legismertebb látványosságok adják. Ott vannak a családi pincék, a kézműves műhelyek, az eldugott éttermek, a helyi termelők és a mindennapi intézmények is. A HelloLocal ezeknek ad közös, könnyen megosztható megjelenést — a hely gazdája írja a saját oldalát, az önkormányzat vagy a turisztikai iroda pedig egyetlen linken adja tovább a vendégnek.",
+    "introP1": "A HelloLocal böngészőből elérhető helyi turisztikai térkép és gyűjtőoldal: egy felületen gyűjti össze egy régió látnivalóit, szolgáltatásait, vendéglátóhelyeit, intézményeit, különleges helyszíneit és programjait. Nem kell alkalmazást letölteni, regisztrálni vagy több weboldal között keresgélni — a vendég ott kezdi, ahol van: a telefonján.",
+    "introP2": "Egy régió értékét nemcsak a legismertebb látványosságok adják. Ott vannak a családi pincék, a kézműves műhelyek, az eldugott éttermek, a helyi termelők és a mindennapi intézmények is. A HelloLocal ezeknek ad közös térképet és gyűjtőoldalt — a hely gazdája írja a saját oldalát, az önkormányzat vagy a turisztikai iroda pedig egyetlen linken adja tovább a vendégnek.",
     "differenceKicker": "Miért más, mint egy általános térkép?",
     "differenceTitle": "Nem a világatlasz — a ti környéketek",
-    "differenceLead": "A Google Térkép mindent listáz a világból. A HelloLocal azt gyűjti egy helyre, amit a vendég nálatok tényleg keres: a helyi kínálatot, a friss programokat, a vállalkozások saját szavaival — egyetlen linken, amit ti adtok tovább.",
-    "seoTitle": "Turisztikai térkép és gyűjtőoldal kézműveseknek, szolgáltatóknak és önkormányzatoknak | HelloLocal",
-    "seoDescription": "Turisztikai térkép és gyűjtőoldal kézműveseknek, szolgáltatóknak, borászatoknak, manufaktúráknak, helyi cégeknek és önkormányzatoknak. Látnivalók és programok egy böngészős térképen — app nélkül.",
-    "keywords": "turisztikai térkép helyi vállalkozások, turisztikai térkép, helyi vállalkozás térkép, digitális turisztikai térkép, interaktív turisztikai térkép, helyi programok, látnivalók térkép, önkormányzati turizmus, turisztikai iroda, régiós térkép, többnyelvű turisztikai térkép, helyi szolgáltató, borászat térkép, HelloLocal",
+    "differenceLead": "A Google Térkép mindent listáz a világból. A HelloLocal turisztikai térkép és gyűjtőoldal: azt gyűjti egy helyre, amit a vendég nálatok tényleg keres — a helyi kínálatot, a friss programokat, a vállalkozások saját szavaival — egyetlen linken, amit ti adtok tovább.",
+    "seoTitle": "Turisztikai térkép és gyűjtőoldal termelőknek, kézműveseknek és önkormányzatoknak | HelloLocal",
+    "seoDescription": "Turisztikai térkép és gyűjtőoldal termelőknek, kézműveseknek, szolgáltatóknak, manufaktúráknak, helyi cégeknek és önkormányzatoknak. Látnivalók és programok egy böngészős térképen és gyűjtőoldalon — app nélkül.",
+    "keywords": "turisztikai térkép és gyűjtőoldal, gyűjtőoldal, helyi gyűjtőoldal, turisztikai térkép helyi vállalkozások, turisztikai térkép, helyi vállalkozás térkép, digitális turisztikai térkép, interaktív turisztikai térkép, helyi programok, látnivalók térkép, önkormányzati turizmus, turisztikai iroda, régiós térkép, többnyelvű turisztikai térkép, helyi szolgáltató, helyi termelő, kézműves térkép, HelloLocal",
     "cta": "Nézd meg élőben",
     "ctaMap": "Térkép nézet kipróbálása",
     "ctaSecondary": "Hogyan működik",
@@ -71,11 +71,11 @@
     "statsLanguagesValue": "3",
     "statsLanguages": "magyar, angol és német",
     "statsMapValue": "1",
-    "statsMap": "térkép a helyeknek és a programoknak",
+    "statsMap": "térkép és gyűjtőoldal a helyeknek és a programoknak",
     "statsAppValue": "Nincs app",
     "statsApp": "a vendég a böngészőben nyitja meg",
     "featuresTitle": "Amit a vendég azonnal használni tud",
-    "featuresLead": "Nyitvatartás, a mai program, és az a hely is, ami nincs a főtéren. Egy térképen, a vendég nyelvén — regisztráció nélkül.",
+    "featuresLead": "Nyitvatartás, a mai program, és az a hely is, ami nincs a főtéren. Egy térképen és gyűjtőoldalon, a vendég nyelvén — regisztráció nélkül.",
     "stepsTitle": "Három lépés a vendégig",
     "difference": {
       "hidden": {
@@ -88,13 +88,13 @@
       },
       "region": {
         "title": "Ország → régió → település → hely",
-        "text": "Több település elfér egy rendszerben, mindegyik a saját közönségével és programjával. A kisebb településnek nem kell egyedül felépítenie a teljes turisztikai oldalt — mégis saját arculattal jelenhet meg."
+        "text": "Több település elfér egy rendszerben, mindegyik a saját közönségével és programjával. A kisebb településnek nem kell egyedül felépítenie a teljes turisztikai térképet és gyűjtőoldalt — mégis saját arculattal jelenhet meg."
       }
     },
-    "storiesTitle": "Egy térkép, több szereplő",
-    "storiesLead": "A vendég felfedez. A vállalkozás és a helyi intézmény a saját oldalát gondozza. Az önkormányzat vagy a turisztikai iroda egyetlen linken mutatja meg az egészet — és ha kell, külön tematikus oldalt is indít a kampányhoz.",
+    "storiesTitle": "Egy térkép és gyűjtőoldal — helyek, partnerek, vállalkozások",
+    "storiesLead": "A vendég felfedez. A vállalkozás és a helyi intézmény a saját oldalát gondozza. Az önkormányzat vagy a turisztikai iroda egyetlen linken mutatja meg az egészet — térképet és gyűjtőoldalt —, és ha kell, külön tematikus oldalt is indít a kampányhoz.",
     "faqTitle": "Amit általában megkérdeznek",
-    "closingTitle": "Mutassátok meg a régiótokat egy térképen.",
+    "closingTitle": "Mutassátok meg a régiótokat egy térképen és gyűjtőoldalon.",
     "closingText": "Nyisd meg az élő példát, és képzeld a saját helyeidet a pontok helyére: a műhelyt, a pincét, a szolgáltatást, az iskolát vagy az egész környéket. Ha tetszik, kérj demót — megmutatjuk a ti településeiteken.",
     "closingImageAlt": "Túrázó sárga hátizsákkal egy hegyi ösvényen",
     "steps": {
@@ -130,7 +130,7 @@
       },
       "maps": {
         "q": "Miért nem elég a Google Térkép?",
-        "a": "A Google Térkép a világot mutatja. A HelloLocal a ti régiótokat: helyi helyek saját bemutatkozással, friss programokkal, intézményekkel, saját domainnel — és egyetlen linken, amit a turisztikai kommunikációban továbbadhattok. Nem hirdetési piactér, és nem kell új appot erőltetni a vendégre."
+        "a": "A Google Térkép a világot mutatja. A HelloLocal a ti régiótokat: turisztikai térkép és gyűjtőoldal helyi helyekkel, saját bemutatkozással, friss programokkal, intézményekkel, saját domainnel — egyetlen linken, amit a kommunikációban továbbadhattok. Nem hirdetési piactér, és nem kell új appot erőltetni a vendégre."
       }
     },
     "features": {
@@ -198,14 +198,14 @@
       }
     },
     "plansTitle": "Csomagok",
-    "plansLead": "Válasszatok méretet a helyi vállalkozások és helyek számára — a települési csomag ára egyedi ajánlat.",
-    "plansSeoTitle": "Turisztikai térkép csomagok helyi vállalkozásoknak | HelloLocal",
-    "plansSeoDescription": "Csomagok turisztikai térképhez helyi vállalkozásoknak és településeknek. Próba, céges és önkormányzati megjelenés egy böngészős térképen.",
-    "plansKeywords": "turisztikai térkép csomagok, turisztikai térkép helyi vállalkozások, helyi vállalkozás térkép árak, önkormányzati turisztikai térkép, HelloLocal csomagok",
+    "plansLead": "Válasszatok méretet a térképhez és a gyűjtőoldalhoz — a települési csomag ára egyedi ajánlat.",
+    "plansSeoTitle": "Turisztikai térkép és gyűjtőoldal csomagok | HelloLocal",
+    "plansSeoDescription": "Csomagok turisztikai térképhez és gyűjtőoldalhoz termelőknek, kézműveseknek, szolgáltatóknak és önkormányzatoknak. Próba, céges és önkormányzati megjelenés egy böngészős felületen.",
+    "plansKeywords": "turisztikai térkép és gyűjtőoldal csomagok, gyűjtőoldal csomagok, turisztikai térkép csomagok, turisztikai térkép helyi vállalkozások, helyi vállalkozás térkép árak, önkormányzati turisztikai térkép, HelloLocal csomagok",
     "demo": {
       "kicker": "15 perces bemutató",
-      "title": "Érdekel egy helyi térkép?",
-      "lead": "A településeteknek szeretnétek saját, közös térképet — vagy inkább a boltodat, műhelyedet, szolgáltatásodat tennéd fel egyre? Írd meg nyugodtan pár szóban; visszahívunk, és élőben megmutatjuk.",
+      "title": "Érdekel egy helyi térkép és gyűjtőoldal?",
+      "lead": "A településeteknek szeretnétek saját, közös térképet és gyűjtőoldalt — vagy inkább a boltodat, műhelyedet, szolgáltatásodat tennéd fel egyre? Írd meg nyugodtan pár szóban; visszahívunk, és élőben megmutatjuk.",
       "name": "Név",
       "email": "Email",
       "phone": "Telefonszám",

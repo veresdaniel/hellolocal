@@ -28,7 +28,7 @@ body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:ra
 .overview,.overview.overview--ssr{box-sizing:border-box;position:relative;min-height:100vh;margin:0;padding:calc(env(safe-area-inset-top,0px) + 94px) clamp(16px,4vw,28px) clamp(64px,8vw,96px);color:var(--hl-on-dark);font-size:17px;line-height:1.65}
 .overview .overview__wrap,.overview--ssr .overview__wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
 .overview .overview__hero,.overview--ssr .overview__hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(28px,5vw,64px);align-items:start}
-.overview .overview__eyebrow,.overview--ssr .overview__eyebrow,.overview .overview__eyebrow p,.overview--ssr .overview__eyebrow p{display:block;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 14px;padding:0;background:none;color:var(--hl-accent);font-family:"Source Sans 3",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.35;text-transform:uppercase}
+.overview .overview__eyebrow,.overview--ssr .overview__eyebrow,.overview .overview__eyebrow p,.overview--ssr .overview__eyebrow p{display:block;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 8px;padding:0;background:none;color:var(--hl-accent);font-family:"Source Sans 3",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;line-height:1.3;text-transform:uppercase}
 .overview .overview__eyebrow p,.overview--ssr .overview__eyebrow p{margin:0}
 .overview h1,.overview--ssr h1{margin:0;max-width:11em;font-family:var(--font-heading);font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.028em;line-height:1.08;color:#fff;text-wrap:balance}
 .overview .overview__lead,.overview--ssr .overview__lead{margin:18px 0 0;max-width:34rem;color:var(--hl-muted-on-dark);font-size:17px;line-height:1.55}
@@ -43,6 +43,9 @@ body{margin:0;min-height:100vh;background-color:var(--hl-bg);background-image:ra
 .overview .overview__window img,.overview--ssr .overview__window img{display:block;width:100%;height:auto}
 .overview .overview__caption,.overview--ssr .overview__caption{margin-top:.5rem;color:var(--hl-muted-on-dark);font-size:.95rem}
 .overview h2,.overview h3,.overview--ssr h2,.overview--ssr h3{margin:2.5rem 0 .65em;font-family:var(--font-heading);font-weight:700;line-height:1.15;color:#fff}
+/* Orange kicker/eyebrow must sit tight above the heading — never inherit the section 2.5rem gap. */
+.overview .overview__kicker+h2,.overview .overview__kicker+h3,.overview--ssr .overview__kicker+h2,.overview--ssr .overview__kicker+h3,.overview .overview__eyebrow+h1,.overview--ssr .overview__eyebrow+h1,.overview .overview-demo__kicker+.overview-demo__title,.overview--ssr .overview-demo__kicker+.overview-demo__title{margin-top:6px}
+.overview .overview__kicker,.overview--ssr .overview__kicker{margin:0 0 6px}
 .overview h2,.overview--ssr h2{font-size:clamp(1.35rem,3.2vw,1.85rem)}
 .overview p,.overview li,.overview--ssr p,.overview--ssr li{color:var(--hl-on-dark)}
 .overview a,.overview--ssr a{color:var(--hl-mist);font-weight:600}

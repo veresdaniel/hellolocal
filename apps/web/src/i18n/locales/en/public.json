@@ -50,19 +50,19 @@
   },
   "overview": {
     "menu": "Overview",
-    "eyebrow": "For local businesses, service providers, wineries and councils",
-    "title": "Tourism map for local businesses",
-    "lead": "A tourism map for local businesses, towns and councils. Visitors open it on their phone, filter, and go. You pass on a single link — on the website, in the newsletter, or in your campaigns.",
+    "eyebrow": "For producers, makers, service providers, manufacturers, local businesses and councils",
+    "title": "Tourism map and listing hub",
+    "lead": "For producers, makers, service providers, manufacturers, local businesses and councils. Not only a tourism map: a shared listing hub for the local offer. Visitors open it on their phone, filter, and go. You pass on a single link — on the website, in the newsletter, or in your campaigns.",
     "readMore": "Read more",
     "guidesTitle": "In more detail",
-    "introP1": "HelloLocal is a browser-based local tourism map. It brings a region’s sights, services, hospitality, institutions, special places and events onto one screen. No app to install, no account to browse, no hopping between websites — guests start where they already are: on their phone.",
-    "introP2": "A region is more than its famous landmarks. Family cellars, craft workshops, tucked-away restaurants, local producers and everyday institutions deserve a shared, easy-to-share presence. Place owners write their own pages; the council or tourist office passes everything on with a single link.",
+    "introP1": "HelloLocal is a browser-based local tourism map and listing hub. It brings a region’s sights, services, hospitality, institutions, special places and events onto one screen. No app to install, no account to browse, no hopping between websites — guests start where they already are: on their phone.",
+    "introP2": "A region is more than its famous landmarks. Family cellars, craft workshops, tucked-away restaurants, local producers and everyday institutions deserve a shared map and listing hub. Place owners write their own pages; the council or tourist office passes everything on with a single link.",
     "differenceKicker": "Why is this not just another map?",
     "differenceTitle": "Not the world atlas — your neighbourhood",
-    "differenceLead": "Google Maps lists everything in the world. HelloLocal gathers what visitors actually look for in your area: the local offer, fresh events, in the words of the people who run them — on one link you pass on.",
-    "seoTitle": "Tourism map and hub for makers, providers and councils | HelloLocal",
-    "seoDescription": "A tourism map and listing hub for makers, service providers, wineries, manufacturers, local businesses and councils. Sights and events on one browser map — no app.",
-    "keywords": "tourism map for local businesses, tourism map, local business map, digital tourism map, interactive tourism map, local events map, municipal tourism, tourist office, regional tourism map, multilingual tourism map, winery map, HelloLocal",
+    "differenceLead": "Google Maps lists everything in the world. HelloLocal is a tourism map and listing hub: it gathers what visitors actually look for in your area — the local offer, fresh events, in the words of the people who run them — on one link you pass on.",
+    "seoTitle": "Tourism map and hub for producers, makers and councils | HelloLocal",
+    "seoDescription": "A tourism map and listing hub for producers, makers, service providers, manufacturers, local businesses and councils. Sights and events on one browser map and hub — no app.",
+    "keywords": "tourism map and listing hub, listing hub, local listing hub, tourism map for local businesses, tourism map, local business map, digital tourism map, interactive tourism map, local events map, municipal tourism, tourist office, regional tourism map, multilingual tourism map, local producer, craft map, HelloLocal",
     "cta": "See it live",
     "ctaMap": "Try the map",
     "ctaSecondary": "How it works",
@@ -71,11 +71,11 @@
     "statsLanguagesValue": "3",
     "statsLanguages": "Hungarian, English and German",
     "statsMapValue": "1",
-    "statsMap": "map for places and events",
+    "statsMap": "map and listing hub for places and events",
     "statsAppValue": "No app",
     "statsApp": "guests open it in the browser",
     "featuresTitle": "What guests can use right away",
-    "featuresLead": "Opening hours, what’s on today, and the place that isn’t on the main square. One map, in the guest’s language — no registration needed.",
+    "featuresLead": "Opening hours, what’s on today, and the place that isn’t on the main square. One map and listing hub, in the guest’s language — no registration needed.",
     "stepsTitle": "Three steps to the guest",
     "difference": {
       "hidden": {
@@ -88,13 +88,13 @@
       },
       "region": {
         "title": "Country → region → town → place",
-        "text": "Several settlements can share one system, each with its own audience and programme. Smaller towns do not have to build a full tourism site alone — and can still show up with their own face."
+        "text": "Several settlements can share one system, each with its own audience and programme. Smaller towns do not have to build a full tourism map and listing hub alone — and can still show up with their own face."
       }
     },
-    "storiesTitle": "One map, many roles",
-    "storiesLead": "Guests explore. Businesses and local institutions look after their own pages. Councils and tourist offices present the whole offer with a single link — and can launch a themed page for a campaign when they need one.",
+    "storiesTitle": "One map and hub — places, partners, businesses",
+    "storiesLead": "Guests explore. Businesses and local institutions look after their own pages. Councils and tourist offices present the whole offer with a single link — map and listing hub — and can launch a themed page for a campaign when they need one.",
     "faqTitle": "What people usually ask",
-    "closingTitle": "Show your region on one map.",
+    "closingTitle": "Show your region on one map and listing hub.",
     "closingText": "Open the live example and picture your own places on those pins: the workshop, the cellar, the service, the school, or the whole area. If you like it, request a demo — we’ll show it on your settlements.",
     "closingImageAlt": "A hiker with a yellow backpack on a mountain trail",
     "steps": {
@@ -130,7 +130,7 @@
       },
       "maps": {
         "q": "Why isn’t Google Maps enough?",
-        "a": "Google Maps shows the world. HelloLocal shows your region: local places with their own introductions, fresh events, institutions, optional own domain — and one link you can put in tourism materials. Not an advertising marketplace, and you don’t push a new app onto guests."
+        "a": "Google Maps shows the world. HelloLocal shows your region: a tourism map and listing hub with local places, their own introductions, fresh events, institutions, optional own domain — and one link you can put in your materials. Not an advertising marketplace, and you don’t push a new app onto guests."
       }
     },
     "features": {
@@ -198,14 +198,14 @@
       }
     },
     "plansTitle": "Plans",
-    "plansLead": "Pick a size for local businesses and places — the town package is a custom quote.",
-    "plansSeoTitle": "Tourism map plans for local businesses | HelloLocal",
-    "plansSeoDescription": "Plans for a tourism map for local businesses and towns. Trial, business and municipal presence on one browser map.",
-    "plansKeywords": "tourism map plans, tourism map for local businesses, local business map pricing, municipal tourism map, HelloLocal plans",
+    "plansLead": "Pick a size for the map and listing hub — the town package is a custom quote.",
+    "plansSeoTitle": "Tourism map and listing hub plans | HelloLocal",
+    "plansSeoDescription": "Plans for a tourism map and listing hub for producers, makers and councils. Trial, business and municipal presence on one browser surface.",
+    "plansKeywords": "tourism map and listing hub plans, listing hub plans, tourism map plans, tourism map for local businesses, local business map pricing, municipal tourism map, HelloLocal plans",
     "demo": {
       "kicker": "15-minute walkthrough",
-      "title": "Curious about a local map?",
-      "lead": "Would you like a shared map for your town — or to put your shop, workshop or service on one? A few words is enough; we’ll call you back and walk through it live.",
+      "title": "Curious about a local map and listing hub?",
+      "lead": "Would you like a shared map and listing hub for your town — or to put your shop, workshop or service on one? A few words is enough; we’ll call you back and walk through it live.",
       "name": "Name",
       "email": "Email",
       "phone": "Phone number",
