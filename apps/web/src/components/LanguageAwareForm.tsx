@@ -21,12 +21,11 @@ const selectStyle: CSSProperties = {
   border: "1px solid #ddd",
   borderRadius: 8,
   fontSize: 16,
-  minWidth: "10rem",
-  width: "max-content",
+  minWidth: 0,
+  width: "100%",
   maxWidth: "100%",
   cursor: "pointer",
   boxSizing: "border-box",
-  flexShrink: 0,
 };
 
 export function LanguageAwareForm({

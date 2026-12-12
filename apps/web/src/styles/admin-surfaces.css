@@ -543,8 +543,8 @@ body:has(.admin-layout) h4 {
     min-width: 0;
   }
 
-  /* Long HU labels + hints must wrap, never clip */
-  .admin-layout label,
+  /* Long HU labels + hints must wrap, never clip — not inline “Nyelv:” labels */
+  .admin-layout label:not(.admin-label-inline),
   .admin-layout .admin-field__label,
   .admin-layout .admin-toggle__title,
   .admin-layout .admin-toggle__hint,
@@ -554,6 +554,13 @@ body:has(.admin-layout) h4 {
     overflow-wrap: anywhere;
     word-break: break-word;
     max-width: 100%;
+  }
+
+  .admin-layout .admin-lang-row > label,
+  .admin-layout .admin-label-inline {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
   }
 
   .admin-layout label:has(>.admin-field-info),

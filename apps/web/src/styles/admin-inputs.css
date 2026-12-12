@@ -256,6 +256,24 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-layout .admin-lang-row > label {
+  flex: 0 0 auto;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+.admin-layout .admin-lang-row > select {
+  flex: 1 1 auto;
+  min-width: 0 !important;
+  width: auto;
+  max-width: 100%;
 }
 
 .admin-layout .admin-surface label,
@@ -654,5 +672,27 @@ table tbody tr {
   .ai-postfix-field--input > input,
   .ai-postfix-field--input > textarea {
     padding-right: 52px !important;
+  }
+
+  /* Language row: label above select — never crush “Nyelv:” into vertical letters */
+  .admin-layout .admin-lang-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .admin-layout .admin-lang-row > label {
+    width: auto;
+    max-width: 100%;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+
+  .admin-layout .admin-lang-row > select {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 0 0 auto;
   }
 }
