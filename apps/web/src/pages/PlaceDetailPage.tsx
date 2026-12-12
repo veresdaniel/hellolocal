@@ -211,13 +211,6 @@ export function PlaceDetailPage() {
     if (place || isError || resolveQ.isError) revealPublicSpa();
   }, [place, isError, resolveQ.isError]);
 
-  // Visible LCP shell sits outside #root (hero + title). Remove it once the SPA
-  // paints so we do not stack duplicates — and so the SPA hero can mount
-  // (it previously skipped when #hl-lcp was only display:none).
-  useLayoutEffect(() => {
-    document.getElementById("hl-lcp")?.remove();
-  }, [place?.id]);
-
   const queryClient = useQueryClient();
 
   // Load site settings for SEO
@@ -728,7 +721,7 @@ export function PlaceDetailPage() {
             boxSizing: "border-box",
           }}
         >
-          {/* Hero: always paint in SPA — #hl-lcp is removed on mount above. */}
+          {/* Hero: SPA paints once revealPublicSpa() drops #hl-lcp. */}
           {hasHero && (
             <div
               style={{

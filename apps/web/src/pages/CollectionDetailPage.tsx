@@ -3,7 +3,7 @@
  * On a collection custom domain loads by host; otherwise by `/{lang}/{slug}`.
  */
 // src/pages/CollectionDetailPage.tsx
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFooterBrand } from "../ui/layout/footerBrand";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -32,6 +32,11 @@ import { useApplyPublicTheme, publicThemeStyle } from "../hooks/useApplyPublicTh
 import { publicThemeCssVars, resolvePublicThemePreset } from "../styles/publicThemeColors";
 import { publicFontCssVars } from "../styles/publicFonts";
 import { BREAKPOINTS } from "../utils/viewport";
+import {
+  armPublicSsrRevealFallback,
+  isPublicSsrPending,
+  revealPublicSpa,
+} from "../lib/publicSsrHold";
 
 const MapComponent = lazy(() =>
   import("../components/MapComponent").then((m) => ({ default: m.MapComponent }))
@@ -120,8 +125,11 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     enabled: !!slug || isDomainBased,
   });
   usePublicPixelOverride(collection?.metaPixelId ?? null, Boolean(collection));
-  useEffect(() => {
-    document.getElementById("hl-lcp")?.remove();
+  useEffect(() => armPublicSsrRevealFallback(8000), []);
+  // Curator pages never called reveal — #root stayed hidden until the 8s fallback
+  // (cream LCP → empty navy → sudden SPA). Reveal on mount so the skeleton paints.
+  useLayoutEffect(() => {
+    if (isPublicSsrPending()) revealPublicSpa();
   }, []);
   const pixelInsideSite = useHasPixelProvider();
 
