@@ -2189,3 +2189,126 @@ body:has(.admin-layout) h4 {
   max-width: 100% !important;
   width: 100%;
 }
+
+/* —— Logged-in admin hamburger sheet (Nyelv / Régió / Felhasználó / logout) —— */
+.admin-mobile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  box-sizing: border-box;
+  max-height: calc(100vh - 72px);
+  padding: 10px 12px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--admin-surface, #fff);
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.14);
+  animation: slideDown 0.22s ease-out;
+}
+
+.admin-mobile-menu__warn {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  background: #fff3cd;
+  color: #856404;
+  font-family: var(--admin-font);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.admin-mobile-menu__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-mobile-menu__card {
+  padding: 8px 10px;
+  border: 1px solid var(--admin-border-subtle, #e2e8f0);
+  border-radius: 8px;
+  background: var(--admin-surface-subtle, #f8fafc);
+}
+
+.admin-mobile-menu__label {
+  margin: 0 0 4px;
+  color: var(--admin-muted, #475569);
+  font-family: var(--admin-font);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.admin-mobile-menu__logout {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--admin-danger, #dc2626);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--admin-danger, #dc2626);
+  font-family: var(--admin-font);
+  cursor: pointer;
+  box-shadow: none;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.admin-mobile-menu__logout:active {
+  transform: scale(0.98);
+  background: #fef2f2;
+}
+
+/* Beat global mobile 48px control blow-up inside this sheet only. */
+#admin-mobile-menu .hl-lang-switch {
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+}
+
+#admin-mobile-menu .hl-lang-switch__trigger {
+  box-sizing: border-box !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+}
+
+#admin-mobile-menu .admin-control,
+#admin-mobile-menu .admin-autocomplete,
+#admin-mobile-menu .admin-autocomplete input,
+#admin-mobile-menu select,
+#admin-mobile-menu .admin-btn {
+  min-height: 36px !important;
+  height: 36px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+}
+
+#admin-mobile-menu .admin-btn.admin-btn--primary {
+  min-width: 36px !important;
+  width: 36px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  justify-content: center;
+}
+
+#admin-mobile-menu .admin-btn.admin-btn--primary span[aria-hidden="true"] {
+  font-size: 16px !important;
+  line-height: 1;
+}

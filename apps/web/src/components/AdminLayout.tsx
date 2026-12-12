@@ -563,149 +563,41 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
         {/* Mobile Menu */}
         {isMobile && isMobileMenuOpen && (
-          <div
-            id="admin-mobile-menu"
-            style={{
-              position: "absolute",
-              top: "100%",
-              left: 0,
-              right: 0,
-              background: "white",
-              boxShadow: "0 8px 16px rgba(0, 0, 0, 0.15)",
-              borderRadius: "0 0 12px 12px",
-              padding: 20,
-              animation: "slideDown 0.3s ease-out",
-              maxHeight: "calc(100vh - 80px)",
-              overflowY: "auto",
-              zIndex: 999,
-            }}
-          >
-            {/* Session Warning Mobile */}
+          <div id="admin-mobile-menu" className="admin-mobile-menu">
             {showWarning && (
-              <div
-                style={{
-                  padding: "10px 14px",
-                  background: "#fff3cd",
-                  color: "#856404",
-                  borderRadius: 8,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  marginBottom: 16,
-                  textAlign: "center",
-                  border: "1px solid #ffc107",
-                }}
-              >
+              <div className="admin-mobile-menu__warn">
                 ⏱️ {t("admin.sessionExpiring")}: {secondsRemaining}s
               </div>
             )}
 
-            {/* Mobile Actions */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div
-                style={{
-                  padding: "10px 14px",
-                  background: "var(--admin-surface-subtle, #f8fafc)",
-                  borderRadius: 8,
-                  border: "1px solid var(--admin-border-subtle)",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "clamp(13px, 3vw, 15px)",
-                    color: "var(--admin-muted)",
-                    marginBottom: 6,
-                    fontWeight: 600,
-                    fontFamily: "var(--admin-font)",
-                  }}
-                >
-                  {t("admin.language")}
-                </div>
+            <div className="admin-mobile-menu__stack">
+              <div className="admin-mobile-menu__card">
+                <div className="admin-mobile-menu__label">{t("admin.language")}</div>
                 <LanguageSelector />
               </div>
 
               {userIsSuperadmin && (
-                <div
-                  style={{
-                    padding: "10px 14px",
-                    background: "var(--admin-surface-subtle, #f8fafc)",
-                    borderRadius: 8,
-                    border: "1px solid var(--admin-border-subtle)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "clamp(13px, 3vw, 15px)",
-                      color: "var(--admin-muted)",
-                      marginBottom: 6,
-                      fontWeight: 600,
-                      fontFamily: "var(--admin-font)",
-                    }}
-                  >
-                    {t("admin.site")}
-                  </div>
+                <div className="admin-mobile-menu__card">
+                  <div className="admin-mobile-menu__label">{t("admin.site")}</div>
                   <SiteSelector />
                 </div>
               )}
 
-              <div
-                style={{
-                  padding: "10px 14px",
-                  background: "var(--admin-surface-subtle, #f8fafc)",
-                  borderRadius: 8,
-                  border: "1px solid var(--admin-border-subtle)",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "clamp(13px, 3vw, 15px)",
-                    color: "var(--admin-muted)",
-                    marginBottom: 6,
-                    fontWeight: 600,
-                    fontFamily: "var(--admin-font)",
-                  }}
-                >
-                  {t("admin.userInfo")}
-                </div>
+              <div className="admin-mobile-menu__card">
+                <div className="admin-mobile-menu__label">{t("admin.userInfo")}</div>
                 <UserInfoDropdown />
               </div>
 
               <button
                 type="button"
+                className="admin-mobile-menu__logout"
                 onClick={handleLogout}
-                style={{
-                  padding: "14px 16px",
-                  background: "white",
-                  color: "#dc3545",
-                  border: "2px solid #dc3545",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  fontSize: 16,
-                  fontWeight: 600,
-                  fontFamily:
-                    "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  width: "100%",
-                  transition: "all 0.2s ease",
-                  boxShadow: "0 2px 8px rgba(220, 53, 69, 0.2)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-                onTouchStart={(e) => {
-                  e.currentTarget.style.transform = "scale(0.98)";
-                  e.currentTarget.style.boxShadow = "0 1px 4px rgba(220, 53, 69, 0.3)";
-                }}
-                onTouchEnd={(e) => {
-                  e.currentTarget.style.transform = "scale(1)";
-                  e.currentTarget.style.boxShadow = "0 2px 8px rgba(220, 53, 69, 0.2)";
-                }}
                 title={t("admin.logout")}
                 aria-label={t("admin.logout")}
               >
                 <svg
-                  width="28"
-                  height="28"
+                  width="20"
+                  height="20"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
