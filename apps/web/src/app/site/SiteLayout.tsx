@@ -19,6 +19,7 @@ import { PlatformSettingsProvider } from "../../context/PlatformSettingsContext"
 import { useFavicon } from "../../hooks/useFavicon";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { PublicListSkeleton } from "../../components/PublicSkeleton";
+import { FloatingHeader } from "../../components/FloatingHeader";
 import { ErrorState } from "../../components/ErrorState";
 import { NotFoundPage } from "../../pages/NotFoundPage";
 import { useTranslation } from "react-i18next";
@@ -109,6 +110,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     if (isPublicSsrPending()) return null;
     return (
       <div className="hl-public" style={{ minHeight: "100vh" }}>
+        <FloatingHeader visitorAuth />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
     );
@@ -190,6 +192,7 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     }
     return (
       <div className="hl-public" style={{ minHeight: "100vh" }}>
+        <FloatingHeader visitorAuth />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
     );
@@ -220,7 +223,14 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
     const collectionSlug =
       (platform as { slug?: string }).slug || siteKeyParam || "";
     return (
-      <Suspense fallback={<PublicListSkeleton label={t("common.loading")} />}>
+      <Suspense
+        fallback={
+          <>
+            <FloatingHeader visitorAuth collectionPage />
+            <PublicListSkeleton label={t("common.loading")} />
+          </>
+        }
+      >
         <CollectionDetailPage slugOverride={collectionSlug} />
       </Suspense>
     );
@@ -236,7 +246,14 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
       const bareSlug = pathParts.length === 2 && pathParts[1] === siteKeyParam;
       if (bareSlug && siteKeyParam) {
         return (
-          <Suspense fallback={<PublicListSkeleton label={t("common.loading")} />}>
+          <Suspense
+            fallback={
+              <>
+                <FloatingHeader visitorAuth collectionPage />
+                <PublicListSkeleton label={t("common.loading")} />
+              </>
+            }
+          >
             <CollectionDetailPage slugOverride={siteKeyParam} />
           </Suspense>
         );
