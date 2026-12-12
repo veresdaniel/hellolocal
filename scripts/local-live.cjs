@@ -33,9 +33,12 @@ const env = {
   VITE_API_URL: "",
 };
 
+// Run vite directly — do not use apps/web script name "live" (Cursor/VS Code
+// npm explorer dedupes monorepo scripts by the segment after ":" / bare name,
+// so root local:live was hidden behind web's old "live" entry).
 const child = spawn(
   "pnpm",
-  ["-C", "apps/web", "run", "live"],
+  ["-C", "apps/web", "exec", "vite", "--mode", "live", "--port", "5175", "--strictPort"],
   {
     cwd: root,
     env,
