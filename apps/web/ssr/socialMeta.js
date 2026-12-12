@@ -167,7 +167,16 @@ export async function refineCollectionRoute(route, pathname, apiUrl, forward) {
     800,
     forward
   );
-  if (platform) return route;
+  // The platform lookup answers 200 with kind "collection" when the slug is a curator list.
+  // Treating that as a region skips the collection title and cover, so Facebook shows the brand logo.
+  if (platform?.kind === "collection") {
+    return {
+      kind: "collection",
+      lang: route.lang,
+      slug: platform.slug || route.siteKey,
+    };
+  }
+  if (platform?.site) return route;
   const collection = await fetchPublicJson(
     `${base}/api/public/collections/by-slug/${encodeURIComponent(route.siteKey)}?lang=${route.lang}`,
     800,
