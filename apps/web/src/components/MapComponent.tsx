@@ -1880,6 +1880,9 @@ export function MapComponent({
           const isSelected = groupSelected;
           const isHovered = members.some((member) => member.id === hoveredMarkerId);
           const isPinned = members.some((member) => member.id === pinnedMarkerId);
+          // Locked place/event/collection maps pass pins without onClick — do not
+          // treat that as muted (gray). Mute only on interactive explore maps.
+          const isMuted = interactive && !isClickable;
 
           return (
             <Marker
@@ -1939,7 +1942,7 @@ export function MapComponent({
                   color={marker.categoryColor}
                   isSelected={isSelected}
                   isHovered={isHovered || isPinned}
-                  isMuted={!isClickable}
+                  isMuted={isMuted}
                   count={members.length}
                 />
 
