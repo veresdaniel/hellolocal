@@ -31,5 +31,13 @@ export function WhenNear({
   }, []);
 
   if (show) return <>{children}</>;
-  return <div ref={ref} style={{ minHeight }} />;
+  // Zero-size sentinel only — never reserve a blank navy strip with minHeight.
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      style={{ height: 0, width: "100%", overflow: "hidden", margin: 0, padding: 0 }}
+      data-min-height={minHeight || undefined}
+    />
+  );
 }

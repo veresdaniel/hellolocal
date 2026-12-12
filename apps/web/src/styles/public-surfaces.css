@@ -236,6 +236,12 @@
   box-sizing: border-box;
 }
 
+/* Truly empty public section shells must not leave navy gaps between cards. */
+.hl-detail-article > :empty,
+.hl-detail-shell > :empty {
+  display: none;
+}
+
 .hl-detail-rating {
   margin: 0 16px 8px;
 }

@@ -183,7 +183,8 @@ export function EventDetailPage() {
 
   const galleries = galleriesData || {};
   const galleryPending = galleryIds.length > 0 && isGalleriesLoading && !isGalleriesError;
-  const hasLoadedGallery = galleryIds.length > 0 && Object.keys(galleries).length > 0;
+  const hasGalleryImages = galleryIds.some((id) => (galleries[id]?.images?.length ?? 0) > 0);
+  const hasLoadedGallery = hasGalleryImages;
 
   // Check if user can edit this event (based on place permissions)
   const [canEditEvent, setCanEditEvent] = useState(false);
@@ -353,24 +354,17 @@ export function EventDetailPage() {
         wrapper.appendChild(skeleton);
         wrapper.appendChild(img);
 
-        // Handle image load
-        const handleLoad = () => {
+        const clearSkeleton = () => {
           img.style.opacity = "1";
-          skeleton.style.display = "none";
+          skeleton.remove();
+          wrapper.style.minHeight = "";
         };
 
         if (img.complete) {
-          handleLoad();
+          clearSkeleton();
         } else {
-          img.addEventListener("load", handleLoad, { once: true });
-          img.addEventListener(
-            "error",
-            () => {
-              skeleton.style.display = "none";
-              img.style.opacity = "1";
-            },
-            { once: true }
-          );
+          img.addEventListener("load", clearSkeleton, { once: true });
+          img.addEventListener("error", clearSkeleton, { once: true });
         }
       });
 
@@ -858,10 +852,10 @@ export function EventDetailPage() {
             </Link>
           </div>
 
-          {(hasLoadedGallery || galleryPending) && (
+          {(hasGalleryImages || galleryPending) && (
             <div
               className="hl-content-card hl-event__gallery"
-              style={{ minHeight: galleryPending ? 220 : undefined }}
+              style={galleryPending ? { minHeight: 220 } : undefined}
             >
               {galleryPending ? (
                 <div
@@ -880,7 +874,7 @@ export function EventDetailPage() {
                   <PublicSkeletonBlock style={{ display: "block", aspectRatio: "4 / 3", borderRadius: 8 }} />
                 </div>
               ) : (
-                <WhenNear minHeight={220}>
+                <WhenNear>
                   <Suspense fallback={null}>
                     {galleryIds.map((galleryId) => {
                       const gallery = galleries[galleryId];

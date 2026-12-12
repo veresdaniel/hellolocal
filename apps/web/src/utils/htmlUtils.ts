@@ -24,6 +24,18 @@ export function stripHtml(html: string | null | undefined): string {
 }
 
 /**
+ * True when HTML (or plain text) has visible copy — not empty tags, `&nbsp;`, or whitespace.
+ * Public pages should skip entire sections when this is false (do not reserve height).
+ */
+export function hasRichTextContent(html: string | null | undefined): boolean {
+  if (!html || !html.trim()) return false;
+  const text = stripHtml(html).replace(/\u00a0/g, " ").trim();
+  if (text.length > 0) return true;
+  // Media-only blocks still count as content.
+  return /<(img|video|iframe|svg|table|gallery)\b/i.test(html);
+}
+
+/**
  * Truncates text to a maximum number of characters
  * @param text - Text to truncate
  * @param maxLength - Maximum length

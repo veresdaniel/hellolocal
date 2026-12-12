@@ -1,5 +1,5 @@
 // App shell for HelloLocal. Push handlers stay so existing notifications keep working.
-const CACHE = "hellolocal-app-v29";
+const CACHE = "hellolocal-app-v30";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

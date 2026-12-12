@@ -182,7 +182,8 @@ export function StaticPageDetailPage() {
         // Handle image load
         const handleLoad = () => {
           img.style.opacity = "1";
-          skeleton.style.display = "none";
+          skeleton.remove();
+          wrapper.style.minHeight = "";
         };
 
         if (img.complete) {
@@ -192,8 +193,9 @@ export function StaticPageDetailPage() {
           img.addEventListener(
             "error",
             () => {
-              skeleton.style.display = "none";
               img.style.opacity = "1";
+              skeleton.remove();
+              wrapper.style.minHeight = "";
             },
             { once: true }
           );

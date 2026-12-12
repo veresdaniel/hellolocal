@@ -35,6 +35,7 @@ import { sanitizeImageUrl } from "../utils/urlValidation";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 import { SafeHtml } from "../components/SafeHtml";
 import { stripHtml } from "../seo/resolveSeoFields";
+import { hasRichTextContent } from "../utils/htmlUtils";
 import { HAS_MULTIPLE_SITES, type Lang} from "../app/config";
 import { Badge } from "../components/Badge";
 import { ImageWithSkeleton } from "../components/ImageWithSkeleton";
@@ -506,24 +507,19 @@ export function PlaceDetailPage() {
         wrapper.appendChild(skeleton);
         wrapper.appendChild(img);
 
-        // Handle image load
-        const handleLoad = () => {
+        // Remove the skeleton from the DOM — display:none still left a tall hole
+        // when paired with minHeight on some browsers / nested wrappers.
+        const clearSkeleton = () => {
           img.style.opacity = "1";
-          skeleton.style.display = "none";
+          skeleton.remove();
+          wrapper.style.minHeight = "";
         };
 
         if (img.complete) {
-          handleLoad();
+          clearSkeleton();
         } else {
-          img.addEventListener("load", handleLoad, { once: true });
-          img.addEventListener(
-            "error",
-            () => {
-              skeleton.style.display = "none";
-              img.style.opacity = "1";
-            },
-            { once: true }
-          );
+          img.addEventListener("load", clearSkeleton, { once: true });
+          img.addEventListener("error", clearSkeleton, { once: true });
         }
       });
 
@@ -1003,7 +999,8 @@ export function PlaceDetailPage() {
                       hideGalleries={
                         !place.openingHours?.length &&
                         galleryIds.length > 0 &&
-                        (Object.keys(galleries).length > 0 || galleryPending)
+                        (galleryIds.some((id) => (galleries[id]?.images?.length ?? 0) > 0) ||
+                          galleryPending)
                       }
                     />
                   </div>
@@ -1175,9 +1172,11 @@ export function PlaceDetailPage() {
                 place.contact.facebook ||
                 place.contact.whatsapp);
             const hasOpeningHours = place.openingHours && place.openingHours.length > 0;
-            const hasGallery = galleryIds.length > 0 && Object.keys(galleries).length > 0;
-            // Reserve gallery column while fetching so contact layout does not jump 1→2 cols
-            const showGallerySlot = hasGallery || galleryPending;
+            const hasGalleryImages = galleryIds.some(
+              (id) => (galleries[id]?.images?.length ?? 0) > 0
+            );
+            // Only show the gallery column when there are real images (or still loading).
+            const showGallerySlot = hasGalleryImages || galleryPending;
 
             // Show grid if we have contact, opening hours, or gallery (incl. pending)
             if (!hasContact && !hasOpeningHours && !showGallerySlot) {
@@ -1816,7 +1815,7 @@ export function PlaceDetailPage() {
                       border: "1px solid rgba(102, 126, 234, 0.1)",
                       display: "flex",
                       flexDirection: "column",
-                      minHeight: 220,
+                      ...(galleryPending ? { minHeight: 220 } : null),
                     }}
                     className="gallery-compact"
                   >
@@ -2348,27 +2347,12 @@ export function PlaceDetailPage() {
               </div>
             )}
 
-          {/* Price List — reserve height while fetching so the block does not pop in */}
-          {place.hasPriceList && isLoadingPriceList && (
-            <div
-              style={{
-                background: "var(--hl-card)",
-                padding: "clamp(20px, 4vw, 32px)",
-                borderRadius: "var(--hl-radius-card, 16px)",
-                boxShadow: "0 4px 16px rgba(0, 0, 0, 0.06)",
-                margin: "0 16px 32px",
-                border: "1px solid rgba(102, 126, 234, 0.1)",
-                minHeight: 180,
-              }}
-              aria-hidden="true"
-            >
-              <PublicSkeletonBlock style={{ display: "block", height: 28, width: "42%", marginBottom: 24, borderRadius: 8 }} />
-              <PublicSkeletonBlock style={{ display: "block", height: 48, width: "100%", marginBottom: 12, borderRadius: 8 }} />
-              <PublicSkeletonBlock style={{ display: "block", height: 48, width: "100%", marginBottom: 12, borderRadius: 8 }} />
-              <PublicSkeletonBlock style={{ display: "block", height: 48, width: "88%", borderRadius: 8 }} />
-            </div>
-          )}
-          {place.hasPriceList && priceList && !isLoadingPriceList && (
+          {/* Price list — only mount when there are real blocks (no empty reserved shell). */}
+          {place.hasPriceList &&
+            !isLoadingPriceList &&
+            priceList &&
+            Array.isArray(priceList.blocks) &&
+            priceList.blocks.length > 0 && (
             <div
               style={{
                 background: "var(--hl-card)",
@@ -2551,8 +2535,8 @@ export function PlaceDetailPage() {
             </div>
           )}
 
-          {/* Accessibility */}
-          {place.accessibility && (
+          {/* Accessibility — skip empty / whitespace-only rich text */}
+          {hasRichTextContent(place.accessibility) && (
             <div
               style={{
                 background: "var(--hl-card)",

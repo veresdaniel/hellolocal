@@ -189,24 +189,17 @@ export function LegalPage({ pageKey }: Props) {
         wrapper.appendChild(skeleton);
         wrapper.appendChild(img);
 
-        // Handle image load
-        const handleLoad = () => {
+        const clearSkeleton = () => {
           img.style.opacity = "1";
-          skeleton.style.display = "none";
+          skeleton.remove();
+          wrapper.style.minHeight = "";
         };
 
         if (img.complete) {
-          handleLoad();
+          clearSkeleton();
         } else {
-          img.addEventListener("load", handleLoad, { once: true });
-          img.addEventListener(
-            "error",
-            () => {
-              skeleton.style.display = "none";
-              img.style.opacity = "1";
-            },
-            { once: true }
-          );
+          img.addEventListener("load", clearSkeleton, { once: true });
+          img.addEventListener("error", clearSkeleton, { once: true });
         }
       });
 
