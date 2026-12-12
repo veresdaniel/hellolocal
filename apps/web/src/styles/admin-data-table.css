@@ -30,20 +30,31 @@
 }
 
 .admin-data-table__drag-col {
-  width: 36px;
-  padding: 4px 6px;
+  width: 44px;
+  min-width: 44px;
+  padding: 4px 8px;
   text-align: center;
 }
 
 .admin-data-table__drag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
   cursor: grab;
-  border: 0;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 14px;
-  line-height: 1;
-  padding: 6px 4px;
-  letter-spacing: -1px;
+}
+
+.admin-data-table__drag span {
+  width: 10px;
+  height: 14px;
+  background-image: radial-gradient(#475569 1.6px, transparent 1.7px);
+  background-size: 5px 5px;
+  background-position: 0 0;
 }
 
 .admin-data-table__drag:active {
