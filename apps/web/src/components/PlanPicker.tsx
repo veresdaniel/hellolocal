@@ -171,9 +171,11 @@ function PlanCard({
       </p>
       <LandingHtml html={pitch} className="plan-picker__pitch" as="div" />
       <ul>
-        <li className="is-domain">
-          <LandingInline html={text(`plans.${id}.domain`)} />
-        </li>
+        {id !== "free" ? (
+          <li className="is-domain">
+            <LandingInline html={text(`plans.${id}.domain`)} />
+          </li>
+        ) : null}
         {planBullets(numbers, lang, text).map((line) => (
           <li key={landingPlain(line)}>
             <LandingInline html={line} />

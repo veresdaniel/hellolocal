@@ -52,7 +52,7 @@
     "menu": "Overview",
     "eyebrow": "For makers, service providers, wineries, local businesses and councils",
     "title": "Interactive tourism map",
-    "lead": "For makers, service providers, wineries, manufacturers, local businesses, towns and councils. Visitors open it on their phone, filter, and go. You pass on a single link — on the website, in the newsletter, or at the tourist desk.",
+    "lead": "For makers, service providers, wineries, manufacturers, local businesses, towns and councils. Visitors open it on their phone, filter, and go. You pass on a single link — on the website, in the newsletter, or in your campaigns.",
     "readMore": "Read more",
     "guidesTitle": "In more detail",
     "introP1": "HelloLocal is a browser-based local tourism map. It brings a region’s sights, services, hospitality, institutions, special places and events onto one screen. No app to install, no account to browse, no hopping between websites — guests start where they already are: on their phone.",
@@ -277,7 +277,7 @@
         "cta": "Custom quote",
         "places": "As many places as the town needs",
         "events": "Events are part of the quote",
-        "languages": "One link for the website, QR code and tourist desk"
+        "languages": "One shareable link — website, newsletter, campaigns"
       },
       "quote": {
         "intro": "Tell us how many places and events the map should hold for your area. We reply with a quote for your region. No commitment.",

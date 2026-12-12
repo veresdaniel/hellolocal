@@ -52,7 +52,7 @@
     "menu": "Áttekintés",
     "eyebrow": "Kézműveseknek, szolgáltatóknak, borászatoknak, manufaktúráknak, helyi cégeknek és önkormányzatoknak",
     "title": "Interaktív turisztikai térkép",
-    "lead": "Kézműveseknek, szolgáltatóknak, borászatoknak, manufaktúráknak, helyi cégeknek, településeknek és önkormányzatoknak. A látogató a telefonján nyitja meg, szűr, és elindul. Ti egyetlen linken adjátok tovább — weboldalon, hírlevélben vagy a Tourinform pultján.",
+    "lead": "Kézműveseknek, szolgáltatóknak, borászatoknak, manufaktúráknak, helyi cégeknek, településeknek és önkormányzatoknak. A látogató a telefonján nyitja meg, szűr, és elindul. Ti egyetlen linken adjátok tovább — weboldalon, hírlevélben vagy a kampányaitokban.",
     "readMore": "Bővebben",
     "guidesTitle": "Részletesebben",
     "introP1": "A HelloLocal böngészőből elérhető helyi turisztikai térkép: egy felületen gyűjti össze egy régió látnivalóit, szolgáltatásait, vendéglátóhelyeit, intézményeit, különleges helyszíneit és programjait. Nem kell alkalmazást letölteni, regisztrálni vagy több weboldal között keresgélni — a vendég ott kezdi, ahol van: a telefonján.",
@@ -277,7 +277,7 @@
         "cta": "Egyedi árat kérek",
         "places": "Akárhány hely",
         "events": "A programok az ajánlat részei",
-        "languages": "Egy link a honlapra, QR-kódra és a Tourinform pultjára"
+        "languages": "Egy megosztható link — honlapra, hírlevélbe, kampányokra"
       },
       "quote": {
         "intro": "Írd meg, hány hely és program fér a térképre a környéketeken. Válaszolunk egy ajánlattal, a ti régiótokra. Nincs kötelezettség.",

@@ -52,7 +52,7 @@
     "menu": "Überblick",
     "eyebrow": "Für Handwerker, Dienstleister, Weingüter, Manufakturen, Betriebe und Gemeinden",
     "title": "Interaktive Tourismuskarte",
-    "lead": "Für Handwerker, Dienstleister, Weingüter, Manufakturen, lokale Betriebe, Orte und Gemeinden. Gäste öffnen sie am Handy, filtern und gehen los. Ihr gebt einen einzigen Link weiter — auf der Website, im Newsletter oder am Tourismus-Schalter.",
+    "lead": "Für Handwerker, Dienstleister, Weingüter, Manufakturen, lokale Betriebe, Orte und Gemeinden. Gäste öffnen sie am Handy, filtern und gehen los. Ihr gebt einen einzigen Link weiter — auf der Website, im Newsletter oder in euren Kampagnen.",
     "readMore": "Mehr dazu",
     "guidesTitle": "Ausführlicher",
     "introP1": "HelloLocal ist eine lokale Tourismuskarte im Browser. Sie versammelt Sehenswürdigkeiten, Dienstleistungen, Gastronomie, Einrichtungen, besondere Orte und Veranstaltungen einer Region auf einer Oberfläche. Keine App, keine Anmeldung zum Stöbern, kein Hin- und Herspringen zwischen Websites — Gäste starten dort, wo sie schon sind: am Handy.",
@@ -277,7 +277,7 @@
         "cta": "Angebot anfragen",
         "places": "So viele Orte, wie die Gemeinde braucht",
         "events": "Die Termine sind Teil des Angebots",
-        "languages": "Ein Link für Website, QR-Code und Tourismus-Schalter"
+        "languages": "Ein teilbarer Link — Website, Newsletter, Kampagnen"
       },
       "quote": {
         "intro": "Schreib uns, wie viele Orte und Termine die Karte für eure Gegend fassen soll. Wir antworten mit einem Angebot für eure Region. Ohne Verpflichtung.",
