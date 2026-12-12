@@ -11,7 +11,8 @@ interface SessionExpirationModalProps {
   onDismiss: () => void;
 }
 
-export function SessionExpirationModal({ onExtend, onDismiss }: SessionExpirationModalProps) {
+export function SessionExpirationModal({ onExtend, onDismiss: _onDismiss }: SessionExpirationModalProps) {
+  void _onDismiss;
   const { t } = useTranslation();
   const [isExtending, setIsExtending] = useState(false);
   const [extendError, setExtendError] = useState<string | null>(null);
