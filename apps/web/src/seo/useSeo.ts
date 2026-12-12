@@ -126,7 +126,7 @@ export function useSeo(seo?: Seo, opts?: UseSeoOptions) {
 
     const ogTitle = shareTitleWithDomain((seo.og?.title ?? title).trim());
     const ogDesc = (seo.og?.description ?? description).trim();
-    const primaryImg = (seo.og?.image ?? seo.image || "").trim();
+    const primaryImg = (seo.og?.image ?? seo.image ?? "").trim();
     const extraImgs = (seo.og?.images || seo.images || [])
       .map((src) => String(src || "").trim())
       .filter(Boolean);
