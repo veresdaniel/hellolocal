@@ -21,6 +21,8 @@ import { FloatingHeader } from "../components/FloatingHeader";
 import { PublicSearchField } from "../components/PublicSearchField";
 import { ImageWithSkeleton } from "../components/ImageWithSkeleton";
 import { ListCardShare } from "../components/ListCardShare";
+import { Header } from "../ui/layout/Header";
+import type { Place } from "../types/place";
 import { DEFAULT_LANG, DEFAULT_SITE_SLUG, type Lang, isLang} from "../app/config";
 import { buildPublicUrl, buildUrl } from "../app/urls";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
@@ -39,6 +41,9 @@ import {
 
 const MapComponent = lazy(() =>
   import("../components/MapComponent").then((m) => ({ default: m.MapComponent }))
+);
+const MapDock = lazy(() =>
+  import("../components/MapDock").then((m) => ({ default: m.MapDock }))
 );
 
 const CLASSIC_MAP_THEME_STYLE = publicThemeCssVars({ presetId: "classic" });
@@ -176,6 +181,9 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
 
   const [itemQuery, setItemQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(12);
+  const [mapPanel, setMapPanel] = useState<"places" | "events" | "services" | "filters" | null>(
+    null
+  );
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const filteredItems = useMemo(() => {
     const items = collection?.items || [];
@@ -233,6 +241,55 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
       mapMarkers.reduce((sum, marker) => sum + marker.lng, 0) / mapMarkers.length;
     return { lat, lng };
   }, [mapMarkers]);
+
+  // Collection dock lists every item under Places (events have no startDate here).
+  const dockPlaces = useMemo(
+    (): Place[] =>
+      filteredItems.map((item) => ({
+        id: item.id,
+        slug: item.contentSlug ?? null,
+        name: item.title,
+        category: item.regionName || item.townName || null,
+        shortDescription: item.description || undefined,
+        description: item.description || undefined,
+        heroImage: item.image || undefined,
+        mapImage: item.image || undefined,
+        cardImage: item.image || undefined,
+        siteKey: item.siteSlug || null,
+        townSlug: item.townSlug,
+        townName: item.townName,
+        categoryKind: "place" as const,
+      })),
+    [filteredItems]
+  );
+
+  const mapSpotlight = useMemo(() => {
+    if (!collection) return null;
+    return {
+      title: collection.title,
+      kicker: collection.scopeLabel || null,
+      summary: firstSentences(collection.description || "", 1),
+      image: collection.heroImage || null,
+    };
+  }, [collection]);
+
+  const noopFilters = useMemo(
+    () => ({
+      selectedCategories: [] as string[],
+      selectedPriceBands: [] as string[],
+      onCategoriesChange: (_categories: string[]) => undefined,
+      onPriceBandsChange: (_priceBands: string[]) => undefined,
+      isOpenNow: false,
+      hasEventToday: false,
+      within30Minutes: false,
+      rainSafe: false,
+      onOpenNowChange: (_value: boolean) => undefined,
+      onHasEventTodayChange: (_value: boolean) => undefined,
+      onWithin30MinutesChange: (_value: boolean) => undefined,
+      onRainSafeChange: (_value: boolean) => undefined,
+    }),
+    []
+  );
 
   useEffect(() => {
     setVisibleCount(12);
@@ -358,15 +415,25 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
     {pixelInsideSite ? null : <MetaPixel pixelId={collection.metaPixelId} />}
     <div
       className="hl-public"
-      data-theme={resolvePublicThemePreset(collectionSiteTheme, collectionBrandTheme)}
+      data-theme={
+        showMap
+          ? "classic"
+          : resolvePublicThemePreset(collectionSiteTheme, collectionBrandTheme)
+      }
       style={{
         ...publicFontCssVars(collectionBrandTheme),
         ...publicThemeStyle(collectionSiteTheme, collectionBrandTheme),
         minHeight: "100vh",
-        ...(showMap ? CLASSIC_MAP_THEME_STYLE : null),
+        ...(showMap
+          ? {
+              ...CLASSIC_MAP_THEME_STYLE,
+              height: "100vh",
+              overflow: "hidden",
+            }
+          : null),
       }}
     >
-      <FloatingHeader visitorAuth collectionPage />
+      {showMap ? null : <FloatingHeader visitorAuth collectionPage />}
       {showMap ? (
         <div
           style={{
@@ -376,10 +443,10 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
             overflow: "hidden",
             margin: 0,
             padding: 0,
-            // Match region map: fill under the fixed header — no empty theme strip.
             background: "var(--hl-bg, #1b1730)",
           }}
         >
+          <Header />
           <Suspense
             fallback={
               <div
@@ -398,70 +465,50 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
               latitude={mapCenter.lat}
               longitude={mapCenter.lng}
               markers={mapMarkers}
+              spotlight={mapSpotlight}
+              dockPanel={mapPanel}
+              onDismissDock={() => setMapPanel(null)}
               height="100%"
               interactive
               defaultZoom={mapMarkers.length > 1 ? 12 : 14}
               mapStyle="default"
             />
           </Suspense>
-          {/* Title + search as separate floating cards (not a solid bar that leaves a gap). */}
-          <div
-            className="collection-map-overlays"
-            style={{
-              position: "absolute",
-              top: "clamp(76px, 9vw, 96px)",
-              left: "var(--hl-public-pad-x, 16px)",
-              right: "var(--hl-public-pad-x, 16px)",
-              zIndex: 5,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-              gap: 12,
-              maxWidth: 520,
-              pointerEvents: "none",
-              boxSizing: "border-box",
-            }}
-          >
-            <h1
-              className="hl-page-title"
-              style={{
-                pointerEvents: "auto",
-                margin: 0,
-                padding: "12px 16px",
-                borderRadius: "var(--hl-radius-card, 14px)",
-                background: "var(--hl-card, #fffdf9)",
-                color: "var(--hl-ink, #1b1730)",
-                fontSize: "clamp(1.15rem, 2.5vw, 1.5rem)",
-                fontWeight: 700,
-                lineHeight: 1.2,
-                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22)",
-                maxWidth: "100%",
+          <Suspense fallback={null}>
+            <MapDock
+              lang={lang}
+              panel={mapPanel}
+              onPanelChange={setMapPanel}
+              onListView={() => {
+                const next = new URLSearchParams(searchParams);
+                next.delete("view");
+                const search = next.toString();
+                navigate(
+                  {
+                    pathname: location.pathname,
+                    search: search ? `?${search}` : "",
+                  },
+                  { replace: true }
+                );
               }}
-            >
-              {collection.title}
-            </h1>
-            {collection.items.length > 0 ? (
-              <div
-                style={{
-                  pointerEvents: "auto",
-                  width: "100%",
-                  maxWidth: 440,
-                  padding: 10,
-                  borderRadius: "var(--hl-radius-card, 14px)",
-                  background: "var(--hl-card, #fffdf9)",
-                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22)",
-                  boxSizing: "border-box",
-                }}
-              >
-                <PublicSearchField
-                  id="collection-map-search"
-                  value={itemQuery}
-                  onChange={setItemQuery}
-                  placeholder={t("public.collections.search")}
-                />
-              </div>
-            ) : null}
-          </div>
+              placesOverride={dockPlaces}
+              eventsOverride={[]}
+              servicesOverride={[]}
+              extraFilterCount={itemQuery.trim() ? 1 : 0}
+              onClearFilters={() => setItemQuery("")}
+              filtersChildren={
+                <div style={{ padding: "4px 2px 8px" }}>
+                  <PublicSearchField
+                    id="collection-map-search"
+                    value={itemQuery}
+                    onChange={setItemQuery}
+                    placeholder={t("public.collections.search")}
+                  />
+                </div>
+              }
+              {...noopFilters}
+            />
+          </Suspense>
         </div>
       ) : (
       <div

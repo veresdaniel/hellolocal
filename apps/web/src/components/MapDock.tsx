@@ -2,7 +2,7 @@
  * Draggable floating dock on the explore map: places, events, services, and filters.
  * Remembers position in localStorage (separate keys for mobile vs desktop).
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -113,9 +113,32 @@ export function MapDock(
     /** When set, the parent owns which panel is open (so a pin click can close it). */
     panel?: Panel;
     onListView?: () => void;
+    /** When set, skip the region places fetch and use these rows (collection map). */
+    placesOverride?: Place[];
+    /** When set, skip the region events fetch and use these rows. */
+    eventsOverride?: Event[];
+    /** When set, skip the region services fetch and use these rows. */
+    servicesOverride?: Place[];
+    /** Replace the default filter chips (e.g. collection search). */
+    filtersChildren?: ReactNode;
+    /** Extra active-filter badge count when using custom filtersChildren. */
+    extraFilterCount?: number;
+    /** Called with clearFilters when the filters panel clear button is pressed. */
+    onClearFilters?: () => void;
   }
 ) {
-  const { onPanelChange, panel: panelProp, onListView, ...filters } = props;
+  const {
+    onPanelChange,
+    panel: panelProp,
+    onListView,
+    placesOverride,
+    eventsOverride,
+    servicesOverride,
+    filtersChildren,
+    extraFilterCount = 0,
+    onClearFilters,
+    ...filters
+  } = props;
   const { t, i18n } = useTranslation();
   const { siteKey } = useRouteCtx();
   const [panelState, setPanelState] = useState<Panel>(null);
@@ -139,7 +162,7 @@ export function MapDock(
   } | null>(null);
   const suppressClick = useRef(false);
   panelRef.current = panel;
-  const filterCount = activeFilterCount(filters);
+  const filterCount = activeFilterCount(filters) + extraFilterCount;
 
   useLayoutEffect(() => {
     let lastMobile = window.matchMedia(MOBILE_MQ).matches;
@@ -203,29 +226,42 @@ export function MapDock(
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data: events = [], isLoading } = useQuery({
+  const useEventsOverride = eventsOverride !== undefined;
+  const useServicesOverride = servicesOverride !== undefined;
+  const usePlacesOverride = placesOverride !== undefined;
+
+  const { data: eventsFetched = [], isLoading: eventsLoading } = useQuery({
     queryKey: ["events", props.lang, siteKey],
     queryFn: () => getEvents(props.lang, siteKey ?? "", undefined, undefined, 100, 0),
     staleTime: 5 * 60 * 1000,
     select: upcomingEvents,
-    refetchInterval: 5 * 60 * 1000,
+    refetchInterval: useEventsOverride ? false : 5 * 60 * 1000,
+    enabled: !useEventsOverride,
   });
+  const events = useEventsOverride ? eventsOverride : eventsFetched;
+  const isLoading = useEventsOverride ? false : eventsLoading;
 
-  const { data: services = [], isLoading: servicesLoading } = useQuery({
+  const { data: servicesFetched = [], isLoading: servicesLoadingFetched } = useQuery({
     queryKey: ["places", props.lang, siteKey, "service"],
     queryFn: () =>
       getPlaces(props.lang, siteKey ?? "", undefined, undefined, undefined, 200, 0, "service"),
     staleTime: 5 * 60 * 1000,
     select: (rows: Place[]) => rows.filter((place) => place.categoryKind === "service"),
+    enabled: !useServicesOverride,
   });
+  const services = useServicesOverride ? servicesOverride : servicesFetched;
+  const servicesLoading = useServicesOverride ? false : servicesLoadingFetched;
 
-  const { data: places = [], isLoading: placesLoading } = useQuery({
+  const { data: placesFetched = [], isLoading: placesLoadingFetched } = useQuery({
     queryKey: ["places", props.lang, siteKey, "place"],
     queryFn: () =>
       getPlaces(props.lang, siteKey ?? "", undefined, undefined, undefined, 200, 0, "place"),
     staleTime: 5 * 60 * 1000,
     select: (rows: Place[]) => rows.filter((place) => (place.categoryKind ?? "place") !== "service"),
+    enabled: !usePlacesOverride,
   });
+  const places = usePlacesOverride ? placesOverride : placesFetched;
+  const placesLoading = usePlacesOverride ? false : placesLoadingFetched;
 
   useEffect(() => {
     if (panel === "places" && !placesLoading && places.length === 0) setPanel(null);
@@ -355,7 +391,7 @@ export function MapDock(
           className="map-dock__event"
           to={buildUrl({
             lang: props.lang,
-            siteKey,
+            siteKey: place.siteKey || siteKey,
             path: placeEntityPath(props.lang, place.slug, place.townSlug),
           })}
         >
@@ -447,7 +483,14 @@ export function MapDock(
           <div className="map-dock__panel-head">
             <h2>{panelTitle}</h2>
             {panel === "filters" && filterCount > 0 ? (
-              <button type="button" className="map-dock__clear" onClick={() => clearFilters(props)}>
+              <button
+                type="button"
+                className="map-dock__clear"
+                onClick={() => {
+                  clearFilters(filters);
+                  onClearFilters?.();
+                }}
+              >
                 {t("public.filters.clear")}
               </button>
             ) : (
@@ -468,7 +511,7 @@ export function MapDock(
           </div>
 
           {panel === "filters" ? (
-            <FilterControls {...filters} />
+            filtersChildren ?? <FilterControls {...filters} />
           ) : panel === "services" ? (
             servicesLoading ? (
               <p className="map-dock__empty">{t("common.loading")}</p>
@@ -534,7 +577,11 @@ export function MapDock(
                   <Link
                     key={event.id}
                     className="map-dock__event"
-                    to={buildUrl({ lang: props.lang, siteKey, path: `event/${event.slug}` })}
+                    to={buildUrl({
+                      lang: props.lang,
+                      siteKey: event.siteKey || siteKey,
+                      path: `event/${event.slug}`,
+                    })}
                   >
                     {body}
                   </Link>

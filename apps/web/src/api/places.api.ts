@@ -582,6 +582,8 @@ export interface CollectionView {
     kind?: "place" | "event";
     siteId: string;
     siteSlug: string;
+    regionName?: string | null;
+    townName?: string | null;
     contentSlug?: string | null;
     townSlug?: string | null;
     order: number;
