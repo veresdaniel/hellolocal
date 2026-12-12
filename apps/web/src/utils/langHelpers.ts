@@ -127,8 +127,8 @@ export function findTranslation<T extends { lang: Lang }>(
 }
 
 /**
- * Get translation for a specific language, with fallback
- * Returns the requested language, or the first available, or undefined
+ * Get translation for a specific language, with fallback.
+ * Prefer requested lang → hu → first available row.
  */
 export function getTranslation<T extends { lang: Lang }>(
   translations: T[],
@@ -137,6 +137,8 @@ export function getTranslation<T extends { lang: Lang }>(
 ): T | undefined {
   const translation = findTranslation(translations, lang);
   if (translation) return translation;
+  const hungarian = findTranslation(translations, "hu");
+  if (hungarian) return hungarian;
   if (fallbackToFirst && translations.length > 0) return translations[0];
   return undefined;
 }

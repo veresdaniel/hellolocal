@@ -625,7 +625,7 @@ export function PlacesPage() {
         categoryId: formData.categoryId,
         parentPlaceId: formData.parentPlaceId || null,
         townId: formData.townId || null,
-        priceBandId: formData.priceBandId || null,
+        priceBandId: formData.hasPriceList ? formData.priceBandId || null : null,
         tagIds: formData.tagIds,
         translations,
         openingHours: formData.openingHours,
@@ -679,7 +679,7 @@ export function PlacesPage() {
           categoryId: formData.categoryId,
           parentPlaceId: formData.parentPlaceId || null,
           townId: formData.townId || null,
-          priceBandId: formData.priceBandId || null,
+          priceBandId: formData.hasPriceList ? formData.priceBandId || null : null,
           tagIds: formData.tagIds,
           translations: translationsFromForm(
             formData,
@@ -1088,17 +1088,51 @@ export function PlacesPage() {
                   onChange={(parentPlaceId) => setFormData({ ...formData, parentPlaceId })}
                 />
               </div>
-              <div>
-                <AdminAutocomplete
-                  label={t("admin.priceBands")}
-                  value={formData.priceBandId}
-                  options={optionsFromTranslations(priceBands, i18n.language)}
-                  placeholder={t("admin.selectPriceBand")}
-                  clearOptionLabel={t("admin.selectPriceBand")}
-                  onChange={(priceBandId) => setFormData({ ...formData, priceBandId })}
-                />
-              </div>
             </div>
+
+            <div className="admin-toggle">
+              <label className="admin-toggle__label">
+                <input
+                  type="checkbox"
+                  className="admin-toggle__input"
+                  checked={Boolean(formData.hasPriceList)}
+                  onChange={(e) => {
+                    const hasPriceList = e.target.checked;
+                    setFormData({
+                      ...formData,
+                      hasPriceList,
+                      ...(hasPriceList ? {} : { priceBandId: "" }),
+                    });
+                  }}
+                />
+                <span className="admin-toggle__text">
+                  <span className="admin-toggle__title">
+                    {t("admin.hasPriceList", { defaultValue: "Van árlap" })}
+                  </span>
+                  <span className="admin-toggle__hint">
+                    {t("admin.hasPriceListDescription", {
+                      defaultValue:
+                        "Ha be van kapcsolva, megjelenik az árlap szerkesztő a listában, és beállíthatók az ár szintek. Alapból ki van kapcsolva.",
+                    })}
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            {formData.hasPriceList ? (
+              <div className="admin-form-fields-row">
+                <div>
+                  <AdminAutocomplete
+                    label={t("admin.priceBands")}
+                    value={formData.priceBandId}
+                    options={optionsFromTranslations(priceBands, i18n.language)}
+                    placeholder={t("admin.selectPriceBand")}
+                    clearOptionLabel={t("admin.selectPriceBand")}
+                    onChange={(priceBandId) => setFormData({ ...formData, priceBandId })}
+                  />
+                </div>
+              </div>
+            ) : null}
 
             {/* Tags */}
             <div>
@@ -1652,29 +1686,6 @@ export function PlacesPage() {
                 checked={formData.isCrawlable}
                 onChange={(isCrawlable) => setFormData({ ...formData, isCrawlable })}
               />
-              <div className="admin-toggle">
-                <label className="admin-toggle__label">
-                  <input
-                    type="checkbox"
-                    className="admin-toggle__input"
-                    checked={Boolean(formData.hasPriceList)}
-                    onChange={(e) =>
-                      setFormData({ ...formData, hasPriceList: e.target.checked })
-                    }
-                  />
-                  <span className="admin-toggle__text">
-                    <span className="admin-toggle__title">
-                      {t("admin.hasPriceList", { defaultValue: "Van árlap" })}
-                    </span>
-                    <span className="admin-toggle__hint">
-                      {t("admin.hasPriceListDescription", {
-                        defaultValue:
-                          "Ha be van kapcsolva, megjelenik az árlap szerkesztő a listában. Alapból ki van kapcsolva.",
-                      })}
-                    </span>
-                  </span>
-                </label>
-              </div>
             </AdminCollapsibleSection>
 
             <AdminCollapsibleSection title={t("admin.formSections.domain")}>

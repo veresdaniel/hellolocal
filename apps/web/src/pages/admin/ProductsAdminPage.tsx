@@ -23,7 +23,8 @@ import { reorderAdminList } from "../../api/admin.api";
 import { AdminImageField } from "../../components/AdminImageField";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { reorderRows } from "../../components/reorderRows";
-import { LANG_VALUES, type Lang } from "../../app/config";
+import { type Lang } from "../../app/config";
+import { useContentLanguages } from "../../hooks/useContentLanguages";
 import "../../styles/products.css";
 import { formatMoneyForLang } from "../../utils/formatMoney";
 
@@ -35,8 +36,8 @@ type Draft = {
   category: string;
   placeId: string;
   isActive: boolean;
-  names: Record<Lang, string>;
-  descriptions: Record<Lang, string>;
+  names: Record<string, string>;
+  descriptions: Record<string, string>;
 };
 
 type FormErrors = {
@@ -48,7 +49,13 @@ type VisibilityFilter = "all" | "visible" | "hidden";
 
 const PAGE_SIZE_DEFAULT = 10;
 
-function emptyDraft(): Draft {
+function emptyDraft(languages: string[] = ["hu", "en", "de"]): Draft {
+  const names: Record<string, string> = {};
+  const descriptions: Record<string, string> = {};
+  for (const lang of languages) {
+    names[lang] = "";
+    descriptions[lang] = "";
+  }
   return {
     price: "",
     currency: "HUF",
@@ -56,13 +63,13 @@ function emptyDraft(): Draft {
     category: "",
     placeId: "",
     isActive: true,
-    names: { hu: "", en: "", de: "" },
-    descriptions: { hu: "", en: "", de: "" },
+    names,
+    descriptions,
   };
 }
 
-function draftFrom(product: AdminProduct): Draft {
-  const draft = emptyDraft();
+function draftFrom(product: AdminProduct, languages: string[]): Draft {
+  const draft = emptyDraft(languages);
   draft.id = product.id;
   draft.price = String(product.price);
   draft.currency = product.currency;
@@ -71,10 +78,8 @@ function draftFrom(product: AdminProduct): Draft {
   draft.placeId = product.placeId || "";
   draft.isActive = product.isActive;
   for (const row of product.translations) {
-    if (row.lang === "hu" || row.lang === "en" || row.lang === "de") {
-      draft.names[row.lang] = row.name;
-      draft.descriptions[row.lang] = row.description || "";
-    }
+    draft.names[row.lang] = row.name;
+    draft.descriptions[row.lang] = row.description || "";
   }
   return draft;
 }
@@ -111,6 +116,7 @@ export function ProductsAdminPage() {
   } = useAdminHierarchyFilters();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
+  const contentLanguages = useContentLanguages();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [langTab, setLangTab] = useState<Lang>("hu");
   const [saving, setSaving] = useState(false);
@@ -120,6 +126,13 @@ export function ProductsAdminPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_DEFAULT);
   const contentLang = (i18n.language || "hu").split("-")[0] as Lang;
+
+  useEffect(() => {
+    if (!contentLanguages.length) return;
+    if (!contentLanguages.includes(langTab)) {
+      setLangTab(contentLanguages[0] as Lang);
+    }
+  }, [contentLanguages, langTab]);
   const urlPlaceId = searchParams.get("placeId") || "";
   const urlEditId = searchParams.get("edit") || "";
   const wantNew = searchParams.get("new") === "true";
@@ -179,15 +192,15 @@ export function ProductsAdminPage() {
     if (!productsQuery.isSuccess) return;
     if (urlEditId) {
       const product = (productsQuery.data || []).find((row) => row.id === urlEditId);
-      if (product) openDraft(draftFrom(product));
+      if (product) openDraft(draftFrom(product, contentLanguages));
       return;
     }
     if (wantNew) {
-      const next = emptyDraft();
+      const next = emptyDraft(contentLanguages);
       if (urlPlaceId) next.placeId = urlPlaceId;
       openDraft(next);
     }
-  }, [productsQuery.isSuccess, productsQuery.data, urlEditId, wantNew, urlPlaceId]);
+  }, [productsQuery.isSuccess, productsQuery.data, urlEditId, wantNew, urlPlaceId, contentLanguages]);
 
   function patchDraft(patch: Partial<Draft>) {
     setDraft((current) => (current ? { ...current, ...patch } : current));
@@ -201,7 +214,7 @@ export function ProductsAdminPage() {
     requiredValid: Boolean(
       draft &&
         draft.placeId.trim() &&
-        LANG_VALUES.some((lang) => draft.names[lang].trim())
+        contentLanguages.some((lang) => (draft.names[lang] || "").trim())
     ),
   });
 
@@ -212,10 +225,12 @@ export function ProductsAdminPage() {
     if (!draft.placeId.trim()) {
       errors.placeId = t("admin.catalog.placeRequired");
     }
-    const translations = LANG_VALUES.filter((lang) => draft.names[lang].trim()).map((lang) => ({
+    const translations = contentLanguages
+      .filter((lang) => (draft.names[lang] || "").trim())
+      .map((lang) => ({
       lang,
       name: draft.names[lang].trim(),
-      description: draft.descriptions[lang].trim(),
+      description: (draft.descriptions[lang] || "").trim(),
     }));
     if (translations.length === 0) {
       errors.name = t("admin.catalog.nameRequired");
@@ -268,7 +283,7 @@ export function ProductsAdminPage() {
         title={t("admin.dashboardCards.products")}
         subtitle={t("admin.dashboardCards.productsDesc")}
         newButtonLabel={t("admin.catalog.new")}
-        onNewClick={() => openDraft(emptyDraft())}
+        onNewClick={() => openDraft(emptyDraft(contentLanguages))}
         showNewButton={!draft}
         isCreatingOrEditing={Boolean(draft)}
         onSave={save}
@@ -322,14 +337,14 @@ export function ProductsAdminPage() {
           </div>
 
           <div className="catalog-admin__langs" role="tablist" aria-label="Language">
-            {LANG_VALUES.map((lang) => (
+            {contentLanguages.map((lang) => (
               <button
                 key={lang}
                 type="button"
                 role="tab"
                 aria-selected={langTab === lang}
                 className={`catalog-admin__lang${langTab === lang ? " is-on" : ""}`}
-                onClick={() => setLangTab(lang)}
+                onClick={() => setLangTab(lang as Lang)}
               >
                 {lang.toUpperCase()}
               </button>
@@ -459,7 +474,7 @@ export function ProductsAdminPage() {
               ? t("admin.catalog.filters.noResults")
               : t("admin.catalog.filters.empty")
           }
-          onRowClick={(product) => openDraft(draftFrom(product))}
+          onRowClick={(product) => openDraft(draftFrom(product, contentLanguages))}
           filters={
             <AdminHierarchyFilters
               idPrefix="catalog-filter"

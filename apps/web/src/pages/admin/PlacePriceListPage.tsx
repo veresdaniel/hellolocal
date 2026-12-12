@@ -43,6 +43,13 @@ export function PlacePriceListPage() {
 
   const contentLanguages = useContentLanguages();
   const [editLang, setEditLang] = useState<Lang>((lang || "hu").split("-")[0] as Lang);
+
+  useEffect(() => {
+    if (!contentLanguages.length) return;
+    if (!contentLanguages.includes(editLang)) {
+      setEditLang(contentLanguages[0] as Lang);
+    }
+  }, [contentLanguages, editLang]);
   const [blocks, setBlocks] = useState<PriceListBlock[]>([]);
   const [currency, setCurrency] = useState<string>("HUF");
   const [note, setNote] = useState<string>("");
