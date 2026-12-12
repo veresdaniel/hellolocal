@@ -209,27 +209,45 @@ function FloorplanSection({
     }
   };
 
+  const entitled =
+    Boolean(hasActiveSubscription) ||
+    Boolean(entitlement?.entitled);
+
+  // No empty chrome while loading / when the place has no floorplan entitlement.
   if (isLoading) {
-    return <div style={{ padding: 16, color: "var(--hl-muted, #665d78)" }}>{t("common.loading")}</div>;
+    if (!hasActiveSubscription) return null;
+    return (
+      <div
+        style={{
+          marginTop: 24,
+          padding: 16,
+          color: "var(--hl-muted, #665d78)",
+          background: "var(--admin-surface)",
+          borderRadius: 16,
+          border: "1px solid rgba(37, 99, 235, 0.1)",
+        }}
+      >
+        {t("common.loading")}
+      </div>
+    );
   }
 
-  // Show if entitled (even if no floorplans yet - user can upload)
-  // Fallback: if we have active subscription from parent, show even if entitlement API fails
-  if (!entitlement && !hasActiveSubscription) {
+  if (!entitled) {
     return null;
-  }
-
-  if (entitlement && !entitlement.entitled && !hasActiveSubscription) {
-    return null;
-  }
-
-  // If we have active subscription but entitlement API failed, still show the editor
-  if (hasActiveSubscription && (!entitlement || !entitlement.entitled)) {
-  } else {
   }
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div
+      style={{
+        marginTop: 24,
+        marginBottom: 16,
+        padding: "clamp(24px, 5vw, 32px)",
+        background: "var(--admin-surface)",
+        borderRadius: 16,
+        boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
+        border: "1px solid rgba(37, 99, 235, 0.1)",
+      }}
+    >
       <FloorplanEditor placeId={placeId} siteId={siteId} />
     </div>
   );
@@ -1674,26 +1692,15 @@ export function PlacesPage() {
               <ScopedEventsList placeId={editingId} siteId={selectedSiteId || undefined} />
             ) : null}
 
-            {/* Floorplans section - separate block, only visible if entitled */}
-            {editingId && selectedSiteId && (
-              <div
-                style={{
-                  marginTop: 32,
-                  padding: "clamp(24px, 5vw, 32px)",
-                  background: "var(--admin-surface)",
-                  borderRadius: 16,
-                  boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
-                  border: "1px solid rgba(37, 99, 235, 0.1)",
-                }}
-              >
-                <FloorplanSection
-                  placeId={editingId}
-                  siteId={selectedSiteId}
-                  refreshTrigger={floorplanRefreshTrigger}
-                  hasActiveSubscription={hasActiveFloorplanSubscription}
-                />
-              </div>
-            )}
+            {/* Floorplans — only mounts chrome when entitled (no empty panel) */}
+            {editingId && selectedSiteId ? (
+              <FloorplanSection
+                placeId={editingId}
+                siteId={selectedSiteId}
+                refreshTrigger={floorplanRefreshTrigger}
+                hasActiveSubscription={hasActiveFloorplanSubscription}
+              />
+            ) : null}
 
             {/* isActive — always last on the form */}
             <div
