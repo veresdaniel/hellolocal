@@ -24,7 +24,7 @@
   font-size: 17px;
   line-height: 1.65;
   /* Clear fixed nav from frame 0 — safe-area + bar + air (eyebrow below opaque nav). */
-  padding: var(--hl-nav-clearance, calc(var(--hl-nav-height, 68px) + 64px))
+  padding: var(--hl-nav-clearance, calc(var(--hl-nav-height, 68px) + 96px))
     clamp(16px, 4vw, 28px) clamp(64px, 8vw, 96px);
 }
 
