@@ -99,7 +99,7 @@ export class AdminGalleryService {
     // Get paginated results
     const galleries = await this.prisma.gallery.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
       skip: (pageNum - 1) * limitNum,
       take: limitNum,
     });

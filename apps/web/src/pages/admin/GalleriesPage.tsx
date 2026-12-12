@@ -10,6 +10,7 @@ import {
   createGallery,
   updateGallery,
   deleteGallery,
+  reorderAdminList,
   type Gallery,
   type GalleryImage,
 } from "../../api/admin.api";
@@ -19,6 +20,7 @@ import {
   type TableColumn,
   type CardField,
 } from "../../components/AdminResponsiveTable";
+import { reorderRows } from "../../components/reorderRows";
 import { AdminHierarchyFilters } from "../../components/AdminHierarchyFilters";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
@@ -780,6 +782,10 @@ export function GalleriesPage() {
       <AdminResponsiveTable<Gallery>
         data={filteredGalleries}
         getItemId={(gallery) => gallery.id}
+        onReorder={(ids) => {
+          setGalleries((prev) => reorderRows(prev, ids));
+          void reorderAdminList("gallery", ids);
+        }}
         filterFn={filterFn}
         searchQuery={searchQuery}
         searchPlaceholder={t("admin.searchPlaceholders.galleries") || t("admin.galleries.title")}

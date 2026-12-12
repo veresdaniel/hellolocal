@@ -520,7 +520,7 @@ export class AdminEventService {
           },
           translations: true,
         },
-        orderBy: [{ isPinned: "desc" }, { startDate: "asc" }],
+        orderBy: [{ sortOrder: "asc" }, { isPinned: "desc" }, { startDate: "asc" }],
         skip: (pageNum - 1) * limitNum,
         take: limitNum,
       });

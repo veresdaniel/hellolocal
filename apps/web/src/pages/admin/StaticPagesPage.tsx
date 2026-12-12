@@ -9,6 +9,7 @@ import {
   createStaticPage,
   updateStaticPage,
   deleteStaticPage,
+  reorderAdminList,
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { MetaPixelField } from "../../components/MetaPixelField";
@@ -22,6 +23,7 @@ import { AdminImageField } from "../../components/AdminImageField";
 import { KeywordTags, parseKeywordList } from "../../components/KeywordTags";
 import { LoadingSpinner as LoadingSpinnerComponent } from "../../components/LoadingSpinner";
 import { Pagination } from "../../components/Pagination";
+import { reorderRows } from "../../components/reorderRows";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
 import {
   AdminResponsiveTable,
@@ -142,7 +144,13 @@ export function StaticPagesPage() {
         setPagination((prev) => ({ ...prev, total: response.length, totalPages: 1 }));
       } else {
         setStaticPages(response.staticPages || []);
-        setPagination(response.pagination || { page: 1, limit: 50, total: 0, totalPages: 0 });
+        const total = response.pagination?.total ?? 0;
+        setPagination((prev) => ({
+          page: prev.page,
+          limit: prev.limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / prev.limit) || 1),
+        }));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t("admin.errors.loadStaticPagesFailed"));
@@ -916,6 +924,10 @@ export function StaticPagesPage() {
         <AdminResponsiveTable<StaticPage>
           data={staticPages}
           getItemId={(staticPage) => staticPage.id}
+          onReorder={(ids) => {
+            setStaticPages((prev) => reorderRows(prev, ids));
+            void reorderAdminList("staticPage", ids);
+          }}
           searchQuery={searchQuery}
           searchPlaceholder={t("admin.searchPlaceholders.staticPages")}
           onSearchChange={(query) => {

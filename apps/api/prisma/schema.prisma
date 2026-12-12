@@ -199,6 +199,7 @@ model Site {
   id       String  @id @default(cuid())
   slug     String  @unique
   isActive Boolean @default(false)
+  sortOrder Int @default(0)
   // Own crawl switch. Global crawlability still forces noindex when it is off.
   isCrawlable Boolean @default(true)
 
@@ -368,6 +369,7 @@ model Town {
   siteId   String?
   isActive Boolean @default(true)
   isCrawlable Boolean @default(true)
+  sortOrder Int @default(0)
 
   // Single primary custom hostname for this town (no SiteDomain-style subdomain list).
   // Cross-entity uniqueness vs SiteDomain / Place.customDomain / Collection.domain is enforced in app code.
@@ -472,6 +474,7 @@ model Tag {
   id       String  @id @default(cuid())
   siteId   String
   isActive Boolean @default(true)
+  sortOrder Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -502,6 +505,7 @@ model PriceBand {
   id       String  @id @default(cuid())
   siteId   String
   isActive Boolean @default(true)
+  sortOrder Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -756,6 +760,7 @@ model LegalPage {
   siteId   String
   key      String // imprint | terms | privacy
   isActive Boolean @default(true)
+  sortOrder Int @default(0)
   isCrawlable Boolean @default(true)
 
   // Meta Pixel for this legal page. Null = inherit the region pixel.
@@ -799,6 +804,7 @@ model StaticPage {
   siteId   String
   category String // blog | tudastar | infok
   isActive Boolean @default(true)
+  sortOrder Int @default(0)
   isCrawlable Boolean @default(true)
 
   // Meta Pixel for this page. Null = inherit the region pixel.
@@ -1112,6 +1118,7 @@ model Event {
   createdByUserId String? // User who created the event (for audit trail)
   isActive        Boolean   @default(true)
   isCrawlable     Boolean   @default(true)
+  sortOrder       Int       @default(0)
   isPinned        Boolean   @default(false) // Pinned events appear at top of lists
   isRainSafe      Boolean   @default(false) // Whether the event is rain-safe (indoor or covered)
   showOnMap       Boolean   @default(true) // Whether to show event in map view event box
@@ -1419,6 +1426,7 @@ model Gallery {
   columns  Json? // {base: number, md: number, lg: number}
   aspect   String? @default("auto") // auto | square | 4:3 | 16:9
   isActive Boolean @default(true)
+  sortOrder Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

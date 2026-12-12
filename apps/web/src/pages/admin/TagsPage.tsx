@@ -8,7 +8,7 @@ import { useConfirm } from "../../hooks/useConfirm";
 import { useAdminSite } from "../../contexts/useAdminSite";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useToast } from "../../contexts/ToastContext";
-import { getTags, createTag, updateTag, deleteTag } from "../../api/admin.api";
+import { getTags, createTag, updateTag, deleteTag, reorderAdminList } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
@@ -19,6 +19,7 @@ import {
   type TableColumn,
   type CardField,
 } from "../../components/AdminResponsiveTable";
+import { reorderRows } from "../../components/reorderRows";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { findTranslation } from "../../utils/langHelpers";
 import type { Lang} from "../../types/enums";
@@ -100,7 +101,13 @@ export function TagsPage() {
         setPagination((prev) => ({ ...prev, total: response.length, totalPages: 1 }));
       } else {
         setTags(response.tags || []);
-        setPagination(response.pagination || { page: 1, limit: 50, total: 0, totalPages: 0 });
+        const total = response.pagination?.total ?? 0;
+        setPagination((prev) => ({
+          page: prev.page,
+          limit: prev.limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / prev.limit) || 1),
+        }));
       }
     } catch (err) {
       showToast(err instanceof Error ? err.message : t("admin.errors.loadTagsFailed"), "error");
@@ -377,6 +384,10 @@ export function TagsPage() {
         <AdminResponsiveTable<Tag>
           data={tags}
           getItemId={(tag) => tag.id}
+          onReorder={(ids) => {
+            setTags((prev) => reorderRows(prev, ids));
+            void reorderAdminList("tag", ids);
+          }}
           searchQuery={searchQuery}
           searchPlaceholder={t("admin.searchPlaceholders.tags")}
           onSearchChange={(query) => {

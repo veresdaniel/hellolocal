@@ -13,6 +13,7 @@ import {
   createPriceBand,
   updatePriceBand,
   deletePriceBand,
+  reorderAdminList,
 } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
@@ -24,6 +25,7 @@ import {
   type TableColumn,
   type CardField,
 } from "../../components/AdminResponsiveTable";
+import { reorderRows } from "../../components/reorderRows";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { findTranslation } from "../../utils/langHelpers";
 import type { Lang} from "../../types/enums";
@@ -107,7 +109,13 @@ export function PriceBandsPage() {
         setPagination((prev) => ({ ...prev, total: response.length, totalPages: 1 }));
       } else {
         setPriceBands(response.priceBands || []);
-        setPagination(response.pagination || { page: 1, limit: 50, total: 0, totalPages: 0 });
+        const total = response.pagination?.total ?? 0;
+        setPagination((prev) => ({
+          page: prev.page,
+          limit: prev.limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / prev.limit) || 1),
+        }));
       }
     } catch (err) {
       showToast(
@@ -400,6 +408,10 @@ export function PriceBandsPage() {
         <AdminResponsiveTable<PriceBand>
           data={priceBands}
           getItemId={(priceBand) => priceBand.id}
+          onReorder={(ids) => {
+            setPriceBands((prev) => reorderRows(prev, ids));
+            void reorderAdminList("priceBand", ids);
+          }}
           searchQuery={searchQuery}
           searchPlaceholder={t("admin.searchPlaceholders.priceBands")}
           onSearchChange={(query) => {

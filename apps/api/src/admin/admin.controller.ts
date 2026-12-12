@@ -156,6 +156,57 @@ export class AdminController {
     private readonly facebookOgScrapeService: FacebookOgScrapeService
   ) {}
 
+  @Post("/reorder")
+  async reorderList(
+    @Body() body: { entity?: string; ids?: string[] },
+    @CurrentUser() user: { id: string; role: UserRole }
+  ) {
+    const entity = String(body.entity || "");
+    const ids = Array.isArray(body.ids) ? body.ids.filter((id) => typeof id === "string" && id) : [];
+    const fields: Record<string, { model: string; field: "sortOrder" | "order"; scoped: boolean }> = {
+      site: { model: "site", field: "sortOrder", scoped: false },
+      town: { model: "town", field: "sortOrder", scoped: true },
+      event: { model: "event", field: "sortOrder", scoped: true },
+      tag: { model: "tag", field: "sortOrder", scoped: true },
+      priceBand: { model: "priceBand", field: "sortOrder", scoped: true },
+      legalPage: { model: "legalPage", field: "sortOrder", scoped: true },
+      staticPage: { model: "staticPage", field: "sortOrder", scoped: true },
+      gallery: { model: "gallery", field: "sortOrder", scoped: true },
+      collection: { model: "collection", field: "order", scoped: false },
+    };
+    const spec = fields[entity];
+    if (!spec || ids.length < 2) throw new BadRequestException("reorder_invalid");
+    if ((entity === "site" || entity === "collection") && user.role !== UserRole.superadmin && user.role !== UserRole.admin) {
+      throw new ForbiddenException("Reorder is outside your access");
+    }
+    const delegate = (this.prisma as unknown as Record<string, {
+      findMany: (args: object) => Promise<Array<{ id: string; siteId?: string | null }>>;
+      update: (args: object) => Promise<unknown>;
+    }>)[spec.model];
+    const where: { id?: { in: string[] }; siteId?: string | null } = {};
+    if (spec.scoped) {
+      const sample = await delegate.findMany({ where: { id: ids[0] }, select: { id: true, siteId: true } });
+      if (sample[0]?.siteId) where.siteId = sample[0].siteId;
+    }
+    const current = await delegate.findMany({
+      where,
+      select: { id: true },
+      orderBy: [{ [spec.field]: "asc" }, { id: "asc" }],
+    });
+    const allowed = new Set(current.map((row) => row.id));
+    if (ids.some((id) => !allowed.has(id))) throw new BadRequestException("reorder_mismatch");
+    const moved = new Set(ids);
+    const start = current.findIndex((row) => moved.has(row.id));
+    const rest = current.filter((row) => !moved.has(row.id)).map((row) => row.id);
+    const next = [...rest.slice(0, Math.max(0, start)), ...ids, ...rest.slice(Math.max(0, start))];
+    await this.prisma.$transaction(
+      next.map((id, index) =>
+        delegate.update({ where: { id }, data: { [spec.field]: index } })
+      )
+    );
+    return { ok: true };
+  }
+
   // ==================== Categories ====================
 
   @Get("/categories")

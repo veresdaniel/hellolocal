@@ -474,7 +474,7 @@ export class AdminSiteService {
             where: { isActive: true },
           },
         },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
       });
       return sortDomains(sites);
     } catch (error: unknown) {

@@ -19,6 +19,7 @@ import { useConfirm } from "../../hooks/useConfirm";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import { CrawlableToggle } from "../../components/CrawlableToggle";
 import { AdminDataTable } from "../../components/AdminDataTable";
+import { reorderRows } from "../../components/reorderRows";
 import { AdminHierarchyFilters } from "../../components/AdminHierarchyFilters";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import {
@@ -31,6 +32,7 @@ import {
   getTowns,
   getPlaces,
   getTags,
+  reorderAdminList,
   getMyPlaces,
   getSiteMemberships,
   type Event,
@@ -283,16 +285,13 @@ export function EventsPage() {
         if (paginationData) {
           // Ensure totalPages is calculated if missing or incorrect
           const total = paginationData.total || 0;
-          const limit = paginationData.limit || pagination.limit || 10;
-          const calculatedTotalPages = Math.ceil(total / limit) || 1;
-          const totalPages = paginationData.totalPages || calculatedTotalPages;
 
-          setPagination({
-            page: paginationData.page || pagination.page || 1,
-            limit,
+          setPagination((prev) => ({
+            page: prev.page,
+            limit: prev.limit,
             total,
-            totalPages: totalPages > 0 ? totalPages : calculatedTotalPages,
-          });
+            totalPages: Math.max(1, Math.ceil(total / prev.limit) || 1),
+          }));
         } else {
           // Fallback: calculate from events array length
           const events = eventsResponse.events || [];
@@ -1623,6 +1622,10 @@ export function EventsPage() {
       {!isCreating && !editingId ? (
         <>
           <AdminDataTable
+            onReorder={(ids) => {
+              setEvents((prev) => reorderRows(prev, ids));
+              void reorderAdminList("event", ids);
+            }}
               items={filteredEvents}
               getItemId={(event) => event.id}
               stateKey="events"

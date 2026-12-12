@@ -323,6 +323,10 @@ export function getPlace(id: string, siteId?: string) {
   return apiGet<any>(`/admin/places/${id}${params}`);
 }
 
+export function reorderAdminList(entity: string, ids: string[]) {
+  return apiPost<{ ok: boolean }>("/admin/reorder", { entity, ids });
+}
+
 export function reorderPlaces(body: { siteId?: string; townId?: string; ids: string[] }) {
   return apiPost<{ ok: boolean }>("/admin/places/reorder", body);
 }

@@ -11,6 +11,7 @@ import {
   createSite,
   updateSite,
   deleteSite,
+  reorderAdminList,
   getBrands,
   type Site,
   type Brand,
@@ -19,6 +20,7 @@ import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
+import { reorderRows } from "../../components/reorderRows";
 import {
   AdminResponsiveTable,
   type TableColumn,
@@ -685,6 +687,10 @@ export function SitesPage() {
         <AdminResponsiveTable<Site>
           data={sites}
           getItemId={(site) => site.id}
+          onReorder={(ids) => {
+            storeState.setSites(reorderRows(sites, ids));
+            void reorderAdminList("site", ids);
+          }}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           searchPlaceholder={t("admin.searchPlaceholders.sites")}

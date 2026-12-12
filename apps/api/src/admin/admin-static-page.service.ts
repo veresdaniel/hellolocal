@@ -79,7 +79,7 @@ export class AdminStaticPageService {
       include: {
         translations: true,
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
       skip: (pageNum - 1) * limitNum,
       take: limitNum,
     });

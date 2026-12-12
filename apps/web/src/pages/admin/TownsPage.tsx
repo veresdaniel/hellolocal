@@ -15,7 +15,7 @@ import { AuthContext } from "../../contexts/AuthContext";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
 import { useAdminSite } from "../../contexts/useAdminSite";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { getMapSettings, getPlaces, getTowns, createTown, updateTown, deleteTown } from "../../api/admin.api";
+import { getMapSettings, getPlaces, getTowns, createTown, updateTown, deleteTown, reorderAdminList } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
@@ -23,6 +23,7 @@ import { MapComponent } from "../../components/MapComponent";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { AdminDataTable } from "../../components/AdminDataTable";
+import { reorderRows } from "../../components/reorderRows";
 import { TownMembersPanel } from "../../components/TownMembersPanel";
 import { ScopedEventsList } from "../../components/ScopedEventsList";
 import { CoordinateSuggestion } from "../../components/CoordinateSuggestion";
@@ -180,7 +181,9 @@ export function TownsPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await getTowns(undefined, pagination.page, pagination.limit);
+      const requestedPage = pagination.page;
+      const requestedLimit = pagination.limit;
+      const response = await getTowns(undefined, requestedPage, requestedLimit);
       // Backend always returns paginated response now
       if (Array.isArray(response)) {
         // Fallback for backward compatibility (should not happen)
@@ -188,7 +191,13 @@ export function TownsPage() {
         setPagination((prev) => ({ ...prev, total: response.length, totalPages: 1 }));
       } else {
         setTowns(response.towns || []);
-        setPagination(response.pagination || { page: 1, limit: 50, total: 0, totalPages: 0 });
+        const total = response.pagination?.total ?? response.towns?.length ?? 0;
+        setPagination({
+          page: requestedPage,
+          limit: requestedLimit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / requestedLimit) || 1),
+        });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t("admin.errors.loadTownsFailed"));
@@ -901,6 +910,10 @@ export function TownsPage() {
         <AdminDataTable
           items={towns}
           getItemId={(town) => town.id}
+          onReorder={(ids) => {
+            setTowns((prev) => reorderRows(prev, ids));
+            void reorderAdminList("town", ids);
+          }}
           stateKey="towns"
           isLoading={isLoading}
           emptyMessage={t("admin.table.noData")}

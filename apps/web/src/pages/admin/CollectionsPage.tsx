@@ -4,13 +4,14 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../contexts/AuthContext";
-import { getCollections, deleteCollection, type Collection } from "../../api/admin.api";
+import { getCollections, deleteCollection, reorderAdminList, type Collection } from "../../api/admin.api";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
 import {
   AdminResponsiveTable,
   type TableColumn,
   type CardField,
 } from "../../components/AdminResponsiveTable";
+import { reorderRows } from "../../components/reorderRows";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { findTranslation } from "../../utils/langHelpers";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
@@ -277,6 +278,10 @@ export function CollectionsPage() {
           onView={handleView}
           shouldShowView={(collection) => collection.isActive}
           getItemId={(item) => item.id}
+          onReorder={(ids) => {
+            setCollections((prev) => reorderRows(prev, ids));
+            void reorderAdminList("collection", ids);
+          }}
           emptyMessage={t("admin.collections.noCollections")}
         />
       )}
