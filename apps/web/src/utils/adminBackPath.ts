@@ -39,6 +39,8 @@ export function getAdminBackPath(
     [/\/admin\/collections\/(?:new|[^/]+\/edit)$/, `${langPrefix}/admin/collections`],
     [/\/admin\/analytics\/(?:site|region)$/, dashboard],
     [/\/admin\/ui-copy$/, `${langPrefix}/admin/i18n`],
+    // Mobile wizard steps → wizard hub; hub itself falls through to dashboard
+    [/\/admin\/wizard\/(?:place|event)$/, `${langPrefix}/admin/wizard`],
   ];
 
   for (const [pattern, parent] of nestedParents) {

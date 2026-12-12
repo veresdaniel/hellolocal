@@ -93,7 +93,7 @@ export function WizardShell({
         <div style={wizardFooter}>
           {onBack ? (
             <button type="button" style={wizardSecondaryBtn} onClick={onBack} disabled={busy}>
-              {t("admin.wizard.back")}
+              {t("admin.wizard.previous")}
             </button>
           ) : (
             <div style={{ flex: 1 }} />

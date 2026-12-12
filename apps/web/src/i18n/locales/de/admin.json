@@ -979,6 +979,7 @@
     "eventTitle": "Veranstaltung anlegen",
     "stepOf": "{{current}} / {{total}}",
     "back": "Zurück",
+    "previous": "Vorherige",
     "next": "Weiter",
     "saving": "Speichern…",
     "saveDraft": "Als Entwurf speichern",

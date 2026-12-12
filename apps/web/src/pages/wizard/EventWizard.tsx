@@ -239,11 +239,8 @@ export function EventWizard() {
       stepIndex={step}
       stepCount={STEP_COUNT}
       fillBody={step === 4 || step === 5}
-      onBack={
-        step === 0
-          ? () => navigate(`/${uiLang}/admin/wizard`)
-          : () => setStep((s) => Math.max(0, s - 1))
-      }
+      /* Step 0: only the layout “Vissza” (wizard hub). Avoid a second Back. */
+      onBack={step > 0 ? () => setStep((s) => Math.max(0, s - 1)) : undefined}
       onNext={
         step === STEP_COUNT - 1
           ? () => void save()

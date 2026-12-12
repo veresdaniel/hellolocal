@@ -1138,6 +1138,7 @@
     "eventTitle": "Esemény felvitele",
     "stepOf": "{{current}} / {{total}}",
     "back": "Vissza",
+    "previous": "Előző",
     "next": "Tovább",
     "saving": "Mentés…",
     "saveDraft": "Mentés draftként",

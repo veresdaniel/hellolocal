@@ -978,6 +978,7 @@
     "eventTitle": "Add an event",
     "stepOf": "{{current}} / {{total}}",
     "back": "Back",
+    "previous": "Previous",
     "next": "Next",
     "saving": "Saving…",
     "saveDraft": "Save as draft",
