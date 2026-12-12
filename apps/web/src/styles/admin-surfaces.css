@@ -403,6 +403,11 @@ body:has(.admin-layout) h4 {
 
 /* Mobile: keep every admin surface inside the viewport */
 @media (max-width: 767px) {
+  .admin-layout,
+  .admin-login {
+    --admin-content-pad-x: 10px;
+  }
+
   .admin-layout {
     width: 100%;
     max-width: 100%;
@@ -424,11 +429,43 @@ body:has(.admin-layout) h4 {
 
   .admin-main {
     width: 100%;
+    /* Edge-to-edge white cards: keep a little vertical pad, minimal sides */
+    padding: 10px 0 16px;
     overflow-x: clip;
+  }
+
+  .admin-page-content {
+    /* Let white list/form cards go edge-to-edge; pad titles/toolbars separately */
+    padding-inline: 0;
+  }
+
+  .admin-section-card,
+  .admin-surface {
+    padding: 14px 12px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
   }
 
   .admin-page-toolbar {
     flex-wrap: wrap;
+    padding-inline: var(--admin-content-pad-x);
+    gap: 8px;
+  }
+
+  .admin-page-header--below-toolbar,
+  .admin-page-title,
+  .admin-page-content > .admin-page-header,
+  .admin-page-content > h1,
+  .admin-page-content > h2,
+  .admin-page-content > p {
+    padding-inline: var(--admin-content-pad-x);
+  }
+
+  /* Non-card forms still need a little side inset */
+  .admin-page-content > form,
+  .admin-page-content > .admin-stack {
+    padding-inline: var(--admin-content-pad-x);
   }
 
   .admin-main img,
@@ -443,6 +480,7 @@ body:has(.admin-layout) h4 {
   /* Tables scroll inside the page, not the whole viewport */
   .admin-main .admin-table-wrapper,
   .admin-main .admin-flist__table-wrap,
+  .admin-main .admin-data-table__wrap,
   .admin-main [class*="table-wrap"],
   .admin-main [style*="overflowX"],
   .admin-main [style*="overflow-x"] {
@@ -456,6 +494,33 @@ body:has(.admin-layout) h4 {
   .admin-main section {
     max-width: 100%;
     min-width: 0;
+  }
+
+  /* Long HU labels + hints must wrap, never clip */
+  .admin-layout label,
+  .admin-layout .admin-field__label,
+  .admin-layout .admin-toggle__title,
+  .admin-layout .admin-toggle__hint,
+  .admin-layout .admin-field__hint,
+  .admin-layout .admin-collapsible__title {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
+  }
+
+  .admin-layout label:has(>.admin-field-info),
+  .admin-field > label:has(.admin-field-info),
+  .admin-field__label:has(.admin-field-info),
+  .admin-collapsible__title:has(.admin-field-info),
+  .admin-toggle__title:has(.admin-field-info) {
+    flex-wrap: wrap !important;
+  }
+
+  .admin-toggle__text,
+  .admin-toggle__hint {
+    min-width: 0;
+    max-width: 100%;
   }
 }
 

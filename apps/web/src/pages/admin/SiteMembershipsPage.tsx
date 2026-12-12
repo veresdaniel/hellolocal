@@ -14,6 +14,7 @@ import { regionAddress } from "../../app/urls";
 import type { Lang } from "../../types/enums";
 import type { Site } from "../../api/admin.api";
 
+import { openPublicPage } from "../../utils/openPublicPage";
 function regionName(site: Site, lang: Lang) {
   return (
     findTranslation(site.translations, lang)?.name ||
@@ -111,14 +112,12 @@ export function SiteMembershipsPage() {
           },
         ]}
         onView={(site) => {
-          window.open(
+          openPublicPage(
             regionAddress({
               lang: i18n.language || "hu",
               slug: site.slug,
               primaryDomain: site.primaryDomain,
-            }),
-            "_blank",
-            "noopener,noreferrer"
+            })
           );
         }}
         onAnalytics={(site) => {

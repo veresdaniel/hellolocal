@@ -17,8 +17,7 @@ import { findTranslation } from "../../utils/langHelpers";
 import { notifyEntityChanged } from "../../hooks/useAdminCache";
 import type { Lang } from "../../types/enums";
 import { useConfirm } from "../../hooks/useConfirm";
-import { buildUrl } from "../../app/urls";
-import { DEFAULT_SITE_SLUG, HAS_MULTIPLE_SITES } from "../../app/config";
+import { openPublicPage } from "../../utils/openPublicPage";
 
 export function CollectionsPage() {
   const { t, i18n } = useTranslation();
@@ -79,10 +78,16 @@ export function CollectionsPage() {
   };
 
   const handleView = (collection: Collection) => {
-    const lang = (i18n.language || "hu").split("-")[0];
-    // Collections route doesn't include siteKey
-    const publicUrl = `/${lang}/${collection.slug}`;
-    window.open(publicUrl, "_blank");
+    const lang = String(collection.domainLang || i18n.language || "hu")
+      .split("-")[0]
+      .toLowerCase();
+    // Domain collections are host-scoped (`https://{domain}/{lang}`); platform lists use short `/{lang}/{slug}`.
+    const host = String(collection.domain || "")
+      .trim()
+      .replace(/^https?:\/\//i, "")
+      .replace(/\/+$/, "");
+    const publicUrl = host ? `https://${host}/${lang}` : `/${lang}/${collection.slug}`;
+    openPublicPage(publicUrl);
   };
 
   const isSuperadmin = currentUser?.role === "superadmin";

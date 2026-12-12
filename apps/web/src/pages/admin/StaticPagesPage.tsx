@@ -11,6 +11,7 @@ import {
   deleteStaticPage,
   reorderAdminList,
 } from "../../api/admin.api";
+import { openPublicPage } from "../../utils/openPublicPage";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { MetaPixelField } from "../../components/MetaPixelField";
 import { FbAppIdField } from "../../components/FbAppIdField";
@@ -1029,7 +1030,7 @@ export function StaticPagesPage() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      window.open(publicUrl, "_blank");
+                      openPublicPage(publicUrl);
                     }}
                     style={{
                       padding: "8px 16px",
@@ -1085,7 +1086,7 @@ export function StaticPagesPage() {
               path: `static-page/${staticPage.id}`,
             });
             if (publicUrl) {
-              window.open(publicUrl, "_blank");
+              openPublicPage(publicUrl);
             }
           }}
           onDelete={(staticPage) => handleDelete(staticPage.id)}

@@ -77,6 +77,7 @@ import { isSuperadmin, isAdmin } from "../../utils/roleHelpers";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
 import type { UserRole, SiteRole, Lang} from "../../types/enums";
 import { buildPublicUrl, entityPublicAddress } from "../../app/urls";
+import { openPublicPage } from "../../utils/openPublicPage";
 import { ADMIN_RESPONSIVE_2COL } from "../wizard/useIsMobileAdmin";
 
 interface Place {
@@ -2066,7 +2067,7 @@ export function PlacesPage() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      window.open(publicUrl, "_blank");
+                      openPublicPage(publicUrl);
                     }}
                     style={{
                       padding: "8px 16px",
@@ -2278,7 +2279,7 @@ export function PlacesPage() {
                   townSlug,
                 });
 
-            window.open(publicUrl, "_blank");
+            openPublicPage(publicUrl);
           }}
           onDelete={(place) => {
             // Check if user can delete this place (owner or siteadmin)

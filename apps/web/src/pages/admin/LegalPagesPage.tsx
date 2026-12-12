@@ -13,6 +13,7 @@ import {
   deleteLegalPage,
   reorderAdminList,
 } from "../../api/admin.api";
+import { openPublicPage } from "../../utils/openPublicPage";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { MetaPixelField } from "../../components/MetaPixelField";
 import { FbAppIdField } from "../../components/FbAppIdField";
@@ -1037,7 +1038,7 @@ export function LegalPagesPage() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      window.open(publicUrl, "_blank");
+                      openPublicPage(publicUrl);
                     }}
                     style={{
                       padding: "8px 16px",
@@ -1100,7 +1101,7 @@ export function LegalPagesPage() {
                 })
               : null;
             if (publicUrl) {
-              window.open(publicUrl, "_blank");
+              openPublicPage(publicUrl);
             }
           }}
           onDelete={(legalPage) => handleDelete(legalPage.id)}

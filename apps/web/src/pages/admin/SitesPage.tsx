@@ -16,6 +16,7 @@ import {
   type Site,
   type Brand,
 } from "../../api/admin.api";
+import { openPublicPage } from "../../utils/openPublicPage";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AiPostfixField } from "../../components/AiGeneratePostfixButton";
@@ -776,14 +777,12 @@ export function SitesPage() {
           ]}
           onEdit={startEdit}
           onView={(site) => {
-            window.open(
+            openPublicPage(
               regionAddress({
                 lang: i18n.language || "hu",
                 slug: site.slug,
                 primaryDomain: site.primaryDomain,
-              }),
-              "_blank",
-              "noopener,noreferrer"
+              })
             );
           }}
           onDelete={(site) => handleDelete(site.id)}

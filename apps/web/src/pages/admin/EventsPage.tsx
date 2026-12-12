@@ -9,6 +9,7 @@ import {
   requirePrimaryLangName,
   translationsFromForm,
 } from "../../utils/langFields";
+import { openPublicPage } from "../../utils/openPublicPage";
 import { useContentLanguages } from "../../hooks/useContentLanguages";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -1729,15 +1730,13 @@ export function EventsPage() {
                   findTranslation(event.translations, "hu" as Lang);
                 const slug = translation?.slug || "";
                 if (!slug || !currentSite?.slug) return;
-                window.open(
+                openPublicPage(
                   buildPublicUrl({
                     lang: i18n.language || "hu",
                     siteKey: currentSite.slug,
                     entityType: "event",
                     slug,
-                  }),
-                  "_blank",
-                  "noopener,noreferrer"
+                  })
                 );
               }}
             />
@@ -1998,7 +1997,7 @@ export function EventsPage() {
                                 return publicUrl ? (
                                   <button
                                     onClick={() => {
-                                      window.open(publicUrl, "_blank");
+                                      openPublicPage(publicUrl);
                                       setSwipedCardId(null);
                                     }}
                                     style={{
