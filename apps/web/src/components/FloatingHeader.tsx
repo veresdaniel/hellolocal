@@ -1,5 +1,5 @@
 // src/components/FloatingHeader.tsx
-import { useState, useEffect, useLayoutEffect, useContext, type CSSProperties } from "react";
+import { useState, useEffect, useContext, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -80,12 +80,6 @@ export function FloatingHeader({
   const [isMobile, setIsMobile] = useState(false);
   const [showActivationModal, setShowActivationModal] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
-
-  // Clear the first-paint nav chrome once the real header owns the slot.
-  useLayoutEffect(() => {
-    document.documentElement.classList.add("hl-nav-ready");
-    return () => document.documentElement.classList.remove("hl-nav-ready");
-  }, []);
 
   // Get showMap state from store to check if we're actually on map view (not just on home page)
   const { showMap } = useViewStore();
