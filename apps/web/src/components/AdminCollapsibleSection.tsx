@@ -35,13 +35,13 @@ export function AdminCollapsibleSection({
         aria-controls={panelId}
         aria-expanded={open}
       >
-        <span className="admin-collapsible__chevron" aria-hidden />
         <span className="admin-collapsible__title-wrap">
           <span className="admin-collapsible__title">
             {title}
             {hint ? <AdminFieldInfo text={hint} /> : null}
           </span>
         </span>
+        <span className="admin-collapsible__chevron" aria-hidden />
       </summary>
       <div id={panelId} className="admin-collapsible__body">
         {children}

@@ -224,10 +224,35 @@
   .ai-assistant-dock--open {
     --ai-dock-width: calc(100vw - 24px);
     max-height: min(60vh, 480px);
+    left: 12px !important;
+    right: 12px !important;
+    width: auto;
   }
 
+  /* Compact FAB instead of a tall edge rail that covers form accordions */
   .ai-assistant-dock--rail {
-    border-radius: 12px 0 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--admin-border, #cbd5e1);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    right: 14px !important;
+    left: auto !important;
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    top: auto !important;
+  }
+
+  .ai-assistant-dock__rail {
+    min-height: 0;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 999px;
+    gap: 0;
+  }
+
+  .ai-assistant-dock__rail-label,
+  .ai-assistant-dock__rail-hint {
+    display: none;
   }
 
   .ai-seo-card {
