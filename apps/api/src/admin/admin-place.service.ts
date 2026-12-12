@@ -38,6 +38,7 @@ import { normalizeGtmContainerId } from "../common/gtm-container-id";
 import { metaPixelOrThrow } from "../common/meta-pixel-id";
 import { fbAppIdOrThrow, fbAppSecretOrThrow } from "../common/fb-app-id";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
+import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 
@@ -707,6 +708,22 @@ export class AdminPlaceService {
             ? dto.lng
             : null;
 
+    const siblings = await this.prisma.place.findMany({
+      where: { siteId: dto.siteId },
+      include: { translations: { select: { lang: true, name: true } } },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    });
+    const sortOrder = alphabeticalInsertIndex(
+      siblings.map((row) => pickDisplayName(row.translations, row.id)),
+      pickDisplayName(translations)
+    );
+    if (siblings.length > 0) {
+      await this.prisma.place.updateMany({
+        where: { siteId: dto.siteId, sortOrder: { gte: sortOrder } },
+        data: { sortOrder: { increment: 1 } },
+      });
+    }
+
     const place = await this.prisma.place.create({
       data: {
         ...placeData,
@@ -729,6 +746,7 @@ export class AdminPlaceService {
             : dto.featuredUntil
           : null,
         isActive: dto.isActive ?? false,
+        sortOrder,
         translations: {
           create: translations.map((t) => ({
             lang: t.lang,

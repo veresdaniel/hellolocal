@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from "@nestjs/comm
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
+import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 
 export interface CreatePriceBandDto {
   siteId: string;
@@ -75,10 +76,26 @@ export class AdminPriceBandService {
   }
 
   async create(dto: CreatePriceBandDto) {
+    const siblings = await this.prisma.priceBand.findMany({
+      where: { siteId: dto.siteId },
+      include: { translations: { select: { lang: true, name: true } } },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    });
+    const sortOrder = alphabeticalInsertIndex(
+      siblings.map((row) => pickDisplayName(row.translations, row.id)),
+      pickDisplayName(dto.translations)
+    );
+    if (siblings.length > 0) {
+      await this.prisma.priceBand.updateMany({
+        where: { siteId: dto.siteId, sortOrder: { gte: sortOrder } },
+        data: { sortOrder: { increment: 1 } },
+      });
+    }
     return this.prisma.priceBand.create({
       data: {
         siteId: dto.siteId,
         isActive: dto.isActive ?? true,
+        sortOrder,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,

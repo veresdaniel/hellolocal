@@ -19,6 +19,7 @@ import { domainLanguage } from "../common/domain-lang";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
+import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 
 export interface CreateEventDto {
   siteId: string;
@@ -656,6 +657,22 @@ export class AdminEventService {
       }
     }
 
+    const siblings = await this.prisma.event.findMany({
+      where: { siteId: dto.siteId },
+      include: { translations: { select: { lang: true, title: true } } },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    });
+    const sortOrder = alphabeticalInsertIndex(
+      siblings.map((row) => pickDisplayName(row.translations, row.id)),
+      pickDisplayName(translations)
+    );
+    if (siblings.length > 0) {
+      await this.prisma.event.updateMany({
+        where: { siteId: dto.siteId, sortOrder: { gte: sortOrder } },
+        data: { sortOrder: { increment: 1 } },
+      });
+    }
+
     const event = await this.prisma.event.create({
       data: {
         ...eventData,
@@ -680,6 +697,7 @@ export class AdminEventService {
         showOnMap: dto.showOnMap ?? true,
         lat: dto.lat ?? place.lat,
         lng: dto.lng ?? place.lng,
+        sortOrder,
         // Gallery is now managed via Gallery entities and shortcodes, not event.gallery array
         translations: {
           create: translations.map((t) => ({

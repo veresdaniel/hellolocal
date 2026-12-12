@@ -8,6 +8,7 @@ import { metaPixelOrThrow } from "../common/meta-pixel-id";
 import { fbAppIdOrThrow, fbAppSecretOrThrow } from "../common/fb-app-id";
 import { SitemapService } from "../seo/sitemap.service";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
+import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 
 /** Payload to create a curated collection of regions (sites). */
 export interface CreateCollectionDto {
@@ -325,10 +326,23 @@ export class AdminCollectionService {
           })
         : null;
 
-    const maxOrder = await this.prisma.collection.findFirst({
-      orderBy: { order: "desc" },
-      select: { order: true },
-    });
+    let order = dto.order;
+    if (order === undefined) {
+      const siblings = await this.prisma.collection.findMany({
+        include: { translations: { select: { lang: true, title: true } } },
+        orderBy: [{ order: "asc" }, { id: "asc" }],
+      });
+      order = alphabeticalInsertIndex(
+        siblings.map((row) => pickDisplayName(row.translations, row.slug)),
+        pickDisplayName(dto.translations, dto.slug)
+      );
+      if (siblings.length > 0) {
+        await this.prisma.collection.updateMany({
+          where: { order: { gte: order } },
+          data: { order: { increment: 1 } },
+        });
+      }
+    }
     const created = await this.prisma.collection.create({
       data: {
         slug: dto.slug,
@@ -340,8 +354,8 @@ export class AdminCollectionService {
         fbAppSecret: dto.fbAppSecret !== undefined ? fbAppSecretOrThrow(dto.fbAppSecret) : null,
         isActive: dto.isActive ?? false,
         isCrawlable: dto.isCrawlable ?? true,
-        // Order comes from drag-reorder on the collections list; new rows append.
-        order: dto.order !== undefined ? dto.order : (maxOrder?.order ?? -1) + 1,
+        // Default alphabetical insert; drag-reorder overrides later.
+        order,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,

@@ -188,7 +188,8 @@ export class AdminController {
     const where: { id?: { in: string[] }; siteId?: string | null } = {};
     if (spec.scoped) {
       const sample = await delegate.findMany({ where: { id: ids[0] }, select: { id: true, siteId: true } });
-      if (sample[0]?.siteId) where.siteId = sample[0].siteId;
+      // Keep null for global-scoped catalogs (e.g. global tags); do not widen to all rows.
+      where.siteId = sample[0]?.siteId ?? null;
     }
     const current = await delegate.findMany({
       where,
@@ -387,84 +388,154 @@ export class AdminController {
 
   @Get("/tags")
   async getTags(
-    @Query("siteId") siteIdParam: string | undefined,
-    @Query("page") pageParam: string | undefined,
-    @Query("limit") limitParam: string | undefined,
-    @CurrentUser() user: { siteIds: string[] }
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] },
+    @Query("siteId") siteIdParam?: string,
+    @Query("scope") scopeParam?: string,
+    @Query("page") pageParam?: string,
+    @Query("limit") limitParam?: string
   ) {
-    const siteId = siteIdParam || user.siteIds[0];
-    if (!siteId) {
-      throw new Error("User has no associated site");
-    }
-    if (!user.siteIds.includes(siteId)) {
-      throw new Error("User does not have access to this site");
-    }
+    const exclusive = scopeParam != null && String(scopeParam).trim() !== "";
+    const scope = await this.resolveCategoryScope(user, scopeParam, siteIdParam);
     const page = pageParam ? parseInt(pageParam, 10) : undefined;
     const limit = limitParam ? parseInt(limitParam, 10) : undefined;
-    return this.tagService.findAll(siteId, page, limit);
+    // Tags admin page sends scope=… (exclusive). Place/event forms send only siteId → include globals.
+    return this.tagService.findAll(scope, page, limit, {
+      includeGlobal: !exclusive && scope !== "global",
+    });
   }
 
   @Get("/tags/:id")
-  async getTag(@Param("id") id: string, @CurrentUser() user: { siteIds: string[] }) {
-    const siteId = user.siteIds[0];
-    if (!siteId) {
-      throw new Error("User has no associated site");
+  async getTag(
+    @Param("id") id: string,
+    @CurrentUser() user: { id: string; role: UserRole }
+  ) {
+    const tag = await this.prisma.tag.findUnique({
+      where: { id },
+      select: { siteId: true },
+    });
+    if (!tag) throw new NotFoundException("Tag not found");
+    if (tag.siteId) {
+      await this.rbacService.assertReadableSite(user.id, tag.siteId);
+    } else if (user.role !== UserRole.superadmin) {
+      throw new ForbiddenException("Only a superadmin can manage global tags");
     }
-    return this.tagService.findOne(id, siteId);
+    return this.tagService.findOne(id);
   }
 
   @Post("/tags")
   @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor)
   async createTag(
-    @Body() dto: CreateTagDto,
-    @CurrentUser() user: { id: string; siteIds: string[] }
+    @Body() dto: CreateTagDto & { tenantId?: string },
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
   ) {
-    if (!dto.siteId) {
-      dto.siteId = user.siteIds[0];
+    if (dto.siteId === undefined && dto.tenantId !== undefined) {
+      dto.siteId = dto.tenantId;
     }
-    if (!user.siteIds.includes(dto.siteId)) {
-      throw new Error("User does not have access to this site");
+    if (dto.siteId !== undefined && dto.siteId !== null && !String(dto.siteId).trim()) {
+      dto.siteId = null;
+    }
+    // Default create scope: selected/first region; explicit null stays global (superadmin).
+    if (dto.siteId === undefined) {
+      dto.siteId = user.siteIds[0] || null;
+    }
+    if (dto.siteId === null && user.role !== UserRole.superadmin) {
+      throw new ForbiddenException("Only a superadmin can create global tags");
+    }
+    if (dto.siteId) {
+      await this.rbacService.assertReadableSite(user.id, dto.siteId);
     }
     const result = await this.tagService.create(dto);
 
-    // Log the action with detailed description
     const description = generateCreateDescription("tag", result.translations, {
       isActive: result.isActive,
     });
-    await this.eventLogService
-      .create({
-        siteId: dto.siteId,
-        userId: user.id,
-        action: "create",
-        entityType: "tag",
-        entityId: result.id,
-        description,
-      })
-      .catch((err) => console.error("Failed to log create tag:", err));
+    if (result.siteId) {
+      await this.eventLogService
+        .create({
+          siteId: result.siteId,
+          userId: user.id,
+          action: "create",
+          entityType: "tag",
+          entityId: result.id,
+          description,
+        })
+        .catch((err) => console.error("Failed to log create tag:", err));
+    }
 
     return result;
+  }
+
+  /** Autocomplete create-on-type: reuse existing name in scope or insert a new tag. */
+  @Post("/tags/find-or-create")
+  @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor)
+  async findOrCreateTag(
+    @Body() body: { siteId?: string | null; name?: string; lang?: string },
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
+  ) {
+    let siteId: string | null =
+      body.siteId === undefined
+        ? user.siteIds[0] || null
+        : body.siteId && String(body.siteId).trim()
+          ? String(body.siteId).trim()
+          : null;
+    if (siteId === null && user.role !== UserRole.superadmin) {
+      // Editors without a region cannot mint globals — fall back to first site if any.
+      siteId = user.siteIds[0] || null;
+      if (siteId === null) {
+        throw new ForbiddenException("Only a superadmin can create global tags");
+      }
+    }
+    if (siteId) {
+      await this.rbacService.assertReadableSite(user.id, siteId);
+    }
+    const lang = ((body.lang || "hu").split("-")[0] || "hu") as Lang;
+    return this.tagService.findOrCreateByName({
+      siteId,
+      name: String(body.name || ""),
+      lang,
+    });
+  }
+
+  @Put("/tags/reorder")
+  @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor)
+  async reorderTags(
+    @Body() body: { scope?: string; siteId?: string | null; updates?: Array<{ id: string; sortOrder: number }> },
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
+  ) {
+    const scope = await this.resolveCategoryScope(user, body.scope, body.siteId ?? undefined);
+    if (scope === "global" && user.role !== UserRole.superadmin) {
+      throw new ForbiddenException("Only a superadmin can reorder global tags");
+    }
+    return this.tagService.reorder(scope, Array.isArray(body.updates) ? body.updates : []);
   }
 
   @Put("/tags/:id")
   @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor)
   async updateTag(
     @Param("id") id: string,
-    @Body() dto: UpdateTagDto,
-    @Query("siteId") siteIdParam: string | undefined,
-    @CurrentUser() user: { id: string; siteIds: string[] }
+    @Body() dto: UpdateTagDto & { tenantId?: string },
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
   ) {
-    const siteId = siteIdParam || user.siteIds[0];
-    if (!siteId) {
-      throw new Error("User has no associated site");
+    if (dto.siteId === undefined && dto.tenantId !== undefined) {
+      dto.siteId = dto.tenantId;
     }
-    if (!user.siteIds.includes(siteId)) {
-      throw new Error("User does not have access to this site");
+    if (dto.siteId !== undefined && dto.siteId !== null && !String(dto.siteId).trim()) {
+      dto.siteId = null;
     }
-    // Get old data for comparison
-    const oldTag = await this.tagService.findOne(id, siteId);
-    const result = await this.tagService.update(id, siteId, dto);
+    const oldTag = await this.tagService.findOne(id);
+    if (oldTag.siteId) {
+      await this.rbacService.assertReadableSite(user.id, oldTag.siteId);
+    } else if (user.role !== UserRole.superadmin) {
+      throw new ForbiddenException("Only a superadmin can manage global tags");
+    }
+    if (dto.siteId === null && user.role !== UserRole.superadmin) {
+      throw new ForbiddenException("Only a superadmin can move tags to global");
+    }
+    if (dto.siteId) {
+      await this.rbacService.assertReadableSite(user.id, dto.siteId);
+    }
+    const result = await this.tagService.update(id, dto);
 
-    // Log the action with detailed description
     const description = generateUpdateDescription(
       "tag",
       result.translations,
@@ -477,16 +548,19 @@ export class AdminController {
         isActive: result.isActive,
       }
     );
-    await this.eventLogService
-      .create({
-        siteId,
-        userId: user.id,
-        action: "update",
-        entityType: "tag",
-        entityId: id,
-        description,
-      })
-      .catch((err) => console.error("Failed to log update tag:", err));
+    const logSiteId = result.siteId || oldTag.siteId;
+    if (logSiteId) {
+      await this.eventLogService
+        .create({
+          siteId: logSiteId,
+          userId: user.id,
+          action: "update",
+          entityType: "tag",
+          entityId: id,
+          description,
+        })
+        .catch((err) => console.error("Failed to log update tag:", err));
+    }
 
     return result;
   }
@@ -495,32 +569,29 @@ export class AdminController {
   @Roles(UserRole.superadmin, UserRole.admin, UserRole.editor)
   async deleteTag(
     @Param("id") id: string,
-    @Query("siteId") siteIdParam: string | undefined,
-    @CurrentUser() user: { id: string; siteIds: string[] }
+    @CurrentUser() user: { id: string; role: UserRole; siteIds: string[] }
   ) {
-    const siteId = siteIdParam || user.siteIds[0];
-    if (!siteId) {
-      throw new Error("User has no associated site");
+    const tag = await this.tagService.findOne(id);
+    if (tag.siteId) {
+      await this.rbacService.assertReadableSite(user.id, tag.siteId);
+    } else if (user.role !== UserRole.superadmin) {
+      throw new ForbiddenException("Only a superadmin can manage global tags");
     }
-    if (!user.siteIds.includes(siteId)) {
-      throw new Error("User does not have access to this site");
-    }
-    // Get tag data before deletion for logging
-    const tag = await this.tagService.findOne(id, siteId);
-    const result = await this.tagService.remove(id, siteId);
+    const result = await this.tagService.remove(id);
 
-    // Log the action with detailed description
     const description = generateDeleteDescription("tag", tag.translations);
-    await this.eventLogService
-      .create({
-        siteId,
-        userId: user.id,
-        action: "delete",
-        entityType: "tag",
-        entityId: id,
-        description,
-      })
-      .catch((err) => console.error("Failed to log delete tag:", err));
+    if (tag.siteId) {
+      await this.eventLogService
+        .create({
+          siteId: tag.siteId,
+          userId: user.id,
+          action: "delete",
+          entityType: "tag",
+          entityId: id,
+          description,
+        })
+        .catch((err) => console.error("Failed to log delete tag:", err));
+    }
 
     return result;
   }

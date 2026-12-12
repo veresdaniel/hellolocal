@@ -469,22 +469,25 @@ model CategoryTranslation {
   @@index([lang])
 }
 
-// Site (régió) tag catalog; assignment under Place/Event via PlaceTag / EventTag (not a geo child).
+// Tag catalog: null siteId = global (every region); otherwise region-scoped.
+// Assignment under Place/Event via PlaceTag / EventTag (not a geo child).
 model Tag {
-  id       String  @id @default(cuid())
-  siteId   String
-  isActive Boolean @default(true)
-  sortOrder Int @default(0)
+  id        String  @id @default(cuid())
+  // null = global (available to every region); otherwise region-scoped
+  siteId    String?
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  site         Site             @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  site         Site?            @relation(fields: [siteId], references: [id], onDelete: Cascade)
   translations TagTranslation[]
   places       PlaceTag[]
   events       EventTag[]
 
   @@index([siteId])
+  @@index([siteId, sortOrder])
 }
 
 model TagTranslation {

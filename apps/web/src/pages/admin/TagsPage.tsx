@@ -8,7 +8,7 @@ import { useConfirm } from "../../hooks/useConfirm";
 import { useAdminSite } from "../../contexts/useAdminSite";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useToast } from "../../contexts/ToastContext";
-import { getTags, createTag, updateTag, deleteTag, reorderAdminList } from "../../api/admin.api";
+import { getTags, createTag, updateTag, deleteTag, reorderTags } from "../../api/admin.api";
 import { LanguageAwareForm } from "../../components/LanguageAwareForm";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
@@ -149,7 +149,7 @@ export function TagsPage() {
         });
       }
       await createTag({
-        tenantId: selectedSiteId,
+        siteId: selectedSiteId,
         translations,
         isActive: formData.isActive,
       });
@@ -187,14 +187,10 @@ export function TagsPage() {
           description: formData.descriptionDe || null,
         });
       }
-      await updateTag(
-        id,
-        {
-          translations,
-          isActive: formData.isActive,
-        },
-        selectedSiteId || undefined
-      );
+      await updateTag(id, {
+        translations,
+        isActive: formData.isActive,
+      });
       setEditingId(null);
       resetForm();
       await loadTags();
@@ -221,7 +217,7 @@ export function TagsPage() {
     if (!confirmed) return;
 
     try {
-      await deleteTag(id, selectedSiteId || undefined);
+      await deleteTag(id);
       await loadTags();
       // Notify global cache manager that tags have changed
       notifyEntityChanged("tags");
@@ -387,7 +383,11 @@ export function TagsPage() {
           getItemId={(tag) => tag.id}
           onReorder={(ids) => {
             setTags((prev) => reorderRows(prev, ids));
-            void reorderAdminList("tag", ids);
+            if (!selectedSiteId) return;
+            void reorderTags(
+              selectedSiteId,
+              ids.map((id, sortOrder) => ({ id, sortOrder }))
+            );
           }}
           searchQuery={searchQuery}
           searchPlaceholder={t("admin.searchPlaceholders.tags")}

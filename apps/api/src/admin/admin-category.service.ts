@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
+import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 
 export interface CreateCategoryDto {
   /** null / omitted after normalize = global category */
@@ -172,21 +173,30 @@ export class AdminCategoryService {
       }
     }
 
-    const maxOrder = await this.prisma.category.findFirst({
-      where: {
-        siteId,
-        parentId: dto.parentId || null,
-      },
-      orderBy: { order: "desc" },
-      select: { order: true },
-    });
-
-    const newOrder = dto.order !== undefined ? dto.order : (maxOrder?.order ?? -1) + 1;
+    const parentId = dto.parentId || null;
+    let newOrder = dto.order;
+    if (newOrder === undefined) {
+      const siblings = await this.prisma.category.findMany({
+        where: { siteId, parentId },
+        include: { translations: { select: { lang: true, name: true } } },
+        orderBy: [{ order: "asc" }, { id: "asc" }],
+      });
+      newOrder = alphabeticalInsertIndex(
+        siblings.map((row) => pickDisplayName(row.translations, row.id)),
+        pickDisplayName(dto.translations)
+      );
+      if (siblings.length > 0) {
+        await this.prisma.category.updateMany({
+          where: { siteId, parentId, order: { gte: newOrder } },
+          data: { order: { increment: 1 } },
+        });
+      }
+    }
 
     return this.prisma.category.create({
       data: {
         siteId,
-        parentId: dto.parentId || null,
+        parentId,
         isActive: dto.isActive ?? true,
         color: dto.color ?? null,
         kind: dto.kind === "service" ? "service" : "place",

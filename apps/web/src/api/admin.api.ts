@@ -185,38 +185,70 @@ export function reorderCategories(
   });
 }
 
-// Tags
-export function getTags(siteId?: string, page?: number, limit?: number) {
+// Tags (global siteId=null or region-scoped; pickers pass siteId → region + globals)
+export function getTags(
+  siteId?: string,
+  page?: number,
+  limit?: number,
+  options?: { scope?: "global" | string }
+) {
   const params = new URLSearchParams();
-  if (siteId) params.append("siteId", siteId);
+  if (options?.scope) params.append("scope", options.scope);
+  else if (siteId) params.append("siteId", siteId);
   if (page !== undefined) params.append("page", String(page));
   if (limit !== undefined) params.append("limit", String(limit));
   const queryString = params.toString();
-  return apiGet<
-    | any[]
-    | {
-        tags: any[];
-        pagination: { page: number; limit: number; total: number; totalPages: number };
-      }
-  >(`/admin/tags${queryString ? `?${queryString}` : ""}`);
+  return apiGet<{
+    tags: any[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }>(`/admin/tags${queryString ? `?${queryString}` : ""}`);
 }
 
 export function getTag(id: string) {
   return apiGet<any>(`/admin/tags/${id}`);
 }
 
-export function createTag(data: any) {
+export function createTag(data: {
+  siteId?: string | null;
+  translations: Array<{ lang: string; name: string; description?: string | null }>;
+  isActive?: boolean;
+}) {
   return apiPost<any>("/admin/tags", data);
 }
 
-export function updateTag(id: string, data: any, siteId?: string) {
-  const params = siteId ? `?siteId=${siteId}` : "";
-  return apiPut<any>(`/admin/tags/${id}${params}`, data);
+/** Autocomplete create-on-type: reuse existing name in scope or insert a new tag. */
+export function findOrCreateTag(data: {
+  name: string;
+  siteId?: string | null;
+  lang?: string;
+}) {
+  return apiPost<any>("/admin/tags/find-or-create", data);
 }
 
-export function deleteTag(id: string, siteId?: string) {
-  const params = siteId ? `?siteId=${siteId}` : "";
-  return apiDelete<{ message: string }>(`/admin/tags/${id}${params}`);
+export function updateTag(
+  id: string,
+  data: {
+    siteId?: string | null;
+    translations?: Array<{ lang: string; name: string; description?: string | null }>;
+    isActive?: boolean;
+  }
+) {
+  return apiPut<any>(`/admin/tags/${id}`, data);
+}
+
+export function deleteTag(id: string) {
+  return apiDelete<{ message: string }>(`/admin/tags/${id}`);
+}
+
+export function reorderTags(
+  scope: "global" | string,
+  updates: Array<{ id: string; sortOrder: number }>
+) {
+  return apiPut<{ message: string }>("/admin/tags/reorder", {
+    scope,
+    siteId: scope === "global" ? null : scope,
+    updates,
+  });
 }
 
 // Price Bands

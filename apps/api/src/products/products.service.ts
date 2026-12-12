@@ -12,6 +12,7 @@ import { requireLang } from "../common/lang";
 import { isMissingProductClickTable } from "../analytics/product-click-table";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { RbacService } from "../auth/rbac.service";
+import { alphabeticalInsertIndex, pickDisplayName } from "../admin/alphabetical-sort";
 
 const PAGE_SIZE_DEFAULT = 24;
 const PAGE_SIZE_MAX = 60;
@@ -158,17 +159,27 @@ export class ProductsService {
     const resolvedSiteId = await this.resolveAdminSite(actor, siteId);
     await this.assertProductWrite(actor, resolvedSiteId, input.placeId);
     const data = await this.normalize(resolvedSiteId, input);
-    const maxOrder = await this.prisma.product.findFirst({
-      where: { siteId: resolvedSiteId },
-      orderBy: { sortOrder: "desc" },
-      select: { sortOrder: true },
+    const siblings = await this.prisma.product.findMany({
+      where: { placeId: data.product.placeId },
+      include: { translations: { select: { lang: true, name: true } } },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
     });
+    const sortOrder = alphabeticalInsertIndex(
+      siblings.map((row) => pickDisplayName(row.translations, row.id)),
+      pickDisplayName(data.translations)
+    );
+    if (siblings.length > 0) {
+      await this.prisma.product.updateMany({
+        where: { placeId: data.product.placeId, sortOrder: { gte: sortOrder } },
+        data: { sortOrder: { increment: 1 } },
+      });
+    }
     const created = await this.prisma.product.create({
       data: {
         siteId: resolvedSiteId,
         ...data.product,
-        // Order comes from drag-reorder; new rows append at the end.
-        sortOrder: (maxOrder?.sortOrder ?? -1) + 1,
+        // Default alphabetical insert; drag-reorder overrides later.
+        sortOrder,
         translations: { create: data.translations },
       },
       include: { translations: true, place: { include: { translations: true } } },

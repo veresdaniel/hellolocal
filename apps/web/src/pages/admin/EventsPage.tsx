@@ -267,7 +267,7 @@ export function EventsPage() {
           getCategories(selectedSiteId || undefined),
           getTowns(selectedSiteId || undefined),
           getPlaces(selectedSiteId || undefined),
-          getTags(selectedSiteId || undefined),
+          getTags(selectedSiteId || undefined, 1, 500),
         ]);
       // Backend always returns paginated response now
       if (Array.isArray(eventsResponse)) {
@@ -811,6 +811,8 @@ export function EventsPage() {
                 tags={tags}
                 selectedTagIds={formData.tagIds}
                 onChange={(tagIds) => setFormData({ ...formData, tagIds })}
+                onTagsChange={setTags}
+                createScopeSiteId={selectedSiteId || null}
               />
             </div>
 

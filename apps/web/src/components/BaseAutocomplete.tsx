@@ -27,6 +27,10 @@ interface BaseAutocompleteProps<T extends AutocompleteItem> {
   required?: boolean;
   error?: string;
   multiple?: boolean;
+  /** Create-on-type: called when the typed label is not an exact existing match. */
+  onCreate?: (label: string) => void | Promise<void>;
+  /** Dropdown / Enter label for creating `input` (default: “Create …”). */
+  createLabel?: (input: string) => string;
   renderSingleSelect?: (
     selectedItem: T | null,
     onToggle: () => void,
@@ -48,6 +52,8 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
   required = false,
   error,
   multiple = true,
+  onCreate,
+  createLabel,
   renderSingleSelect,
   renderChip,
   chipColor = "#007bff",
@@ -57,6 +63,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
   const defaultPlaceholder = placeholder || t("admin.select");
   const [inputValue, setInputValue] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [creating, setCreating] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -70,6 +77,15 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
     const searchTerm = inputValue.toLowerCase();
     return getItemName(item).toLowerCase().includes(searchTerm);
   });
+
+  const trimmedInput = inputValue.trim();
+  const exactMatch = availableItems.some(
+    (item) => getItemName(item).localeCompare(trimmedInput, undefined, { sensitivity: "base" }) === 0
+  );
+  const canCreate = Boolean(onCreate) && trimmedInput.length > 0 && !exactMatch && !creating;
+  const resolvedCreateLabel =
+    createLabel?.(trimmedInput) ||
+    t("admin.createNamed", { name: trimmedInput, defaultValue: `Create “${trimmedInput}”` });
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -110,10 +126,29 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
     onRemove(itemId);
   };
 
+  const handleCreate = async () => {
+    if (!onCreate || !canCreate) return;
+    setCreating(true);
+    try {
+      await onCreate(trimmedInput);
+      setInputValue("");
+      setShowSuggestions(multiple);
+      if (multiple) inputRef.current?.focus();
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && filteredItems.length > 0) {
+    if (e.key === "Enter") {
       e.preventDefault();
-      handleItemSelect(filteredItems[0].id);
+      if (filteredItems.length > 0 && (exactMatch || !canCreate)) {
+        handleItemSelect(filteredItems[0].id);
+      } else if (canCreate) {
+        void handleCreate();
+      } else if (filteredItems.length > 0) {
+        handleItemSelect(filteredItems[0].id);
+      }
     } else if (
       e.key === "Backspace" &&
       inputValue === "" &&
@@ -565,7 +600,7 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
           {error}
         </div>
       )}
-      {showSuggestions && filteredItems.length > 0 && (
+      {showSuggestions && (filteredItems.length > 0 || canCreate) && (
         <div
           style={{
             position: "absolute",
@@ -605,6 +640,26 @@ export function BaseAutocomplete<T extends AutocompleteItem>({
               {getItemName(item)}
             </div>
           ))}
+          {canCreate ? (
+            <div
+              role="option"
+              onMouseDown={(event) => {
+                event.preventDefault();
+                void handleCreate();
+              }}
+              style={{
+                padding: "8px 12px",
+                cursor: creating ? "wait" : "pointer",
+                fontFamily:
+                  "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                fontSize: "clamp(15px, 3.5vw, 16px)",
+                color: "var(--admin-primary, #4338ca)",
+                fontWeight: 600,
+              }}
+            >
+              {creating ? "…" : resolvedCreateLabel}
+            </div>
+          ) : null}
         </div>
       )}
     </div>

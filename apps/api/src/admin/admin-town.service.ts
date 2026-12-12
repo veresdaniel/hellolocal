@@ -13,6 +13,7 @@ import { EntitlementsService } from "../entitlements/entitlements.service";
 import { assertSiteAllowsCustomDomain } from "../entitlements/assert-custom-domain-allowed";
 import { SitemapService } from "../seo/sitemap.service";
 import { assertTownNameAvailable } from "../common/unique-place-name";
+import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 
 /** Optional town zoom. Null keeps the region map zoom. */
 function normalizeMapZoom(value: number | null | undefined): number | null {
@@ -240,6 +241,22 @@ export class AdminTownService {
       });
     }
 
+    const siblings = await this.prisma.town.findMany({
+      where: { siteId },
+      include: { translations: { select: { lang: true, name: true } } },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    });
+    const sortOrder = alphabeticalInsertIndex(
+      siblings.map((row) => pickDisplayName(row.translations, row.id)),
+      pickDisplayName(dto.translations)
+    );
+    if (siblings.length > 0) {
+      await this.prisma.town.updateMany({
+        where: { siteId, sortOrder: { gte: sortOrder } },
+        data: { sortOrder: { increment: 1 } },
+      });
+    }
+
     const town = await this.prisma.town.create({
       data: {
         siteId,
@@ -255,6 +272,7 @@ export class AdminTownService {
         lat: dto.lat ?? null,
         lng: dto.lng ?? null,
         zoom: normalizeMapZoom(dto.zoom),
+        sortOrder,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,

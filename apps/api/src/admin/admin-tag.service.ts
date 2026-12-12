@@ -1,10 +1,13 @@
 import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { ERROR_MESSAGES } from "../common/constants/error-messages";
 import { PrismaService } from "../prisma/prisma.service";
 import { Lang } from "../common/language-code";
+import { alphabeticalInsertIndex, pickDisplayName } from "./alphabetical-sort";
 
 export interface CreateTagDto {
-  siteId: string;
+  /** null / omitted after normalize = global tag */
+  siteId?: string | null;
   translations: Array<{
     lang: Lang;
     name: string;
@@ -14,6 +17,7 @@ export interface CreateTagDto {
 }
 
 export interface UpdateTagDto {
+  siteId?: string | null;
   translations?: Array<{
     lang: Lang;
     name: string;
@@ -22,32 +26,59 @@ export interface UpdateTagDto {
   isActive?: boolean;
 }
 
+/** List filter: global-only, one region, or (picker) region + globals. */
+export type TagScopeFilter = "global" | string;
+
 @Injectable()
 export class AdminTagService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(siteId: string, page?: number, limit?: number) {
-    // Default pagination values
+  /** Tags usable in a region: that site's rows plus globals. */
+  static visibleInSite(siteId: string): Prisma.TagWhereInput {
+    return { OR: [{ siteId }, { siteId: null }] };
+  }
+
+  private scopeWhere(
+    scope: TagScopeFilter | undefined,
+    includeGlobal = false
+  ): Prisma.TagWhereInput {
+    if (!scope || scope === "global") {
+      return { siteId: null };
+    }
+    if (includeGlobal) {
+      return { OR: [{ siteId: scope }, { siteId: null }] };
+    }
+    return { siteId: scope };
+  }
+
+  async findAll(
+    scope: TagScopeFilter | undefined,
+    page?: number,
+    limit?: number,
+    options?: { includeGlobal?: boolean }
+  ) {
     const pageNum = page ? parseInt(String(page)) : 1;
     const limitNum = limit ? parseInt(String(limit)) : 10;
+    const where = this.scopeWhere(scope, Boolean(options?.includeGlobal));
 
-    const where = { siteId };
-
-    // Get total count
     const total = await this.prisma.tag.count({ where });
-
-    // Get paginated results
     const tags = await this.prisma.tag.findMany({
       where,
       include: {
         translations: true,
+        site: {
+          select: {
+            id: true,
+            slug: true,
+            translations: { select: { lang: true, name: true } },
+          },
+        },
       },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       skip: (pageNum - 1) * limitNum,
       take: limitNum,
     });
 
-    // Always return paginated response
     return {
       tags,
       pagination: {
@@ -59,11 +90,21 @@ export class AdminTagService {
     };
   }
 
-  async findOne(id: string, siteId: string) {
+  async findOne(id: string, expectedSiteId?: string | null) {
     const tag = await this.prisma.tag.findFirst({
-      where: { id, siteId },
+      where: {
+        id,
+        ...(expectedSiteId !== undefined ? { siteId: expectedSiteId } : {}),
+      },
       include: {
         translations: true,
+        site: {
+          select: {
+            id: true,
+            slug: true,
+            translations: { select: { lang: true, name: true } },
+          },
+        },
       },
     });
 
@@ -75,10 +116,37 @@ export class AdminTagService {
   }
 
   async create(dto: CreateTagDto) {
+    const siteId = dto.siteId && String(dto.siteId).trim() ? dto.siteId.trim() : null;
+
+    if (siteId) {
+      const site = await this.prisma.site.findUnique({ where: { id: siteId }, select: { id: true } });
+      if (!site) {
+        throw new BadRequestException(ERROR_MESSAGES.NOT_FOUND_SITE ?? "Site not found");
+      }
+    }
+
+    const siblings = await this.prisma.tag.findMany({
+      where: { siteId },
+      include: { translations: { select: { lang: true, name: true } } },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    });
+    const newName = pickDisplayName(dto.translations);
+    const sortOrder = alphabeticalInsertIndex(
+      siblings.map((row) => pickDisplayName(row.translations, row.id)),
+      newName
+    );
+    if (siblings.length > 0) {
+      await this.prisma.tag.updateMany({
+        where: { siteId, sortOrder: { gte: sortOrder } },
+        data: { sortOrder: { increment: 1 } },
+      });
+    }
+
     return this.prisma.tag.create({
       data: {
-        siteId: dto.siteId,
+        siteId,
         isActive: dto.isActive ?? true,
+        sortOrder,
         translations: {
           create: dto.translations.map((t) => ({
             lang: t.lang,
@@ -89,14 +157,40 @@ export class AdminTagService {
       },
       include: {
         translations: true,
+        site: {
+          select: {
+            id: true,
+            slug: true,
+            translations: { select: { lang: true, name: true } },
+          },
+        },
       },
     });
   }
 
-  async update(id: string, siteId: string, dto: UpdateTagDto) {
-    const tag = await this.findOne(id, siteId);
+  async update(id: string, dto: UpdateTagDto) {
+    const existing = await this.findOne(id);
+    const nextSiteId =
+      dto.siteId !== undefined
+        ? dto.siteId && String(dto.siteId).trim()
+          ? dto.siteId.trim()
+          : null
+        : existing.siteId;
 
-    const updateData: any = {};
+    if (dto.siteId !== undefined && nextSiteId) {
+      const site = await this.prisma.site.findUnique({
+        where: { id: nextSiteId },
+        select: { id: true },
+      });
+      if (!site) {
+        throw new BadRequestException(ERROR_MESSAGES.NOT_FOUND_SITE ?? "Site not found");
+      }
+    }
+
+    const updateData: Prisma.TagUpdateInput = {};
+    if (dto.siteId !== undefined) {
+      updateData.site = nextSiteId ? { connect: { id: nextSiteId } } : { disconnect: true };
+    }
     if (dto.isActive !== undefined) {
       updateData.isActive = dto.isActive;
     }
@@ -129,27 +223,107 @@ export class AdminTagService {
       }
     }
 
-    return this.findOne(id, siteId);
+    return this.findOne(id);
   }
 
-  async remove(id: string, siteId: string) {
-    const tag = await this.findOne(id, siteId);
+  async remove(id: string) {
+    await this.findOne(id);
 
-    // Check if tag is used by any places
-    const placesCount = await this.prisma.placeTag.count({
-      where: { tagId: id },
-    });
-
+    const placesCount = await this.prisma.placeTag.count({ where: { tagId: id } });
     if (placesCount > 0) {
       throw new BadRequestException(
         `Cannot delete tag: it is used by ${placesCount} place(s). Deactivate it instead.`
       );
     }
 
-    await this.prisma.tag.delete({
-      where: { id },
+    const eventsCount = await this.prisma.eventTag.count({ where: { tagId: id } });
+    if (eventsCount > 0) {
+      throw new BadRequestException(
+        `Cannot delete tag: it is used by ${eventsCount} event(s). Deactivate it instead.`
+      );
+    }
+
+    await this.prisma.tag.delete({ where: { id } });
+    return { message: "Tag deleted successfully" };
+  }
+
+  async reorder(
+    scope: TagScopeFilter,
+    updates: Array<{ id: string; sortOrder: number }>
+  ) {
+    const siteId = scope === "global" ? null : scope;
+    const tagIds = updates.map((u) => u.id);
+    const tags = await this.prisma.tag.findMany({
+      where: { id: { in: tagIds }, siteId },
+      select: { id: true },
     });
 
-    return { message: "Tag deleted successfully" };
+    if (tags.length !== tagIds.length) {
+      throw new BadRequestException("Some tags not found or don't belong to this scope");
+    }
+
+    await this.prisma.$transaction(
+      updates.map((update) =>
+        this.prisma.tag.update({
+          where: { id: update.id },
+          data: { sortOrder: update.sortOrder },
+        })
+      )
+    );
+
+    return { message: "Tags reordered successfully" };
+  }
+
+  /**
+   * Find an existing tag by name (case-insensitive) in the create scope, or create it.
+   * Used by autocomplete create-on-type.
+   */
+  async findOrCreateByName(args: {
+    siteId: string | null;
+    name: string;
+    lang: Lang;
+  }) {
+    const name = args.name.trim();
+    if (!name) {
+      throw new BadRequestException("Tag name is required");
+    }
+
+    const scopeWhere = args.siteId
+      ? AdminTagService.visibleInSite(args.siteId)
+      : { siteId: null };
+
+    const existing = await this.prisma.tag.findFirst({
+      where: {
+        AND: [
+          scopeWhere,
+          {
+            translations: {
+              some: {
+                lang: args.lang,
+                name: { equals: name, mode: "insensitive" },
+              },
+            },
+          },
+        ],
+      },
+      include: {
+        translations: true,
+        site: {
+          select: {
+            id: true,
+            slug: true,
+            translations: { select: { lang: true, name: true } },
+          },
+        },
+      },
+    });
+
+    if (existing) return existing;
+
+    return this.create({
+      siteId: args.siteId,
+      translations: [{ lang: args.lang, name, description: null }],
+      isActive: true,
+    });
   }
 }

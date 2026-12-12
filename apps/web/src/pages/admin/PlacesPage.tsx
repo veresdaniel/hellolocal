@@ -469,7 +469,7 @@ export function PlacesPage() {
           getCategories(selectedSiteId),
           getTowns(selectedSiteId),
           getPriceBands(selectedSiteId),
-          getTags(selectedSiteId),
+          getTags(selectedSiteId, 1, 500),
           getPlaces(selectedSiteId, 1, 200),
         ]);
       // Handle paginated responses (used in dropdowns, so we extract the array)
@@ -1081,6 +1081,8 @@ export function PlacesPage() {
                 tags={tags}
                 selectedTagIds={formData.tagIds}
                 onChange={(tagIds) => setFormData({ ...formData, tagIds })}
+                onTagsChange={setTags}
+                createScopeSiteId={selectedSiteId || null}
               />
             </div>
 

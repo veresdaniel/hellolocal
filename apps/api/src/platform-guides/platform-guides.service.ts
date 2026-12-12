@@ -9,6 +9,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SitemapService } from "../seo/sitemap.service";
 import { PlatformSettingsService } from "../platform-settings/platform-settings.service";
 import { PLATFORM_GUIDE_SEED } from "./platform-guides.seed";
+import { alphabeticalInsertIndex, pickDisplayName } from "../admin/alphabetical-sort";
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LANG_CODE_RE = /^[a-z]{2,8}$/;
@@ -244,20 +245,32 @@ export class PlatformGuidesService implements OnModuleInit {
     if (!SLUG_RE.test(slug)) {
       throw new BadRequestException("A slug kisbetű, szám és kötőjel lehet.");
     }
-    const maxOrder = await this.prisma.platformGuide.findFirst({
-      orderBy: { sortOrder: "desc" },
-      select: { sortOrder: true },
-    });
+    const translations = normalizeTranslations(input.translations, slug);
+    let sortOrder =
+      input.sortOrder === undefined ? undefined : numberOr(input.sortOrder, 0);
+    if (sortOrder === undefined) {
+      const siblings = await this.prisma.platformGuide.findMany({
+        include: { translations: { select: { lang: true, title: true } } },
+        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      });
+      sortOrder = alphabeticalInsertIndex(
+        siblings.map((row) => pickDisplayName(row.translations, row.slug)),
+        pickDisplayName(translations, slug)
+      );
+      if (siblings.length > 0) {
+        await this.prisma.platformGuide.updateMany({
+          where: { sortOrder: { gte: sortOrder } },
+          data: { sortOrder: { increment: 1 } },
+        });
+      }
+    }
     const guide = await this.prisma.platformGuide.create({
       data: {
         slug,
-        // Order comes from drag-reorder; new guides append at the end.
-        sortOrder:
-          input.sortOrder === undefined
-            ? (maxOrder?.sortOrder ?? -1) + 1
-            : numberOr(input.sortOrder, 0),
+        // Default alphabetical insert; drag-reorder overrides later.
+        sortOrder,
         isPublished: input.isPublished !== false,
-        translations: { create: normalizeTranslations(input.translations, slug) },
+        translations: { create: translations },
       },
       include: { translations: true },
     });
