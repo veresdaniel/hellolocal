@@ -415,6 +415,17 @@
   color: var(--hl-accent, #c45c26);
 }
 
+.hl-public .places-discover__collections a,
+.hl-public .places-discover__collections a:hover,
+.hl-public .places-discover__collections a:focus-visible {
+  color: var(--hl-ink, #1b1730);
+}
+
+.hl-public .places-discover__collections a:hover,
+.hl-public .places-discover__collections a:focus-visible {
+  color: var(--hl-accent, #c45c26);
+}
+
 /* Cream surfaces keep dark ink even when nested under .hl-public. */
 .hl-content-card,
 .hl-public .list-card,

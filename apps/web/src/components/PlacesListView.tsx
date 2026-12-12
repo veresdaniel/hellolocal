@@ -891,10 +891,15 @@ export function PlacesListView({
           display: inline-block;
           padding: 6px 12px;
           border-radius: 999px;
-          background: var(--hl-card, #fff);
-          color: inherit;
+          background: #fff;
+          color: var(--hl-ink, #1b1730);
           text-decoration: none;
-          border: 1px solid var(--hl-line, #e5e1ea);
+          border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.16));
+        }
+        .places-discover__collections a:hover,
+        .places-discover__collections a:focus-visible {
+          color: var(--hl-accent, #c45c26);
+          border-color: var(--hl-accent, #c45c26);
         }
         @container (min-width: 1400px) {
           .places-grid {
