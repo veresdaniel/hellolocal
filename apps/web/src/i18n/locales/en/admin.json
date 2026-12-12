@@ -1731,8 +1731,8 @@
   "seoImagePlaceholder": "SEO image URL",
   "seoImageHint": "If empty, the hero image will be used",
   "seoKeywords": "SEO Keywords",
-  "seoKeywordsPlaceholder": "keyword1, keyword2, keyword3",
-  "seoKeywordsHint": "Comma-separated keywords for search engines",
+  "seoKeywordsPlaceholder": "New keyword",
+  "seoKeywordsHint": "Enter or a comma adds it to the list. Spaces inside a keyword are fine.",
   "eventLog": {
     "date": "Date",
     "title": "Log",

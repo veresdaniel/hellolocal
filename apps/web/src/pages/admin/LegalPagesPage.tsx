@@ -23,6 +23,7 @@ import { Pagination } from "../../components/Pagination";
 import { AdminAutocomplete } from "../../components/AdminAutocomplete";
 import { CrawlableToggle } from "../../components/CrawlableToggle";
 import { AdminImageField } from "../../components/AdminImageField";
+import { KeywordTags, parseKeywordList } from "../../components/KeywordTags";
 import {
   AdminResponsiveTable,
   type TableColumn,
@@ -842,24 +843,12 @@ export function LegalPagesPage() {
                     >
                       {t("admin.seoKeywords")}
                     </label>
-                    <input
-                      type="text"
-                      value={
-                        readLang(formData, "seoKeywords", selectedLang)
+                    <KeywordTags
+                      value={parseKeywordList(readLang(formData, "seoKeywords", selectedLang))}
+                      onChange={(keywords) =>
+                        setFormData(patchLang(formData, "seoKeywords", selectedLang, keywords.join(", ")))
                       }
-                      onChange={(e) => {
-                        setFormData(patchLang(formData, "seoKeywords", selectedLang, e.target.value));
-                      }}
-                      placeholder={
-                        t("admin.seoKeywordsPlaceholder") || "keyword1, keyword2, keyword3"
-                      }
-                      style={{
-                        width: "100%",
-                        padding: 8,
-                        fontSize: 16,
-                        border: "1px solid #ddd",
-                        borderRadius: 4,
-                      }}
+                      placeholder={t("admin.seoKeywordsPlaceholder")}
                     />
                     <small
                       style={{

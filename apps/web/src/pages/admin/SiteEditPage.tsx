@@ -32,6 +32,7 @@ import { AiAssistantPanel } from "../../components/AiAssistantPanel";
 import { LANG_VALUES, type Lang } from "../../types/enums";
 import { TipTapEditorWithUpload } from "../../components/TipTapEditorWithUpload";
 import { AdminImageField } from "../../components/AdminImageField";
+import { KeywordTags, parseKeywordList } from "../../components/KeywordTags";
 import { MapComponent } from "../../components/MapComponent";
 import {
   getSite,
@@ -1119,25 +1120,12 @@ function OverviewTab({
                   >
                     {t("admin.seoKeywords")}
                   </label>
-                  <input
-                    type="text"
-                    value={readLang(formData, "seoKeywords", selectedLang)}
-                    onChange={(e) => {
-                      setFormData(patchLang(formData, "seoKeywords", selectedLang, e.target.value));
-                    }}
-                    placeholder={
-                      t("admin.seoKeywordsPlaceholder") || "keyword1, keyword2, keyword3"
+                  <KeywordTags
+                    value={parseKeywordList(readLang(formData, "seoKeywords", selectedLang))}
+                    onChange={(keywords) =>
+                      setFormData(patchLang(formData, "seoKeywords", selectedLang, keywords.join(", ")))
                     }
-                    style={{
-                      width: "100%",
-                      padding: "8px 12px",
-                      border: "1px solid #d1d5db",
-                      borderRadius: 6,
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      boxSizing: "border-box",
-                    }}
+                    placeholder={t("admin.seoKeywordsPlaceholder")}
                   />
                   <p
                     style={{

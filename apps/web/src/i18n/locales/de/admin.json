@@ -1732,8 +1732,8 @@
   "seoImagePlaceholder": "SEO-Bild URL",
   "seoImageHint": "Wenn leer, wird das Hero-Bild verwendet",
   "seoKeywords": "SEO-Schlüsselwörter",
-  "seoKeywordsPlaceholder": "Stichwort1, Stichwort2, Stichwort3",
-  "seoKeywordsHint": "Durch Komma getrennte Stichwörter für Suchmaschinen",
+  "seoKeywordsPlaceholder": "Neues Stichwort",
+  "seoKeywordsHint": "Enter oder Komma setzt es auf die Liste. Leerzeichen im Stichwort sind erlaubt.",
   "eventLog": {
     "date": "Datum",
     "title": "Protokoll",

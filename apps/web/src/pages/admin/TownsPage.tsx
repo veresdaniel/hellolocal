@@ -36,6 +36,7 @@ import { DomainInput } from "../../components/DomainInput";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { CrawlableToggle } from "../../components/CrawlableToggle";
 import { AdminImageField } from "../../components/AdminImageField";
+import { KeywordTags, parseKeywordList } from "../../components/KeywordTags";
 import { findTranslation } from "../../utils/langHelpers";
 import { isValidGtmContainerIdInput } from "../../lib/gtmContainerId";
 import type { Lang} from "../../types/enums";
@@ -654,24 +655,14 @@ export function TownsPage() {
                     <label style={{ display: "block", marginBottom: 4 }}>
                       {t("admin.seoKeywords")}
                     </label>
-                    <input
-                      type="text"
-                      value={readLang(formData, "seoKeywords", selectedLang)}
-                      onChange={(e) => {
+                    <KeywordTags
+                      value={parseKeywordList(readLang(formData, "seoKeywords", selectedLang))}
+                      onChange={(keywords) =>
                         setFormData(
-                          patchLang(formData, "seoKeywords", selectedLang, e.target.value)
-                        );
-                      }}
-                      placeholder={
-                        t("admin.seoKeywordsPlaceholder") || "keyword1, keyword2, keyword3"
+                          patchLang(formData, "seoKeywords", selectedLang, keywords.join(", "))
+                        )
                       }
-                      style={{
-                        width: "100%",
-                        padding: 8,
-                        fontSize: 16,
-                        border: "1px solid #ddd",
-                        borderRadius: 4,
-                      }}
+                      placeholder={t("admin.seoKeywordsPlaceholder")}
                     />
                     <small style={{ color: "#665d78", fontSize: 12, marginTop: 4, display: "block" }}>
                       {t("admin.seoKeywordsHint") || "Comma-separated keywords for search engines"}

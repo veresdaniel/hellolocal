@@ -64,6 +64,7 @@ import { FbAppSecretField } from "../../components/FbAppSecretField";
 import { PlaceBillingSection } from "../../components/PlaceBillingSection";
 import { PlaceMembersPanel } from "../../components/PlaceMembersPanel";
 import { AdminImageField } from "../../components/AdminImageField";
+import { KeywordTags } from "../../components/KeywordTags";
 import { FloorplanEditor } from "../../components/FloorplanEditor";
 import { SlugInput, generateSlug } from "../../components/SlugInput";
 import { DomainInput } from "../../components/DomainInput";
@@ -1542,20 +1543,12 @@ export function PlacesPage() {
 
                       <div className="admin-field admin-field--lg" style={{ marginBottom: 0 }}>
                         <label style={labelStyle}>{t("admin.seoKeywords")}</label>
-                        <input
-                          type="text"
-                          value={
-                            readLangList(formData, "seoKeywords", selectedLang).join(", ")
+                        <KeywordTags
+                          value={readLangList(formData, "seoKeywords", selectedLang)}
+                          onChange={(keywords) =>
+                            setFormData(patchLang(formData, "seoKeywords", selectedLang, keywords))
                           }
-                          onChange={(e) => {
-                            const keywords = e.target.value
-                              .split(",")
-                              .map((k) => k.trim())
-                              .filter(Boolean);
-                            setFormData(patchLang(formData, "seoKeywords", selectedLang, keywords));
-                          }}
                           placeholder={t("admin.seoKeywordsPlaceholder")}
-                          style={{ width: "100%" }}
                         />
                         <small
                           style={{

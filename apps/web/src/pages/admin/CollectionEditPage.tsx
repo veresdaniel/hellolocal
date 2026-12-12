@@ -21,6 +21,7 @@ import { DomainInput } from "../../components/DomainInput";
 import { CrawlableToggle } from "../../components/CrawlableToggle";
 import { AdminActiveToggle } from "../../components/AdminActiveToggle";
 import { AdminImageField } from "../../components/AdminImageField";
+import { KeywordTags, parseKeywordList } from "../../components/KeywordTags";
 import {
   getCollection,
   createCollection,
@@ -1167,31 +1168,12 @@ function ContentTab({
                   >
                     {t("admin.collections.seoKeywords")}
                   </label>
-                  <input
-                    type="text"
-                    value={
-                      readLang(formData, "seoKeywords", selectedLang)
+                  <KeywordTags
+                    value={parseKeywordList(readLang(formData, "seoKeywords", selectedLang))}
+                    onChange={(keywords) =>
+                      setFormData(patchLang(formData, "seoKeywords", selectedLang, keywords.join(", ")))
                     }
-                    onChange={(e) => {
-                      setFormData(patchLang(formData, "seoKeywords", selectedLang, e.target.value));
-                    }}
                     placeholder={t("admin.collections.seoKeywordsPlaceholder")}
-                    style={{
-                      width: "100%",
-                      padding: "10px 14px",
-                      border: "1px solid #d1d5db",
-                      borderRadius: 6,
-                      fontSize: "clamp(14px, 3.5vw, 16px)",
-                      fontFamily:
-                        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      transition: "border-color 0.2s ease",
-                    }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.borderColor = "var(--admin-primary)";
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.borderColor = "#d1d5db";
-                    }}
                   />
                   <MetaPixelField
                     value={formData.metaPixelId}
