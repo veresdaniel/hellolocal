@@ -27,12 +27,19 @@ export function useViewTitle(): string {
   return useViewHeading().title;
 }
 
+export type ViewHeading = {
+  title: string;
+  crumbs: ViewCrumb[] | null;
+  /** True while a trail page is still resolving — keep the brand mark hidden to avoid logo→crumb flash. */
+  pending: boolean;
+};
+
 /**
  * Header trail: region → town (when present) → place/event.
  * Each parent step links back so visitors can walk up one level at a time.
  * Region list page itself only opens when the region has multiple towns.
  */
-export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } {
+export function useViewHeading(): ViewHeading {
   const { t } = useTranslation();
   const { lang, siteKey } = useRouteCtx();
   const location = useLocation();
@@ -145,11 +152,15 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
       : sectionParam === "services"
         ? t("public.services", { defaultValue: "Szolgáltatások" })
         : "";
-  const named = (title: string) => ({ title, crumbs: null as ViewCrumb[] | null });
+  const named = (title: string, pending = false): ViewHeading => ({
+    title,
+    crumbs: null,
+    pending,
+  });
   const fromCollection = (
     location.state as { collection?: { slug?: string; title?: string } } | null
   )?.collection;
-  const fromCollectionTrail = (pageName: string) => {
+  const fromCollectionTrail = (pageName: string): ViewHeading | null => {
     const slug = fromCollection?.slug || "";
     const label = fromCollection?.title || "";
     if (!pageName || !slug || !label) return null;
@@ -159,6 +170,7 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
         { label, to: `/${lang}/${slug}` },
         { label: pageName },
       ],
+      pending: false,
     };
   };
 
@@ -170,14 +182,14 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
   const trail = (
     pageName: string,
     opts?: { townSlug?: string; townLabel?: string; includeRegion?: boolean }
-  ): { title: string; crumbs: ViewCrumb[] | null } => {
-    if (!pageName) return named("");
+  ): ViewHeading => {
+    if (!pageName) return named("", true);
     const townKey = opts?.townSlug || "";
     const listed =
       townKey && towns.data?.towns.find((item) => item.slug === townKey)?.name;
     const townLabel = opts?.townLabel || listed || "";
     if (townKey && !townLabel && towns.isPending) {
-      return named("");
+      return named("", true);
     }
     const crumbs: ViewCrumb[] = [];
     const showRegion = opts?.includeRegion !== false && !!regionName;
@@ -195,8 +207,7 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
       });
     }
     crumbs.push({ label: pageName });
-    if (crumbs.length === 1) return { title: pageName, crumbs };
-    return { title: pageName, crumbs };
+    return { title: pageName, crumbs, pending: false };
   };
 
   if (effectiveEventSlug) {
@@ -211,7 +222,7 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
     if (resolved.isError || event.isError || (resolved.data && resolvedType !== "event")) {
       return named(regionName);
     }
-    return named("");
+    return named("", true);
   }
 
   if (effectivePlaceSlug) {
@@ -226,12 +237,12 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
     if (resolved.isError || place.isError || (resolved.data && resolvedType !== "place")) {
       return named(regionName);
     }
-    return named("");
+    return named("", true);
   }
 
   if (collectionSlug) {
     if (collection.data?.title) return named(collection.data.title);
-    if (collection.isPending) return named("");
+    if (collection.isPending) return named("", true);
     return named(regionName);
   }
 
@@ -245,9 +256,11 @@ export function useViewHeading(): { title: string; crumbs: ViewCrumb[] | null } 
       if (regionName) {
         return trail(town.name, { includeRegion: true });
       }
+      // Town known but region label still hydrating — wait so the logo does not flash first.
+      if (!platformSettings) return named("", true);
       return named(town.name);
     }
-    if (towns.isPending || (ambiguousSlug && resolved.isPending)) return named("");
+    if (towns.isPending || (ambiguousSlug && resolved.isPending)) return named("", true);
     return named(regionName);
   }
 
