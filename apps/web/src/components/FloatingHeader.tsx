@@ -255,8 +255,8 @@ export function FloatingHeader({
 
   const { title: siteName, crumbs, pending: headingPending } = useViewHeading();
   const brandBadgeIcon = platformSettings?.placeholders.avatar;
-  // Trail pages: hide the logo/brand until crumbs are ready (avoids logo→breadcrumb flash).
-  const showBrandMark = !headingPending && !(crumbs && crumbs.length > 0);
+  const showBrandMark =
+    !(crumbs && crumbs.length > 0) && (!headingPending || isCollectionPage);
   const [logoError, setLogoError] = useState(false);
 
   // Detect mobile viewport
@@ -327,6 +327,7 @@ export function FloatingHeader({
   // The onMapViewClick prop indicates we're on a list view page (definitely show buttons)
   // If onMapViewClick is undefined, we're still on a non-map page (like detail pages), so show buttons
   const showAuthButtons = true; // Logged-in chrome on content pages
+  const reserveVisitorLinks = visitorAuth && !isOverview && isLoading && !user;
   const showVisitorLinks = visitorAuth && !isOverview && !user && !isLoading;
 
   const handleActivateFree = async () => {
@@ -546,14 +547,22 @@ export function FloatingHeader({
               alignSelf: "center",
             }}
           >
-            {(isOverview || showVisitorLinks) && (
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            {(isOverview || showVisitorLinks || reserveVisitorLinks) && (
+              <div
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  alignItems: "center",
+                  visibility: reserveVisitorLinks ? "hidden" : "visible",
+                }}
+                aria-hidden={reserveVisitorLinks || undefined}
+              >
                 {isOverview && (
                   <button type="button" onClick={scrollToDemo} style={menuButton(true, false)}>
                     {t("public.overview.demo.submit")}
                   </button>
                 )}
-                {showVisitorLinks && (
+                {(showVisitorLinks || reserveVisitorLinks) && (
                   <>
                     <Link
                       to={buildUrl({ lang, path: "login" })}
@@ -573,12 +582,13 @@ export function FloatingHeader({
                 )}
               </div>
             )}
-            {showVisitorLinks && (
+            {(showVisitorLinks || reserveVisitorLinks) && (
               <div
                 style={{
                   width: 1,
                   height: 24,
                   background: "var(--hl-nav-divider, rgba(242, 244, 251, 0.18))",
+                  visibility: reserveVisitorLinks ? "hidden" : "visible",
                 }}
               />
             )}
