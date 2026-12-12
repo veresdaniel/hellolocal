@@ -225,7 +225,7 @@ export function PlaceWizard() {
 
   if (donePlaceId) {
     return (
-      <div className="admin-wizard-page" style={{ maxWidth: 480, margin: "0 auto", padding: "8px 0 24px" }}>
+      <div className="admin-wizard-page" style={{ width: "100%", maxWidth: "100%", margin: 0, padding: "8px 0 24px" }}>
         <div className={WIZARD_CARD_CLASS} style={wizardCard}>
           <h1 style={{ margin: "0 0 10px", fontSize: 22 }}>{t("admin.wizard.savedTitle")}</h1>
           <p style={{ margin: "0 0 18px", fontSize: 15, lineHeight: 1.45 }}>

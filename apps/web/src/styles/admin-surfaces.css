@@ -458,9 +458,14 @@ body:has(.admin-layout) h4 {
     padding-inline: 0;
   }
 
-  /* Tighter mobile gutters on wizard — less empty frame around the step */
+  /* One shared horizontal edge: header, Vissza, step title, card, footer */
   .admin-layout--wizard {
-    --admin-content-pad-x: 10px;
+    --admin-content-pad-x: 12px;
+  }
+
+  .admin-layout--wizard .admin-top-nav {
+    padding-left: var(--admin-content-pad-x) !important;
+    padding-right: var(--admin-content-pad-x) !important;
   }
 
   .admin-layout--wizard .admin-main {
@@ -474,6 +479,12 @@ body:has(.admin-layout) h4 {
   .admin-layout--wizard .admin-page-toolbar .admin-btn {
     min-height: 40px;
     padding: 8px 12px;
+  }
+
+  .admin-layout--wizard .admin-wizard-page {
+    max-width: none !important;
+    width: 100% !important;
+    margin-inline: 0 !important;
   }
 
   /* Title + description share the same left/right edge as cards (via .admin-main) */

@@ -335,6 +335,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Header */}
       <nav
+        className="admin-top-nav"
         aria-label={t("admin.header.title") || "Adminisztrációs felület"}
         style={{
           background: "white",

@@ -2,14 +2,13 @@
 import type { CSSProperties } from "react";
 
 /**
- * Horizontal inset comes from `.admin-main` (--admin-content-pad-x) so the
- * layout “Vissza” toolbar and wizard body share one left edge. Do not add
- * another 16px here — that pushed titles/cards inward vs the back button.
+ * Full width of `.admin-main` — no maxWidth/centering. A 480px centered column
+ * left the step title/card inset while the toolbar “Vissza” stayed full-bleed.
  */
 export const wizardPage: CSSProperties = {
-  maxWidth: 480,
   width: "100%",
-  margin: "0 auto",
+  maxWidth: "100%",
+  margin: 0,
   padding: "0 0 96px",
   fontFamily: "var(--admin-font, system-ui, sans-serif)",
   color: "rgba(255,255,255,0.95)",
@@ -133,15 +132,15 @@ export const wizardSecondaryBtn: CSSProperties = {
 
 export const wizardFooter: CSSProperties = {
   position: "fixed",
-  left: "50%",
-  transform: "translateX(-50%)",
+  left: 0,
+  right: 0,
   width: "100%",
-  maxWidth: "min(480px, 100%)",
+  maxWidth: "100%",
   bottom: 0,
   display: "flex",
   gap: 10,
-  /* Match admin-main mobile gutter so footer buttons line up with cards */
-  padding: "12px var(--admin-content-pad-x, 16px) calc(12px + env(safe-area-inset-bottom))",
+  /* Same gutter token as .admin-main / toolbar */
+  padding: "12px var(--admin-content-pad-x, 10px) calc(12px + env(safe-area-inset-bottom))",
   background: "rgba(255,255,255,0.94)",
   borderTop: "1px solid rgba(27,23,48,0.1)",
   boxSizing: "border-box",
