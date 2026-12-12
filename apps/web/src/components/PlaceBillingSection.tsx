@@ -65,12 +65,18 @@ export function PlaceBillingSection({
   const isSuperadmin = userRole === "superadmin";
 
   useEffect(() => {
-    if (isSuperadmin) return;
-    loadData();
+    if (isSuperadmin) {
+      setIsLoading(false);
+      return;
+    }
+    void loadData();
   }, [placeId, siteId, currentPlan, isSuperadmin]);
 
   const loadData = async (forceRefresh: boolean = false) => {
-    if (!placeId || !siteId) return;
+    if (!placeId || !siteId) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const lang = (() => {
@@ -643,6 +649,11 @@ export function PlaceBillingSection({
     return null;
   };
 
+  // Superadmin is not on a plan: every feature is already unlimited.
+  // Must run before the loading chrome — otherwise we never load and
+  // "Betöltés…" sticks forever above Place members.
+  if (isSuperadmin) return null;
+
   if (isLoading) {
     return (
       <div style={{ padding: 24, textAlign: "center", color: "#666" }}>
@@ -662,9 +673,6 @@ export function PlaceBillingSection({
     basic: "#3b82f6",
     pro: "#667eea",
   };
-
-  // Superadmin is not on a plan: every feature is already unlimited.
-  if (isSuperadmin) return null;
 
   const canModifyBilling = canManage ?? userRole === "admin";
 
