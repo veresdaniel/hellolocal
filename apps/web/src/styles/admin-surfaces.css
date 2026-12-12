@@ -401,11 +401,12 @@ body:has(.admin-layout) h4 {
   flex-shrink: 0;
 }
 
-/* Mobile: keep every admin surface inside the viewport */
+/* Mobile: one shared horizontal inset for title, description, and white cards */
 @media (max-width: 767px) {
   .admin-layout,
   .admin-login {
-    --admin-content-pad-x: 10px;
+    /* Match the hero description gutters — not edge-to-edge whites */
+    --admin-content-pad-x: 16px;
   }
 
   .admin-layout {
@@ -429,43 +430,41 @@ body:has(.admin-layout) h4 {
 
   .admin-main {
     width: 100%;
-    /* Edge-to-edge white cards: keep a little vertical pad, minimal sides */
-    padding: 10px 0 16px;
+    padding: 12px var(--admin-content-pad-x) 20px;
     overflow-x: clip;
   }
 
   .admin-page-content {
-    /* Let white list/form cards go edge-to-edge; pad titles/toolbars separately */
+    /* Inset comes only from .admin-main — avoid double padding on titles */
     padding-inline: 0;
   }
 
   .admin-section-card,
   .admin-surface {
     padding: 14px 12px;
-    border-radius: 0;
-    border-left: 0;
-    border-right: 0;
+    border-radius: 12px;
+    border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.12));
   }
 
   .admin-page-toolbar {
     flex-wrap: wrap;
-    padding-inline: var(--admin-content-pad-x);
+    padding-inline: 0;
     gap: 8px;
   }
 
+  /* Title + description share the same left/right edge as cards (via .admin-main) */
   .admin-page-header--below-toolbar,
+  .admin-page-header__title,
   .admin-page-title,
+  .admin-page-muted,
   .admin-page-content > .admin-page-header,
   .admin-page-content > h1,
   .admin-page-content > h2,
-  .admin-page-content > p {
-    padding-inline: var(--admin-content-pad-x);
-  }
-
-  /* Non-card forms still need a little side inset */
+  .admin-page-content > p,
   .admin-page-content > form,
   .admin-page-content > .admin-stack {
-    padding-inline: var(--admin-content-pad-x);
+    padding-inline: 0;
+    margin-inline: 0;
   }
 
   .admin-main img,
@@ -492,6 +491,13 @@ body:has(.admin-layout) h4 {
   .admin-main .admin-data-table__wrap,
   .admin-main .admin-data-table table {
     display: none !important;
+  }
+
+  .admin-main .admin-data-table,
+  .admin-main .admin-data-table.is-mobile {
+    border-radius: 12px;
+    border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.12));
+    overflow: hidden;
   }
 
   /* Dense flex toolbars / filter rows */

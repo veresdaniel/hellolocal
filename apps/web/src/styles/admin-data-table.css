@@ -443,17 +443,12 @@
   border-top: 1px solid var(--admin-border-subtle, #e2e8f0);
 }
 
-.admin-data-table.is-mobile {
-  border-radius: 0;
-  border-left: 0;
-  border-right: 0;
-}
-
 @media (max-width: 767px) {
-  .admin-data-table {
-    border-radius: 0;
-    border-left: 0;
-    border-right: 0;
+  .admin-data-table,
+  .admin-data-table.is-mobile {
+    border-radius: 12px;
+    border: 1px solid var(--hl-line-on-card, rgba(27, 23, 48, 0.12));
+    overflow: hidden;
   }
 
   /* Belt-and-suspenders: never show a desktop grid on phones. */
@@ -471,16 +466,13 @@
     align-items: stretch;
     gap: 10px;
     padding: 12px;
+    border-radius: 0;
   }
 
   .admin-data-table .admin-pagination > div {
     width: 100%;
     justify-content: space-between;
   }
-}
-
-.admin-data-table .admin-pagination {
-  border-radius: 0;
 }
 
 .admin-region-cards__toolbar {
