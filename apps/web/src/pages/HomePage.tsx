@@ -1005,6 +1005,10 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
     placesData,
   ]);
 
+  // Must run on every render — opening-gate early returns below used to skip this
+  // and trip React #310 on region hard-loads (e.g. /hu/csongrad-megye).
+  useMapViewportLock(viewIsMap);
+
   // Wait for platform settings before choosing opening page vs map/list,
   // so a filled landing does not flash the map while settings load.
   // Multi-town régió → public region index of települések (only when régió exists).
@@ -1078,8 +1082,6 @@ export function HomePage({ townSlugFromRoute }: { townSlugFromRoute?: string } =
   // Map view: reserve a full-viewport shell so the map does not jump in from a
   // card-grid skeleton. List view: skip this gate — PlacesListView already paints
   // FloatingHeader + filters + card skeletons, so a bare grid here caused CLS.
-  useMapViewportLock(viewIsMap);
-
   if (viewIsMap && isCriticalDataLoading) {
     if (isPublicSsrPending()) return null;
     return (
