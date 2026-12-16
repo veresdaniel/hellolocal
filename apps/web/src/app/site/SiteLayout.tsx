@@ -222,18 +222,19 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
 
   if (isLoading && openMapShell) {
     if (isPublicSsrPending()) revealPublicSpa();
-    // Bare `/{lang}/{slug}?view=map` is often a curator collection. Mounting
-    // HomePage here called places/towns/events with the collection slug → 404.
+    // Bare `/{lang}/{slug}?view=map` or mistaken `/{lang}/{slug}/terkep` is often a
+    // curator collection. Mounting HomePage called places/towns/events with that slug → 404.
     const pathParts = location.pathname.split("/").filter(Boolean);
-    const bareSlug =
-      pathParts.length === 2 &&
+    const mapTail = pathParts.length >= 2 && isMapViewSegment(pathParts[pathParts.length - 1]);
+    const curatorCandidate =
       !!siteKeyParam &&
       pathParts[1] === siteKeyParam &&
       !isReservedSiteKey(siteKeyParam) &&
       !viewOnTownHost &&
       !regionMap &&
-      !townOnRegionHost;
-    if (bareSlug && siteKeyParam) {
+      !townOnRegionHost &&
+      (pathParts.length === 2 || (pathParts.length === 3 && mapTail));
+    if (curatorCandidate && siteKeyParam) {
       return (
         <Suspense
           fallback={
