@@ -20,6 +20,7 @@ import { absoluteCanonical } from "../seo/canonical";
 import { resolveSeoFields, stripHtml } from "../seo/resolveSeoFields";
 import { buildUrl } from "../app/urls";
 import { useHostScope } from "../app/hostScope";
+import { useRouteCtx } from "../app/useRouteCtx";
 import { placeEntityPath } from "../app/entityPaths";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { useFooterBrand } from "../ui/layout/footerBrand";
@@ -55,15 +56,19 @@ export function EventDetailPage() {
   const { t } = useTranslation();
   const params = useParams<{ lang: string; siteKey: string; slug: string }>();
   const hostScope = useHostScope();
-  const lang = params.lang;
+  const { lang: routeLang, siteKey: routeSiteKey } = useRouteCtx();
+  const lang = params.lang || routeLang;
   const slug =
     params.slug ||
     (hostScope.status === "ready" && hostScope.kind === "event" ? hostScope.entitySlug : "");
+  // Prefer route ctx so a town segment in params.siteKey is not used as the region slug.
   const siteKey =
-    params.siteKey ||
+    routeSiteKey ||
     (hostScope.status === "ready" && hostScope.kind !== "platform" && hostScope.kind !== "collection"
       ? hostScope.siteSlug
-      : "");
+      : "") ||
+    params.siteKey ||
+    "";
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();

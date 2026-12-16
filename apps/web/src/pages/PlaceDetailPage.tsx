@@ -24,6 +24,7 @@ import { useSeo } from "../seo/useSeo";
 import { absoluteCanonical } from "../seo/canonical";
 import { buildUrl, scopedListHref, townExploreHref } from "../app/urls";
 import { useHostScope } from "../app/hostScope";
+import { useRouteCtx } from "../app/useRouteCtx";
 import { isReservedPublicSegment, placeEntityPath } from "../app/entityPaths";
 import { FloatingHeader } from "../components/FloatingHeader";
 import { useFooterBrand } from "../ui/layout/footerBrand";
@@ -137,13 +138,17 @@ export function PlaceDetailPage() {
     placeSlug?: string;
   }>();
   const hostScope = useHostScope();
-  const lang = params.lang;
+  const { lang: routeLang, siteKey: routeSiteKey } = useRouteCtx();
+  const lang = params.lang || routeLang;
+  // Prefer route ctx: on a region host `params.siteKey` is often the town slug, not the region.
   const siteKey =
-    params.siteKey ||
-    (params.segment && !isReservedPublicSegment(params.segment) ? params.segment : "") ||
+    routeSiteKey ||
     (hostScope.status === "ready" && hostScope.kind !== "platform" && hostScope.kind !== "collection"
       ? hostScope.siteSlug
-      : "");
+      : "") ||
+    params.siteKey ||
+    (params.segment && !isReservedPublicSegment(params.segment) ? params.segment : "") ||
+    "";
   // `/{town}/{place}` → placeSlug; bare `/{slug}` reuses :townSlug; legacy `hely/:slug` → slug.
   const slug =
     params.placeSlug ||

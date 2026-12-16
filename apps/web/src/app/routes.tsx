@@ -569,6 +569,7 @@ function legalPageRoutes() {
 /** Guide or place under `/:lang/:segment/:slug` for any UiLanguage path word. */
 function PlatformSegmentDispatcher() {
   const params = useParams<{ lang?: string; segment?: string; slug?: string }>();
+  const scope = useHostScope();
   const segment = params.segment ?? "";
   const slug = params.slug ?? "";
   const lang: Lang = isLang(params.lang) ? params.lang : "hu";
@@ -584,6 +585,23 @@ function PlatformSegmentDispatcher() {
   // `/:lang` and sent Szeged (and every town URL) to the platform opener.
   if (!segment || !slug || isReservedPublicSegment(segment)) {
     return <Navigate to=".." replace />;
+  }
+  // Custom region host: `/{lang}/{town}/{place}` (or `{town}/terkep`). The town is not a siteKey —
+  // using it for resolve caused soft-404 after SSR (helloetyek.hu/hu/etyek/rokusfalvy-birtok).
+  if (scope.status === "loading") return <PublicBootShell />;
+  if (scope.status === "ready" && scope.kind === "site") {
+    if (slug === mapViewSegment(lang)) {
+      return <HomePage townSlugFromRoute={segment} />;
+    }
+    if (isReservedPublicSegment(slug)) return <NotFoundPage />;
+    return (
+      <ResolvedTownPlace
+        lang={lang}
+        siteKey={scope.siteSlug}
+        townSlug={segment}
+        placeSlug={slug}
+      />
+    );
   }
   if (slug === mapViewSegment(lang)) {
     return (
