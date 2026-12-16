@@ -2,6 +2,7 @@
   "pageNotFound": "Az oldal nem található",
   "pageNotFoundDescription": "A keresett oldal nem létezik vagy el lett távolítva.",
   "errorOccurred": "Hiba történt",
+  "clientErrorDescription": "Az oldal megjelenítése közben hiba történt. Próbáld újra betölteni, vagy térj vissza a főoldalra.",
   "unknownError": "Ismeretlen hiba",
   "badRequest": "Hibás kérés",
   "unauthorized": "Nincs jogosultság",

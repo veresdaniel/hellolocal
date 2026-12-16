@@ -59,8 +59,9 @@ function ServerErrorFallback({ message, stack }: { message?: string; stack?: str
   const siteSlug = shouldShowSiteSlug ? DEFAULT_SITE_SLUG : undefined;
   const homePath = siteSlug ? `/${lang}/${siteSlug}` : `/${lang}`;
 
+  // Client/render crashes are not HTTP 500 — keep the public dark backdrop.
   const theme = {
-    gradient: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+    gradient: "#1b1730",
     textColor: "white",
   };
 
@@ -121,32 +122,18 @@ function ServerErrorFallback({ message, stack }: { message?: string; stack?: str
       >
         <div
           style={{
-            fontSize: "clamp(120px, 20vw, 200px)",
+            fontSize: "clamp(48px, 10vw, 88px)",
             fontWeight: 900,
             margin: 0,
             color: "rgba(255, 255, 255, 0.95)",
             lineHeight: 1,
             marginBottom: 16,
             textShadow: "0 10px 30px rgba(0, 0, 0, 0.3)",
-            animation: "shake 0.5s ease-in-out",
-            letterSpacing: "-0.05em",
-            WebkitTextStroke: "2px rgba(255, 255, 255, 0.3)",
+            letterSpacing: "-0.02em",
           }}
         >
-          500
+          {t("error.errorOccurred")}
         </div>
-        <h2
-          style={{
-            fontSize: "clamp(28px, 5vw, 42px)",
-            fontWeight: 700,
-            margin: 0,
-            color: theme.textColor,
-            marginBottom: 16,
-            textShadow: "0 2px 10px rgba(0, 0, 0, 0.2)",
-          }}
-        >
-          {t("error.internalServerError")}
-        </h2>
         <p
           style={{
             fontSize: "clamp(16px, 3vw, 20px)",
@@ -156,7 +143,7 @@ function ServerErrorFallback({ message, stack }: { message?: string; stack?: str
             textShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
           }}
         >
-          {t("error.serverErrorDescription")}
+          {t("error.clientErrorDescription")}
         </p>
         {message ? (
           <p

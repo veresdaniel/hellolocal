@@ -79,6 +79,11 @@ export const UI_COPY_KEY_LABELS: Record<string, LabelSet> = {
   "error.pageNotFound": { hu: "404 — cím", en: "404 — title", de: "404 — Titel" },
   "error.pageNotFoundDescription": { hu: "404 — leírás", en: "404 — description", de: "404 — Beschreibung" },
   "error.errorOccurred": { hu: "Hiba történt — cím", en: "Error occurred — title", de: "Fehler aufgetreten — Titel" },
+  "error.clientErrorDescription": {
+    hu: "Klienshiba — leírás (nem HTTP státusz)",
+    en: "Client error — description (not an HTTP status)",
+    de: "Clientfehler — Beschreibung (kein HTTP-Status)",
+  },
   "error.unknownError": { hu: "Ismeretlen hiba", en: "Unknown error", de: "Unbekannter Fehler" },
   "error.badRequest": { hu: "400 — hibás kérés", en: "400 — bad request", de: "400 — ungültige Anfrage" },
   "error.unauthorized": { hu: "401 — nincs jogosultság", en: "401 — unauthorized", de: "401 — nicht autorisiert" },

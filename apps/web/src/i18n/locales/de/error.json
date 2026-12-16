@@ -2,6 +2,7 @@
   "pageNotFound": "Seite nicht gefunden",
   "pageNotFoundDescription": "Die gesuchte Seite existiert nicht oder wurde entfernt.",
   "errorOccurred": "Ein Fehler ist aufgetreten",
+  "clientErrorDescription": "Beim Anzeigen dieser Seite ist ein Fehler aufgetreten. Bitte lade neu oder geh zur Startseite.",
   "unknownError": "Unbekannter Fehler",
   "badRequest": "Ungültige Anfrage",
   "unauthorized": "Nicht autorisiert",

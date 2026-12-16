@@ -16,6 +16,7 @@ import { isTokenExpired } from "../utils/tokenUtils";
 import { NotFoundPage } from "./NotFoundPage";
 import { devLog } from "../lib/devLog";
 import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY } from "../constants/authStorage";
+import { resolveRouteErrorDisplay } from "./resolveRouteErrorDisplay";
 
 
 export function ErrorPage() {
@@ -69,72 +70,15 @@ export function ErrorPage() {
   // Build home path
   const homePath = siteSlug ? `/${lang}/${siteSlug}` : `/${lang}`;
 
-  // Extract error information
-  let statusCode: number | undefined;
-  let errorMessage: string;
-  let errorDetails: any = null;
-  let isBackendError = false;
+  const resolved = resolveRouteErrorDisplay(error, isRouteErrorResponse);
+  const statusCode = resolved.statusCode;
+  const isClientError = resolved.isClientError || statusCode == null;
 
-  if (isRouteErrorResponse(error)) {
-    statusCode = error.status;
-    isBackendError = true; // RouteErrorResponse is from backend/API
-    errorMessage = error.statusText || t("error.unknownError");
-    if (error.data) {
-      if (typeof error.data === "string") {
-        errorMessage = error.data;
-      } else if (typeof error.data === "object" && error.data !== null) {
-        const data = error.data as any;
-        errorMessage = data.message || error.statusText || t("error.unknownError");
-        errorDetails = data;
-      }
-    }
-  } else if (error instanceof Error) {
-    // JavaScript/Client-side errors - only show for non-5xx errors
-    // For 5xx errors, we should only show backend errors
-    const statusMatch = error.message.match(/\b(\d{3})\b/);
-    if (statusMatch) {
-      const extractedStatus = parseInt(statusMatch[1], 10);
-      if (extractedStatus >= 500) {
-        // This is likely a client-side error trying to mimic a 5xx
-        // Don't show it for 5xx errors - only show backend errors
-        statusCode = 500;
-        errorMessage = t("error.internalServerError");
-        isBackendError = false;
-      } else {
-        statusCode = extractedStatus;
-        errorMessage = error.message || t("error.unknownError");
-        isBackendError = false;
-      }
-    } else {
-      // No status code in error - this is a client-side JS error
-      // For 5xx errors, don't show client-side errors
-      statusCode = 500;
-      errorMessage = t("error.internalServerError");
-      isBackendError = false;
-    }
-  } else if (typeof error === "object" && error !== null) {
-    const err = error as any;
-    statusCode = err.status || err.statusCode || err.status;
-    // Check if this looks like a backend error (has statusCode and message structure)
-    isBackendError = !!(statusCode && (err.message || err.error));
-    errorMessage = err.message || err.error || t("error.unknownError");
-    errorDetails = err;
-  } else {
-    errorMessage = t("error.unknownError");
-  }
-
-  // Default status code if not found
-  if (!statusCode) {
-    statusCode = 500;
-  }
-
-  // For 5xx errors, only show backend errors, not client-side JS errors
-  if (statusCode >= 500 && !isBackendError) {
-    errorMessage = t("error.serverErrorDescription");
-    errorDetails = null; // Don't show JS error details for 5xx
-  } else if (statusCode >= 500) {
-    // Prefer a stable user-facing description; keep raw message in DEV details only
-    errorMessage = t("error.serverErrorDescription");
+  let errorDetails: unknown = null;
+  if (isRouteErrorResponse(error) && error.data && typeof error.data === "object") {
+    errorDetails = error.data;
+  } else if (!isClientError && typeof error === "object" && error !== null) {
+    errorDetails = error;
   }
 
   // 404 must use the dedicated NotFoundPage — not this server-error chrome
@@ -144,18 +88,18 @@ export function ErrorPage() {
 
   const adminPath =
     typeof window !== "undefined" && window.location.pathname.includes("/admin");
-  if (adminPath && !isBackendError) {
+  if (adminPath && isClientError) {
     return (
       <div style={{ padding: 32, maxWidth: 560 }}>
         <h1 style={{ fontSize: 22, marginTop: 0 }}>{t("error.errorOccurred")}</h1>
-        <p>{error instanceof Error ? error.message : errorMessage}</p>
+        <p>{error instanceof Error ? error.message : resolved.rawMessage || t("error.unknownError")}</p>
         <Link to={`/${lang}/admin`}>{t("admin.titleSuffix", { defaultValue: "Admin" })}</Link>
       </div>
     );
   }
 
-  // Get error title based on status code
-  const getErrorTitle = (code: number): string => {
+  const getErrorTitle = (code: number | null): string => {
+    if (code == null) return t("error.errorOccurred");
     switch (code) {
       case 400:
         return t("error.badRequest");
@@ -175,37 +119,51 @@ export function ErrorPage() {
   };
 
   const errorTitle = getErrorTitle(statusCode);
+  const errorMessage = isClientError
+    ? t("error.clientErrorDescription")
+    : statusCode != null && statusCode >= 500
+      ? t("error.serverErrorDescription")
+      : resolved.rawMessage || t("error.unknownError");
 
-  // Determine gradient and colors based on status code
-  const getErrorTheme = (code: number) => {
-    if (code >= 500) {
-      return {
-        gradient: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
-        accentColor: "rgba(255, 255, 255, 0.2)",
-        textColor: "white",
-      };
-    } else if (code === 404) {
-      return {
-        gradient: "#1b1730",
-        accentColor: "rgba(255, 255, 255, 0.2)",
-        textColor: "white",
-      };
-    } else if (code >= 400) {
-      return {
-        gradient: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-        accentColor: "#fed7aa",
-        textColor: "white",
-      };
-    } else {
+  // Theme: client crashes use the dark public backdrop — not a fake HTTP code color.
+  const getErrorTheme = (code: number | null) => {
+    if (code == null) {
       return {
         gradient: "#1b1730",
         accentColor: "rgba(255, 255, 255, 0.2)",
         textColor: "white",
       };
     }
+    if (code >= 500) {
+      return {
+        gradient: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+        accentColor: "rgba(255, 255, 255, 0.2)",
+        textColor: "white",
+      };
+    }
+    if (code === 404) {
+      return {
+        gradient: "#1b1730",
+        accentColor: "rgba(255, 255, 255, 0.2)",
+        textColor: "white",
+      };
+    }
+    if (code >= 400) {
+      return {
+        gradient: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
+        accentColor: "#fed7aa",
+        textColor: "white",
+      };
+    }
+    return {
+      gradient: "#1b1730",
+      accentColor: "rgba(255, 255, 255, 0.2)",
+      textColor: "white",
+    };
   };
 
   const theme = getErrorTheme(statusCode);
+  const heroLabel = statusCode != null ? String(statusCode) : t("error.errorOccurred");
 
   // Redirect to login if session expired in admin area
   if (shouldRedirectToLogin) {
@@ -314,12 +272,20 @@ export function ErrorPage() {
             lineHeight: 1,
             marginBottom: 16,
             textShadow: "0 10px 30px rgba(0, 0, 0, 0.3)",
-            animation: statusCode >= 500 ? "shake 0.5s ease-in-out" : "none",
+            animation: statusCode != null && statusCode >= 500 ? "shake 0.5s ease-in-out" : "none",
             letterSpacing: "-0.05em",
             WebkitTextStroke: "2px rgba(255, 255, 255, 0.3)",
+            // Client errors: shorter word mark, not a fake HTTP status.
+            ...(statusCode == null
+              ? {
+                  fontSize: "clamp(48px, 10vw, 88px)",
+                  letterSpacing: "-0.02em",
+                  WebkitTextStroke: "0",
+                }
+              : null),
           }}
         >
-          {statusCode}
+          {heroLabel}
         </div>
         <h2
           style={{
@@ -329,6 +295,8 @@ export function ErrorPage() {
             color: theme.textColor,
             marginBottom: 16,
             textShadow: "0 2px 10px rgba(0, 0, 0, 0.2)",
+            // Avoid duplicating the same phrase when the hero already says it.
+            display: statusCode == null ? "none" : undefined,
           }}
         >
           {errorTitle}
@@ -344,6 +312,45 @@ export function ErrorPage() {
         >
           {errorMessage}
         </p>
+
+        {/* Dev-only: raw client/framework message (never shown as an HTTP code). */}
+        {import.meta.env.DEV && isClientError && resolved.rawMessage ? (
+          <details
+            style={{
+              marginBottom: 32,
+              padding: 16,
+              background: "rgba(255, 255, 255, 0.1)",
+              borderRadius: 8,
+              textAlign: "left",
+              maxWidth: "100%",
+              overflow: "auto",
+              border: "1px solid rgba(255, 255, 255, 0.2)",
+            }}
+          >
+            <summary
+              style={{
+                cursor: "pointer",
+                fontWeight: 500,
+                color: "rgba(255, 255, 255, 0.9)",
+                marginBottom: 8,
+              }}
+            >
+              {t("error.errorDetails")}
+            </summary>
+            <pre
+              style={{
+                fontSize: "clamp(13px, 3vw, 15px)",
+                fontFamily: "'Monaco', 'Courier New', monospace",
+                color: "rgba(255, 255, 255, 0.9)",
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+                margin: 0,
+              }}
+            >
+              {resolved.rawMessage}
+            </pre>
+          </details>
+        ) : null}
 
         {/* Show error details in development mode */}
         {import.meta.env.DEV && errorDetails && (
