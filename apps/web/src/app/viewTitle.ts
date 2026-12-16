@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { resolveSlug } from "../api/resolve.api";
@@ -69,8 +69,21 @@ export function useViewHeading(): ViewHeading {
         (hostReady && hostScope.kind === "town" ? hostScope.entitySlug : "")
       : "";
   const domainCollection = hostReady && hostScope.kind === "collection";
+  // Short `/{lang}/{slug}` curator URLs reuse the siteKey param; platform returns kind=collection.
+  const cachedPlatform = useQueryClient().getQueryData<{ kind?: string; slug?: string }>([
+    "platformSettings",
+    lang,
+    siteKey,
+  ]);
+  const shortCollectionSlug =
+    !pathCollection &&
+    !entitySlug &&
+    cachedPlatform?.kind === "collection"
+      ? cachedPlatform.slug || siteKey || ""
+      : "";
   const collectionSlug =
     pathCollection ||
+    shortCollectionSlug ||
     (!entitySlug && hostReady && hostScope.kind === "collection" ? hostScope.slug : "");
 
   // Ambiguous `/{site}/{slug}`: may be town or place-without-town — resolve to decide.
@@ -80,7 +93,10 @@ export function useViewHeading(): ViewHeading {
   const towns = useQuery({
     queryKey: ["publicTowns", lang, siteKey],
     queryFn: () => getPublicTowns(lang, siteKey || "default"),
-    enabled: (!!pathTownSlug || !!placeSlug || !!eventSlug || !!ambiguousSlug) && !collectionSlug,
+    enabled:
+      (!!pathTownSlug || !!placeSlug || !!eventSlug || !!ambiguousSlug) &&
+      !collectionSlug &&
+      cachedPlatform?.kind !== "collection",
     staleTime: 5 * 60 * 1000,
   });
 
@@ -109,9 +125,9 @@ export function useViewHeading(): ViewHeading {
   });
 
   const collection = useQuery({
-    queryKey: ["collection", lang, pathCollection || undefined, hostname],
+    queryKey: ["collection", lang, collectionSlug || undefined, hostname],
     queryFn: () =>
-      domainCollection && !pathCollection
+      domainCollection && !pathCollection && !shortCollectionSlug
         ? getCollectionByDomain(hostname, lang)
         : getCollectionBySlug(collectionSlug, lang),
     enabled: !!collectionSlug,

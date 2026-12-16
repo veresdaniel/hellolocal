@@ -201,18 +201,53 @@ export function SiteLayout({ children }: { children?: ReactNode } = {}) {
       }
       revealPublicSpa();
     }
+    // Bare `/{lang}/{slug}` may be a curator list — hide map toggle until platform
+    // resolves so we do not build `/{slug}/terkep` (region map URL) by mistake.
+    const pathParts = location.pathname.split("/").filter(Boolean);
+    const bareSlugLoading =
+      pathParts.length === 2 &&
+      !!siteKeyParam &&
+      pathParts[1] === siteKeyParam &&
+      !isReservedSiteKey(siteKeyParam) &&
+      !viewOnTownHost &&
+      !regionMap &&
+      !townOnRegionHost;
     return (
       <div className="hl-public" style={{ minHeight: "100dvh" }}>
-        <SiteChromeHeader visitorAuth />
+        <SiteChromeHeader visitorAuth hideMapViewButton={bareSlugLoading} />
         <PublicListSkeleton label={t("common.loading")} />
       </div>
     );
   }
 
   if (isLoading && openMapShell) {
-    // Don't wait for platform before mounting HomePage — MapLibre and map
-    // settings can start while that request is still in flight.
     if (isPublicSsrPending()) revealPublicSpa();
+    // Bare `/{lang}/{slug}?view=map` is often a curator collection. Mounting
+    // HomePage here called places/towns/events with the collection slug → 404.
+    const pathParts = location.pathname.split("/").filter(Boolean);
+    const bareSlug =
+      pathParts.length === 2 &&
+      !!siteKeyParam &&
+      pathParts[1] === siteKeyParam &&
+      !isReservedSiteKey(siteKeyParam) &&
+      !viewOnTownHost &&
+      !regionMap &&
+      !townOnRegionHost;
+    if (bareSlug && siteKeyParam) {
+      return (
+        <Suspense
+          fallback={
+            <div
+              className="hl-public"
+              style={{ height: "100dvh", background: "var(--hl-bg, #1b1730)" }}
+            />
+          }
+        >
+          <CollectionDetailPage slugOverride={siteKeyParam} />
+        </Suspense>
+      );
+    }
+    // Real region/town map: start MapLibre while platform settings are in flight.
     return (
       <PlatformSettingsProvider value={null}>
         <PublicGaOverrideProvider>

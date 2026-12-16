@@ -24,7 +24,7 @@ import { Badge } from "../components/Badge";
 import { ListCardShare } from "../components/ListCardShare";
 import { Header } from "../ui/layout/Header";
 import type { Place } from "../types/place";
-import { DEFAULT_LANG, DEFAULT_SITE_SLUG, type Lang, isLang} from "../app/config";
+import { DEFAULT_LANG, type Lang, isLang} from "../app/config";
 import { buildPublicUrl, buildUrl } from "../app/urls";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
@@ -42,6 +42,7 @@ import {
 } from "../lib/publicSsrHold";
 import { useMapViewportLock } from "../hooks/useMapViewportLock";
 import { hasRichTextContent } from "../utils/htmlUtils";
+import { isMapViewSegment } from "../app/entityPaths";
 
 const loadMapComponent = () =>
   import("../components/MapComponent").then((m) => ({ default: m.MapComponent }));
@@ -59,55 +60,29 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const showMap = searchParams.get("view") === "map";
+  const pathTail = location.pathname.split("/").filter(Boolean).at(-1);
+  // Canonical curator map is `?view=map`. Legacy/mistaken `/{slug}/terkep` also opens the map.
+  const showMap = searchParams.get("view") === "map" || isMapViewSegment(pathTail);
   useMapViewportLock(showMap);
-  const { lang: routeLang, siteKey: routeSiteKey } = useRouteCtx();
+
+  // `/{lang}/{slug}/terkep` → `/{lang}/{slug}?view=map` so MapDock/HomePage never see a fake siteKey path.
+  useEffect(() => {
+    if (!isMapViewSegment(pathTail)) return;
+    const parts = location.pathname.split("/").filter(Boolean);
+    if (parts.length < 2) return;
+    const basePath = `/${parts.slice(0, -1).join("/")}`;
+    const next = new URLSearchParams(searchParams);
+    next.set("view", "map");
+    navigate(
+      { pathname: basePath, search: `?${next.toString()}` },
+      { replace: true }
+    );
+  }, [pathTail, location.pathname, navigate, searchParams]);
+  const { lang: routeLang } = useRouteCtx();
 
   // Determine language
   const langParam = params.lang || routeLang;
   const lang: Lang = isLang(langParam) ? langParam : DEFAULT_LANG;
-
-  // Reserved paths that should not be treated as siteKey
-  const RESERVED_PATHS = [
-    "sites",
-    "regiok",
-    "teruletek",
-    "regions",
-    "regionen",
-    "hely",
-    "place",
-    "ort",
-    "telepules",
-    "town",
-    "gemeinde",
-    "admin",
-    "static-pages",
-    "static-page",
-    "impresszum",
-    "aszf",
-    "adatvedelem",
-    "imprint",
-    "terms",
-    "privacy",
-    "impressum",
-    "agb",
-    "datenschutz",
-    "pricing",
-    "tarife",
-    "preise",
-    "attekintes",
-    "overview",
-    "ueberblick",
-    "collections",
-  ];
-
-  // Collections route doesn't have siteKey in URL, always use DEFAULT_SITE_SLUG
-  // Use DEFAULT_SITE_SLUG if siteKey is a reserved path or invalid
-  const siteKey = slugOverride
-    ? DEFAULT_SITE_SLUG
-    : RESERVED_PATHS.includes(routeSiteKey || "") || !routeSiteKey
-      ? DEFAULT_SITE_SLUG
-      : routeSiteKey;
 
   const slug = slugOverride || params.slug;
 
@@ -142,10 +117,13 @@ export function CollectionDetailPage({ slugOverride }: { slugOverride?: string }
   }, []);
   const pixelInsideSite = useHasPixelProvider();
 
-  // Load platform settings for SEO + public theme (custom-domain collections skip SiteLayout)
+  // Theme/SEO from a linked region — never DEFAULT_SITE_SLUG (was leaking "Etyek–Budai" into titles).
+  const platformSiteKey =
+    collection?.items?.find((item) => item.siteSlug)?.siteSlug || undefined;
   const { data: platformSettings } = useQuery({
-    queryKey: ["platformSettings", lang, siteKey],
-    queryFn: () => getPlatformSettings(lang, siteKey),
+    queryKey: ["platformSettings", lang, platformSiteKey],
+    queryFn: () => getPlatformSettings(lang, platformSiteKey!),
+    enabled: !!platformSiteKey,
     staleTime: 5 * 60 * 1000,
   });
 

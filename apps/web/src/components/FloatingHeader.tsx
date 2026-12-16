@@ -124,10 +124,18 @@ export function FloatingHeader({
     location.pathname === homePath || location.pathname === `${homePath}/`;
   // List discovery: site name belongs in the page H1 ("Szeged - látnivalók és programok"), not as a left nav label.
   const isListDiscover = isOnSiteHome && !showMap && !landingMode && !isOverview && onPlatform;
+  // Short curator URLs resolve platform.kind=collection under `/:lang/:siteKey`.
+  // Read the cache so map↔list keeps `?view=map` even before collectionPage is set.
+  const cachedPlatform = useQueryClient().getQueryData<{ kind?: string }>([
+    "platformSettings",
+    lang,
+    siteKeyParam || siteKey,
+  ]);
   const isCollectionPage =
     collectionPage ||
     location.pathname.includes("/collections/") ||
-    (hostScope.status === "ready" && hostScope.kind === "collection");
+    (hostScope.status === "ready" && hostScope.kind === "collection") ||
+    cachedPlatform?.kind === "collection";
   const headerBrand =
     isListDiscover || isCollectionPage
       ? t("common.siteName", { defaultValue: "HelloLocal" }) || "HelloLocal"
