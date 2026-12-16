@@ -42,6 +42,13 @@ function isUnusableHost(url: string): boolean {
   return false;
 }
 
+/** True for placeholder hosts (picsum, etc.) that must not paint as list/hero media. */
+export function isPlaceholderImageUrl(url: string | null | undefined): boolean {
+  const raw = String(url || "").trim();
+  if (!raw) return false;
+  return isUnusableHost(raw);
+}
+
 function snapWikiWidth(width: number): number {
   const w = Math.max(1, Math.round(width));
   for (const allowed of WIKI_THUMB_WIDTHS) {

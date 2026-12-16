@@ -33,6 +33,7 @@ import { SafeHtml } from "./SafeHtml";
 import { useFiltersStore } from "../stores/useFiltersStore";
 import { hasVisibleHtml } from "../utils/hasVisibleHtml";
 import { sanitizeImageUrl } from "../utils/urlValidation";
+import { isPlaceholderImageUrl } from "../seo/cloudinaryImage";
 import { buildUrl, categoryKey, categorySelected, townExploreHref } from "../app/urls";
 import { collectionSlugFromPath } from "../app/entityPaths";
 import { formatPublicHeading, samePublicHref } from "../utils/publicHeading";
@@ -461,7 +462,11 @@ export function PlacesListView({
   }, [places, events, section, selectedCategories, mapTownSlug]);
 
   const listIntroHtml = platformSettings?.site?.listIntroHtml;
-  const listIntroImage = sanitizeImageUrl(platformSettings?.site?.listIntroImage);
+  // Seed used to copy hero/picsum into listIntroImage; ImageWithSkeleton then
+  // swapped picsum for /marketing/map-szeged — a huge unintended map on the list.
+  const listIntroImageRaw = sanitizeImageUrl(platformSettings?.site?.listIntroImage);
+  const listIntroImage =
+    listIntroImageRaw && !isPlaceholderImageUrl(listIntroImageRaw) ? listIntroImageRaw : null;
   const townRecord = mapTownSlug
     ? townsPayload?.towns?.find((town) => town.slug === mapTownSlug)
     : undefined;

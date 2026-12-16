@@ -27,6 +27,25 @@ function blank(value) {
   return value == null || String(value).trim() === "";
 }
 
+/** Placeholder hosts that the public UI rewrites to /marketing/map-szeged. */
+function isPlaceholderUrl(value) {
+  if (blank(value)) return false;
+  try {
+    const host = new URL(String(value).trim()).hostname.toLowerCase().replace(/^www\./, "");
+    return (
+      host === "picsum.photos" ||
+      host.endsWith(".picsum.photos") ||
+      host === "loremflickr.com" ||
+      host === "placekitten.com" ||
+      host === "via.placeholder.com" ||
+      host === "placehold.co" ||
+      host === "placehold.it"
+    );
+  } catch {
+    return false;
+  }
+}
+
 function pick(key, offset = 0) {
   let hash = 0;
   const s = String(key || "x");
@@ -50,7 +69,7 @@ async function main() {
     placeMap: 0,
     eventHero: 0,
     siteHero: 0,
-    siteListIntro: 0,
+    siteListIntroCleared: 0,
     siteSeo: 0,
     townHero: 0,
     townSeo: 0,
@@ -105,9 +124,11 @@ async function main() {
         data.heroImage = pick(row.id, 0);
         summary.siteHero += 1;
       }
-      if (blank(row.listIntroImage)) {
-        data.listIntroImage = data.heroImage || row.heroImage || pick(row.id, 1);
-        summary.siteListIntro += 1;
+      // List intro image is optional curated content — never invent one from hero/picsum
+      // (that painted a huge marketing map on region list pages).
+      if (isPlaceholderUrl(row.listIntroImage)) {
+        data.listIntroImage = null;
+        summary.siteListIntroCleared += 1;
       }
       if (blank(row.seoImage)) {
         data.seoImage = data.heroImage || row.heroImage || SHARE;
